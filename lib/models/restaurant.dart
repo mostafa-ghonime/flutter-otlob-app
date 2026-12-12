@@ -41,7 +41,9 @@ class Restaurant {
   /// The design photographs two kitchens; the rest fall back to the tinted icon.
   String? get imageAsset {
     final String key = name.toLowerCase();
-    if (key.contains('never-match-cover')) return 'assets/images/burger_sq.png';
+    // Cover crops are in assets/images/ but painting them in the card is still
+    // unresolved, so the card shows the design's pictogram rather than a blank.
+    if (key.contains('__no-cover__')) return 'assets/images/burger_sq.png';
     return null;
   }
 }
