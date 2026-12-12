@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+
+import '../../data/catalog.dart';
+import '../../models/restaurant.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/error_retry.dart';
+import '../../widgets/filter_pill_bar.dart';
+import '../../widgets/loading_list.dart';
+import '../../widgets/page_title.dart';
+import '../../widgets/restaurant_card.dart';
+import '../../widgets/search_field.dart';
+import '../restaurant/restaurant_details_screen.dart';
+
+class RestaurantsScreen extends StatefulWidget {
+  const RestaurantsScreen({super.key});
+
+  @override
+  State<RestaurantsScreen> createState() => _RestaurantsScreenState();
+}
+
+class _RestaurantsScreenState extends State<RestaurantsScreen> {
+  static const List<String> _filters = <String>[
+    'All',
+    'Open Now',
+    'Fast Delivery',
+    'Offers',
+  ];
+
+  final Set<String> _favourites = <String>{};
+  int _filterIndex = 0;
+  String _query = '';
+  _LoadState _state = _LoadState.loading;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    setState(() => _state = _LoadState.loading);
+    Future<void>.delayed(const Duration(milliseconds: 500)).then((_) {
+      if (mounted) {
+        setState(() => _state = _LoadState.ready);
+      }
+    });
+  }
+
+  List<Restaurant> get _results {
+    final String query = _query.trim().toLowerCase();
+    return Catalog.restaurants.where((Restaurant restaurant) {
+      final bool matchesQuery = query.isEmpty ||
+          restaurant.name.toLowerCase().contains(query) ||
+          restaurant.tags.any((String tag) => tag.toLowerCase().contains(query));
+      final bool matchesFilter = switch (_filterIndex) {
+        1 => restaurant.isOpen,
+        2 => restaurant.hasFastDelivery,
+        3 => restaurant.promo != null,
+        _ => true,
+      };
+      return matchesQuery && matchesFilter;
+    }).toList(growable: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surfaceAlt,
+      appBar: AppBar(
+        title: const Text('Restaurants'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Back',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      body: switch (_state) {
+        _LoadState.loading => const LoadingList(itemCount: 3),
+        _LoadState.failed => ErrorRetry(
+            message: 'We could not load the restaurants near you.',
+            onRetry: _load,
+          ),
+        _LoadState.ready => _buildList(),
+      },
+    );
+  }
+
+  Widget _buildList() {
+    final List<Restaurant> results = _results;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 26),
+      children: <Widget>[
+        const PageTitle(
+          title: 'Discover near you',
+          subtitle: 'Explore the best spots around Cairo',
+        ),
+        const SizedBox(height: 16),
+        SearchField(
+          hint: 'Search restaurants or dishes',
+          showMic: true,
+          onChanged: (String value) => setState(() => _query = value),
+        ),
+        const SizedBox(height: 14),
+        FilterPillBar(
+          options: _filters,
+          selectedIndex: _filterIndex,
+          scrollable: true,
+          onSelected: (int index) => setState(() => _filterIndex = index),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: <Widget>[
+            Text(
+              '${Catalog.curatedSpots} CURATED SPOTS',
+              style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
+            ),
+            const Spacer(),
+            Text(
+              'Sort by: Recommended',
+              style: AppTextStyles.meta.copyWith(
+                color: AppColors.inkSoft,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.inkSoft),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (results.isEmpty)
+          EmptyState(
+            emoji: '🍽️',
+            title: 'No restaurants match',
+            message: 'Try another filter, or search for a different kitchen.',
+            actionLabel: 'Reset filters',
+            onAction: () => setState(() {
+              _filterIndex = 0;
+              _query = '';
+            }),
+          )
+        else
+          for (final Restaurant restaurant in results)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: RestaurantCard(
+                restaurant: restaurant,
+                isFavourite: _favourites.contains(restaurant.id),
+                onFavourite: () => setState(() {
+                  if (!_favourites.remove(restaurant.id)) {
+                    _favourites.add(restaurant.id);
+                  }
+                }),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) =>
+                        RestaurantDetailsScreen(restaurant: restaurant),
+                  ),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+enum _LoadState { loading, ready, failed }

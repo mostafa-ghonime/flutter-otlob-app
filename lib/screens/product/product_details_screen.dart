@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+
+import '../../app.dart';
+import '../../models/option_group.dart';
+import '../../models/product.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../../utils/currency.dart';
+import '../../widgets/hero_image.dart';
+import '../../widgets/option_group_view.dart';
+import '../../widgets/primary_button.dart';
+import '../../widgets/qty_stepper.dart';
+import '../../widgets/rating_badge.dart';
+
+/// Product page. The design draws two versions of it, with and without the
+/// option groups; this one screen handles both, because the groups are simply
+/// absent when the product has none.
+class ProductDetailsScreen extends StatefulWidget {
+  const ProductDetailsScreen({required this.product, super.key});
+
+  final Product product;
+
+  @override
+  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+}
+
+class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+  final TextEditingController _instructions = TextEditingController();
+  final Map<String, String> _selected = <String, String>{};
+  int _quantity = 1;
+  bool _favourite = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final OptionGroup group in widget.product.optionGroups) {
+      _selected[group.id] = group.defaultOption.id;
+    }
+  }
+
+  @override
+  void dispose() {
+    _instructions.dispose();
+    super.dispose();
+  }
+
+  List<ProductOption> get _selectedOptions {
+    return <ProductOption>[
+      for (final OptionGroup group in widget.product.optionGroups)
+        group.options.firstWhere((ProductOption option) => option.id == _selected[group.id]),
+    ];
+  }
+
+  num get _unitPrice =>
+      widget.product.price +
+      _selectedOptions.fold<num>(0, (num sum, ProductOption option) => sum + option.extraPrice);
+
+  num get _total => _unitPrice * _quantity;
+
+  void _addToCart() {
+    CartScope.of(context).add(
+      widget.product,
+      quantity: _quantity,
+      options: _selectedOptions,
+    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('${widget.product.name} added to cart')));
+    Navigator.of(context).maybePop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Product product = widget.product;
+
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: <Widget>[
+          HeroImage(
+            emoji: product.emoji,
+            tint: product.tint,
+            height: 240,
+            chip: product.isDiscounted ? "Chef's Signature" : null,
+            isFavourite: _favourite,
+            onBack: () => Navigator.of(context).maybePop(),
+            onFavourite: () => setState(() => _favourite = !_favourite),
+            onShare: () => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(const SnackBar(content: Text('Sharing is not part of this build.'))),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    RatingBadge(rating: product.rating ?? 4.5),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        product.brand,
+                        style: AppTextStyles.meta.copyWith(
+                          color: AppColors.inkSoft,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(product.name, style: AppTextStyles.screenTitle.copyWith(fontSize: 22)),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      formatEgp(_unitPrice),
+                      style: AppTextStyles.price.copyWith(
+                        fontSize: 20,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    if (product.isDiscounted) ...<Widget>[
+                      const SizedBox(width: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          formatEgp(product.oldPrice!),
+                          style: AppTextStyles.meta.copyWith(
+                            fontSize: 13,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Text('ABOUT THIS ITEM', style: AppTextStyles.label),
+                const SizedBox(height: 7),
+                Text(product.description, style: AppTextStyles.body.copyWith(color: AppColors.mutedBlue)),
+                const SizedBox(height: 22),
+                for (final OptionGroup group in product.optionGroups)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: OptionGroupView(
+                      group: group,
+                      selectedOptionId: _selected[group.id]!,
+                      onSelected: (ProductOption option) =>
+                          setState(() => _selected[group.id] = option.id),
+                    ),
+                  ),
+                Text('Special instructions', style: AppTextStyles.cardTitle),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _instructions,
+                  maxLines: 3,
+                  style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                  decoration: const InputDecoration(
+                    hintText: 'Add a note for the kitchen (optional)',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.muted),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Allergies? Call the kitchen after you place the order.',
+                          style: AppTextStyles.meta.copyWith(fontSize: 11.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: const Border(top: BorderSide(color: AppColors.line)),
+          ),
+          child: Row(
+            children: <Widget>[
+              QtyStepper(
+                quantity: _quantity,
+                onDecrement: () {
+                  if (_quantity > 1) {
+                    setState(() => _quantity--);
+                  }
+                },
+                onIncrement: () => setState(() => _quantity++),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: PrimaryButton(
+                  label: 'Add to cart',
+                  trailingLabel: formatEgp(_total),
+                  onPressed: _addToCart,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

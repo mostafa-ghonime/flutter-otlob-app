@@ -1,0 +1,312 @@
+import 'package:flutter/material.dart';
+
+import '../../app.dart';
+import '../../data/catalog.dart';
+import '../../models/category_item.dart';
+import '../../models/product.dart';
+import '../../routes.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../../utils/currency.dart';
+import '../../widgets/category_chip.dart';
+import '../../widgets/loading_list.dart';
+import '../../widgets/product_card.dart';
+import '../../widgets/promo_banner.dart';
+import '../../widgets/search_field.dart';
+import '../../widgets/section_header.dart';
+import '../filter/filter_screen.dart';
+import '../product/product_details_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _loading = true;
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    // The showcase has no backend, so the catalog "loads" once to exercise the
+    // loading state that the design left out.
+    Future<void>.delayed(const Duration(milliseconds: 400)).then((_) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    });
+  }
+
+  List<Product> get _visibleProducts {
+    if (_query.trim().isEmpty) {
+      return Catalog.products.take(6).toList(growable: false);
+    }
+    final String query = _query.toLowerCase();
+    return Catalog.products
+        .where((Product product) =>
+            product.name.toLowerCase().contains(query) ||
+            product.brand.toLowerCase().contains(query))
+        .toList(growable: false);
+  }
+
+  void _openProduct(Product product) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => ProductDetailsScreen(product: product),
+      ),
+    );
+  }
+
+  void _addToCart(Product product) {
+    CartScope.of(context).add(product);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('${product.name} added to cart')));
+  }
+
+  void _openFilter({CategoryItem? category, Brand? brand}) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => FilterScreen(
+          title: category?.name ?? brand?.name ?? 'All items',
+          products: category != null
+              ? Catalog.productsForCategory(category.id)
+              : brand != null
+                  ? Catalog.productsForBrand(brand.name)
+                  : Catalog.products,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const SafeArea(child: LoadingList());
+    }
+
+    final List<Product> products = _visibleProducts;
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      '${greetingFor(DateTime.now())} 👋',
+                      style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(Catalog.userFirstName, style: AppTextStyles.display.copyWith(fontSize: 24)),
+                  ],
+                ),
+              ),
+              _BellButton(count: 2),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: <Widget>[
+              const Icon(Icons.place_outlined, size: 16, color: AppColors.primary),
+              const SizedBox(width: 6),
+              Text(
+                Catalog.userAddress,
+                style: AppTextStyles.meta.copyWith(color: AppColors.inkSoft, fontWeight: FontWeight.w500),
+              ),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.inkSoft),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SearchField(
+            hint: 'Search coffee, cakes, donuts...',
+            onChanged: (String value) => setState(() => _query = value),
+            onFilter: () => _openFilter(),
+          ),
+          const SizedBox(height: 18),
+          const PromoBanner(),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Categories',
+            actionLabel: 'See all',
+            onAction: () => _openFilter(),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: Catalog.categories.length,
+              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+              itemBuilder: (BuildContext context, int index) {
+                final CategoryItem category = Catalog.categories[index];
+                return CategoryChip(
+                  category: category,
+                  onTap: () => _openFilter(category: category),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 22),
+          const SectionHeader(title: 'Brands'),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: Catalog.brands.length,
+              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+              itemBuilder: (BuildContext context, int index) {
+                final Brand brand = Catalog.brands[index];
+                return BrandChip(brand: brand, onTap: () => _openFilter(brand: brand));
+              },
+            ),
+          ),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Popular right now',
+            subtitle: products.isEmpty ? null : '${products.length} items',
+          ),
+          const SizedBox(height: 12),
+          if (products.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Column(
+                children: <Widget>[
+                  const Text('🔍', style: TextStyle(fontSize: 34)),
+                  const SizedBox(height: 10),
+                  Text('Nothing matches "$_query"', style: AppTextStyles.cardTitle),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Try a brand name, or browse the categories above.',
+                    style: AppTextStyles.meta,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            )
+          else
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: products.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.78,
+              ),
+              itemBuilder: (BuildContext context, int index) {
+                final Product product = products[index];
+                return ProductCard(
+                  product: product,
+                  onTap: () => _openProduct(product),
+                  onAdd: () => _addToCart(product),
+                );
+              },
+            ),
+          const SizedBox(height: 18),
+          _RestaurantsTeaser(
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.restaurants),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BellButton extends StatelessWidget {
+  const _BellButton({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: const Icon(Icons.notifications_none_rounded, size: 20, color: AppColors.ink),
+        ),
+        if (count > 0)
+          Positioned(
+            right: -3,
+            top: -3,
+            child: Container(
+              width: 17,
+              height: 17,
+              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: Text(
+                '$count',
+                style: AppTextStyles.label.copyWith(
+                  color: Colors.white,
+                  fontSize: 9,
+                  letterSpacing: 0,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _RestaurantsTeaser extends StatelessWidget {
+  const _RestaurantsTeaser({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.ink,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: <Widget>[
+            const Text('🍽️', style: TextStyle(fontSize: 26)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Browse all restaurants',
+                    style: AppTextStyles.cardTitle.copyWith(color: Colors.white, fontSize: 14),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '124 curated spots near you',
+                    style: AppTextStyles.meta.copyWith(color: Colors.white.withValues(alpha: 0.7)),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+}

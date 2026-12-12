@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+
+import '../models/cart_line.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+import '../utils/currency.dart';
+import 'product_thumb.dart';
+import 'qty_stepper.dart';
+
+class CartItemCard extends StatelessWidget {
+  const CartItemCard({
+    required this.line,
+    required this.onIncrement,
+    required this.onDecrement,
+    required this.onRemove,
+    super.key,
+  });
+
+  final CartLine line;
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dismissible(
+      key: ValueKey<String>(line.signature),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => onRemove(),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          children: <Widget>[
+            ProductThumb(emoji: line.product.emoji, tint: line.product.tint, size: 58),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    line.product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    line.optionsLabel.isEmpty
+                        ? line.product.brand
+                        : '${line.product.brand} · ${line.optionsLabel}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.meta.copyWith(fontSize: 11),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: <Widget>[
+                      Text(
+                        formatEgp(line.unitPrice),
+                        style: AppTextStyles.price.copyWith(fontSize: 13.5),
+                      ),
+                      const Spacer(),
+                      QtyStepper(
+                        quantity: line.quantity,
+                        compact: true,
+                        onIncrement: onIncrement,
+                        onDecrement: onDecrement,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

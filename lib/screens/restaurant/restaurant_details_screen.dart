@@ -1,0 +1,380 @@
+import 'package:flutter/material.dart';
+
+import '../../app.dart';
+import '../../data/catalog.dart';
+import '../../models/product.dart';
+import '../../models/restaurant.dart';
+import '../../routes.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../../utils/currency.dart';
+import '../../widgets/hero_image.dart';
+import '../../widgets/primary_button.dart';
+import '../../widgets/product_thumb.dart';
+import '../../widgets/rating_badge.dart';
+import '../../widgets/section_header.dart';
+
+/// Restaurant menu with the floating cart summary the design draws at the
+/// bottom of the page.
+class RestaurantDetailsScreen extends StatefulWidget {
+  const RestaurantDetailsScreen({required this.restaurant, super.key});
+
+  final Restaurant restaurant;
+
+  @override
+  State<RestaurantDetailsScreen> createState() => _RestaurantDetailsScreenState();
+}
+
+class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
+  static const List<String> _tabs = <String>['Popular', 'Burgers', 'Meals', 'Chicken'];
+
+  final Map<String, int> _basket = <String, int>{'truffle-smash': 1, 'caramel-shake': 1};
+  int _tabIndex = 0;
+  bool _favourite = false;
+
+  List<Product> get _menu => Catalog.burgerHouseMenu;
+
+  num get _subtotal {
+    return _basket.entries.fold<num>(0, (num sum, MapEntry<String, int> entry) {
+      final Product product = _menu.firstWhere((Product item) => item.id == entry.key);
+      return sum + product.price * entry.value;
+    });
+  }
+
+  int get _itemCount => _basket.values.fold<int>(0, (int sum, int value) => sum + value);
+
+  void _add(Product product) {
+    setState(() => _basket[product.id] = (_basket[product.id] ?? 0) + 1);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('${product.name} added to your order')));
+  }
+
+  void _viewCart() {
+    for (final MapEntry<String, int> entry in _basket.entries) {
+      final Product product = _menu.firstWhere((Product item) => item.id == entry.key);
+      CartScope.of(context).add(product, quantity: entry.value);
+    }
+    setState(_basket.clear);
+    Navigator.of(context).pushNamed(AppRoutes.cart);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Restaurant restaurant = widget.restaurant;
+
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: <Widget>[
+          HeroImage(
+            emoji: restaurant.emoji,
+            tint: restaurant.tint,
+            height: 210,
+            isFavourite: _favourite,
+            onBack: () => Navigator.of(context).maybePop(),
+            onFavourite: () => setState(() => _favourite = !_favourite),
+            onShare: () => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(const SnackBar(content: Text('Sharing is not part of this build.'))),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        restaurant.name,
+                        style: AppTextStyles.screenTitle.copyWith(fontSize: 22),
+                      ),
+                    ),
+                    RatingBadge(rating: restaurant.rating),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${restaurant.tags.join(' · ')} · ${restaurant.reviews} reviews',
+                  style: AppTextStyles.meta,
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    _Fact(icon: Icons.schedule_rounded, text: restaurant.deliveryTime),
+                    _Fact(
+                      icon: Icons.delivery_dining_rounded,
+                      text: restaurant.deliveryFee == 0
+                          ? 'Free delivery'
+                          : '${formatEgp(restaurant.deliveryFee)} delivery',
+                    ),
+                    _Fact(
+                      icon: Icons.shopping_basket_outlined,
+                      text: 'Min. ${formatEgp(restaurant.minimumOrder)}',
+                    ),
+                    _Fact(icon: Icons.circle, text: restaurant.hours, small: true),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  restaurant.description,
+                  style: AppTextStyles.body.copyWith(color: AppColors.mutedBlue),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTint,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.local_offer_rounded, size: 18, color: AppColors.primary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Use code BITE10',
+                              style: AppTextStyles.cardTitle.copyWith(
+                                fontSize: 13,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '10% off your entire order',
+                              style: AppTextStyles.meta.copyWith(fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(const SnackBar(content: Text('BITE10 applied at checkout.'))),
+                        style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                        child: Text('Apply', style: AppTextStyles.meta.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        )),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  height: 38,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _tabs.length,
+                    separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+                    itemBuilder: (BuildContext context, int index) {
+                      final bool selected = index == _tabIndex;
+                      return GestureDetector(
+                        onTap: () => setState(() => _tabIndex = index),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: selected ? AppColors.primary : AppColors.surface,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                              color: selected ? AppColors.primary : AppColors.line,
+                            ),
+                          ),
+                          child: Text(
+                            _tabs[index],
+                            style: AppTextStyles.meta.copyWith(
+                              color: selected ? Colors.white : AppColors.inkSoft,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const SectionHeader(title: 'Popular items', subtitle: '4 curated dishes'),
+                const SizedBox(height: 10),
+                for (final Product product in _menu)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _MenuRow(
+                      product: product,
+                      quantity: _basket[product.id] ?? 0,
+                      onAdd: () => _add(product),
+                    ),
+                  ),
+                const SizedBox(height: 150),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: _itemCount == 0
+          ? null
+          : SafeArea(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.ink,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: AppColors.ink.withValues(alpha: 0.25),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Text(
+                          'Your cart',
+                          style: AppTextStyles.cardTitle.copyWith(color: Colors.white, fontSize: 14),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '$_itemCount items',
+                          style: AppTextStyles.meta.copyWith(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 11.5,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          formatEgp(_subtotal),
+                          style: AppTextStyles.price.copyWith(color: Colors.white, fontSize: 15),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            'Delivery ${formatEgp(restaurant.deliveryFee)} · Total '
+                            '${formatEgp(_subtotal + restaurant.deliveryFee)}',
+                            style: AppTextStyles.meta.copyWith(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 140,
+                          child: PrimaryButton(label: 'View Cart', onPressed: _viewCart),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.text, this.small = false});
+
+  final IconData icon;
+  final String text;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: small ? 7 : 13, color: AppColors.success),
+          const SizedBox(width: 5),
+          Text(text, style: AppTextStyles.meta.copyWith(fontSize: 11)),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.product, required this.quantity, required this.onAdd});
+
+  final Product product;
+  final int quantity;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        children: <Widget>[
+          ProductThumb(emoji: product.emoji, tint: product.tint, size: 56),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  product.description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.meta.copyWith(fontSize: 11),
+                ),
+                const SizedBox(height: 6),
+                Text(formatEgp(product.price), style: AppTextStyles.price.copyWith(fontSize: 13)),
+              ],
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'Add ${product.name}',
+            child: GestureDetector(
+              onTap: onAdd,
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                child: Icon(
+                  quantity > 0 ? Icons.check_rounded : Icons.add_rounded,
+                  size: 18,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

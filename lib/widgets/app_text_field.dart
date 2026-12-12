@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+
+/// Labelled text field with the password eye toggle from the design.
+class AppTextField extends StatefulWidget {
+  const AppTextField({
+    required this.label,
+    required this.hint,
+    this.controller,
+    this.keyboardType,
+    this.obscure = false,
+    this.validator,
+    this.textInputAction,
+    super.key,
+  });
+
+  final String label;
+  final String hint;
+  final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final bool obscure;
+  final String? Function(String?)? validator;
+  final TextInputAction? textInputAction;
+
+  @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  late bool _hidden = widget.obscure;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(widget.label, style: AppTextStyles.meta.copyWith(color: AppColors.inkSoft)),
+        const SizedBox(height: 7),
+        TextFormField(
+          controller: widget.controller,
+          keyboardType: widget.keyboardType,
+          obscureText: _hidden,
+          validator: widget.validator,
+          textInputAction: widget.textInputAction,
+          style: AppTextStyles.body.copyWith(color: AppColors.ink),
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            suffixIcon: widget.obscure
+                ? IconButton(
+                    onPressed: () => setState(() => _hidden = !_hidden),
+                    tooltip: _hidden ? 'Show password' : 'Hide password',
+                    icon: Icon(
+                      _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      size: 20,
+                      color: AppColors.muted,
+                    ),
+                  )
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
+}
