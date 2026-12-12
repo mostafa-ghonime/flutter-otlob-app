@@ -94,7 +94,7 @@ class _FilterScreenState extends State<FilterScreen> {
           const SizedBox(height: 12),
           if (results.isEmpty)
             EmptyState(
-              emoji: '🔍',
+              icon: Icons.search_off_rounded,
               title: 'No products found',
               message: 'Nothing in ${widget.title} matches your search. Try a different word.',
               actionLabel: 'Clear search',

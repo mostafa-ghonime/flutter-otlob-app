@@ -1,6 +1,8 @@
+import 'package:flutter/widgets.dart';
+
 import 'option_group.dart';
 
-/// A sellable item. [emoji] and [tint] stand in for the photography the design
+/// A sellable item. [icon] and [tint] stand in for the photography the design
 /// uses; the app ships without image assets on purpose.
 class Product {
   const Product({
@@ -10,7 +12,7 @@ class Product {
     required this.category,
     required this.price,
     required this.description,
-    required this.emoji,
+    required this.icon,
     required this.tint,
     this.oldPrice,
     this.rating,
@@ -23,7 +25,7 @@ class Product {
   final String category;
   final num price;
   final String description;
-  final String emoji;
+  final IconData icon;
   final int tint;
   final num? oldPrice;
   final double? rating;

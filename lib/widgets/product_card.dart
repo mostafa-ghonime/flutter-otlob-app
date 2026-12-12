@@ -39,7 +39,7 @@ class ProductCard extends StatelessWidget {
                   width: double.infinity,
                   height: 92,
                   child: ProductThumb(
-                    emoji: product.emoji,
+                    icon: product.icon,
                     tint: product.tint,
                     size: 92,
                     radius: 12,

@@ -26,7 +26,7 @@ class CategoryTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(category.emoji, style: const TextStyle(fontSize: 26)),
+            Icon(category.icon, size: 26, color: AppColors.ink.withValues(alpha: 0.6)),
             Text(
               category.name,
               style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),

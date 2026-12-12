@@ -22,7 +22,7 @@ class OrdersScreen extends StatelessWidget {
       return const SafeArea(
         bottom: false,
         child: EmptyState(
-          emoji: '🧾',
+          icon: Icons.receipt_long_outlined,
           title: 'No orders yet',
           message: 'Your first order will show up here with its live status.',
         ),

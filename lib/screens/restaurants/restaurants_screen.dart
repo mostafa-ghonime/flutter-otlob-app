@@ -130,7 +130,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         const SizedBox(height: 12),
         if (results.isEmpty)
           EmptyState(
-            emoji: '🍽️',
+            icon: Icons.storefront_outlined,
             title: 'No restaurants match',
             message: 'Try another filter, or search for a different kitchen.',
             actionLabel: 'Reset filters',

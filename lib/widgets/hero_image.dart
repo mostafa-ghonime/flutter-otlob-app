@@ -6,7 +6,7 @@ import '../theme/app_text_styles.dart';
 /// Large tinted hero with the round overlay buttons from the design.
 class HeroImage extends StatelessWidget {
   const HeroImage({
-    required this.emoji,
+    required this.icon,
     required this.tint,
     this.height = 220,
     this.chip,
@@ -17,7 +17,7 @@ class HeroImage extends StatelessWidget {
     super.key,
   });
 
-  final String emoji;
+  final IconData icon;
   final int tint;
   final double height;
   final String? chip;
@@ -40,7 +40,11 @@ class HeroImage extends StatelessWidget {
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
             ),
             alignment: Alignment.center,
-            child: Text(emoji, style: TextStyle(fontSize: height * 0.34)),
+            child: Icon(
+              icon,
+              size: height * 0.34,
+              color: AppColors.ink.withValues(alpha: 0.55),
+            ),
           ),
           Positioned(
             top: 14,

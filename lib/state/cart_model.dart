@@ -108,7 +108,7 @@ class CartModel extends ChangeNotifier {
       itemCount: itemCount,
       deliveryType: 'Express',
       total: total,
-      emojis: _lines.map((CartLine line) => line.product.emoji).toList(growable: false),
+      icons: _lines.map((CartLine line) => line.product.icon).toList(growable: false),
     );
     _placedOrders.insert(0, order);
     _lines.clear();

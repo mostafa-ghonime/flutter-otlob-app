@@ -101,9 +101,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      '${greetingFor(DateTime.now())} 👋',
-                      style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
+                    Row(
+                      children: <Widget>[
+                        Text(
+                          greetingFor(DateTime.now()),
+                          style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
+                        ),
+                        const SizedBox(width: 5),
+                        const Icon(Icons.waving_hand_rounded, size: 14, color: Color(0xFFF5A524)),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(Catalog.userFirstName, style: AppTextStyles.display.copyWith(fontSize: 24)),
@@ -181,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(vertical: 28),
               child: Column(
                 children: <Widget>[
-                  const Text('🔍', style: TextStyle(fontSize: 34)),
+                  const Icon(Icons.search_off_rounded, size: 34, color: AppColors.muted),
                   const SizedBox(height: 10),
                   Text('Nothing matches "$_query"', style: AppTextStyles.cardTitle),
                   const SizedBox(height: 4),
@@ -285,7 +291,7 @@ class _RestaurantsTeaser extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            const Text('🍽️', style: TextStyle(fontSize: 26)),
+            const Icon(Icons.storefront_rounded, size: 26, color: Colors.white),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

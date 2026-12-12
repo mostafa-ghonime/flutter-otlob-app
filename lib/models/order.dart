@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 /// Status shown on the order card pill.
 enum OrderStatus {
   delivered('Delivered'),
@@ -17,7 +19,7 @@ class Order {
     required this.itemCount,
     required this.deliveryType,
     required this.total,
-    required this.emojis,
+    required this.icons,
   });
 
   final String number;
@@ -26,5 +28,5 @@ class Order {
   final int itemCount;
   final String deliveryType;
   final num total;
-  final List<String> emojis;
+  final List<IconData> icons;
 }

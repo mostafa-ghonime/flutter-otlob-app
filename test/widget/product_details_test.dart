@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/screens/product/product_details_screen.dart';
@@ -20,6 +21,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('EGP 235'), findsWidgets);
+  });
+
+  testWidgets('the last option scrolls clear of the bottom bar', (WidgetTester tester) async {
+    await pumpScreen(
+      tester,
+      ProductDetailsScreen(product: Catalog.productById('double-truffle-burger')),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Triple Patty Beast'),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    final Rect lastOption = tester.getRect(find.text('Triple Patty Beast'));
+    final Rect bar = tester.getRect(find.text('Add to cart'));
+
+    expect(lastOption.bottom, lessThan(bar.top));
   });
 
   testWidgets('adding to cart carries the chosen options', (WidgetTester tester) async {

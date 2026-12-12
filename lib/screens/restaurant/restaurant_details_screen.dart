@@ -69,7 +69,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
         padding: EdgeInsets.zero,
         children: <Widget>[
           HeroImage(
-            emoji: restaurant.emoji,
+            icon: restaurant.icon,
             tint: restaurant.tint,
             height: 210,
             isFavourite: _favourite,
@@ -332,7 +332,7 @@ class _MenuRow extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          ProductThumb(emoji: product.emoji, tint: product.tint, size: 56),
+          ProductThumb(icon: product.icon, tint: product.tint, size: 56),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

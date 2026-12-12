@@ -37,7 +37,7 @@ class CartScreen extends StatelessWidget {
       return SafeArea(
         bottom: false,
         child: EmptyState(
-          emoji: '🛒',
+          icon: Icons.shopping_bag_outlined,
           title: 'Your cart is empty',
           message: 'Add something from a brand or a restaurant and it will show up here.',
           actionLabel: 'Start an order',
@@ -53,7 +53,7 @@ class CartScreen extends StatelessWidget {
         children: <Widget>[
           PageTitle(
             title: 'Your Cart',
-            subtitle: '${cart.lineCount} items · ${formatEgp(cart.total)}',
+            subtitle: '${cart.itemCount} items · ${formatEgp(cart.total)}',
           ),
           const SizedBox(height: 18),
           for (final CartLine line in cart.lines)

@@ -79,7 +79,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         padding: EdgeInsets.zero,
         children: <Widget>[
           HeroImage(
-            emoji: product.emoji,
+            icon: product.icon,
             tint: product.tint,
             height: 240,
             chip: product.isDiscounted ? "Chef's Signature" : null,
@@ -183,7 +183,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 110),
               ],
             ),
           ),

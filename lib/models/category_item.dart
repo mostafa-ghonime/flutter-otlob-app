@@ -1,15 +1,17 @@
-/// A browse category, drawn as a tinted tile with an emoji in the design.
+import 'package:flutter/widgets.dart';
+
+/// A browse category, drawn as a tinted tile with an icon in the design.
 class CategoryItem {
   const CategoryItem({
     required this.id,
     required this.name,
-    required this.emoji,
+    required this.icon,
     required this.tint,
   });
 
   final String id;
   final String name;
-  final String emoji;
+  final IconData icon;
   final int tint;
 }
 

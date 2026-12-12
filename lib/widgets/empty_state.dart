@@ -6,7 +6,7 @@ import '../theme/app_text_styles.dart';
 /// Used by the cart, the orders list and any empty search result.
 class EmptyState extends StatelessWidget {
   const EmptyState({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.message,
     this.actionLabel,
@@ -14,7 +14,7 @@ class EmptyState extends StatelessWidget {
     super.key,
   });
 
-  final String emoji;
+  final IconData icon;
   final String title;
   final String message;
   final String? actionLabel;
@@ -36,7 +36,7 @@ class EmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Text(emoji, style: const TextStyle(fontSize: 38)),
+              child: Icon(icon, size: 38, color: AppColors.primary),
             ),
             const SizedBox(height: 18),
             Text(title, textAlign: TextAlign.center, style: AppTextStyles.section),

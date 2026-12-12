@@ -17,17 +17,17 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const List<_OnboardingPageData> _pages = <_OnboardingPageData>[
     _OnboardingPageData(
-      emoji: '☕',
+      icon: Icons.local_cafe_rounded,
       title: 'Your favorite coffee,\ndelivered fast',
       body: 'Starbucks, Costa, Cilantro and the local desserts you love, straight to your door in Cairo.',
     ),
     _OnboardingPageData(
-      emoji: '🏷️',
+      icon: Icons.local_offer_rounded,
       title: 'Browse brands &\ncategories you love',
       body: 'Explore Frappuccino, lattes, cakes and donuts from top cafés nearby — filter by brand or category in seconds.',
     ),
     _OnboardingPageData(
-      emoji: '🎉',
+      icon: Icons.celebration_rounded,
       title: 'Ready when\nyou are',
       body: 'Create your account and enjoy free delivery on your first order with code BITE10.',
     ),
@@ -101,7 +101,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             borderRadius: BorderRadius.circular(28),
                           ),
                           alignment: Alignment.center,
-                          child: Text(page.emoji, style: const TextStyle(fontSize: 84)),
+                          child: Icon(
+                            page.icon,
+                            size: 84,
+                            color: AppColors.primary.withValues(alpha: 0.8),
+                          ),
                         ),
                         const SizedBox(height: 30),
                         Text(
@@ -164,12 +168,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 class _OnboardingPageData {
   const _OnboardingPageData({
-    required this.emoji,
+    required this.icon,
     required this.title,
     required this.body,
   });
 
-  final String emoji;
+  final IconData icon;
   final String title;
   final String body;
 }

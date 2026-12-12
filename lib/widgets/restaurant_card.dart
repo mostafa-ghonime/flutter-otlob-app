@@ -65,7 +65,7 @@ class RestaurantCard extends StatelessWidget {
                   Stack(
                     children: <Widget>[
                       ProductThumb(
-                        emoji: restaurant.emoji,
+                        icon: restaurant.icon,
                         tint: restaurant.tint,
                         size: 86,
                         radius: 14,

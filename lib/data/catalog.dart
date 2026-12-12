@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import '../models/category_item.dart';
 import '../models/order.dart';
 import '../models/option_group.dart';
@@ -16,14 +18,14 @@ abstract final class Catalog {
   static const int curatedSpots = 124;
 
   static const List<CategoryItem> categories = <CategoryItem>[
-    CategoryItem(id: 'frappuccino', name: 'Frappuccino', emoji: '🥤', tint: 0),
-    CategoryItem(id: 'latte', name: 'Latte', emoji: '☕', tint: 1),
-    CategoryItem(id: 'mocha', name: 'Mocha', emoji: '🍫', tint: 2),
-    CategoryItem(id: 'macchiato', name: 'Macchiato', emoji: '☕', tint: 3),
-    CategoryItem(id: 'matcha', name: 'Matcha', emoji: '🍵', tint: 4),
-    CategoryItem(id: 'cake', name: 'Cake', emoji: '🍰', tint: 5),
-    CategoryItem(id: 'donuts', name: 'Donuts', emoji: '🍩', tint: 6),
-    CategoryItem(id: 'salad', name: 'Salad', emoji: '🥗', tint: 7),
+    CategoryItem(id: 'frappuccino', name: 'Frappuccino', icon: Icons.icecream_rounded, tint: 0),
+    CategoryItem(id: 'latte', name: 'Latte', icon: Icons.coffee_rounded, tint: 1),
+    CategoryItem(id: 'mocha', name: 'Mocha', icon: Icons.coffee_maker_rounded, tint: 2),
+    CategoryItem(id: 'macchiato', name: 'Macchiato', icon: Icons.local_drink_rounded, tint: 3),
+    CategoryItem(id: 'matcha', name: 'Matcha', icon: Icons.emoji_food_beverage_rounded, tint: 4),
+    CategoryItem(id: 'cake', name: 'Cake', icon: Icons.cake_rounded, tint: 5),
+    CategoryItem(id: 'donuts', name: 'Donuts', icon: Icons.donut_large_rounded, tint: 6),
+    CategoryItem(id: 'salad', name: 'Salad', icon: Icons.eco_rounded, tint: 7),
   ];
 
   static const List<Brand> brands = <Brand>[
@@ -79,7 +81,7 @@ abstract final class Catalog {
       price: 240,
       description:
           'Blended coffee with caramel syrup, whipped cream and a caramel drizzle on top. Served ice cold.',
-      emoji: '🥤',
+      icon: Icons.icecream_rounded,
       tint: 0,
       rating: 4.7,
       optionGroups: <OptionGroup>[cupSize],
@@ -92,7 +94,7 @@ abstract final class Catalog {
       price: 180,
       description:
           'Six soft ring donuts finished with a light sugar glaze. Baked fresh every morning and packed in a box to share.',
-      emoji: '🍩',
+      icon: Icons.donut_large_rounded,
       tint: 6,
       rating: 4.6,
     ),
@@ -103,7 +105,7 @@ abstract final class Catalog {
       category: 'latte',
       price: 95,
       description: 'Double espresso, steamed milk and a spoon of condensed milk.',
-      emoji: '☕',
+      icon: Icons.coffee_rounded,
       tint: 3,
       rating: 4.8,
       optionGroups: <OptionGroup>[cupSize],
@@ -118,7 +120,7 @@ abstract final class Catalog {
       rating: 4.8,
       description:
           'Two smashed beef patties, aged cheddar, truffle mayo and pickles in a toasted brioche bun. Served with a side of truffle fries.',
-      emoji: '🍔',
+      icon: Icons.lunch_dining_rounded,
       tint: 0,
       optionGroups: <OptionGroup>[spiceLevel, sizeGroup],
     ),
@@ -129,7 +131,7 @@ abstract final class Catalog {
       category: 'frappuccino',
       price: 250,
       description: 'Coffee, chocolate sauce and milk blended with ice.',
-      emoji: '🧋',
+      icon: Icons.coffee_maker_rounded,
       tint: 2,
       rating: 4.5,
       optionGroups: <OptionGroup>[cupSize],
@@ -141,7 +143,7 @@ abstract final class Catalog {
       category: 'latte',
       price: 90,
       description: 'Ristretto shots topped with silky steamed milk.',
-      emoji: '☕',
+      icon: Icons.local_cafe_rounded,
       tint: 1,
       rating: 4.4,
       optionGroups: <OptionGroup>[cupSize],
@@ -153,7 +155,7 @@ abstract final class Catalog {
       category: 'matcha',
       price: 130,
       description: 'Stone ground matcha whisked with steamed milk.',
-      emoji: '🍵',
+      icon: Icons.emoji_food_beverage_rounded,
       tint: 4,
       rating: 4.6,
       optionGroups: <OptionGroup>[cupSize],
@@ -165,7 +167,7 @@ abstract final class Catalog {
       category: 'cake',
       price: 110,
       description: 'Spiced carrot sponge with cream cheese frosting and walnuts.',
-      emoji: '🍰',
+      icon: Icons.cake_rounded,
       tint: 5,
       rating: 4.5,
     ),
@@ -176,7 +178,7 @@ abstract final class Catalog {
       category: 'macchiato',
       price: 200,
       description: 'Espresso marked with a dash of foamed milk, in a travel cup.',
-      emoji: '🥃',
+      icon: Icons.local_drink_rounded,
       tint: 2,
       rating: 4.3,
       optionGroups: <OptionGroup>[cupSize],
@@ -196,7 +198,7 @@ abstract final class Catalog {
       hours: 'Open until 12:00 AM',
       description:
           'Smash burgers, hand cut fries and thick shakes. Everything is cooked to order on a flat top.',
-      emoji: '🍔',
+      icon: Icons.lunch_dining_rounded,
       tint: 0,
       distanceKm: 1.2,
       promo: '20% off up to EGP 50',
@@ -212,7 +214,7 @@ abstract final class Catalog {
       minimumOrder: 80,
       hours: 'Open until 1:00 AM',
       description: 'Wood fired pizza and fresh pasta, made the way Luigi does it in Naples.',
-      emoji: '🍕',
+      icon: Icons.local_pizza_rounded,
       tint: 6,
       distanceKm: 2.4,
       promo: 'Buy 1 Get 1 Free',
@@ -228,7 +230,7 @@ abstract final class Catalog {
       minimumOrder: 120,
       hours: 'Open until 11:30 PM',
       description: 'Sushi platters and hot bowls, cut to order by the counter chef.',
-      emoji: '🍣',
+      icon: Icons.set_meal_rounded,
       tint: 3,
       distanceKm: 3.1,
       promo: 'Free Delivery',
@@ -244,7 +246,7 @@ abstract final class Catalog {
       minimumOrder: 60,
       hours: 'Open until 10:00 PM',
       description: 'Salad bowls, cold pressed juice and grain plates built to order.',
-      emoji: '🥗',
+      icon: Icons.eco_rounded,
       tint: 4,
       distanceKm: 0.8,
     ),
@@ -259,7 +261,7 @@ abstract final class Catalog {
       minimumOrder: 40,
       hours: 'Closed',
       description: 'Donuts, cinnamon rolls and layer cakes baked through the night.',
-      emoji: '🍩',
+      icon: Icons.donut_large_rounded,
       tint: 5,
       distanceKm: 4.6,
       isOpen: false,
@@ -275,7 +277,7 @@ abstract final class Catalog {
       category: 'burgers',
       price: 180,
       description: 'Double patty, cheddar, truffle mayo.',
-      emoji: '🍔',
+      icon: Icons.lunch_dining_rounded,
       tint: 0,
       optionGroups: <OptionGroup>[spiceLevel],
     ),
@@ -286,7 +288,7 @@ abstract final class Catalog {
       category: 'burgers',
       price: 165,
       description: 'Smoked bacon, BBQ sauce, crispy onions.',
-      emoji: '🍔',
+      icon: Icons.lunch_dining_rounded,
       tint: 6,
     ),
     Product(
@@ -296,7 +298,7 @@ abstract final class Catalog {
       category: 'sides',
       price: 90,
       description: 'Skin on fries, parmesan and truffle oil.',
-      emoji: '🍟',
+      icon: Icons.fastfood_rounded,
       tint: 5,
     ),
     Product(
@@ -306,7 +308,7 @@ abstract final class Catalog {
       category: 'drinks',
       price: 75,
       description: 'Thick vanilla shake with salted caramel.',
-      emoji: '🥤',
+      icon: Icons.icecream_rounded,
       tint: 2,
     ),
   ];
@@ -319,7 +321,7 @@ abstract final class Catalog {
       itemCount: 3,
       deliveryType: 'Express',
       total: 560,
-      emojis: const <String>['🍔', '🍟'],
+      icons: const <IconData>[Icons.lunch_dining_rounded, Icons.fastfood_rounded],
     ),
     Order(
       number: '#10189',
@@ -328,7 +330,7 @@ abstract final class Catalog {
       itemCount: 3,
       deliveryType: 'Standard',
       total: 415,
-      emojis: const <String>['🥤'],
+      icons: const <IconData>[Icons.local_cafe_rounded],
     ),
   ];
 

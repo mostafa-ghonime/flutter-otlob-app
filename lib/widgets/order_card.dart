@@ -41,10 +41,15 @@ class OrderCard extends StatelessWidget {
               children: <Widget>[
                 Text(formatDate(order.placedAt), style: AppTextStyles.meta.copyWith(fontSize: 11.5)),
                 const SizedBox(width: 12),
-                for (final String emoji in order.emojis)
+                for (int i = 0; i < order.icons.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
-                    child: ProductThumb(emoji: emoji, tint: order.emojis.indexOf(emoji) * 2, size: 34, radius: 9),
+                    child: ProductThumb(
+                      icon: order.icons[i],
+                      tint: i * 2,
+                      size: 34,
+                      radius: 9,
+                    ),
                   ),
                 const Spacer(),
                 Column(

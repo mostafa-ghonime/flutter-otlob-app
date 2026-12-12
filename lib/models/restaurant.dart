@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 /// A restaurant shown in the browse list and on its own menu page.
 class Restaurant {
   const Restaurant({
@@ -11,7 +13,7 @@ class Restaurant {
     required this.minimumOrder,
     required this.hours,
     required this.description,
-    required this.emoji,
+    required this.icon,
     required this.tint,
     required this.distanceKm,
     this.promo,
@@ -29,7 +31,7 @@ class Restaurant {
   final num minimumOrder;
   final String hours;
   final String description;
-  final String emoji;
+  final IconData icon;
   final int tint;
   final double distanceKm;
   final String? promo;
