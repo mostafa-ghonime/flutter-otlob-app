@@ -17,6 +17,7 @@ class Restaurant {
     required this.tint,
     required this.distanceKm,
     this.promo,
+    this.imageAsset,
     this.isOpen = true,
     this.hasFastDelivery = true,
   });
@@ -35,14 +36,11 @@ class Restaurant {
   final int tint;
   final double distanceKm;
   final String? promo;
+
+  /// The design's photograph of the kitchen, or null when it has none.
+  final String? imageAsset;
+
   final bool isOpen;
   final bool hasFastDelivery;
 
-  /// The design photographs two kitchens; the rest fall back to the tinted icon.
-  String? get imageAsset {
-    final String key = name.toLowerCase();
-    if (key.contains('burger')) return 'assets/images/burger_sq.png';
-    if (key.contains('luigi') || key.contains('pizza')) return 'assets/images/pizza_sq.png';
-    return null;
-  }
 }

@@ -16,8 +16,8 @@ class CategoryTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 92,
-        padding: const EdgeInsets.all(14),
+        height: 74,
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.tints[category.tint % AppColors.tints.length],
           borderRadius: BorderRadius.circular(16),
@@ -28,8 +28,8 @@ class CategoryTile extends StatelessWidget {
           children: <Widget>[
             Image.asset(
               category.imageAsset,
-              width: 30,
-              height: 30,
+              width: 26,
+              height: 26,
               errorBuilder: (_, __, ___) =>
                   Icon(category.icon, size: 26, color: AppColors.ink.withValues(alpha: 0.6)),
             ),

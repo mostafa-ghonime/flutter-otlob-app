@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'option_group.dart';
 
-/// A sellable item. [imageAsset] is the design's own photograph, cropped from
-/// the Figma frame; [icon] and [tint] are the fallback for items the design
+/// A sellable item. [imageAsset] is the design's own photograph, bundled from
+/// the Figma file; [icon] and [tint] are the fallback for items the design
 /// does not photograph.
 class Product {
   const Product({
@@ -17,6 +17,7 @@ class Product {
     required this.tint,
     this.oldPrice,
     this.rating,
+    this.imageAsset,
     this.optionGroups = const <OptionGroup>[],
   });
 
@@ -30,20 +31,12 @@ class Product {
   final int tint;
   final num? oldPrice;
   final double? rating;
+
+  /// The design's photograph for this item, or null when the design has none.
+  final String? imageAsset;
+
   final List<OptionGroup> optionGroups;
 
   bool get isDiscounted => oldPrice != null && oldPrice! > price;
 
-  /// The design photographs three drinks; every other item keeps the tinted
-  /// icon so a card never shows a photograph of something else.
-  String? get imageAsset {
-    final String key = name.toLowerCase();
-    if (key.contains('frappuccino')) return 'assets/images/frappuccino.png';
-    if (key.contains('latte')) return 'assets/images/vanilla_latte.png';
-    if (key.contains('mocha')) return 'assets/images/dark_mocha.png';
-    // The frame cuts this card off at the phone edge, so the design's own
-    // donut pictogram from its category set stands in for the photograph.
-    if (key.contains('donut')) return 'assets/icons/cat_donuts.png';
-    return null;
-  }
 }

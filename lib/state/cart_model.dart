@@ -108,7 +108,10 @@ class CartModel extends ChangeNotifier {
       itemCount: itemCount,
       deliveryType: 'Express',
       total: total,
-      icons: _lines.map((CartLine line) => line.product.icon).toList(growable: false),
+      photos: _lines
+          .map((CartLine line) => line.product.imageAsset)
+          .whereType<String>()
+          .toList(growable: false),
     );
     _placedOrders.insert(0, order);
     _lines.clear();

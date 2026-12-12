@@ -5,9 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final String p in <String>[
-    'assets/images/burger.png',
-    'assets/images/pizza.png',
-    'assets/images/frappuccino.png',
+    'assets/images/burger.jpg',
+    'assets/images/pancakes.jpg',
+    'assets/images/salad_bowl.jpg',
+    'assets/images/iced_latte.jpg',
+    'assets/images/pizza.jpg',
+    'assets/images/frappuccino.jpg',
   ]) {
     test('decodes $p', () async {
       final ByteData data = await rootBundle.load(p);

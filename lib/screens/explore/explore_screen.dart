@@ -35,7 +35,7 @@ class ExploreScreen extends StatelessWidget {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 1.65,
+              childAspectRatio: 2.3,
             ),
             itemBuilder: (BuildContext context, int index) {
               final CategoryItem category = Catalog.categories[index];

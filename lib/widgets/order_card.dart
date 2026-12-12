@@ -41,12 +41,13 @@ class OrderCard extends StatelessWidget {
               children: <Widget>[
                 Text(formatDate(order.placedAt), style: AppTextStyles.meta.copyWith(fontSize: 11.5)),
                 const SizedBox(width: 12),
-                for (int i = 0; i < order.icons.length; i++)
+                for (final String photo in order.photos)
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ProductThumb(
-                      icon: order.icons[i],
-                      tint: i * 2,
+                      icon: Icons.restaurant_rounded,
+                      tint: 0,
+                      imageAsset: photo,
                       size: 34,
                       radius: 9,
                     ),
