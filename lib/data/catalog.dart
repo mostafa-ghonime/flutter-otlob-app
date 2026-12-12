@@ -32,7 +32,6 @@ abstract final class Catalog {
     Brand(id: 'starbucks', name: 'Starbucks', initials: 'SB', tint: 4),
     Brand(id: 'costa', name: 'Costa', initials: 'CO', tint: 6),
     Brand(id: 'cilantro', name: 'Cilantro', initials: 'CI', tint: 3),
-    Brand(id: 'tbs', name: 'TBS', initials: 'TB', tint: 5),
   ];
 
   static const OptionGroup spiceLevel = OptionGroup(
