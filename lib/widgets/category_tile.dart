@@ -22,9 +22,7 @@ class CategoryTile extends StatelessWidget {
           color: AppColors.tints[category.tint % AppColors.tints.length],
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Row(
           children: <Widget>[
             Image.asset(
               category.imageAsset,
@@ -33,9 +31,14 @@ class CategoryTile extends StatelessWidget {
               errorBuilder: (_, __, ___) =>
                   Icon(category.icon, size: 26, color: AppColors.ink.withValues(alpha: 0.6)),
             ),
-            Text(
-              category.name,
-              style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),
+              ),
             ),
           ],
         ),

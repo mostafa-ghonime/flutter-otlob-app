@@ -4,6 +4,51 @@ import '../models/category_item.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
+/// The white rounded square the Home frame draws for a category: the pictogram
+/// centred above the label, both inside the tile.
+class CategorySquareTile extends StatelessWidget {
+  const CategorySquareTile({required this.category, required this.onTap, super.key});
+
+  final CategoryItem category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 84,
+        height: 84,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Image.asset(
+              category.imageAsset,
+              width: 26,
+              height: 26,
+              errorBuilder: (_, __, ___) => Icon(category.icon, size: 24, color: AppColors.inkSoft),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              category.name,
+              style: AppTextStyles.meta.copyWith(
+                fontSize: 11,
+                color: AppColors.inkSoft,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Small pill used in the Home categories rail.
 class CategoryChip extends StatelessWidget {
   const CategoryChip({

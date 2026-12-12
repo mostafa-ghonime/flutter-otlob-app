@@ -60,6 +60,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Home's cards carry the category chip, the way the frame labels them.
+  String _categoryLabel(Product product) {
+    for (final CategoryItem category in Catalog.categories) {
+      if (category.id == product.category) {
+        return category.name;
+      }
+    }
+    return product.brand;
+  }
+
   void _addToCart(Product product) {
     CartScope.of(context).add(product);
     ScaffoldMessenger.of(context)
@@ -147,14 +157,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 40,
+            height: 84,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: Catalog.categories.length,
-              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 10),
               itemBuilder: (BuildContext context, int index) {
                 final CategoryItem category = Catalog.categories[index];
-                return CategoryChip(
+                return CategorySquareTile(
                   category: category,
                   onTap: () => _openFilter(category: category),
                 );
@@ -214,6 +224,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 final Product product = products[index];
                 return ProductCard(
                   product: product,
+                  badgeLabel: _categoryLabel(product),
+                  showBrandLine: false,
                   onTap: () => _openProduct(product),
                   onAdd: () => _addToCart(product),
                 );

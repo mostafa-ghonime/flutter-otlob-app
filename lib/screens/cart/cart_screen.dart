@@ -53,7 +53,7 @@ class CartScreen extends StatelessWidget {
         children: <Widget>[
           PageTitle(
             title: 'Your Cart',
-            subtitle: '${cart.itemCount} items · ${formatEgp(cart.total)}',
+            subtitle: '${cart.lineCount} items · ${formatEgp(cart.total)}',
           ),
           const SizedBox(height: 18),
           for (final CartLine line in cart.lines)

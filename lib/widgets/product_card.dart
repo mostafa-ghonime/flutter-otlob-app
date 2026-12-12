@@ -4,14 +4,17 @@ import '../models/product.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/currency.dart';
-import 'product_thumb.dart';
 
-/// The two column grid card used on Home and on both filter screens.
+/// The two column grid card, drawn the way the frames draw it: the photograph
+/// fills the top of the card edge to edge with the label chip sitting on it,
+/// then the brand line, the name, and the price with the add button.
 class ProductCard extends StatelessWidget {
   const ProductCard({
     required this.product,
     required this.onTap,
     required this.onAdd,
+    this.badgeLabel,
+    this.showBrandLine = true,
     super.key,
   });
 
@@ -19,104 +22,164 @@ class ProductCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onAdd;
 
+  /// What the chip on the photograph reads. The frames label Home's cards with
+  /// the category and the filter screens' cards with the brand.
+  final String? badgeLabel;
+
+  /// The filter frames print the brand in orange above the name.
+  final bool showBrandLine;
+
   @override
   Widget build(BuildContext context) {
+    final Color tint = AppColors.tints[product.tint % AppColors.tints.length];
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.line),
         ),
-        padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Stack(
-              children: <Widget>[
-                SizedBox(
-                  width: double.infinity,
-                  height: 92,
-                  child: ProductThumb(
-                    icon: product.icon,
-                    tint: product.tint,
-                    imageAsset: product.imageAsset,
-                    size: 92,
-                    radius: 12,
-                  ),
-                ),
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      product.brand,
-                      style: AppTextStyles.meta.copyWith(
-                        fontSize: 10,
-                        color: AppColors.inkSoft,
-                        fontWeight: FontWeight.w500,
+            SizedBox(
+              height: 104,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  if (product.imageAsset != null)
+                    Image.asset(
+                      product.imageAsset!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _Pictogram(
+                        icon: product.icon,
+                        tint: tint,
+                      ),
+                    )
+                  else
+                    _Pictogram(icon: product.icon, tint: tint),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.ink.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        badgeLabel ?? product.brand,
+                        style: AppTextStyles.meta.copyWith(
+                          color: Colors.white,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 9),
-            Text(
-              product.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),
-            ),
-            const SizedBox(height: 7),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (showBrandLine)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        product.brand.toUpperCase(),
+                        style: AppTextStyles.meta.copyWith(
+                          color: AppColors.primary,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5, height: 1.25),
+                  ),
+                  const SizedBox(height: 7),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: <Widget>[
-                      Text(
-                        formatEgp(product.price),
-                        style: AppTextStyles.price.copyWith(fontSize: 13.5),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: <Widget>[
+                            Text(
+                              '${product.price}',
+                              style: AppTextStyles.price.copyWith(fontSize: 14),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              'EGP',
+                              style: AppTextStyles.meta.copyWith(fontSize: 9.5),
+                            ),
+                            if (product.isDiscounted)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 5),
+                                child: Text(
+                                  formatEgp(product.oldPrice!),
+                                  style: AppTextStyles.meta.copyWith(
+                                    fontSize: 9.5,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                      if (product.isDiscounted)
-                        Text(
-                          formatEgp(product.oldPrice!),
-                          style: AppTextStyles.meta.copyWith(
-                            fontSize: 10.5,
-                            decoration: TextDecoration.lineThrough,
+                      Semantics(
+                        button: true,
+                        label: 'Add ${product.name} to cart',
+                        child: GestureDetector(
+                          onTap: onAdd,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
                           ),
                         ),
+                      ),
                     ],
                   ),
-                ),
-                Semantics(
-                  button: true,
-                  label: 'Add ${product.name} to cart',
-                  child: GestureDetector(
-                    onTap: onAdd,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The tinted fallback for an item the design has no photograph for.
+class _Pictogram extends StatelessWidget {
+  const _Pictogram({required this.icon, required this.tint});
+
+  final IconData icon;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: tint,
+      alignment: Alignment.center,
+      child: Icon(icon, size: 34, color: AppColors.ink.withValues(alpha: 0.55)),
     );
   }
 }

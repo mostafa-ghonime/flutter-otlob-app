@@ -10,7 +10,7 @@ void main() {
     await pumpScreen(tester, const CartScreen(), cart: CartModel());
 
     expect(find.text('Your Cart'), findsOneWidget);
-    expect(find.text('3 items · EGP 665'), findsOneWidget);
+    expect(find.text('2 items · EGP 665'), findsOneWidget);
     expect(find.text('EGP 640'), findsOneWidget);
     expect(find.text('EGP 25'), findsOneWidget);
     expect(find.text('EGP 665'), findsWidgets);
@@ -31,6 +31,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(cart.itemCount, 4);
-    expect(find.text('4 items · EGP 905'), findsOneWidget);
+    expect(find.text('2 items · EGP 905'), findsOneWidget);
   });
 }
