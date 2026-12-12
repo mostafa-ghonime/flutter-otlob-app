@@ -9,6 +9,7 @@ class SectionHeader extends StatelessWidget {
     this.subtitle,
     this.actionLabel,
     this.onAction,
+    this.eyebrow = false,
     super.key,
   });
 
@@ -16,6 +17,10 @@ class SectionHeader extends StatelessWidget {
   final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// The Explore frame sets its section labels as small uppercase letterspaced
+  /// text rather than a bold title.
+  final bool eyebrow;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +31,17 @@ class SectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(title, style: AppTextStyles.section),
+              Text(
+                eyebrow ? title.toUpperCase() : title,
+                style: eyebrow
+                    ? AppTextStyles.meta.copyWith(
+                        fontSize: 10,
+                        letterSpacing: 1.4,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.muted,
+                      )
+                    : AppTextStyles.section,
+              ),
               if (subtitle != null) ...<Widget>[
                 const SizedBox(height: 2),
                 Text(subtitle!, style: AppTextStyles.meta),

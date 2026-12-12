@@ -25,7 +25,7 @@ class ExploreScreen extends StatelessWidget {
             subtitle: 'Browse by category or brand',
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Categories'),
+          const SectionHeader(title: 'Categories', eyebrow: true),
           const SizedBox(height: 12),
           GridView.builder(
             shrinkWrap: true,
@@ -53,7 +53,7 @@ class ExploreScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 24),
-          const SectionHeader(title: 'Brands'),
+          const SectionHeader(title: 'Brands', eyebrow: true),
           const SizedBox(height: 12),
           for (final brand in Catalog.brands)
             Padding(

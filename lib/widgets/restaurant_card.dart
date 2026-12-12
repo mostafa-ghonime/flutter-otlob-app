@@ -238,6 +238,9 @@ class RestaurantCard extends StatelessWidget {
       final double k = count / 1000;
       return '${k.toStringAsFixed(k >= 10 ? 0 : 1)}k';
     }
+    if (count >= 500) {
+      return '$count+';
+    }
     return '$count';
   }
 }
