@@ -41,6 +41,9 @@ class Product {
     if (key.contains('frappuccino')) return 'assets/images/frappuccino.png';
     if (key.contains('latte')) return 'assets/images/vanilla_latte.png';
     if (key.contains('mocha')) return 'assets/images/dark_mocha.png';
+    // The frame cuts this card off at the phone edge, so the design's own
+    // donut pictogram from its category set stands in for the photograph.
+    if (key.contains('donut')) return 'assets/icons/cat_donuts.png';
     return null;
   }
 }

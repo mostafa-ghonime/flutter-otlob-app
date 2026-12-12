@@ -24,6 +24,8 @@ class ProductThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color tintColor = AppColors.tints[tint % AppColors.tints.length];
+    // Photographs fill the tile; the design's pictograms sit inside it.
+    final bool isPictogram = imageAsset != null && imageAsset!.contains('/icons/');
     return Container(
       width: size,
       height: size,
@@ -39,15 +41,18 @@ class ProductThumb extends StatelessWidget {
               size: size * 0.44,
               color: AppColors.ink.withValues(alpha: 0.62),
             )
-          : Image.asset(
-              imageAsset!,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Icon(
-                icon,
-                size: size * 0.44,
-                color: AppColors.ink.withValues(alpha: 0.62),
+          : Padding(
+              padding: EdgeInsets.all(isPictogram ? size * 0.18 : 0),
+              child: Image.asset(
+                imageAsset!,
+                width: size,
+                height: size,
+                fit: isPictogram ? BoxFit.contain : BoxFit.cover,
+                errorBuilder: (_, __, ___) => Icon(
+                  icon,
+                  size: size * 0.44,
+                  color: AppColors.ink.withValues(alpha: 0.62),
+                ),
               ),
             ),
     );
