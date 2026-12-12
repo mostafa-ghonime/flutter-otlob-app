@@ -31,20 +31,24 @@ class ProductThumb extends StatelessWidget {
       decoration: BoxDecoration(
         color: tintColor,
         borderRadius: BorderRadius.circular(radius),
-        image: imageAsset == null
-            ? null
-            : DecorationImage(
-                image: AssetImage(imageAsset!),
-                fit: BoxFit.cover,
-              ),
       ),
       alignment: Alignment.center,
-      child: imageAsset != null
-          ? null
-          : Icon(
+      child: imageAsset == null
+          ? Icon(
               icon,
               size: size * 0.44,
               color: AppColors.ink.withValues(alpha: 0.62),
+            )
+          : Image.asset(
+              imageAsset!,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Icon(
+                icon,
+                size: size * 0.44,
+                color: AppColors.ink.withValues(alpha: 0.62),
+              ),
             ),
     );
   }
