@@ -13,14 +13,14 @@ void main() {
       ProductDetailsScreen(product: Catalog.productById('double-truffle-burger')),
     );
 
-    expect(find.text('EGP 180'), findsWidgets);
+    expect(find.text('180 EGP'), findsWidgets);
     expect(find.text('Choose your spice level'), findsOneWidget);
     expect(find.text('Choose your size'), findsOneWidget);
 
     await tester.tap(find.text('Triple Patty Beast'));
     await tester.pumpAndSettle();
 
-    expect(find.text('EGP 235'), findsWidgets);
+    expect(find.text('235 EGP'), findsWidgets);
   });
 
   testWidgets('the last option scrolls clear of the bottom bar', (WidgetTester tester) async {

@@ -1,10 +1,11 @@
-/// The design wrote prices three ways ("180 EGP", "EGP 180", "EGP 15
-/// delivery"). The app uses one: "EGP 180".
+/// The frames write every amount number first: "180 EGP", "665 EGP",
+/// "EGP 15 delivery" is the one exception the design itself never repeats, so
+/// the app uses "180 EGP" everywhere.
 String formatEgp(num amount) {
   final String value = amount == amount.roundToDouble()
       ? amount.toStringAsFixed(0)
       : amount.toStringAsFixed(2);
-  return 'EGP $value';
+  return '$value EGP';
 }
 
 String formatDate(DateTime date) {

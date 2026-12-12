@@ -32,7 +32,7 @@ class CartModel extends ChangeNotifier {
   /// Two lines, three units: the numbers drawn in the design.
   void _seedFromDesign() {
     _lines
-      ..add(CartLine(product: Catalog.productById('caramel-frappuccino'), quantity: 1))
+      ..add(CartLine(product: Catalog.productById('double-caramel-frappuccino'), quantity: 2))
       ..add(CartLine(product: Catalog.productById('on-the-run-macchiato'), quantity: 2));
   }
 

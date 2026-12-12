@@ -4,12 +4,12 @@ import 'package:otlob_app/utils/currency.dart';
 void main() {
   group('formatEgp', () {
     test('writes whole pounds without decimals', () {
-      expect(formatEgp(180), 'EGP 180');
-      expect(formatEgp(0), 'EGP 0');
+      expect(formatEgp(180), '180 EGP');
+      expect(formatEgp(0), '0 EGP');
     });
 
     test('keeps two decimals when the amount has them', () {
-      expect(formatEgp(12.5), 'EGP 12.50');
+      expect(formatEgp(12.5), '12.50 EGP');
     });
   });
 

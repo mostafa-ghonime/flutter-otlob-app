@@ -5,8 +5,6 @@ import '../../models/cart_line.dart';
 import '../../models/order.dart';
 import '../../routes.dart';
 import '../../state/cart_model.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
 import '../../utils/currency.dart';
 import '../../widgets/cart_item_card.dart';
 import '../../widgets/empty_state.dart';
@@ -77,28 +75,6 @@ class CartScreen extends StatelessWidget {
             label: 'Proceed to Checkout',
             trailingLabel: formatEgp(cart.total),
             onPressed: () => _checkout(context, cart),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              const Icon(Icons.info_outline_rounded, size: 15, color: AppColors.muted),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  'Swipe a line to the left to remove it.',
-                  style: AppTextStyles.meta.copyWith(fontSize: 11.5),
-                ),
-              ),
-              TextButton(
-                onPressed: cart.clear,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.muted,
-                  minimumSize: const Size(0, 32),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text('Clear cart', style: AppTextStyles.meta.copyWith(fontSize: 11.5)),
-              ),
-            ],
           ),
         ],
       ),

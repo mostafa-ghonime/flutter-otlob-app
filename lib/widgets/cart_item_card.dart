@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/catalog.dart';
 import '../models/cart_line.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -64,9 +65,9 @@ class CartItemCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    line.optionsLabel.isEmpty
+                    Catalog.categoryName(line.product.category).isEmpty
                         ? line.product.brand
-                        : '${line.product.brand} · ${line.optionsLabel}',
+                        : '${line.product.brand} · ${Catalog.categoryName(line.product.category)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.meta.copyWith(fontSize: 11),
@@ -75,7 +76,7 @@ class CartItemCard extends StatelessWidget {
                   Row(
                     children: <Widget>[
                       Text(
-                        formatEgp(line.unitPrice),
+                        formatEgp(line.lineTotal),
                         style: AppTextStyles.price.copyWith(fontSize: 13.5),
                       ),
                       const Spacer(),

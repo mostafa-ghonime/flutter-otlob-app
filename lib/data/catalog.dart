@@ -156,7 +156,7 @@ abstract final class Catalog {
       name: 'Hot Caramel Macchiato',
       brand: 'On The Run',
       category: 'macchiato',
-      price: 200,
+      price: 120,
       description: 'Espresso marked with a dash of foamed milk, in a travel cup.',
       icon: Icons.local_drink_rounded,
       tint: 2,
@@ -226,6 +226,20 @@ abstract final class Catalog {
       tint: 3,
       rating: 4.7,
       imageAsset: 'assets/images/sushi.jpg',
+    ),
+    Product(
+      id: 'double-caramel-frappuccino',
+      name: 'Double Caramel Frappuccino',
+      brand: 'Starbucks',
+      category: 'frappuccino',
+      price: 200,
+      description:
+          'Two shots of caramel blended through coffee and ice, whipped cream and a caramel drizzle on top.',
+      icon: Icons.icecream_rounded,
+      tint: 0,
+      rating: 4.8,
+      imageAsset: 'assets/images/frappuccino.jpg',
+      optionGroups: <OptionGroup>[cupSize],
     ),
   ];
 
@@ -401,6 +415,17 @@ abstract final class Catalog {
 
   static Restaurant restaurantById(String id) {
     return restaurants.firstWhere((Restaurant restaurant) => restaurant.id == id);
+  }
+
+  /// The category's printed name, or the brand when a product sits outside the
+  /// eight categories the design draws.
+  static String categoryName(String id) {
+    for (final CategoryItem category in categories) {
+      if (category.id == id) {
+        return category.name;
+      }
+    }
+    return '';
   }
 
   static CategoryItem categoryById(String id) {

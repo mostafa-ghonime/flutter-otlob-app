@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../data/catalog.dart';
 import '../../models/order.dart';
-import '../../theme/app_text_styles.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/order_card.dart';
 import '../../widgets/page_title.dart';
@@ -52,11 +51,6 @@ class OrdersScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 6),
-          Text(
-            'Orders from the last 30 days. Need help with an older one?',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.meta.copyWith(fontSize: 11),
-          ),
         ],
       ),
     );

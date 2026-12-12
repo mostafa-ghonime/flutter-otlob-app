@@ -10,7 +10,7 @@ void main() {
       final CartModel cart = CartModel();
 
       expect(cart.lineCount, 2);
-      expect(cart.itemCount, 3);
+      expect(cart.itemCount, 4);
       expect(cart.subtotal, 640);
       expect(cart.deliveryTotal, 25);
       expect(cart.total, 665);
@@ -69,7 +69,7 @@ void main() {
 
       expect(order, isNotNull);
       expect(order!.total, 665);
-      expect(order.itemCount, 3);
+      expect(order.itemCount, 4);
       expect(cart.isEmpty, isTrue);
       expect(cart.placedOrders, hasLength(1));
       expect(cart.placeOrder(), isNull);

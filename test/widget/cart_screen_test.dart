@@ -10,10 +10,10 @@ void main() {
     await pumpScreen(tester, const CartScreen(), cart: CartModel());
 
     expect(find.text('Your Cart'), findsOneWidget);
-    expect(find.text('2 items · EGP 665'), findsOneWidget);
-    expect(find.text('EGP 640'), findsOneWidget);
-    expect(find.text('EGP 25'), findsOneWidget);
-    expect(find.text('EGP 665'), findsWidgets);
+    expect(find.text('2 items · 665 EGP'), findsOneWidget);
+    expect(find.text('640 EGP'), findsOneWidget);
+    expect(find.text('25 EGP'), findsOneWidget);
+    expect(find.text('665 EGP'), findsWidgets);
   });
 
   testWidgets('an empty cart shows the empty state', (WidgetTester tester) async {
@@ -30,7 +30,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Increase quantity').first);
     await tester.pumpAndSettle();
 
-    expect(cart.itemCount, 4);
-    expect(find.text('2 items · EGP 905'), findsOneWidget);
+    expect(cart.itemCount, 5);
+    expect(find.text('2 items · 865 EGP'), findsOneWidget);
   });
 }
