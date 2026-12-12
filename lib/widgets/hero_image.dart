@@ -8,6 +8,7 @@ class HeroImage extends StatelessWidget {
   const HeroImage({
     required this.icon,
     required this.tint,
+    this.imageAsset,
     this.height = 220,
     this.chip,
     this.onBack,
@@ -19,6 +20,7 @@ class HeroImage extends StatelessWidget {
 
   final IconData icon;
   final int tint;
+  final String? imageAsset;
   final double height;
   final String? chip;
   final VoidCallback? onBack;
@@ -40,11 +42,24 @@ class HeroImage extends StatelessWidget {
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
             ),
             alignment: Alignment.center,
-            child: Icon(
-              icon,
-              size: height * 0.34,
-              color: AppColors.ink.withValues(alpha: 0.55),
-            ),
+            clipBehavior: Clip.antiAlias,
+            child: imageAsset == null
+                ? Icon(
+                    icon,
+                    size: height * 0.34,
+                    color: AppColors.ink.withValues(alpha: 0.55),
+                  )
+                : Image.asset(
+                    imageAsset!,
+                    width: double.infinity,
+                    height: height,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Icon(
+                      icon,
+                      size: height * 0.34,
+                      color: AppColors.ink.withValues(alpha: 0.55),
+                    ),
+                  ),
           ),
           Positioned(
             top: 14,

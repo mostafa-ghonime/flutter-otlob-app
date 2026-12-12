@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// The design uses photography. This build ships without image assets, so each
-/// item is drawn as its pastel tint plus a Material icon, which renders the
-/// same everywhere and needs no extra font.
+/// The design's photograph of the item when it has one, otherwise the pastel
+/// tint plus the design's pictogram. The photograph is cropped from the Figma
+/// frame and bundled, so the card shows the same artwork the frame shows.
 class ProductThumb extends StatelessWidget {
   const ProductThumb({
     required this.icon,
     required this.tint,
+    this.imageAsset,
     this.size = 56,
     this.radius = 14,
     super.key,
@@ -16,24 +17,35 @@ class ProductThumb extends StatelessWidget {
 
   final IconData icon;
   final int tint;
+  final String? imageAsset;
   final double size;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
+    final Color tintColor = AppColors.tints[tint % AppColors.tints.length];
     return Container(
       width: size,
       height: size,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.tints[tint % AppColors.tints.length],
+        color: tintColor,
         borderRadius: BorderRadius.circular(radius),
+        image: imageAsset == null
+            ? null
+            : DecorationImage(
+                image: AssetImage(imageAsset!),
+                fit: BoxFit.cover,
+              ),
       ),
       alignment: Alignment.center,
-      child: Icon(
-        icon,
-        size: size * 0.44,
-        color: AppColors.ink.withValues(alpha: 0.62),
-      ),
+      child: imageAsset != null
+          ? null
+          : Icon(
+              icon,
+              size: size * 0.44,
+              color: AppColors.ink.withValues(alpha: 0.62),
+            ),
     );
   }
 }

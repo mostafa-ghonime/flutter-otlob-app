@@ -41,6 +41,7 @@ class ProductCard extends StatelessWidget {
                   child: ProductThumb(
                     icon: product.icon,
                     tint: product.tint,
+                    imageAsset: product.imageAsset,
                     size: 92,
                     radius: 12,
                   ),

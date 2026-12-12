@@ -31,7 +31,12 @@ class CategoryChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(category.icon, size: 14, color: AppColors.inkSoft),
+            Image.asset(
+              category.imageAsset,
+              width: 16,
+              height: 16,
+              errorBuilder: (_, __, ___) => Icon(category.icon, size: 14, color: AppColors.inkSoft),
+            ),
             const SizedBox(width: 6),
             Text(
               category.name,

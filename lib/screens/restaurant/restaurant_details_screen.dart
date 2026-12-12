@@ -71,6 +71,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
           HeroImage(
             icon: restaurant.icon,
             tint: restaurant.tint,
+            imageAsset: restaurant.imageAsset,
             height: 210,
             isFavourite: _favourite,
             onBack: () => Navigator.of(context).maybePop(),

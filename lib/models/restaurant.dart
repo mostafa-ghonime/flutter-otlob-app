@@ -37,4 +37,11 @@ class Restaurant {
   final String? promo;
   final bool isOpen;
   final bool hasFastDelivery;
+
+  /// The design photographs two kitchens; the rest fall back to the tinted icon.
+  String? get imageAsset {
+    final String key = name.toLowerCase();
+    if (key.contains('never-match-cover')) return 'assets/images/burger_sq.png';
+    return null;
+  }
 }

@@ -81,6 +81,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           HeroImage(
             icon: product.icon,
             tint: product.tint,
+            imageAsset: product.imageAsset,
             height: 240,
             chip: product.isDiscounted ? "Chef's Signature" : null,
             isFavourite: _favourite,

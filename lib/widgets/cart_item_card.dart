@@ -45,7 +45,12 @@ class CartItemCard extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            ProductThumb(icon: line.product.icon, tint: line.product.tint, size: 58),
+            ProductThumb(
+              icon: line.product.icon,
+              tint: line.product.tint,
+              imageAsset: line.product.imageAsset,
+              size: 58,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

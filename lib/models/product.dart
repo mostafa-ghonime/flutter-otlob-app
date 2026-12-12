@@ -2,8 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import 'option_group.dart';
 
-/// A sellable item. [icon] and [tint] stand in for the photography the design
-/// uses; the app ships without image assets on purpose.
+/// A sellable item. [imageAsset] is the design's own photograph, cropped from
+/// the Figma frame; [icon] and [tint] are the fallback for items the design
+/// does not photograph.
 class Product {
   const Product({
     required this.id,
@@ -32,4 +33,14 @@ class Product {
   final List<OptionGroup> optionGroups;
 
   bool get isDiscounted => oldPrice != null && oldPrice! > price;
+
+  /// The design photographs three drinks; every other item keeps the tinted
+  /// icon so a card never shows a photograph of something else.
+  String? get imageAsset {
+    final String key = name.toLowerCase();
+    if (key.contains('frappuccino')) return 'assets/images/frappuccino.png';
+    if (key.contains('latte')) return 'assets/images/vanilla_latte.png';
+    if (key.contains('mocha')) return 'assets/images/dark_mocha.png';
+    return null;
+  }
 }

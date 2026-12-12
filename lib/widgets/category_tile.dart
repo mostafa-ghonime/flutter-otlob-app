@@ -26,7 +26,13 @@ class CategoryTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Icon(category.icon, size: 26, color: AppColors.ink.withValues(alpha: 0.6)),
+            Image.asset(
+              category.imageAsset,
+              width: 30,
+              height: 30,
+              errorBuilder: (_, __, ___) =>
+                  Icon(category.icon, size: 26, color: AppColors.ink.withValues(alpha: 0.6)),
+            ),
             Text(
               category.name,
               style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),

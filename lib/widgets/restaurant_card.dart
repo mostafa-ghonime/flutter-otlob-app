@@ -64,11 +64,16 @@ class RestaurantCard extends StatelessWidget {
                 children: <Widget>[
                   Stack(
                     children: <Widget>[
-                      ProductThumb(
-                        icon: restaurant.icon,
-                        tint: restaurant.tint,
-                        size: 86,
-                        radius: 14,
+                      SizedBox(
+                        width: 86,
+                        height: 86,
+                        child: ProductThumb(
+                          icon: restaurant.icon,
+                          tint: restaurant.tint,
+                          imageAsset: restaurant.imageAsset,
+                          size: 86,
+                          radius: 14,
+                        ),
                       ),
                       Positioned(
                         left: 6,
