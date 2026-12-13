@@ -81,7 +81,7 @@ The one long frame anywhere is the first scroll after a cold load (95th percenti
 
 Every pair below is the Figma frame on the left, captured from the file at the design's own size, and the running build on the right, captured at 390x844 @2x. Same height, same order, same spacing, so the two sides can be read against each other.
 
-Ten of the twelve screens are paired here. Onboarding, restaurant details and product details get their pairs in the parity pass, next to their audit.
+Nine of the twelve screens are paired here. Onboarding, restaurant details and product details get their pairs in the parity pass, next to their audit.
 
 ### Login
 
