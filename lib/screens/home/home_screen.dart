@@ -153,6 +153,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final List<Product> products = _visibleProducts;
 
+    // The greeting is the signed-in account when there is one, so the home
+    // screen and the profile never name two different people.
+    final AuthService? auth = AuthScope.maybeOf(context);
+    final String? signedIn = auth?.user?.displayName?.trim();
+    final String firstName = (signedIn != null && signedIn.isNotEmpty)
+        ? signedIn.split(' ').first
+        : Catalog.userFirstName;
+
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -177,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(Catalog.userFirstName, style: AppTextStyles.display.copyWith(fontSize: 24)),
+                      Text(firstName, style: AppTextStyles.display.copyWith(fontSize: 24)),
                     ],
                   ),
                 ),

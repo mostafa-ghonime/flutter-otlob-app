@@ -360,4 +360,10 @@ What settles it: an export of these three frames without the artboard's margin, 
 
 The two email flows did not reach Firebase before this: both screens validated their fields and navigated. `AuthService` now carries `signUpWithEmail` and `signInWithEmail`. Sign up creates the account with `createUserWithEmailAndPassword`, sets the display name, and writes a `users/{uid}` document carrying the name, the email, the phone, a server timestamp and the provider. Sign in calls `signInWithEmailAndPassword` and reads that document back, taking its name when the auth record has none. Both screens call the service and show its error in a snack bar instead of navigating, so a wrong password says so. The error text is mapped per Firebase code: invalid email, no such account, wrong password, email already in use, weak password, no connection, provider not enabled.
 
-Not proven yet, and not claimed: the deployed demo still runs the previous build, so the flows can only be exercised there after a push, which is on hold until the owner approves it. The Firestore document also needs a console look, which needs access this session does not have.
+Proven on a local run against the same project, in this order: sign up of a fresh account landed on Home, the same email submitted again was refused with Firebase's own words in a snack bar ("An account already uses that email address. Sign in instead."), sign in with that account landed on Home, and the profile read the account's name and email back. The account left behind is mostafa.review@bite.app, kept as the demo reviewer account on the owner's instruction.
+
+The Home greeting read a static catalog name while the profile read the account, so the same user was two people on two screens. It now takes the signed-in account's first name, and the catalog name is only the fallback when nobody is signed in.
+
+Still owed: sign out and sign in again as one run.
+
+Earlier note, kept: the deployed demo still runs the previous build, so the flows can only be exercised there after a push, which is on hold until the owner approves it. The Firestore document also needs a console look, which needs access this session does not have.
