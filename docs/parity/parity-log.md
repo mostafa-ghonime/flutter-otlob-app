@@ -74,7 +74,7 @@ Note on row 1: the frame spells the heading `Wecome`, so the build now spells it
 | 30 | `Search restaurants or dishes` with a microphone | same | match |
 | 31 | pills `All`, `Open Now`, `Fast Delivery`, `Offers` | same | match |
 | 32 | `124 CURATED SPOTS`, `Sort by: Recommended` | same | match in text, the number is the issue in the restaurants note below |
-| 33 | cuisine line `American • Gourmet Burgers • Wings` | `American · Gourmet Burgers · Wings` | differs, bullet character |
+| 33 | cuisine line `American • Gourmet Burgers • Wings` | now the same, from capture after-restaurants.png | fixed in 3fca620 |
 | 34 | `EGP 15 delivery`, `1.8 km away` | same | match |
 | 35 | `20–30 mins` badge on the photo | same | match |
 
@@ -184,9 +184,9 @@ The file has two pages. `Screens` holds the fourteen frames listed above. `Onboa
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 74 | `Onboarding 01 - Welcome`: `Skip` top right, `OTLOB` wordmark, cup illustration, `Your favorite coffee, delivered fast`, `Fresh from the roastery. Order ahead and have it delivered straight to your door in Cairo.`, three dots with the first active, `Next` | same three steps, same words on this step | match |
-| 75 | `Onboarding 02 - Benefits`: brand chips `Starbucks`, `Costa`, `Cilantro` and a `Latte` chip, `Browse brands & categories you love`, `Explore curated collections, from local roasteries to famous names - find your favorite in seconds.`, `Next` | same copy | match |
-| 76 | `Onboarding 03 - Get Started`: a `Free delivery` card reading `Use code BITE10 on first order`, `Ready when you are`, `Order ahead, skip the line and enjoy free delivery on your first order with code BITE10.`, `Get Started` | same copy | match |
+| 74 | `Onboarding 01 - Welcome`: `Skip`, `OTLOB`, cup illustration, `Your favorite coffee, delivered fast`, `Fresh from the roastery. Order ahead and have it delivered straight to your door in Cairo.`, three dots, `Next` | the build read `Starbucks, Costa, Cilantro and the local desserts you love...`; now the frame's copy, from capture after-onboarding.png | fixed in db681d1 |
+| 75 | `Onboarding 02 - Benefits`: `Browse brands & categories you love`, `Explore curated collections, from local roasteries to famous names - find your favorite in seconds.`, `Next` | the build read `Explore Frappuccino, lattes, cakes and donuts...`; now the frame's copy | fixed in db681d1 |
+| 76 | `Onboarding 03 - Get Started`: `Ready when you are`, `Order ahead, skip the line and enjoy free delivery on your first order with code BITE10.`, `Get Started` | the build read `Create your account and enjoy free delivery...`; now the frame's copy | fixed in db681d1 |
 | 77 | every step carries a phone status bar reading `9:41` | the build draws no status bar | differs |
 | 78 | components frame holds `Primary Button`, `Secondary Button`, `Pagination` | the build has its own button and dot widgets | match in kind |
 
@@ -198,12 +198,12 @@ Written from a capture of `/restaurant` (before-restaurant.png) against the fram
 
 | # | Design | Build capture | Status |
 | --- | --- | --- | --- |
-| 79 | `★ 4.8 (1,240)` beside the name, then `American • Burgers` | `4.8` pill beside the name, then `American · Gourmet Burgers · Wings · 500 reviews` | differs, review count placement and the separators |
+| 79 | `★ 4.8 (1,240)` beside the name, then `American • Burgers` | now `4.8 (1,240)` beside the name and `American • Gourmet Burgers • Wings` below, from capture after-restaurant.png | fixed in db681d1 |
 | 80 | meta chips `20–30 mins`, `EGP 15 delivery`, `Min. EGP 50`, `Open until 12:00 AM` | all four present | match |
-| 81 | `Award-winning handcrafted smash burgers, artisanal brioche buns, and signature truffle parmesan fries.` | `Smash burgers, hand cut fries and thick shakes. Everything is cooked to order on a flat top.` | differs, copy |
+| 81 | `Award-winning handcrafted smash burgers, artisanal brioche buns, and signature truffle parmesan fries.` | now the frame's line | fixed in db681d1 |
 | 82 | offer strip `Use code BITE10`, `10% off your entire order`, `Apply` | identical | match |
 | 83 | tab row `Popular`, `Burgers`, `Meals`, `Chicken`, first active | identical, first active | match |
-| 84 | `Popular Items` with `4 curated dishes` | `Popular items` with `4 curated dishes` | match, apart from the capital I |
+| 84 | `Popular Items` with `4 curated dishes` | now `Popular Items`, capital corrected | fixed in db681d1 |
 | 85 | item rows carry a description line and a price | description line and price present | match |
 
 The cart bar at the foot of the capture is the `Restaurant Details - Cart` variant, which is a state of this screen rather than a different screen.
@@ -213,7 +213,7 @@ The cart bar at the foot of the capture is the `Restaurant Details - Cart` varia
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
 | 86 | card one: `20% OFF up to EGP 50` ribbon, heart button, `20–30 min` pill, `Burger House`, `★ 4.8 (500+)`, `American • Gourmet Burgers • Wings`, `EGP 15 delivery`, `1.8 km away` | every one of those is present; the cuisine separators are now `•` | fixed, separators were `·` |
-| 87 | card two: `Buy 1 Get 1 Free` ribbon, `25–35 min`, `Luigi's Oven`, `★ 4.9 (1.2k)`, `Italian • Pizza • Pasta • Artisanal`, `Free delivery`, `2.4 km away` | ribbon, time, name, rating and distance all match; cuisine reads `Italian • Pizza • 860 reviews` and the fee reads `20 EGP delivery` | differs, data: third cuisine segment and the fee |
+| 87 | card two: `Buy 1 Get 1 Free` ribbon, `25–35 min`, `Luigi's Oven`, `★ 4.9 (1.2k)`, `Italian • Pizza • Pasta • Artisanal`, `Free delivery`, `2.4 km away` | now identical, from capture after-restaurants.png | fixed in db681d1 |
 
 ## Food details, the item sheet
 
@@ -269,3 +269,7 @@ Routes: `/onboarding`, `/login`, `/signup`, `/home`, `/explore`, `/restaurants`,
 3. Restaurant details as a whole screen: rating with review count, `Min. EGP 50` and `Open until 12:00 AM` chips, the offer strip copy, the real tab row, `4 curated dishes`, and a description line under each item.
 4. Restaurant cards: ribbon, heart, rating with review count, minimum-order chip.
 5. Motion values and the state set, which still need the Figma token for exact durations and curves.
+
+## A contradiction the pass turned up
+
+The All Restaurants card draws Burger House as `4.8 (500+)`. The Restaurant Details frame draws the same restaurant as `4.8 (1,240)`. Both are Burger House, both are in the design. The build now carries one review count, 1,240, so the detail screen matches its frame and the card reads `(1,2k)` instead of `(500+)`. Matching both would take two fields with different numbers for the same restaurant, which is the design contradicting itself rather than the build being wrong. Open with the owner.
