@@ -6,6 +6,7 @@ import '../../routes.dart';
 import '../../services/app_services.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
 import '../../widgets/menu_tile.dart';
 import '../../widgets/page_title.dart';
 import '../../widgets/primary_button.dart';
@@ -33,8 +34,11 @@ class ProfileScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
         children: <Widget>[
-          const PageTitle(title: 'Profile'),
-          const SizedBox(height: 18),
+          PageTitle(
+            title: 'Profile',
+            style: AppTextStyles.display.copyWith(color: AppColors.inkSoft),
+          ),
+          const SizedBox(height: 28),
           Builder(
             builder: (BuildContext context) {
               final AuthService? auth = AuthScope.maybeOf(context);
@@ -45,43 +49,43 @@ class ProfileScreen extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 28),
           MenuTile(
-            icon: Icons.receipt_long_outlined,
+            icon: Icons.assignment_outlined,
             title: 'My Orders',
             subtitle: 'View your order history',
-            tint: 0,
-            iconColor: AppColors.primary,
+            tint: const Color(0xFFEDF5FF),
+            iconColor: const Color(0xFF3880F6),
             onTap: () => Navigator.of(context).pushReplacementNamed(AppRoutes.orders),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 17),
           MenuTile(
             icon: Icons.place_outlined,
             title: 'My Address',
             subtitle: 'Manage saved addresses',
-            tint: 3,
-            iconColor: const Color(0xFF2563EB),
+            tint: const Color(0xFFFDF2F8),
+            iconColor: const Color(0xFFEC4899),
             onTap: () => _comingSoon(context, 'Saved addresses'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 17),
           MenuTile(
             icon: Icons.settings_outlined,
             title: 'Settings',
             subtitle: 'App preferences',
-            tint: 4,
-            iconColor: AppColors.success,
+            tint: const Color(0xFFF5F3FF),
+            iconColor: const Color(0xFF8B5CF6),
             onTap: () => _comingSoon(context, 'Settings'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 17),
           MenuTile(
-            icon: Icons.headset_mic_outlined,
+            icon: Icons.help,
             title: 'Help & Support',
             subtitle: 'Get help or contact us',
-            tint: 2,
-            iconColor: const Color(0xFF7C3AED),
+            tint: const Color(0xFFFFF0F0),
+            iconColor: const Color(0xFFF04438),
             onTap: () => _comingSoon(context, 'Support'),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 31),
           PrimaryButton(
             label: 'Log out',
             icon: Icons.logout_rounded,

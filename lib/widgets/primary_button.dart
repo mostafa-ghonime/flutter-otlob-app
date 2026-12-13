@@ -32,7 +32,7 @@ class PrimaryButton extends StatelessWidget {
     final bool enabled = onPressed != null;
     final Color background = switch (tone) {
       ButtonTone.primary => enabled ? AppColors.primary : AppColors.primary.withValues(alpha: 0.45),
-      ButtonTone.soft => AppColors.primaryTint,
+      ButtonTone.soft => AppColors.primarySoft,
       ButtonTone.ghost => AppColors.surfaceSoft,
     };
     final Color foreground = switch (tone) {

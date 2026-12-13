@@ -18,7 +18,7 @@ class MenuTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final int tint;
+  final Color tint;
   final Color iconColor;
   final VoidCallback? onTap;
 
@@ -27,31 +27,37 @@ class MenuTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14.5),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.line),
         ),
         child: Row(
           children: <Widget>[
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: AppColors.tints[tint % AppColors.tints.length],
-                borderRadius: BorderRadius.circular(11),
+                color: tint,
+                borderRadius: BorderRadius.circular(13),
               ),
-              child: Icon(icon, size: 19, color: iconColor),
+              child: Icon(icon, size: 21, color: iconColor),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(title, style: AppTextStyles.cardTitle.copyWith(fontSize: 14)),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: AppTextStyles.meta.copyWith(fontSize: 11.5)),
+                  Text(title, style: AppTextStyles.cardTitle.copyWith(fontSize: 15)),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: AppTextStyles.meta.copyWith(
+                      fontSize: 12,
+                      color: const Color(0xFF8E93A0),
+                    ),
+                  ),
                 ],
               ),
             ),

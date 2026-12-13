@@ -11,6 +11,10 @@ A coffee and food ordering app, rebuilt from a Figma community file as a real Fl
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="OTLOB home screen on a 3D phone">
 
+## Whose work this is
+
+The design is not mine. OTLOB is a public Figma community file, and the link above is the file itself, kept as the source of every frame in the pairs below. What is mine is the build: the Flutter implementation, the theme, the motion, the repository layer, the security rules, the tests, and the parity work that checks each screen against its frame. The demo identity in the app and in every capture is mine too, Mostafa Ghonime on a demo address, so the build is visibly my own work on someone else's design rather than a design taken and re-uploaded.
+
 ## What it is
 
 - 12 screens: onboarding, sign in, sign up, home, explore, filter (brand and category), all restaurants, restaurant details, product details, cart, orders, profile. The filter screen serves both brand and category, so the app has 13 routes

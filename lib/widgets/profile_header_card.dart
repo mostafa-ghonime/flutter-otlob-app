@@ -17,45 +17,66 @@ class ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: <Color>[AppColors.primary, Color(0xFFFF7A4D)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+      color: AppColors.primary,
+      child: Stack(
+        children: <Widget>[
+          // The frame draws a lighter circle bleeding off the right edge.
+          Positioned(
+            right: -52,
+            top: -46,
+            child: Container(
+              width: 196,
+              height: 196,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 25),
       child: Row(
         children: <Widget>[
           Container(
-            width: 54,
-            height: 54,
+            width: 58,
+            height: 58,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.25),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1.5),
+              color: Colors.white.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
             child: Text(
               name.substring(0, 1),
-              style: AppTextStyles.section.copyWith(color: Colors.white, fontSize: 22),
+              style: AppTextStyles.section.copyWith(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   name,
-                  style: AppTextStyles.cardTitle.copyWith(color: Colors.white, fontSize: 16),
+                  style: AppTextStyles.cardTitle.copyWith(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   email,
-                  style: AppTextStyles.meta.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                  style: AppTextStyles.meta.copyWith(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 12.5,
+                  ),
                 ),
               ],
             ),
@@ -66,17 +87,21 @@ class ProfileHeaderCard extends StatelessWidget {
             child: GestureDetector(
               onTap: onEdit,
               child: Container(
-                width: 34,
-                height: 34,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.white.withValues(alpha: 0.25),
+                  shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.edit_outlined, size: 17, color: Colors.white),
+                child: const Icon(Icons.edit_outlined, size: 19, color: Colors.white),
               ),
             ),
           ),
         ],
+      ),
+          ),
+        ],
+      ),
       ),
     );
   }

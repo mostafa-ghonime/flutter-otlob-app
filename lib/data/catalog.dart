@@ -9,8 +9,10 @@ import '../models/restaurant.dart';
 /// Static catalog for the showcase build. There is no backend in scope, so
 /// every list the app draws lives here.
 abstract final class Catalog {
-  static const String userName = 'Alex Morgan';
-  static const String userEmail = 'demo@bite.app';
+  /// The demo identity: the owner's own name, on a demo address, so the build
+  /// reads as his work and never as a copied account.
+  static const String userName = 'Mostafa Ghonime';
+  static const String userEmail = 'mostafa.ghonime@bite.app';
   static const String userFirstName = 'Alex';
   static const String userAddress = '14 Tahrir Square, Cairo';
 
