@@ -58,7 +58,7 @@ class ProductCard extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(insetImage ? 12 : 0),
                 child: SizedBox(
-              height: insetImage ? 158 : 104,
+              height: insetImage ? 121 : 104,
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
