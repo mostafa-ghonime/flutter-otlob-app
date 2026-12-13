@@ -14,28 +14,35 @@ class CategorySquareTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Measured off the frame: a 73 square white card with a 22 radius, no
+    // border, and the label outside it, below. Row 141.
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 84,
-        height: 84,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.line),
-        ),
+      child: SizedBox(
+        width: 73,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Image.asset(
-              category.imageAsset,
-              width: 26,
-              height: 26,
-              errorBuilder: (_, __, ___) => Icon(category.icon, size: 24, color: AppColors.inkSoft),
+            Container(
+              width: 73,
+              height: 73,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              alignment: Alignment.center,
+              child: Image.asset(
+                category.imageAsset,
+                width: 26,
+                height: 26,
+                errorBuilder: (_, __, ___) =>
+                    Icon(category.icon, size: 24, color: AppColors.inkSoft),
+              ),
             ),
-            const SizedBox(height: 7),
+            const SizedBox(height: 9),
             Text(
               category.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.meta.copyWith(
                 fontSize: 11,
                 color: AppColors.inkSoft,
@@ -106,44 +113,25 @@ class BrandChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The frame draws the brand row as plain text pills: no logo disc, no
+    // border, 46 tall with a 12 radius. Row 141.
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 26),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: AppColors.tints[brand.tint % AppColors.tints.length],
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                brand.initials,
-                style: AppTextStyles.label.copyWith(
-                  fontSize: 9.5,
-                  color: AppColors.inkSoft,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              brand.name,
-              style: AppTextStyles.meta.copyWith(
-                color: AppColors.inkSoft,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
+        child: Text(
+          brand.name,
+          style: AppTextStyles.meta.copyWith(
+            color: AppColors.inkSoft,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );

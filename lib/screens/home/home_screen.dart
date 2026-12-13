@@ -205,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 _BellButton(
-                  count: _unread ?? 2,
+                  count: _unread ?? 0,
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.notifications),
                 ),
@@ -215,7 +215,17 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 12),
           _slot(
             1,
-            Row(
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                // The frame sets the address row in a pale pink pill. Row 141.
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 const Icon(
                   Icons.place_outlined,
@@ -236,6 +246,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: AppColors.inkSoft,
                 ),
               ],
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -266,12 +278,14 @@ class _HomeScreenState extends State<HomeScreen> {
           _slot(
             5,
             SizedBox(
-              height: 84,
+              // The frame fits four cards across: 73 wide, 20 apart, with the
+              // label below the card. Row 141.
+              height: 100,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: Catalog.categories.length,
                 separatorBuilder: (BuildContext context, int index) =>
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 20),
                 itemBuilder: (BuildContext context, int index) {
                   final CategoryItem category = Catalog.categories[index];
                   return CategorySquareTile(
@@ -288,12 +302,13 @@ class _HomeScreenState extends State<HomeScreen> {
           _slot(
             7,
             SizedBox(
-              height: 40,
+              // The frame's brand pills are 46 tall and 15 apart. Row 141.
+              height: 46,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: Catalog.brands.length,
                 separatorBuilder: (BuildContext context, int index) =>
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 15),
                 itemBuilder: (BuildContext context, int index) {
                   final Brand brand = Catalog.brands[index];
                   return BrandChip(
@@ -308,8 +323,8 @@ class _HomeScreenState extends State<HomeScreen> {
           _slot(
             8,
             SectionHeader(
+              // The frame draws no item count under this heading. Row 141.
               title: 'Popular right now',
-              subtitle: products.isEmpty ? null : '${products.length} items',
             ),
           ),
           const SizedBox(height: 12),
@@ -395,39 +410,32 @@ class _BellButton extends StatelessWidget {
           clipBehavior: Clip.none,
           children: <Widget>[
             Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
+              // The frame draws the bell in a plain white circle 48 across,
+              // no border. Row 141.
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: AppColors.line),
+                shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.notifications_none_rounded,
-                size: 20,
+                size: 22,
                 color: AppColors.ink,
               ),
             ),
+            // The frame's badge is a plain dot, not a count, and it only
+            // appears when there is something unread. Row 141.
             if (count > 0)
               Positioned(
-                right: -3,
-                top: -3,
+                right: 7,
+                top: 7,
                 child: Container(
-                  width: 17,
-                  height: 17,
+                  width: 10,
+                  height: 10,
                   decoration: const BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '$count',
-                    style: AppTextStyles.label.copyWith(
-                      color: Colors.white,
-                      fontSize: 9,
-                      letterSpacing: 0,
-                      fontWeight: FontWeight.w700,
-                    ),
                   ),
                 ),
               ),

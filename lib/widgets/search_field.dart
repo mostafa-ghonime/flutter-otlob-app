@@ -99,17 +99,18 @@ class _FilterButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.line),
+          // The frame draws this as a pale pink circle with no border: 34
+          // across, fill #FFF5F3 sampled off the crop. Row 141.
+          width: 34,
+          height: 34,
+          decoration: const BoxDecoration(
+            color: AppColors.primaryTint,
+            shape: BoxShape.circle,
           ),
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              const Icon(Icons.filter_alt_outlined, size: 22, color: AppColors.primary),
+              const Icon(Icons.filter_alt_outlined, size: 18, color: AppColors.primary),
               Positioned(
                 top: 9,
                 right: 9,

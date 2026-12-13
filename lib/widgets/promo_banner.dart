@@ -26,7 +26,7 @@ class _PromoBannerState extends State<PromoBanner> {
     final ({String title, String subtitle, String code}) slide = _slides[_index];
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+      padding: const EdgeInsets.fromLTRB(20, 19, 20, 16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: <Color>[AppColors.primary, Color(0xFFFF7A4D)],
@@ -53,18 +53,30 @@ class _PromoBannerState extends State<PromoBanner> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 20),
           Text(
             slide.subtitle,
-            style: AppTextStyles.section.copyWith(color: Colors.white, fontSize: 17, height: 1.3),
+            // The frame sets this at 26 over two lines, in a banner 183 tall.
+            // Row 141.
+            style: AppTextStyles.section.copyWith(
+              color: Colors.white,
+              fontSize: 26,
+              height: 1.24,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             'Use code ${slide.code} at checkout',
-            style: AppTextStyles.meta.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+            style: AppTextStyles.meta.copyWith(
+              color: Colors.white.withValues(alpha: 0.95),
+              fontSize: 13,
+            ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
+            // The frame puts the page dots at the bottom right. Row 141.
+            mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
               for (int i = 0; i < _slides.length; i++)
                 GestureDetector(
