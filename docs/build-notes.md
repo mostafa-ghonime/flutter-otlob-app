@@ -41,18 +41,25 @@ why:
 
 ### Firebase on Android
 
-`lib/firebase_options.dart` carries the web app's values and leaves the
-`android` block empty, because only the web app is registered in the
-`otlob-app-eg` project. That is deliberate, not an oversight: the app is built
-to run on the bundled catalogue when Firebase is not there, so an unregistered
-Android build opens, browses, adds to the cart and reaches checkout instead of
-failing at start-up.
+`lib/firebase_options.dart` carries a set of values for each registered app:
+the web app and the Android app, package name `com.mostafaghonime.otlob_app`,
+registered in the `otlob-app-eg` project. Passing them explicitly is what lets
+the same code run on both platforms with no `google-services.json` in the tree,
+which is the way FlutterFire wires an app when `flutterfire configure` runs.
 
-To turn the cloud on for Android, register an app in the project with the
-package name above, then run `flutterfire configure --project=otlob-app-eg`, or
-drop `google-services.json` into `android/app/` and fill the `android` block by
-hand. Sign in with GitHub also needs the Android SHA-1 added to the OAuth app
-before the provider will answer.
+Anyone who prefers the gradle plugin can download `google-services.json` from
+the project settings into `android/app/` and add the plugin. The options in the
+Dart file take precedence when they are filled in, so the two paths cannot
+disagree in a way that breaks start-up.
+
+The app is still built to run on the bundled catalogue when Firebase is not
+there: if initialization fails, every service stays null, the screens fall back
+to the bundled menu and the offline line shows. That path is unchanged and is
+why an unregistered platform opens instead of failing.
+
+Sign in with GitHub on Android also needs the app's SHA-1 in the Firebase
+console and on the GitHub OAuth app before the provider will answer. Email and
+password sign-in needs no fingerprint.
 
 No Android build was run from this repository. The target is configured and
 documented; the captures in `docs/` come from the web build.

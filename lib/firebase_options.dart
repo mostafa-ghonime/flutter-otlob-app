@@ -2,13 +2,14 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 
 /// The Firebase project this build talks to: OTLOB App (otlob-app-eg), Spark
-/// plan. The web values are the ones the console issues for the registered web
-/// app; they are public by design, and the security rules are what protect the
-/// data.
+/// plan. Two apps are registered in it, one web and one Android, and the values
+/// below are the ones the console issues for each. They are public by design:
+/// the security rules are what protect the data.
 ///
-/// Only the web app is registered today. To run the same code on Android, add
-/// the Android app in the console and fill [android] in, or run
-/// `flutterfire configure` and let it rewrite this file.
+/// Passing these explicitly is what makes the app work on both platforms
+/// without a `google-services.json` in the tree. Anyone who prefers the gradle
+/// plugin can download that file from the console and add it to `android/app/`;
+/// these options take precedence when they are filled in.
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -32,10 +33,11 @@ class DefaultFirebaseOptions {
     storageBucket: 'otlob-app-eg.firebasestorage.app',
   );
 
-  /// Filled in when the Android app is registered in the same project.
+  /// The Android app registered in the same project, package name
+  /// `com.mostafaghonime.otlob_app`.
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: '',
-    appId: '',
+    apiKey: 'AIzaSyAXhcUzvPVwz8jo0Opwyps0XizoFt9CRHc',
+    appId: '1:52805592489:android:a9bb2e98372b73261250b8',
     messagingSenderId: '52805592489',
     projectId: 'otlob-app-eg',
     storageBucket: 'otlob-app-eg.firebasestorage.app',
