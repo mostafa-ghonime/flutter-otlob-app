@@ -127,7 +127,7 @@ abstract final class Catalog {
       icon: Icons.coffee_rounded,
       tint: 3,
       rating: 4.7,
-      imageAsset: 'assets/images/vanilla_latte.jpg',
+      imageAsset: 'assets/images/latte_hand.jpg',
       optionGroups: <OptionGroup>[cupSize],
     ),
     Product(
@@ -245,7 +245,7 @@ abstract final class Catalog {
       icon: Icons.icecream_rounded,
       tint: 0,
       rating: 4.8,
-      imageAsset: 'assets/images/frappuccino.jpg',
+      imageAsset: 'assets/images/frappuccino_mocha.jpg',
       optionGroups: <OptionGroup>[cupSize],
     ),
   ];

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../dev/state_harness.dart';
 import '../../data/catalog.dart';
+import '../../motion/app_motion.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../models/restaurant.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -62,18 +64,23 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
 
   List<Restaurant> get _results {
     final String query = _query.trim().toLowerCase();
-    return Catalog.restaurants.where((Restaurant restaurant) {
-      final bool matchesQuery = query.isEmpty ||
-          restaurant.name.toLowerCase().contains(query) ||
-          restaurant.tags.any((String tag) => tag.toLowerCase().contains(query));
-      final bool matchesFilter = switch (_filterIndex) {
-        1 => restaurant.isOpen,
-        2 => restaurant.hasFastDelivery,
-        3 => restaurant.promo != null,
-        _ => true,
-      };
-      return matchesQuery && matchesFilter;
-    }).toList(growable: false);
+    return Catalog.restaurants
+        .where((Restaurant restaurant) {
+          final bool matchesQuery =
+              query.isEmpty ||
+              restaurant.name.toLowerCase().contains(query) ||
+              restaurant.tags.any(
+                (String tag) => tag.toLowerCase().contains(query),
+              );
+          final bool matchesFilter = switch (_filterIndex) {
+            1 => restaurant.isOpen,
+            2 => restaurant.hasFastDelivery,
+            3 => restaurant.promo != null,
+            _ => true,
+          };
+          return matchesQuery && matchesFilter;
+        })
+        .toList(growable: false);
   }
 
   @override
@@ -96,7 +103,11 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                 color: AppColors.surfaceSoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.ink),
+              child: const Icon(
+                Icons.arrow_back_rounded,
+                size: 20,
+                color: AppColors.ink,
+              ),
             ),
           ),
         ),
@@ -105,23 +116,26 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
           // the title was starting flush against it. Row 139.
           padding: const EdgeInsets.only(left: 8),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              'Discover Near You',
-              style: AppTextStyles.meta.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                // The frame's eyebrow is grey, not the muted blue it used to
-                // carry. Sampled #6E7075 off the crop. Row 139.
-                color: const Color(0xFF6E7075),
-                letterSpacing: 0.2,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                'Discover Near You',
+                style: AppTextStyles.meta.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  // The frame's eyebrow is grey, not the muted blue it used to
+                  // carry. Sampled #6E7075 off the crop. Row 139.
+                  color: const Color(0xFF6E7075),
+                  letterSpacing: 0.2,
+                ),
               ),
-            ),
-            Text('Restaurants', style: AppTextStyles.screenTitle.copyWith(fontSize: 20)),
-          ],
-        ),
+              Text(
+                'Restaurants',
+                style: AppTextStyles.screenTitle.copyWith(fontSize: 20),
+              ),
+            ],
+          ),
         ),
         actions: <Widget>[
           _RoundHeaderButton(
@@ -142,9 +156,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
       body: switch (_state) {
         _LoadState.loading => const LoadingList(itemCount: 3),
         _LoadState.failed => ErrorRetry(
-            message: 'We could not load the restaurants near you.',
-            onRetry: _load,
-          ),
+          message: 'We could not load the restaurants near you.',
+          onRetry: _load,
+        ),
         _LoadState.ready => _buildList(),
       },
     );
@@ -188,7 +202,11 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.inkSoft),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 18,
+              color: AppColors.inkSoft,
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -204,21 +222,25 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
             }),
           )
         else
-          for (final Restaurant restaurant in results)
+          for (int i = 0; i < results.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: RestaurantCard(
-                restaurant: restaurant,
-                isFavourite: _favourites.contains(restaurant.id),
-                onFavourite: () => setState(() {
-                  if (!_favourites.remove(restaurant.id)) {
-                    _favourites.add(restaurant.id);
-                  }
-                }),
-                onTap: () => Navigator.of(context).push(
-                  fadeThroughRoute<void>(
-                    builder: (BuildContext context) =>
-                        RestaurantDetailsScreen(restaurant: restaurant),
+              // Rows arrive on the app's 55ms step, capped at eight. Row 159.
+              child: FadeSlideIn(
+                delay: AppMotion.staggerAt(i),
+                child: RestaurantCard(
+                  restaurant: results[i],
+                  isFavourite: _favourites.contains(results[i].id),
+                  onFavourite: () => setState(() {
+                    if (!_favourites.remove(results[i].id)) {
+                      _favourites.add(results[i].id);
+                    }
+                  }),
+                  onTap: () => Navigator.of(context).push(
+                    fadeThroughRoute<void>(
+                      builder: (BuildContext context) =>
+                          RestaurantDetailsScreen(restaurant: results[i]),
+                    ),
                   ),
                 ),
               ),

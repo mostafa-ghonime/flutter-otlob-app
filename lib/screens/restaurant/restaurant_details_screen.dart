@@ -15,6 +15,7 @@ import '../../widgets/hero_image.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/product_thumb.dart';
 import '../../widgets/rating_badge.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/section_header.dart';
 
 /// Restaurant menu with the floating cart summary the design draws at the
@@ -329,13 +330,17 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                 const SizedBox(height: 18),
                 const SectionHeader(title: 'Popular Items', subtitle: '4 curated dishes'),
                 const SizedBox(height: 10),
-                for (final Product product in _menu)
+                for (int i = 0; i < _menu.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: _MenuRow(
-                      product: product,
-                      quantity: _basket[product.id] ?? 0,
-                      onAdd: () => _add(product),
+                    // Menu rows arrive on the app's 55ms step. Row 160.
+                    child: FadeSlideIn(
+                      delay: AppMotion.staggerAt(i),
+                      child: _MenuRow(
+                        product: _menu[i],
+                        quantity: _basket[_menu[i].id] ?? 0,
+                        onAdd: () => _add(_menu[i]),
+                      ),
                     ),
                   ),
                 const SizedBox(height: 150),

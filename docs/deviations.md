@@ -49,3 +49,10 @@ Frame: "Login" on the sign in screen, "Sign Up" on the create account screen.
 App: "Log in" and "Sign up".
 
 Reason: "login" is a noun, the action is "log in", and the two screens had started to disagree, with sentence case in the link and title case on the button. Both buttons now read as sentences, in line with the links under them.
+### The product photographs
+
+Frame: the Latte grid draws one photograph in both slots, the same cup, saucer, pastry and napkin for Vanilla Latte and Dark Chocolate Latte.
+
+App: each product carries its own photograph. Dark Chocolate Latte takes the latte in a hand, and Double Caramel Frappuccino takes the mocha frappuccino.
+
+Reason: two different drinks drawn with one identical image read as an unfinished catalogue, and this grid is going in front of clients. The change is deliberate and the frame's repetition is not carried over. Two photographs stay unused because no product suits them: an iced coffee and a pizza.
