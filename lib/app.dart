@@ -7,6 +7,9 @@ import 'screens/auth/signup_screen.dart';
 import 'screens/filter/filter_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/product/product_details_screen.dart';
+import 'screens/profile/addresses_screen.dart';
+import 'screens/profile/help_support_screen.dart';
+import 'screens/profile/settings_screen.dart';
 import 'screens/restaurant/restaurant_details_screen.dart';
 import 'screens/restaurants/restaurants_screen.dart';
 import 'screens/shell/shell_scaffold.dart';
@@ -80,6 +83,9 @@ class _OtlobAppState extends State<OtlobApp> {
           AppRoutes.restaurant: (BuildContext context) => RestaurantDetailsScreen(
                 restaurant: Catalog.restaurantById('burger-house'),
               ),
+          AppRoutes.addresses: (BuildContext context) => const AddressesScreen(),
+          AppRoutes.settings: (BuildContext context) => const SettingsScreen(),
+          AppRoutes.support: (BuildContext context) => const HelpSupportScreen(),
         },
       );
     if (auth != null) {

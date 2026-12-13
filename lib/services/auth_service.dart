@@ -71,6 +71,25 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  /// Renames the account in Firebase, so the new name survives a reload and
+  /// shows up on every screen that reads [user].
+  Future<bool> updateDisplayName(String name) async {
+    final String trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    try {
+      await _auth.currentUser?.updateDisplayName(trimmed);
+      _user = _map(_auth.currentUser);
+      notifyListeners();
+      return true;
+    } catch (_) {
+      _error = 'The name could not be saved to the account.';
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<void> signOut() async {
     await _auth.signOut();
   }

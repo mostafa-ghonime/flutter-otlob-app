@@ -7,6 +7,7 @@ import '../firebase_options.dart';
 import 'auth_service.dart';
 import 'notification_repository.dart';
 import 'order_repository.dart';
+import 'profile_repository.dart';
 
 /// Everything the app talks to outside itself, built once at startup.
 ///
@@ -20,6 +21,7 @@ class AppServices {
   static AuthService? auth;
   static OrderRepository? orders;
   static NotificationRepository? notifications;
+  static ProfileRepository? profile;
 
   static bool _initialised = false;
   static String? _failure;
@@ -41,12 +43,14 @@ class AppServices {
       auth = AuthService(fb.FirebaseAuth.instance);
       orders = OrderRepository(firestore);
       notifications = NotificationRepository(firestore);
+      profile = ProfileRepository(firestore);
     } catch (error) {
       _failure = error.toString();
       debugPrint('Firebase did not start, running on bundled data: $error');
       auth = null;
       orders = null;
       notifications = null;
+      profile = null;
     }
   }
 }

@@ -1,0 +1,300 @@
+import 'package:flutter/material.dart';
+
+import '../../models/saved_address.dart';
+import '../../services/app_services.dart';
+import '../../services/auth_service.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../../widgets/primary_button.dart';
+
+/// Where the app delivers to: the addresses on the account, one of them the
+/// default, and a form that adds or edits one.
+class AddressesScreen extends StatefulWidget {
+  const AddressesScreen({super.key});
+
+  @override
+  State<AddressesScreen> createState() => _AddressesScreenState();
+}
+
+class _AddressesScreenState extends State<AddressesScreen> {
+  List<SavedAddress> _addresses = const <SavedAddress>[];
+  bool _loading = true;
+
+  String get _uid => AuthScope.maybeOf(context)?.user?.uid ?? 'local';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final List<SavedAddress> addresses =
+        await AppServices.profile?.loadAddresses(_uid) ?? const <SavedAddress>[];
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _addresses = addresses;
+      _loading = false;
+    });
+  }
+
+  Future<void> _persist(List<SavedAddress> addresses) async {
+    setState(() => _addresses = addresses);
+    await AppServices.profile?.saveAddresses(_uid, addresses);
+  }
+
+  Future<void> _edit({SavedAddress? existing}) async {
+    final SavedAddress? result = await showModalBottomSheet<SavedAddress>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) => _AddressSheet(existing: existing),
+    );
+    if (result == null) {
+      return;
+    }
+    final List<SavedAddress> next = <SavedAddress>[
+      for (final SavedAddress address in _addresses)
+        if (address.id != result.id) address,
+      result,
+    ];
+    await _persist(_makeDefaultIfFirst(next));
+  }
+
+  List<SavedAddress> _makeDefaultIfFirst(List<SavedAddress> addresses) {
+    final bool hasDefault = addresses.any((SavedAddress address) => address.isDefault);
+    if (hasDefault) {
+      return addresses;
+    }
+    return <SavedAddress>[
+      for (int i = 0; i < addresses.length; i++)
+        i == 0 ? addresses[i].copyWith(isDefault: true) : addresses[i],
+    ];
+  }
+
+  Future<void> _remove(SavedAddress address) async {
+    await _persist(_makeDefaultIfFirst(
+      _addresses.where((SavedAddress item) => item.id != address.id).toList(growable: false),
+    ));
+  }
+
+  Future<void> _makeDefault(SavedAddress address) async {
+    await _persist(<SavedAddress>[
+      for (final SavedAddress item in _addresses) item.copyWith(isDefault: item.id == address.id),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surfaceAlt,
+      appBar: AppBar(
+        title: const Text('My Address'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Back',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
+              children: <Widget>[
+                Text('Deliver to', style: AppTextStyles.screenTitle),
+                const SizedBox(height: 4),
+                Text(
+                  _addresses.isEmpty
+                      ? 'No saved address yet. Add the one you order to most.'
+                      : '${_addresses.length} saved, used at checkout and on every order.',
+                  style: AppTextStyles.meta,
+                ),
+                const SizedBox(height: 18),
+                for (final SavedAddress address in _addresses) ...<Widget>[
+                  _AddressCard(
+                    address: address,
+                    onEdit: () => _edit(existing: address),
+                    onDelete: () => _remove(address),
+                    onMakeDefault: () => _makeDefault(address),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                const SizedBox(height: 8),
+                PrimaryButton(
+                  label: _addresses.isEmpty ? 'Add an address' : 'Add another address',
+                  icon: Icons.add_location_alt_outlined,
+                  onPressed: () => _edit(),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _AddressCard extends StatelessWidget {
+  const _AddressCard({
+    required this.address,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onMakeDefault,
+  });
+
+  final SavedAddress address;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final VoidCallback onMakeDefault;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: address.isDefault ? AppColors.primary : AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: address.isDefault ? AppColors.primarySoft : AppColors.surfaceSoft,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  address.isDefault ? '${address.label} · Default' : address.label,
+                  style: AppTextStyles.meta.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: address.isDefault ? AppColors.primary : AppColors.body,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, size: 20),
+                tooltip: 'Edit address',
+                onPressed: onEdit,
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline, size: 20),
+                tooltip: 'Remove address',
+                onPressed: onDelete,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(address.line, style: AppTextStyles.cardTitle),
+          const SizedBox(height: 4),
+          Text(address.phone, style: AppTextStyles.meta),
+          if (!address.isDefault) ...<Widget>[
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: onMakeDefault,
+              icon: const Icon(Icons.check_circle_outline, size: 18),
+              label: const Text('Use as default'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The add / edit form. It returns the address it built, or null when closed.
+class _AddressSheet extends StatefulWidget {
+  const _AddressSheet({this.existing});
+
+  final SavedAddress? existing;
+
+  @override
+  State<_AddressSheet> createState() => _AddressSheetState();
+}
+
+class _AddressSheetState extends State<_AddressSheet> {
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+  late final TextEditingController _label =
+      TextEditingController(text: widget.existing?.label ?? 'Home');
+  late final TextEditingController _line = TextEditingController(text: widget.existing?.line ?? '');
+  late final TextEditingController _phone = TextEditingController(text: widget.existing?.phone ?? '');
+
+  @override
+  void dispose() {
+    _label.dispose();
+    _line.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_form.currentState?.validate() != true) {
+      return;
+    }
+    Navigator.of(context).pop(
+      SavedAddress(
+        id: widget.existing?.id ??
+            DateTime.now().microsecondsSinceEpoch.toString(),
+        label: _label.text.trim(),
+        line: _line.text.trim(),
+        phone: _phone.text.trim(),
+        isDefault: widget.existing?.isDefault ?? false,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        child: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(widget.existing == null ? 'New address' : 'Edit address',
+                  style: AppTextStyles.section),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _label,
+                decoration: const InputDecoration(labelText: 'Label, for example Home or Work'),
+                validator: (String? value) =>
+                    (value ?? '').trim().isEmpty ? 'Give this address a label.' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _line,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                    labelText: 'Street, building, floor, apartment'),
+                validator: (String? value) => (value ?? '').trim().length < 8
+                    ? 'Write the address the rider should look for.'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Phone for the rider'),
+                validator: (String? value) =>
+                    (value ?? '').trim().length < 8 ? 'Add a phone number.' : null,
+              ),
+              const SizedBox(height: 20),
+              PrimaryButton(label: 'Save address', onPressed: _submit),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

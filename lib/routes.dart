@@ -18,6 +18,9 @@ abstract final class AppRoutes {
   static const String filterCategory = '/filter/category';
   static const String product = '/product';
   static const String restaurant = '/restaurant';
+  static const String addresses = '/profile/addresses';
+  static const String settings = '/profile/settings';
+  static const String support = '/profile/support';
 }
 
 /// One page transition for the whole app: the new screen fades in while it

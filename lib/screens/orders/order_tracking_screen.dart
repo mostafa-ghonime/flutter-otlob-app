@@ -40,7 +40,7 @@ class OrderTrackingScreen extends StatelessWidget {
 
   String get _headline {
     return switch (order.status) {
-      OrderStatus.delivered => 'Handed over to you',
+      OrderStatus.delivered => 'Delivered to your door',
       OrderStatus.processing => 'On its way to you',
       OrderStatus.cancelled => 'Cancelled',
     };
@@ -51,7 +51,7 @@ class OrderTrackingScreen extends StatelessWidget {
     final String time = '${arrival.hour.toString().padLeft(2, '0')}:'
         '${arrival.minute.toString().padLeft(2, '0')}';
     return switch (order.status) {
-      OrderStatus.delivered => 'Handed over to you',
+      OrderStatus.delivered => 'Handed over at $time',
       OrderStatus.processing => 'Arriving around $time',
       OrderStatus.cancelled => 'Refunded to your original payment',
     };

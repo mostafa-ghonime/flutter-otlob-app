@@ -98,7 +98,7 @@ Row 29 note: the recorded frame read says two icon buttons but not which glyphs.
 | 41 | `My Orders`, `2 orders` | same shape | match |
 | 42 | `Order #10245`, `Delivered`, `15 Aug 2026`, `3 items · Express`, `560 EGP` | same | match |
 | 43 | `Order #10189`, `Processing`, `12 Aug 2026`, `3 items · Standard`, `415 EGP` | same | match |
-| 44 | no such line in the frame; the frame set stops at the order list | tapping an order card opens a tracking screen: a four-step timeline driven by the order document's own `status`, the order's `Placed` / `Items` / `Delivery` / `Total` block, and a call-the-kitchen line | fixed, from captures after-orders.png (list) and after-order-tracking.png (tracking, order #10245). The delivered state reads `Handed over to you` with no second `Delivered` line under it |
+| 44 | no such line in the frame; the frame set stops at the order list | tapping an order card opens a tracking screen: a four-step timeline driven by the order document's own `status`, the order's `Placed` / `Items` / `Delivery` / `Total` block, and a call-the-kitchen line | fixed, from captures after-orders.png (list) and after-order-tracking.png (tracking, order #10245). The delivered state reads `Delivered to your door` with `Handed over at <time>` under it, so the same words no longer appear twice on the screen |
 
 ## Profile
 
