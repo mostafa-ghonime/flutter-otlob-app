@@ -41,7 +41,7 @@ class OptionGroupView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  'Required',
+                  'Pick 1',
                   style: AppTextStyles.meta.copyWith(
                     fontSize: 9.5,
                     color: AppColors.primary,
@@ -51,6 +51,13 @@ class OptionGroupView extends StatelessWidget {
               ),
           ],
         ),
+        if (group.subtitle != null) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(
+            group.subtitle!,
+            style: AppTextStyles.meta.copyWith(fontSize: 11),
+          ),
+        ],
         const SizedBox(height: 8),
         for (final ProductOption option in group.options)
           GestureDetector(

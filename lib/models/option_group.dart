@@ -12,8 +12,7 @@ class ProductOption {
   final num extraPrice;
   final String? note;
 
-  String get priceLabel =>
-      extraPrice == 0 ? 'Included' : '+EGP ${extraPrice.toStringAsFixed(0)}';
+  String get priceLabel => '+EGP ${extraPrice.toStringAsFixed(0)}';
 }
 
 /// A required or optional group of choices on a product page.
@@ -24,6 +23,7 @@ class OptionGroup {
     required this.options,
     this.required = false,
     this.defaultOptionId,
+    this.subtitle,
   });
 
   final String id;
@@ -31,6 +31,9 @@ class OptionGroup {
   final List<ProductOption> options;
   final bool required;
   final String? defaultOptionId;
+
+  /// A second line under the group title, as the frame draws it.
+  final String? subtitle;
 
   ProductOption get defaultOption {
     final String? id = defaultOptionId;

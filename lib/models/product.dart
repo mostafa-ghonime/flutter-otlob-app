@@ -17,6 +17,7 @@ class Product {
     required this.tint,
     this.oldPrice,
     this.rating,
+    this.reviewCount,
     this.imageAsset,
     this.optionGroups = const <OptionGroup>[],
   });
@@ -31,6 +32,7 @@ class Product {
   final int tint;
   final num? oldPrice;
   final double? rating;
+  final int? reviewCount;
 
   /// The design's photograph for this item, or null when the design has none.
   final String? imageAsset;

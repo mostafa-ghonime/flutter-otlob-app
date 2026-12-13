@@ -104,10 +104,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 Row(
                   children: <Widget>[
                     RatingBadge(rating: product.rating ?? 4.5),
+                    if (product.reviewCount != null) ...<Widget>[
+                      const SizedBox(width: 6),
+                      Text(
+                        '(${product.reviewCount} reviews)',
+                        style: AppTextStyles.meta.copyWith(fontSize: 11.5),
+                      ),
+                    ],
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        product.brand,
+                        '• ${product.brand}',
                         style: AppTextStyles.meta.copyWith(
                           color: AppColors.inkSoft,
                           fontWeight: FontWeight.w500,

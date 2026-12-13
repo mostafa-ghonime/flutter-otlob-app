@@ -37,10 +37,11 @@ abstract final class Catalog {
   static const OptionGroup spiceLevel = OptionGroup(
     id: 'spice',
     title: 'Choose your spice level',
+    subtitle: 'Customized heat profile',
     required: true,
     defaultOptionId: 'mild',
     options: <ProductOption>[
-      ProductOption(id: 'mild', label: 'Mild'),
+      ProductOption(id: 'mild', label: 'Mild (Standard)'),
       ProductOption(id: 'regular', label: 'Regular'),
       ProductOption(id: 'spicy', label: 'Spicy', extraPrice: 5),
       ProductOption(id: 'extra-spicy', label: 'Extra Spicy', extraPrice: 10),
@@ -49,13 +50,13 @@ abstract final class Catalog {
 
   static const OptionGroup sizeGroup = OptionGroup(
     id: 'size',
-    title: 'Choose your size',
+    title: 'Choose your side',
     required: true,
     defaultOptionId: 'double',
     options: <ProductOption>[
       ProductOption(id: 'single', label: 'Single Patty'),
-      ProductOption(id: 'double', label: 'Double Patty', note: 'Original'),
-      ProductOption(id: 'triple', label: 'Triple Patty Beast', extraPrice: 55),
+      ProductOption(id: 'double', label: 'Double Patty', note: 'Recommended'),
+      ProductOption(id: 'triple', label: 'Triple Beefy', extraPrice: 55),
     ],
   );
 
@@ -206,10 +207,11 @@ abstract final class Catalog {
       brand: 'Burger House',
       category: 'burgers',
       price: 180,
-      oldPrice: 240,
-      rating: 4.8,
+      oldPrice: 220,
+      rating: 4.9,
+      reviewCount: 340,
       description:
-          'Two smashed beef patties, aged cheddar, truffle mayo and pickles in a toasted brioche bun. Served with a side of truffle fries.',
+          'Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.',
       icon: Icons.lunch_dining_rounded,
       tint: 0,
       imageAsset: 'assets/images/burger.jpg',
