@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otlob_app/screens/cart/cart_screen.dart';
 import 'package:otlob_app/state/cart_model.dart';
+import 'package:otlob_app/widgets/qty_stepper.dart';
 
 import '../support/harness.dart';
 
@@ -32,5 +33,17 @@ void main() {
 
     expect(cart.itemCount, 5);
     expect(find.text('2 items · 865 EGP'), findsOneWidget);
+  });
+
+  testWidgets('the cart draws the frame\'s 36 stepper circles',
+      (WidgetTester tester) async {
+    await pumpScreen(tester, const CartScreen(), cart: designCart());
+
+    final Finder steppers = find.byType(QtyStepper);
+    expect(steppers, findsWidgets);
+    for (final QtyStepper stepper in tester.widgetList<QtyStepper>(steppers)) {
+      expect(stepper.diameter, 36);
+    }
+    expect(tester.getSize(find.bySemanticsLabel('Decrease quantity').first).width, 36);
   });
 }

@@ -85,6 +85,7 @@ class CartItemCard extends StatelessWidget {
                       ),
                       const Spacer(),
                       QtyStepper(
+                        diameter: 36,
                         quantity: line.quantity,
                         compact: true,
                         onIncrement: onIncrement,

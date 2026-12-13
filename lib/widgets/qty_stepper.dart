@@ -11,6 +11,7 @@ class QtyStepper extends StatelessWidget {
     required this.onDecrement,
     required this.onIncrement,
     this.compact = false,
+    this.diameter,
     super.key,
   });
 
@@ -19,9 +20,13 @@ class QtyStepper extends StatelessWidget {
   final VoidCallback onIncrement;
   final bool compact;
 
+  /// Circle size, when a screen needs the frame's own value rather than the
+  /// shared one. The cart draws 36. Row 103.
+  final double? diameter;
+
   @override
   Widget build(BuildContext context) {
-    final double size = compact ? 26 : 30;
+    final double size = diameter ?? (compact ? 26 : 30);
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(

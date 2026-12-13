@@ -9,7 +9,7 @@ The design existed first, as a public Figma community file. The work here was to
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-39%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-41%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="OTLOB home screen on a 3D phone">
 
@@ -22,7 +22,7 @@ That is the whole commercial case: an ordering funnel that works end to end, on 
 - 12 screens across 13 routes: onboarding, sign in, sign up, home, explore, filters, all restaurants, restaurant detail, product detail, cart, orders, profile
 - The order is a real document on the customer's account, written by the app, protected by security rules that allow only the account that owns it
 - The menu ships inside the app, so a demo, a pitch or a phone in airplane mode never shows an empty catalogue. Firestore takes over when the catalogue is seeded
-- 34 shared widgets, 39 tests, 173 logged checks against the design
+- 34 shared widgets, 41 tests, 173 logged checks against the design
 
 ## The problems this build surfaced
 
@@ -63,7 +63,7 @@ All of these come from a script driving the release web build at 390x844, 2x, si
 | Filter grid scroll | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Restaurant detail scroll, the heaviest page | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Memory, JS heap across screens | 26.6 to 30.0 MB, no climb | unchanged |
-| Tests | 31 | 39, green |
+| Tests | 31 | 41, green |
 
 The one long frame anywhere is the first scroll after a cold load (95th percentile 133ms, worst 333ms), while images are still decoding. The same screen scrolled again holds 16.8ms, which is why the number is reported twice rather than once.
 
@@ -123,7 +123,7 @@ The category picked on Explore travels into this screen, so the chip at the top 
 
 ![](docs/figma-to-flutter/restaurants.png)
 
-The frame shows three cards and prints "124 curated spots". The build keeps that line and renders the five restaurants in the bundled catalog; the Open now, Fast delivery and Offers pills actually narrow them.
+The frame shows three cards and prints "124 curated spots". The build prints the count it has: five with nothing filtered, and the number follows the Open now, Fast delivery and Offers pills as they narrow the list. A fixed line over a filtered list reads as 124 for five restaurants.
 
 ### Cart
 
@@ -178,7 +178,7 @@ lib/
   screens/          one folder per area, 12 screens
   widgets/          34 shared widgets: cards, chips, steppers, shimmer, empty state
   theme/            colours, text styles and the ThemeData every screen inherits
-test/               11 files, 39 tests
+test/               11 files, 41 tests
 tool/               seed_catalog.mjs, the catalog upload script
 workers/fcm-sender/ the Cloudflare Worker that would send the pushes
 docs/               the side-by-side images on this page

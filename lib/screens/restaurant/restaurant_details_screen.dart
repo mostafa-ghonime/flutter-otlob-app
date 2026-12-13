@@ -252,42 +252,34 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                 ),
                 const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryTint,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                    // The frame draws this strip dark, over the light page. Row 63.
+                    color: AppColors.ink,
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: <Widget>[
-                      const Icon(Icons.local_offer_rounded, size: 18, color: AppColors.primary),
-                      const SizedBox(width: 10),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'Use code BITE10',
-                              style: AppTextStyles.cardTitle.copyWith(
-                                fontSize: 13,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '10% off your entire order',
-                              style: AppTextStyles.meta.copyWith(fontSize: 11),
-                            ),
-                          ],
+                        child: Text(
+                          'Free delivery on orders over EGP 100',
+                          style: AppTextStyles.cardTitle.copyWith(
+                            fontSize: 13,
+                            color: AppColors.surface,
+                          ),
                         ),
                       ),
                       TextButton(
                         onPressed: () => ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()
-                          ..showSnackBar(const SnackBar(content: Text('BITE10 applied at checkout.'))),
-                        style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                          ..showSnackBar(
+                            const SnackBar(
+                              content: Text('Free delivery applies over EGP 100 at checkout.'),
+                            ),
+                          ),
+                        style: TextButton.styleFrom(foregroundColor: AppColors.surface),
                         child: Text('Apply', style: AppTextStyles.meta.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.surface,
                           fontWeight: FontWeight.w600,
                         )),
                       ),

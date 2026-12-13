@@ -7,14 +7,14 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-39%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-41%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="الشاشة الرئيسية على هاتف ثلاثي الأبعاد">
 
 ## ما هو التطبيق
 
 - 12 شاشة: onboarding، تسجيل الدخول، إنشاء حساب، الرئيسية، استكشاف، تصفية، كل المطاعم، تفاصيل مطعم، تفاصيل منتج، السلة، الطلبات، الحساب. شاشة التصفية تخدم الـ brand والفئة، فالمسارات 13
-- theme واحد، وmodel واحد للسلة، و34 widget مشتركة، و39 اختباراً
+- theme واحد، وmodel واحد للسلة، و34 widget مشتركة، و41 اختباراً
 - catalog مدمج: 17 منتجاً و8 فئات و3 brands، مع 5 مطاعم وقوائمها، فيفتح التطبيق بمحتوى ولا يعرض صفحة فارغة
 - Firebase Auth عبر GitHub، وFirestore خلف طبقة repository، وقواعد أمان لكل مستخدم، وقائمة إشعارات داخل التطبيق
 - حركة مكتوبة يدوياً: دخول متتابع، وانتقالات fade-through، وhero على صورة المنتج، واستجابة للضغط، واحترام إعداد تقليل الحركة
@@ -65,7 +65,7 @@
 
 ![](docs/figma-to-flutter/restaurants.png)
 
-الإطار يعرض ثلاث بطاقات ويطبع عبارة "124 CURATED SPOTS". البناء يحتفظ بهذه العبارة ويعرض المطاعم الخمسة الموجودة في الـ catalog المدمج، وأزرار "Open now" و"Fast delivery" و"Offers" تضيّق القائمة فعلاً.
+الإطار يعرض ثلاث بطاقات ويطبع عبارة "124 CURATED SPOTS". البناء يطبع العدد الحقيقي: خمسة مطاعم دون تصفية، والرقم يتغير مع أزرار "Open now" و"Fast delivery" و"Offers" كلما ضيّقت القائمة.
 
 ### السلة
 
@@ -142,7 +142,7 @@ lib/
   screens/          12 شاشة، مجلد لكل جزء
   widgets/          34 widget مشتركة: بطاقات وشرائح وstepper وshimmer وحالة فراغ
   theme/            الألوان وأنماط النص والـ ThemeData التي ترثها كل شاشة
-test/               11 ملفات، 39 اختباراً
+test/               11 ملفات، 41 اختباراً
 tool/               seed_catalog.mjs، سكربت رفع الـ catalog
 workers/fcm-sender/ عامل Cloudflare الذي يرسل الإشعارات
 docs/               صور المقارنة في هذه الصفحة
@@ -153,7 +153,7 @@ docs/               صور المقارنة في هذه الصفحة
 ## الجودة
 
 - `flutter analyze` يعرض 67 ملاحظة، كلها التحذير نفسه من Flutter SDK بشأن `package:flutter/material.dart`، وبناء الويب release نظيف
-- 39 اختباراً: حساب السلة ودمج السطور، وإجماليات شاشة السلة وحالة الفراغ، وهيكل التحميل في الرئيسية والبحث، ومسار الـ onboarding، وخيارات المنتج وتغير السعر، والتحقق في تسجيل الدخول، وفك ترميز الأصول، وتنسيق العملة والتاريخ
+- 41 اختباراً: حساب السلة ودمج السطور، وإجماليات شاشة السلة وحالة الفراغ، وهيكل التحميل في الرئيسية والبحث، ومسار الـ onboarding، وخيارات المنتج وتغير السعر، والتحقق في تسجيل الدخول، وفك ترميز الأصول، وتنسيق العملة والتاريخ
 - الشاشات تعود إلى البيانات المدمجة وتقول ذلك، فلا تفشل شاشة إلى صفحة فارغة
 
 ## الحالة بصراحة

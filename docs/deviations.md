@@ -64,3 +64,11 @@ Frame: "Proceed to Checkout".
 App: "Place order".
 
 Reason: the design has twelve screens and none of them is a checkout, so there is nothing for a checkout step to be. The button commits the order the moment it is pressed: the order is written to the account, the cart empties and the snackbar names the order number. A label that promises a step which does not exist is the wrong label, so the button says what it does. This is the owner's decision, taken after the alternative, adding a confirmation sheet, was put to him and declined: it would be an element the design does not have.
+
+### The counts the frames print
+
+Frame: `124 CURATED SPOTS` above the restaurant list, and `View all (24 items)` on the restaurant screen.
+
+App: the number the screen actually has. Five restaurants with nothing filtered, and the count follows the pills. The restaurant screen's header carries the dishes it lists.
+
+Reason: a fixed number over a list that filters is wrong the first time someone taps Offers, and a filtered result of five under a line reading 124 is the app contradicting itself on the same screen. The owner's call is the real count in both places. The design's wording stays wherever it is a label rather than a tally.

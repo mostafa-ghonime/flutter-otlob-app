@@ -138,9 +138,9 @@ Frame `Restaurant Details`, 390 x 1495, the tallest frame in the file. It runs w
 | 60 | `Burger House`, `American • Gourmet Burgers • Wings` | same, but with `·` separators | differs, bullet character |
 | 61 | meta row `1.8 km away`, `EGP 15 delivery`, `20–30 mins`, `Open Now` | same | match |
 | 62 | `Smash burgers, loaded fries and thick shakes, made to order in a Brooklyn-style kitchen.` | same copy | match |
-| 63 | dark strip `Free delivery on orders over EGP 100` with an `Apply` button | not in the build | differs, missing |
+| 63 | dark strip `Free delivery on orders over EGP 100` with an `Apply` button | the strip is built dark, with the frame's line and its Apply button, which says what the offer does at checkout | closed in this pass. The strip's own colour is the app's ink: the capture is dark but does not resolve a hex, so no number is claimed for it |
 | 64 | tag row `Burgers`, `Wraps`, `Meals`, `Chicken` | not in the build | differs, missing |
-| 65 | `Popular Items` with `View all (24 items)` | `Popular Items` with a plain `See all` | differs |
+| 65 | `Popular Items` with `View all (24 items)` | `Popular Items` with the count of the dishes the screen lists | closed by the owner's ruling on counts: the real number, not the frame's 24, recorded in `docs/deviations.md` |
 | 66 | four item rows with a description line and a price each: `Truffle Smash Fries` / `Truffle fries with parmesan and parsley.` / `EGP 95`, `Smoky Bacon BBQ Burger` / `Beef patty, bacon, BBQ sauce and cheddar.` / `EGP 150`, `Truffle Parmesan Fries` / `EGP 95`, `Salted Caramel Milkshake` / `Hand-spun with real caramel.` / `EGP 60` | item rows exist without the description line | differs |
 | 67 | the frame continues below the fold; the canvas shows it ending at 1495 | the build's screen ends after the item list | closed as an approximation, not verified. The lower half of this frame was never legible in any capture taken from the read-only canvas, and no token was available to read the node tree. The build keeps the item list as its last section, which is what the capture shows, and the spacing and type below it follow the same card rhythm and 24 spacing used above. Treat this row as designed-by-eye, not as a match |
 
@@ -247,7 +247,7 @@ The file holds more than one state of some screens: two `Home Screen` frames (54
 
 ## Restaurants count, closed
 
-The owner's call: the frame prints `124 CURATED SPOTS` and the build keeps that line over the five restaurants in the catalog. The build is faithful to the frame; nothing changes, and the catalog is not grown. The README already states this plainly.
+The owner's call: the frame prints `124 CURATED SPOTS`, and the build prints the count it has instead, five with nothing filtered, following the pills as they narrow the list. A fixed number over a filtered list reads as 124 for five restaurants. Recorded in `docs/deviations.md`, and the README says the same thing.
 
 ## Open rows waiting on the owner, not on me
 
