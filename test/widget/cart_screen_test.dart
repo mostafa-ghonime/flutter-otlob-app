@@ -7,7 +7,7 @@ import '../support/harness.dart';
 void main() {
   testWidgets('draws the two lines from the design with the right totals',
       (WidgetTester tester) async {
-    await pumpScreen(tester, const CartScreen(), cart: CartModel());
+    await pumpScreen(tester, const CartScreen(), cart: designCart());
 
     expect(find.text('Your Cart'), findsOneWidget);
     expect(find.text('2 items · 665 EGP'), findsOneWidget);
@@ -25,7 +25,7 @@ void main() {
 
   testWidgets('the stepper changes the quantity and the totals follow',
       (WidgetTester tester) async {
-    final CartModel cart = await pumpScreen(tester, const CartScreen(), cart: CartModel());
+    final CartModel cart = await pumpScreen(tester, const CartScreen(), cart: designCart());
 
     await tester.tap(find.bySemanticsLabel('Increase quantity').first);
     await tester.pumpAndSettle();

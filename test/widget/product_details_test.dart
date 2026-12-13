@@ -15,7 +15,7 @@ void main() {
 
     expect(find.text('180 EGP'), findsWidgets);
     expect(find.text('Choose your spice level'), findsOneWidget);
-    expect(find.text('Choose your size'), findsOneWidget);
+    expect(find.text('Choose your side'), findsOneWidget);
 
     await tester.tap(find.text('Triple Patty Beast'));
     await tester.pumpAndSettle();

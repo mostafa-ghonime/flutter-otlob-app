@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../data/catalog.dart';
-import '../../dev/app_flags.dart';
 import '../../dev/state_harness.dart';
 import '../../models/order.dart';
 import '../../services/app_services.dart';
@@ -101,8 +100,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final List<Order> orders = <Order>[
       ..._fromFirestore,
       ...CartScope.of(context).placedOrders,
-      // The design's sample orders, kept for the public demo only. Row 143.
-      if (kDemoSeed) ...Catalog.orders,
     ];
 
     if (_error != null) {

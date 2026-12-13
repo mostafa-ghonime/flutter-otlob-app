@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../data/catalog.dart';
+import '../../models/app_user.dart';
 import '../../routes.dart';
 import '../../services/app_services.dart';
 import '../../services/auth_service.dart';
@@ -49,9 +50,17 @@ class ProfileScreen extends StatelessWidget {
             child: Builder(
               builder: (BuildContext context) {
                 final AuthService? auth = AuthScope.maybeOf(context);
+                final AppUser? user = auth?.user;
+                // Signed out, the page must not wear someone else's identity.
+                // It asks the visitor to sign in instead. Row 145.
+                if (user == null) {
+                  return const _SignedOutCard();
+                }
                 return ProfileHeaderCard(
-                  name: auth?.user?.displayName ?? Catalog.userName,
-                  email: auth?.user?.email ?? Catalog.userEmail,
+                  name: user.displayName?.trim().isNotEmpty == true
+                      ? user.displayName!.trim()
+                      : (user.email ?? 'Signed in'),
+                  email: user.email ?? '',
                   onEdit: () => _comingSoon(context, 'Editing your profile'),
                 );
               },
@@ -106,6 +115,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 31),
+          if (AuthScope.maybeOf(context)?.user != null)
           FadeSlideIn(
             delay: AppMotion.staggerAt(6),
             child: PrimaryButton(
@@ -115,6 +125,63 @@ class ProfileScreen extends StatelessWidget {
               radius: 18,
               onPressed: () => _logOut(context),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the profile shows a visitor who is not signed in: an invitation, no
+/// identity, nothing that could be mistaken for someone else's account.
+class _SignedOutCard extends StatelessWidget {
+  const _SignedOutCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryTint,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.person_outline_rounded,
+                    size: 22, color: AppColors.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text('You are not signed in',
+                        style: AppTextStyles.cardTitle.copyWith(fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text('Sign in to keep your orders and addresses.',
+                        style: AppTextStyles.meta.copyWith(fontSize: 12)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          PrimaryButton(
+            label: 'Sign in',
+            icon: Icons.login_rounded,
+            radius: 14,
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.login),
           ),
         ],
       ),

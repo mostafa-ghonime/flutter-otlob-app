@@ -15,7 +15,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    expect(find.text('Alex'), findsOneWidget);
+    expect(find.text('Sign in to order'), findsOneWidget);
     expect(find.text('Popular right now'), findsOneWidget);
     expect(find.byType(ProductCard), findsNWidgets(6));
   });

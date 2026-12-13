@@ -4,10 +4,19 @@ import 'package:otlob_app/models/option_group.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/state/cart_model.dart';
 
+import '../support/harness.dart';
+
 void main() {
   group('CartModel', () {
-    test('starts with the two lines drawn in the design', () {
+    test('starts empty, because a cart belongs to the person filling it', () {
       final CartModel cart = CartModel();
+
+      expect(cart.isEmpty, isTrue);
+      expect(cart.lineCount, 0);
+    });
+
+    test('the two lines the design draws add up the way the design does', () {
+      final CartModel cart = designCart();
 
       expect(cart.lineCount, 2);
       expect(cart.itemCount, 4);
@@ -17,7 +26,7 @@ void main() {
     });
 
     test('an empty cart has no delivery fee', () {
-      final CartModel cart = CartModel(seeded: false);
+      final CartModel cart = CartModel();
 
       expect(cart.isEmpty, isTrue);
       expect(cart.itemCount, 0);
@@ -27,7 +36,7 @@ void main() {
     });
 
     test('adding the same product and options merges into one line', () {
-      final CartModel cart = CartModel(seeded: false);
+      final CartModel cart = CartModel();
       final Product product = Catalog.productById('glazed-donuts');
 
       cart.add(product);
@@ -39,7 +48,7 @@ void main() {
     });
 
     test('the same product with different options is a separate line', () {
-      final CartModel cart = CartModel(seeded: false);
+      final CartModel cart = CartModel();
       final Product product = Catalog.productById('double-truffle-burger');
       const ProductOption spicy = ProductOption(id: 'spicy', label: 'Spicy', extraPrice: 5);
       const ProductOption mild = ProductOption(id: 'mild', label: 'Mild');
@@ -53,7 +62,7 @@ void main() {
     });
 
     test('decrementing the last unit removes the line', () {
-      final CartModel cart = CartModel(seeded: false);
+      final CartModel cart = CartModel();
       cart.add(Catalog.productById('glazed-donuts'));
 
       cart.decrement(cart.lines.first);
@@ -76,7 +85,7 @@ void main() {
     });
 
     test('notifies listeners when it changes', () {
-      final CartModel cart = CartModel(seeded: false);
+      final CartModel cart = CartModel();
       int notifications = 0;
       cart.addListener(() => notifications++);
 

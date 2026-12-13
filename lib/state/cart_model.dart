@@ -12,11 +12,7 @@ import '../models/product.dart';
 /// from this one model, so the bottom nav badge and the cart totals can never
 /// drift apart.
 class CartModel extends ChangeNotifier {
-  CartModel({bool seeded = true}) {
-    if (seeded) {
-      _seedFromDesign();
-    }
-  }
+  CartModel();
 
   static const num deliveryFee = 25;
 
@@ -29,12 +25,6 @@ class CartModel extends ChangeNotifier {
 
   List<CartLine> get lines => List<CartLine>.unmodifiable(_lines);
 
-  /// Two lines, three units: the numbers drawn in the design.
-  void _seedFromDesign() {
-    _lines
-      ..add(CartLine(product: Catalog.productById('double-caramel-frappuccino'), quantity: 2))
-      ..add(CartLine(product: Catalog.productById('on-the-run-macchiato'), quantity: 2));
-  }
 
   bool get isEmpty => _lines.isEmpty;
 

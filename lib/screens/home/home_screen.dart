@@ -186,9 +186,13 @@ class _HomeScreenState extends State<HomeScreen> {
     // screen and the profile never name two different people.
     final AuthService? auth = AuthScope.maybeOf(context);
     final String? signedIn = auth?.user?.displayName?.trim();
-    final String firstName = (signedIn != null && signedIn.isNotEmpty)
+    // Signed out, the screen greets nobody by name: a visitor is not the demo
+    // account, and the address row shows no address it cannot vouch for.
+    // Row 145.
+    final String? firstName = (signedIn != null && signedIn.isNotEmpty)
         ? signedIn.split(' ').first
-        : Catalog.userFirstName;
+        : null;
+    final bool signedOut = firstName == null;
 
     return SafeArea(
       bottom: false,
@@ -220,12 +224,25 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      Text(
-                        firstName,
-                        // The frame sets the name at 28: its glyph box runs 28
-                        // tall where the build's ran 20. Row 142.
-                        style: AppTextStyles.display.copyWith(fontSize: 28),
-                      ),
+                      if (firstName != null)
+                        Text(
+                          firstName,
+                          // The frame sets the name at 28: its glyph box runs
+                          // 28 tall where the build's ran 20. Row 142.
+                          style: AppTextStyles.display.copyWith(fontSize: 28),
+                        )
+                      else
+                        GestureDetector(
+                          onTap: () =>
+                              Navigator.of(context).pushNamed(AppRoutes.login),
+                          child: Text(
+                            'Sign in to order',
+                            style: AppTextStyles.display.copyWith(
+                              fontSize: 24,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -261,9 +278,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  Catalog.userAddress,
+                  signedOut ? 'Set your location' : Catalog.userAddress,
                   style: AppTextStyles.meta.copyWith(
-                    color: AppColors.inkSoft,
+                    color: signedOut ? AppColors.primary : AppColors.inkSoft,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -304,37 +321,48 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: 30),
                   _SkeletonBlock(width: 110, height: 22, radius: 6),
                   SizedBox(height: 28),
-                  Row(
-                    children: <Widget>[
-                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
-                      const SizedBox(width: 20),
-                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
-                      const SizedBox(width: 20),
-                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
-                      const SizedBox(width: 20),
-                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
-                    ],
+                  // The real rail scrolls and its fourth card sits just past
+                  // the margin, so the skeleton scrolls the same way rather
+                  // than overflowing.
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Row(
+                      children: const <Widget>[
+                        _SkeletonBlock(width: 73, height: 73, radius: 22),
+                        SizedBox(width: 20),
+                        _SkeletonBlock(width: 73, height: 73, radius: 22),
+                        SizedBox(width: 20),
+                        _SkeletonBlock(width: 73, height: 73, radius: 22),
+                        SizedBox(width: 20),
+                        _SkeletonBlock(width: 73, height: 73, radius: 22),
+                      ],
+                    ),
                   ),
                   SizedBox(height: 40),
                   _SkeletonBlock(width: 80, height: 22, radius: 6),
                   SizedBox(height: 30),
-                  Row(
-                    children: const <Widget>[
-                      _SkeletonBlock(width: 110, height: 46, radius: 12),
-                      SizedBox(width: 15),
-                      _SkeletonBlock(width: 90, height: 46, radius: 12),
-                      SizedBox(width: 15),
-                      _SkeletonBlock(width: 100, height: 46, radius: 12),
-                    ],
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Row(
+                      children: const <Widget>[
+                        _SkeletonBlock(width: 110, height: 46, radius: 12),
+                        SizedBox(width: 15),
+                        _SkeletonBlock(width: 90, height: 46, radius: 12),
+                        SizedBox(width: 15),
+                        _SkeletonBlock(width: 100, height: 46, radius: 12),
+                      ],
+                    ),
                   ),
                   SizedBox(height: 30),
                   _SkeletonBlock(width: 150, height: 22, radius: 6),
                   SizedBox(height: 16),
                   Row(
                     children: const <Widget>[
-                      Expanded(child: _SkeletonBlock(height: 216, radius: 18)),
+                      _SkeletonBlock(width: 169, height: 216, radius: 18),
                       SizedBox(width: 12),
-                      Expanded(child: _SkeletonBlock(height: 216, radius: 18)),
+                      _SkeletonBlock(width: 169, height: 216, radius: 18),
                     ],
                   ),
                 ],

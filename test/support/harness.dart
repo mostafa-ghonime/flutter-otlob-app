@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otlob_app/app.dart';
+import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 
@@ -12,10 +13,19 @@ void useTallPhone(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+/// A cart holding the two lines the design draws. A real account starts empty,
+/// so a test that needs the design's two lines asks for them explicitly.
+CartModel designCart() {
+  final CartModel cart = CartModel();
+  cart.add(Catalog.productById('double-caramel-frappuccino'), quantity: 2);
+  cart.add(Catalog.productById('on-the-run-macchiato'), quantity: 2);
+  return cart;
+}
+
 /// Wraps a screen in the theme and the cart scope it expects.
 Widget wrapScreen(Widget screen, {CartModel? cart}) {
   return CartScope(
-    cart: cart ?? CartModel(seeded: false),
+    cart: cart ?? CartModel(),
     child: MaterialApp(
       theme: AppTheme.light,
       // Tab bodies live inside the shell's Scaffold in the app; the tests
@@ -32,7 +42,7 @@ Future<CartModel> pumpScreen(
   CartModel? cart,
 }) async {
   useTallPhone(tester);
-  final CartModel model = cart ?? CartModel(seeded: false);
+  final CartModel model = cart ?? CartModel();
   await tester.pumpWidget(wrapScreen(screen, cart: model));
   await tester.pump(const Duration(milliseconds: 600));
   await tester.pumpAndSettle();
