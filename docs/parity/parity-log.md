@@ -1,0 +1,239 @@
+# Parity log
+
+How this was produced, so the entries can be trusted for what they are.
+
+The Figma file opens read-only for every session available to this project: the canvas renders, but frames cannot be selected, there is no inspect panel and no Dev Mode, and no Figma token was available. Every pair image in `docs/figma-to-flutter/` was therefore made by screenshotting frames and cropping them, and the app's theme was built by eye from those frames rather than read from the file. This log is a by-eye comparison against the frame captures, accurate for strings and for visible structure, and it does not claim exact numbers for type scale, colour, spacing or radius. Those come next, from the node tree, once a read token exists.
+
+Statuses: **match** means the two sides read the same in the captures. **differs** means a visible difference, with both sides quoted. **open** means it needs the node tree or a decision.
+
+## Login
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 1 | `Hi, Wecome Back! 👋` | now `Hi, Wecome Back! 👋` | fixed. The frame's spelling is reproduced on purpose, see the note below |
+| 2 | `Hello again, you've been missed!` | `Hello again, you've been missed!` | match |
+| 3 | email field placeholder `sophat.leat@nintrea.live` | now the same string | fixed |
+| 4 | `Please Enter Your Password` | now the same string | fixed |
+| 5 | `Remember Me`, `Forgot Password`, `Login`, `Or With`, `GitHub`, `GitLab` | same | match |
+
+Note on row 1: the frame spells the heading `Wecome`, so the build now spells it the same way. It is the design's typo, reproduced deliberately so the screen matches character for character. It is listed under design defects below rather than corrected.
+
+## Sign up
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 6 | `Create an account`, `Connect with your friends today!` | same | match |
+| 7 | `Name`, `Email Address`, `Phone Number`, `Password` | same | match |
+| 8 | `Enter your name`, `Enter your email`, `Enter your phone`, `Please Enter Your Password` | `Alex Morgan` sample, `you@example.com`, `Your password` | differs |
+| 9 | `Don't have an account ? Sign Up` under the Login panel | `Already have an account ?` on the sign-up panel, linking back to Login | match in kind, the design puts the line on Login |
+| 10 | `Remember Me`, `Forgot Password`, `Sign Up`, `Or With`, `GitHub`, `GitLab` | same | match |
+
+## Home
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 11 | `Good evening 👋`, `Alex` | time-based greeting and `Alex` | match in kind, the greeting is computed rather than fixed |
+| 12 | `14 Tahrir Square, Cairo` | same | match |
+| 13 | `Search coffee, cakes, donuts...` | same | match |
+| 14 | `Limited offer`, `Free delivery on your first order`, `Use code BITE10 at checkout` | same | match |
+| 15 | `Categories`, `See all`, `Brands`, `Popular right now` | same | match |
+| 16 | no line about the restaurant count on this screen | `124 curated spots near you` appears in the restaurants teaser | open, needs a look at the frame's teaser area |
+
+## Explore
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 17 | `Explore`, `Browse by category or brand` | same | match |
+| 18 | `CATEGORIES`, `BRANDS` in caps with letter spacing | `Categories`, `Brands` rendered through an eyebrow style that uppercases | match |
+| 19 | eight category tiles: Frappuccino, Latte, Mocha, Macchiato, Matcha, Cake, Donuts, Salad | same eight | match |
+| 20 | three brand rows: Starbucks, Costa, Cilantro with single-letter marks | same three | match |
+| 21 | no footer line | `Prices include VAT. Delivery is calculated at checkout.` | differs, an addition |
+
+## Filter, brand (Costa)
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 22 | header: back arrow and `Costa` | same | match |
+| 23 | `Search products...` | same | match |
+| 24 | pills `Relevance`, `Price ↑`, `Price ↓`, `A – Z` | `Relevance`, `Price ↑`, `Price ↓`, `A–Z` | differs, the frame spaces the en dash |
+| 25 | `4 items` | `4 items` shape from the result count | match |
+| 26 | card: brand badge, title, `120 EGP`, plus button | same | match |
+
+## Filter, category (Latte)
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 27 | header `Latte`, `2 items` | same | match |
+| 28 | second card reads `Dark Chocolate Mocha`, `145 EGP` | build's Latte category holds a product named `Dark Chocolate Latte` | differs, product name |
+
+## All restaurants
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 29 | top bar: back arrow, `Discover Near You` over `Restaurants`, two icon buttons on the right | app bar titled `Restaurants`, then `Discover near you` below it, one filter button | differs, different header structure |
+| 30 | `Search restaurants or dishes` with a microphone | same | match |
+| 31 | pills `All`, `Open Now`, `Fast Delivery`, `Offers` | same | match |
+| 32 | `124 CURATED SPOTS`, `Sort by: Recommended` | same | match in text, the number is the issue in the restaurants note below |
+| 33 | cuisine line `American • Gourmet Burgers • Wings` | `American · Gourmet Burgers · Wings` | differs, bullet character |
+| 34 | `EGP 15 delivery`, `1.8 km away` | same | match |
+| 35 | `20–30 mins` badge on the photo | same | match |
+
+## Cart
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 36 | `Your Cart`, `2 items · 665 EGP` | same shape, computed from the cart | match |
+| 37 | `Double Caramel Frappuccino` / `Starbucks · Frappuccino` / `400 EGP` | same | match |
+| 38 | `Hot Caramel Macchiato` / `On The Run · Macchiato` / `240 EGP` | same | match |
+| 39 | `Order summary`, `Subtotal`, `Delivery fee`, `Total` | same | match |
+| 40 | `Proceed to Checkout · 665 EGP` | `Proceed to Checkout` with the total in the button's trailing label | match |
+
+## Orders
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 41 | `My Orders`, `2 orders` | same shape | match |
+| 42 | `Order #10245`, `Delivered`, `15 Aug 2026`, `3 items · Express`, `560 EGP` | same | match |
+| 43 | `Order #10189`, `Processing`, `12 Aug 2026`, `3 items · Standard`, `415 EGP` | same | match |
+| 44 | no such line in the frame | `Order tracking is not part of this build.` | differs, an admission printed in the UI |
+
+## Profile
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 45 | `Alex Morgan`, `demo@bite.app` | same | match |
+| 46 | `My Orders` / `View your order history` | same | match |
+| 47 | `My Address` / `Manage saved addresses` | same | match |
+| 48 | `Settings` / `App preferences` | same | match |
+| 49 | `Help & Support` / `Get help or contact us` | same | match |
+| 50 | `Log out` | same | match |
+| 51 | the frame shows no placeholder copy | tapping Settings, Help & Support, My Address or the edit button shows `<label> is not part of this build.` | differs, visible placeholder |
+
+## Product details
+
+Frame `Details Screen`, 390 x 850. Reached and read at 50% zoom on the canvas.
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 52 | photo header with the back arrow over it | same | match |
+| 53 | brand badge `Cilantro` and tag `Donuts` over the title | same | match |
+| 54 | `Glazed Donuts` | same | match |
+| 55 | `180 EGP`, the number large and the unit small | same | match |
+| 56 | `ABOUT THIS ITEM` | same | match |
+| 57 | `Classic ring donuts hand-dipped in a signature sugar glaze while still warm from the fryer. Light, pillowy and irresistibly sweet.` | same copy | match |
+| 58 | stepper `- 1 +` and button `Add to cart · 180 EGP` | same | match |
+
+## Restaurant details
+
+Frame `Restaurant Details`, 390 x 1495, the tallest frame in the file. It runs well past one screen and holds three sections the build does not have.
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 59 | photo header with back arrow and a share/star control | same | match |
+| 60 | `Burger House`, `American • Gourmet Burgers • Wings` | same, but with `·` separators | differs, bullet character |
+| 61 | meta row `1.8 km away`, `EGP 15 delivery`, `20–30 mins`, `Open Now` | same | match |
+| 62 | `Smash burgers, loaded fries and thick shakes, made to order in a Brooklyn-style kitchen.` | same copy | match |
+| 63 | dark strip `Free delivery on orders over EGP 100` with an `Apply` button | not in the build | differs, missing |
+| 64 | tag row `Burgers`, `Wraps`, `Meals`, `Chicken` | not in the build | differs, missing |
+| 65 | `Popular Items` with `View all (24 items)` | `Popular Items` with a plain `See all` | differs |
+| 66 | four item rows with a description line and a price each: `Truffle Smash Fries` / `Truffle fries with parmesan and parsley.` / `EGP 95`, `Smoky Bacon BBQ Burger` / `Beef patty, bacon, BBQ sauce and cheddar.` / `EGP 150`, `Truffle Parmesan Fries` / `EGP 95`, `Salted Caramel Milkshake` / `Hand-spun with real caramel.` / `EGP 60` | item rows exist without the description line | differs |
+| 67 | the frame continues below the fold; the canvas shows it ending at 1495 | the build's screen ends after the item list | open, needs the lower part of the frame read at full zoom |
+
+## Item detail sheet (Food Details)
+
+A third frame exists between the restaurant page and the product page: `Food Details`, an item sheet with options. It has no counterpart in the build.
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 68 | `Double Truffle Smash Burger`, `Best seller` and `Spicy` tags | not in the build | differs, missing screen |
+| 69 | `EGP 180` beside a struck `EGP 220` | not in the build | differs |
+| 70 | `Two fresh beef patties, melted Swiss and cheddar, caramelised onions, house truffle mayo and crisp lettuce on a toasted brioche bun.` | not in the build | differs |
+| 71 | `Choose your spice level` with `Mild (Standard)`, `Popular`, `Spicy`, `Extra Spicy` and a price delta on each | not in the build | differs |
+| 72 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | not in the build | differs |
+| 73 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | not in the build | differs |
+
+## Frames, node ids and sizes
+
+Read from the file's layers panel, so these are the file's own ids and not estimates. A deep link of the form `https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App?node-id=<id with a dash>` opens, selects and zooms that frame, which is how the detail screens above were read.
+
+| Frame | Node id | Size |
+| --- | --- | --- |
+| Login | 5404:2733 | 390 x 850 |
+| SignUp | 5404:2801 | 390 x 850 |
+| Home Screen | 5403:852 | 390 x 850 |
+| Home Screen, second variant | 7338:83 | 390 x 850 |
+| Explore Screen | 5403:582 | 390 x 850 |
+| Details Screen, product | 5403:1000 | 390 x 850 |
+| Filter by brand Screen | 5403:1039 | 390 x 850 |
+| Filter by category Screen | 5403:1121 | 390 x 850 |
+| Cart Screen | 5404:1487 | 390 x 850 |
+| Orders Screen | 5403:1409 | 390 x 850 |
+| Profile Screen | 5403:1299 | 390 x 850 |
+| All Restaurants | 6976:787 | 390 x 1495 |
+| Restaurant Details | 6976:604 | 390 x 1495 |
+| Restaurant Details - Cart | 8409:140 | 390 x 1495 |
+| Food Details | not read yet | item sheet |
+
+The frames that carry a `Header` and a `Main` child (6976:775, 6976:1035, 6976:1256) are the component frames for the two detail screens.
+
+Two frames are taller than a phone screen and two screens in the build have no frame at all: onboarding, and the item sheet above. Frame count in the file is 14 screens, the build has 13 screens.
+
+## Onboarding, on a second page of the file
+
+The file has two pages. `Screens` holds the fourteen frames listed above. `Onboarding` holds a second set, which the frame list on the Screens page never shows. An earlier note in this log said the file has no onboarding frame; that was wrong, and this section replaces it.
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 74 | `Onboarding 01 - Welcome`: `Skip` top right, `OTLOB` wordmark, cup illustration, `Your favorite coffee, delivered fast`, `Fresh from the roastery. Order ahead and have it delivered straight to your door in Cairo.`, three dots with the first active, `Next` | same three steps, same words on this step | match |
+| 75 | `Onboarding 02 - Benefits`: brand chips `Starbucks`, `Costa`, `Cilantro` and a `Latte` chip, `Browse brands & categories you love`, `Explore curated collections, from local roasteries to famous names - find your favorite in seconds.`, `Next` | same copy | match |
+| 76 | `Onboarding 03 - Get Started`: a `Free delivery` card reading `Use code BITE10 on first order`, `Ready when you are`, `Order ahead, skip the line and enjoy free delivery on your first order with code BITE10.`, `Get Started` | same copy | match |
+| 77 | every step carries a phone status bar reading `9:41` | the build draws no status bar | differs |
+| 78 | components frame holds `Primary Button`, `Secondary Button`, `Pagination` | the build has its own button and dot widgets | match in kind |
+
+Node ids: `Onboarding Flow` 8411:336, `Onboarding Components` 8411:309.
+
+## Restaurant details, read again at 100%
+
+The first pass at 31% zoom lost rows. Read at 100%, the header is taller than the earlier table says.
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 79 | `★ 4.8 (1,240)` beside the name, then `American • Burgers` | rating present, separator is `·` | differs, bullet character |
+| 80 | meta chips `20–30 mins`, `EGP 15 delivery`, `Min. EGP 50`, `Open until 12:00 AM` | the first two only | differs, two chips missing |
+| 81 | `Award-winning handcrafted smash burgers, artisanal brioche buns, and signature truffle parmesan fries.` | different copy | differs |
+| 82 | offer strip: `Use code BITE10`, `10% off your entire order`, `Apply` | `Free delivery on orders over EGP 100` and `Apply` | differs, different offer copy |
+| 83 | tab row `Popular`, `Burgers`, `Meals`, `Chicken`, the first active | the build's tag row reads `Burgers`, `Wraps`, `Meals`, `Chicken` and is not a tab row | differs |
+| 84 | `Popular Items` with `4 curated dishes` at the right | `Popular Items` with a plain `See all` | differs |
+| 85 | item rows: `Truffle Smash Burger` / `Double angus patty, black truffle aioli, aged swiss,...` / `EGP 180`, then `Smoky Bacon BBQ Burger` / `Crispy bacon, cheddar...` | rows carry no description line | differs |
+
+## All restaurants, cards read at 100%
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 86 | card one: `20% OFF up to EGP 50` ribbon, heart button, `20–30 min` pill, `Burger House`, `★ 4.8 (500+)`, `American • Gourmet Burgers • Wings`, `EGP 15 delivery`, `1.8 km away` | same fields, `·` separators, no ribbon, no heart | differs |
+| 87 | card two: `Buy 1 Get 1 Free` ribbon, `25–35 min`, `Luigi's Oven`, `★ 4.9 (1.2k)`, `Italian • Pizza • Pasta • Artisanal`, `Free delivery`, `2.4 km away` | no second card of this shape in the catalog | open |
+
+## Food details, the item sheet
+
+Read at 100%. This is the biggest single gap in the audit: the design has a whole screen for configuring an item and the build has none.
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 88 | `Double Truffle Smash Burger`, `Best seller` and `Spicy` tags, heart button over the photo | no such screen | missing |
+| 89 | `★ 4.9 (340 reviews) • Burger House` under the title | no such screen | missing |
+| 90 | `EGP 180` beside a struck `EGP 220` | no such screen | missing |
+| 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | no such screen | missing |
+| 92 | `Choose your spice level`, chip `Pick 1`, `Customized heat profile`, options `Mild (Standard)` +EGP 0, `Regular` +EGP 0, `Spicy` +EGP 5, `Extra Spicy` +EGP 10, each with a radio | no such screen | missing |
+| 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | no such screen | missing |
+| 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | no such screen | missing |
+
+## Which variant to follow
+
+The file holds more than one state of some screens: two `Home Screen` frames (5403:852 and 7338:83), `Restaurant Details` (6976:604) and `Restaurant Details - Cart` (8409:140). The rule applied here, set by the owner: match the frame the screen's primary route reaches, and say which one and why. Do not average two frames.
+
+- Home: `5403:852`, the frame the app's home tab lands on. The second Home frame is a scrolled state showing the Popular row further down.
+- Restaurant details: `6976:604`, reached from a restaurant card on All Restaurants. `8409:140` is the same screen with items in the cart, which is a state of that screen rather than a different screen.
+
+## Restaurants count, closed
+
+The owner's call: the frame prints `124 CURATED SPOTS` and the build keeps that line over the five restaurants in the catalog. The build is faithful to the frame; nothing changes, and the catalog is not grown. The README already states this plainly.

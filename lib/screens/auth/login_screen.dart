@@ -73,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text('Hi, Welcome Back! 👋', style: AppTextStyles.display.copyWith(fontSize: 26)),
+                Text('Hi, Wecome Back! 👋', style: AppTextStyles.display.copyWith(fontSize: 26)),
                 const SizedBox(height: 6),
                 Text(
                   "Hello again, you've been missed!",
@@ -82,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 26),
                 AppTextField(
                   label: 'Email',
-                  hint: 'you@example.com',
+                  hint: 'sophat.leat@nintrea.live',
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
                 AppTextField(
                   label: 'Password',
-                  hint: 'Your password',
+                  hint: 'Please Enter Your Password',
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,
