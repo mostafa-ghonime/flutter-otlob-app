@@ -18,7 +18,7 @@ class OrderCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
@@ -37,9 +37,9 @@ class OrderCard extends StatelessWidget {
                 StatusChip(status: order.status),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(formatDate(order.placedAt), style: AppTextStyles.meta.copyWith(fontSize: 12)),
-            const SizedBox(height: 14),
+            const SizedBox(height: 17),
             Row(
               children: <Widget>[
                 for (final String photo in order.photos)
@@ -55,9 +55,9 @@ class OrderCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Container(height: 1, color: AppColors.line),
-            const SizedBox(height: 14),
+            const SizedBox(height: 26),
             Row(
               children: <Widget>[
                 Text(
