@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(app());
 
     await tester.enterText(find.byType(TextFormField).last, '123');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
     expect(find.text('Password must be at least 6 characters'), findsOneWidget);
@@ -36,7 +36,7 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, 'reviewer@bite.app');
     await tester.enterText(find.byType(TextFormField).last, 'otlob12345');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
     expect(find.text('home screen'), findsOneWidget);
