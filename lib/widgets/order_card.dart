@@ -61,7 +61,7 @@ class OrderCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 Text(
-                  '${order.itemCount} items \u00b7 ${order.deliveryType}',
+                  '${order.itemCount} ${order.itemCount == 1 ? 'item' : 'items'} \u00b7 ${order.deliveryType}',
                   style: AppTextStyles.meta.copyWith(fontSize: 12),
                 ),
                 const Spacer(),

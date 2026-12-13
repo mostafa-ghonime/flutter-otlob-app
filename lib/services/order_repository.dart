@@ -14,8 +14,12 @@ class OrderRepository {
   CollectionReference<Map<String, dynamic>> _orders(String uid) =>
       _db.collection('users').doc(uid).collection('orders');
 
+  /// Writes the order under an id Firestore picks.
+  ///
+  /// The id is not the order's number: two sessions both count from 10246, so
+  /// a number used as the id made the second order overwrite the first.
   Future<void> save(String uid, Order order) {
-    return _orders(uid).doc(order.number.replaceAll('#', '')).set(<String, dynamic>{
+    return _orders(uid).doc().set(<String, dynamic>{
       'number': order.number,
       'placedAt': Timestamp.fromDate(order.placedAt),
       'status': order.status.name,
@@ -24,6 +28,21 @@ class OrderRepository {
       'total': order.total,
       'photos': order.photos,
     });
+  }
+
+  /// The number the next order should carry: one past the highest already on
+  /// the account, so two orders never share a number.
+  Future<int> nextNumber(String uid) async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await _orders(uid).get();
+    int highest = 10245;
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> document in snapshot.docs) {
+      final String stored = (document.data()['number'] as String? ?? '').replaceAll('#', '');
+      final int parsed = int.tryParse(stored) ?? 0;
+      if (parsed > highest) {
+        highest = parsed;
+      }
+    }
+    return highest + 1;
   }
 
   Stream<List<Order>> watch(String uid) {

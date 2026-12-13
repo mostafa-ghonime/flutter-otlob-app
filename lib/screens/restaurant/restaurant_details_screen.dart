@@ -384,7 +384,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '$_itemCount items',
+                          '$_itemCount ${_itemCount == 1 ? 'item' : 'items'}',
                           style: AppTextStyles.meta.copyWith(
                             color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 11.5,

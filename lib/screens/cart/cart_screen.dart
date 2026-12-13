@@ -21,15 +21,23 @@ class CartScreen extends StatelessWidget {
 
   Future<void> _checkout(BuildContext context, CartModel cart) async {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final Order? order = cart.placeOrder();
-    if (order == null) {
-      return;
-    }
-    Haptics.placed();
     // The order becomes a document on the account it belongs to. With no
     // account or no connection it still exists in this session, and the orders
     // screen says where the list came from.
     final String? uid = AppServices.auth?.user?.uid;
+    int? number;
+    if (AppServices.orders != null && uid != null) {
+      try {
+        number = await AppServices.orders!.nextNumber(uid);
+      } catch (_) {
+        // Offline, or the account cannot be read: the session counts instead.
+      }
+    }
+    final Order? order = cart.placeOrder(number: number);
+    if (order == null) {
+      return;
+    }
+    Haptics.placed();
     if (AppServices.orders != null && uid != null) {
       try {
         await AppServices.orders!.save(uid, order);
@@ -75,7 +83,7 @@ class CartScreen extends StatelessWidget {
               children: <Widget>[
           PageTitle(
             title: 'Your Cart',
-            subtitle: '${cart.lineCount} items · ${formatEgp(cart.total)}',
+            subtitle: '${cart.lineCount} ${cart.lineCount == 1 ? 'item' : 'items'} · ${formatEgp(cart.total)}',
           ),
           const SizedBox(height: 18),
           for (int i = 0; i < cart.lines.length; i++)

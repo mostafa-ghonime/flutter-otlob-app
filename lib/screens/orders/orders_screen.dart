@@ -97,10 +97,18 @@ class _OrdersScreenState extends State<OrdersScreen> {
   @override
   Widget build(BuildContext context) {
     final AuthService? auth = AuthScope.maybeOf(context);
-    final List<Order> orders = <Order>[
-      ..._fromFirestore,
+    // An order placed in this session is also written to the account, so both
+    // lists can hold the same order. Merge on the order number, newest first,
+    // so a person sees each order once and the newest one at the top.
+    final Map<String, Order> byNumber = <String, Order>{};
+    for (final Order order in <Order>[
       ...CartScope.of(context).placedOrders,
-    ];
+      ..._fromFirestore,
+    ]) {
+      byNumber.putIfAbsent(order.number, () => order);
+    }
+    final List<Order> orders = byNumber.values.toList()
+      ..sort((Order a, Order b) => b.placedAt.compareTo(a.placedAt));
 
     if (_error != null) {
       return SafeArea(

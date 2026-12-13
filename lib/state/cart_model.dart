@@ -88,12 +88,16 @@ class CartModel extends ChangeNotifier {
   }
 
   /// Turns the cart into an order and empties it.
-  Order? placeOrder() {
+  ///
+  /// [number] is the number the account's next order should carry. Without it,
+  /// the session counts from 10246, which is right offline and wrong the moment
+  /// a second session places an order.
+  Order? placeOrder({int? number}) {
     if (_lines.isEmpty) {
       return null;
     }
     final Order order = Order(
-      number: '#${10246 + _placedOrders.length}',
+      number: '#${number ?? 10246 + _placedOrders.length}',
       placedAt: DateTime.now(),
       status: OrderStatus.processing,
       itemCount: itemCount,
