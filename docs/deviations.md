@@ -72,3 +72,19 @@ Frame: `124 CURATED SPOTS` above the restaurant list, and `View all (24 items)` 
 App: the number the screen actually has. Five restaurants with nothing filtered, and the count follows the pills. The restaurant screen's header carries the dishes it lists.
 
 Reason: a fixed number over a list that filters is wrong the first time someone taps Offers, and a filtered result of five under a line reading 124 is the app contradicting itself on the same screen. The owner's call is the real count in both places. The design's wording stays wherever it is a label rather than a tally.
+
+### The tag row on the restaurant screen
+
+Frame: `Burgers`, `Wraps`, `Meals`, `Chicken`.
+
+App: `Popular`, `Burgers`, `Meals`, `Chicken`.
+
+Reason: the catalog has no wraps. A `Wraps` tab over an empty list is a worse screen than a row that differs by one word, so the tab stays out. The build's row is also the row that filters the menu, where the frame's reads as labels. The owner's ruling, recorded here rather than left as a silent gap.
+
+### The review count
+
+Frame: `4.8 (500+)` on the All Restaurants card, and `4.8 (1,240)` on the Restaurant Details screen, for the same restaurant.
+
+App: `4.8 (500+)` on both, from the one count the catalog carries.
+
+Reason: the design contradicts itself. Two numbers for one restaurant cannot both be true, and printing both would put the app in the position of showing two counts for the same place. The owner's ruling is the value the app already carries, printed the same way on every screen that shows it, through one shared formatter.

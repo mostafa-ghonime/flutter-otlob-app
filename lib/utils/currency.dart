@@ -8,6 +8,20 @@ String formatEgp(num amount) {
   return '$value EGP';
 }
 
+/// Review counts print the way the frames write them: 1240 shortens to 1.2k,
+/// 500 becomes 500+, anything under 500 stays as it is. Both screens that show
+/// a count use this one function, so they cannot disagree.
+String formatReviews(int count) {
+  if (count >= 1000) {
+    final double k = count / 1000;
+    return '${k.toStringAsFixed(k >= 10 ? 0 : 1)}k';
+  }
+  if (count >= 500) {
+    return '$count+';
+  }
+  return '$count';
+}
+
 String formatDate(DateTime date) {
   const List<String> months = <String>[
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',

@@ -24,4 +24,10 @@ void main() {
       expect(greetingFor(DateTime(2026, 8, 15, 21)), 'Good evening');
     });
   });
+
+  test('formatReviews prints the way the frames write a count', () {
+    expect(formatReviews(340), '340');
+    expect(formatReviews(500), '500+');
+    expect(formatReviews(1240), '1.2k');
+  });
 }

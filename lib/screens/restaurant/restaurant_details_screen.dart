@@ -29,18 +29,6 @@ class RestaurantDetailsScreen extends StatefulWidget {
   State<RestaurantDetailsScreen> createState() => _RestaurantDetailsScreenState();
 }
 
-String _thousands(int value) {
-  final String digits = value.toString();
-  final StringBuffer out = StringBuffer();
-  for (int i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) {
-      out.write(',');
-    }
-    out.write(digits[i]);
-  }
-  return out.toString();
-}
-
 class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
   static const List<String> _tabs = <String>['Popular', 'Burgers', 'Meals', 'Chicken'];
 
@@ -216,7 +204,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                     RatingBadge(rating: restaurant.rating),
                     const SizedBox(width: 6),
                     Text(
-                      '(${_thousands(restaurant.reviews)})',
+                      '(${formatReviews(restaurant.reviews)})',
                       style: AppTextStyles.meta.copyWith(fontSize: 12),
                     ),
                   ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/restaurant.dart';
 import '../theme/app_colors.dart';
+import '../utils/currency.dart';
 import '../theme/app_text_styles.dart';
 
 /// The browse card, drawn the way the frame draws it: a full bleed photograph
@@ -236,7 +237,7 @@ class RestaurantCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '(${_reviews(restaurant.reviews)})',
+                              '(${formatReviews(restaurant.reviews)})',
                               style: AppTextStyles.meta.copyWith(fontSize: 10),
                             ),
                           ],
@@ -283,17 +284,6 @@ class RestaurantCard extends StatelessWidget {
     );
   }
 
-  /// Reviews print the way the frame writes them: 1240 shortens to 1.2k, 500 stays 500+.
-  String _reviews(int count) {
-    if (count >= 1000) {
-      final double k = count / 1000;
-      return '${k.toStringAsFixed(k >= 10 ? 0 : 1)}k';
-    }
-    if (count >= 500) {
-      return '$count+';
-    }
-    return '$count';
-  }
 }
 
 class _Cover extends StatelessWidget {
