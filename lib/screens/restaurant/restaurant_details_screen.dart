@@ -228,7 +228,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                     ),
                     _Fact(
                       icon: Icons.shopping_basket_outlined,
-                      text: 'Min. ${formatEgp(restaurant.minimumOrder)}',
+                      text: 'Min. EGP ${restaurant.minimumOrder}',
                     ),
                     _Fact(icon: Icons.circle, text: restaurant.hours, small: true),
                   ],

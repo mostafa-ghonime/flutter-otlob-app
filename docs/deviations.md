@@ -88,3 +88,27 @@ Frame: `4.8 (500+)` on the All Restaurants card, and `4.8 (1,240)` on the Restau
 App: `4.8 (500+)` on both, from the one count the catalog carries.
 
 Reason: the design contradicts itself. Two numbers for one restaurant cannot both be true, and printing both would put the app in the position of showing two counts for the same place. The owner's ruling is the value the app already carries, printed the same way on every screen that shows it, through one shared formatter.
+
+### The cuisine line on the restaurant screen
+
+Frame: `American · Burgers` in the `Restaurant Details - Cart` frame, and `American • Gourmet Burgers • Wings` in the `Restaurant Details` frame.
+
+App: `American • Gourmet Burgers • Wings`.
+
+Reason: the design writes the same line two ways in two frames of the same screen. The build follows the primary frame, the one the app's route reaches, and the variant's shorter string is recorded in the parity log rather than adopted. Separators are the frame's `•`.
+
+### The cart summary on the restaurant screen
+
+Frame, in its cart state: a block reading `Your Cart` / `2 items`, then Subtotal `EGP 255`, Delivery fee `EGP 15`, Total `EGP 270`, then an orange `View Cart` button.
+
+App: one floating bar with the item count, the subtotal, `Delivery EGP 15 · Total EGP 270` and a `View Cart` button.
+
+Reason: every number the frame prints is on the bar, and the bar follows the primary frame, which has no cart state at all. Rebuilding the block would add an element the primary frame does not draw. Recorded so the difference is visible rather than argued away.
+
+### The bottom bar's cart icon and active state
+
+Frame: a basket for Cart, and Explore drawn in the active orange on the Home screen.
+
+App: a shopping bag for Cart, and the tab you are on drawn active.
+
+Reason: the frame's own active state cannot be a real one, since Explore is not the screen being shown. The app colours the tab you are on. The basket would need a new icon asset; the bag is the icon the app already uses for the cart everywhere else, and the two read the same at 22 pixels.

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../motion/app_motion.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
 import '../../services/app_services.dart';
 import '../../services/notification_repository.dart';
 import '../../services/order_repository.dart';
@@ -107,10 +108,43 @@ class _ShellScaffoldState extends State<ShellScaffold> with SingleTickerProvider
           ],
         ),
       ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _index,
-        cartCount: cartCount,
-        onSelected: _select,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // The design puts a note directly above the bar on Home. Row 174.
+          if (_index == 0) const _KitchenNote(),
+          AppBottomNav(
+            currentIndex: _index,
+            cartCount: cartCount,
+            onSelected: _select,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The line the design draws just above the bottom bar on Home.
+class _KitchenNote extends StatelessWidget {
+  const _KitchenNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      color: AppColors.surface,
+      child: Row(
+        children: <Widget>[
+          const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.mutedBlue),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Kitchen will do its absolute best to accommodate your preferences.',
+              style: AppTextStyles.meta.copyWith(fontSize: 11.5, color: AppColors.mutedBlue),
+            ),
+          ),
+        ],
       ),
     );
   }
