@@ -1,29 +1,83 @@
-# OTLOB: case study
+# OTLOB: a coffee chain's ordering app, built to the frame
 
-A coffee and food ordering app, rebuilt from a Figma community file as a real Flutter app and then wired to Firebase. The source is public in this repository, so the code below is the code that runs.
+OTLOB is a coffee and food ordering app for a multi-brand chain: five brands under one roof, a menu of seventeen drinks and dishes, a cart, an account, and an order that can be tracked from the kitchen to the door.
+
+The design existed first, as a public Figma community file. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
 
 [**Live demo**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Figma file**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-31%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-39%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="OTLOB home screen on a 3D phone">
 
-## Whose work this is
+## What a client is buying
 
-The design is not mine. OTLOB is a public Figma community file, and the link above is the file itself, kept as the source of every frame in the pairs below. What is mine is the build: the Flutter implementation, the theme, the motion, the repository layer, the security rules, the tests, and the parity work that checks each screen against its frame. The demo identity in the app and in every capture is mine too, Mostafa Ghonime on a demo address, so the build is visibly my own work on someone else's design rather than a design taken and re-uploaded.
+A customer opens the app, picks a brand or a category, finds a drink in three taps, adds it, and places an order that lands on their account and can be followed afterwards. If the connection is not there, the app still opens with the full menu and says so in one line, instead of showing a spinner or an empty screen.
 
-## What it is
+That is the whole commercial case: an ordering funnel that works end to end, on a phone, with the design the business signed off, and without a blank screen or a dead end anywhere in it.
 
-- 12 screens: onboarding, sign in, sign up, home, explore, filter (brand and category), all restaurants, restaurant details, product details, cart, orders, profile. The filter screen serves both brand and category, so the app has 13 routes
-- One theme, one cart model, 30 shared widgets, 39 tests
-- A bundled catalog: 17 products, 8 categories, 3 brands, 5 restaurants and their menus, so the app opens with content and never shows an empty demo
-- Firebase Auth (GitHub), Cloud Firestore behind a repository layer, per-user security rules, and an in-app notification feed
-- Hand-built motion: staggered entrances, fade-through page transitions, a hero on the product photo, press feedback, and a reduced-motion gate
+- 12 screens across 13 routes: onboarding, sign in, sign up, home, explore, filters, all restaurants, restaurant detail, product detail, cart, orders, profile
+- The order is a real document on the customer's account, written by the app, protected by security rules that allow only the account that owns it
+- The menu ships inside the app, so a demo, a pitch or a phone in airplane mode never shows an empty catalogue. Firestore takes over when the catalogue is seeded
+- 34 shared widgets, 39 tests, 173 logged checks against the design
 
-## Design, then code
+## The problems this build surfaced
+
+A case study that only shows finished screens tells a client nothing about what working with me is like. These are the faults this app had, how each one was caught, and what changed. Every one of them was found by using the app the way a customer would, or by measuring it, not by reading the code and hoping.
+
+**1. A person who had just signed up was sent back to the login screen.** The account was created correctly, and the app still put them at the door. It kept its own copy of the session, filled in by Firebase's state stream, and that stream carries a null user for a moment while a sign up is still finishing. The route gate read the copy, decided nobody was signed in, and refused the home screen. Worse, it was not only sign-up: with the app now drawing before Firebase answers, a link that opens on a protected screen was refused and never revisited, because the gate was reading the session value its first build had captured, which was null.
+
+Caught by driving a release build as a customer on a phone-sized viewport, and confirmed against the account itself: the account existed in Firebase while the app behaved as though it did not.
+
+What changed: the session is read from Firebase at the moment a decision is needed, never from a copy, and the app follows the session in both directions. A sign up lands on Home the moment the session exists, even if the screen asked for a route first; a session that ends, by signing out or by expiring, goes to the login screen at once and takes the screen it was on with it. Four tests cover it, and all four fail against the code as it was before, which is the only proof worth having that a bug is gone.
+
+**2. Two orders became one.** The order number counted from 10246 every time the app started, and that number was also the document id. The second order from a second session wrote over the first: a customer would have lost an order without being told. Caught by placing orders from two separate sessions and reading the account in Firestore, where one document sat where there should have been two. What changed: the next number follows the orders already on the account, and Firestore picks the document id, so no order can overwrite another.
+
+**3. The same order appeared twice.** An order placed in the session is also written to the account, and the screen printed both lists one after the other. Caught in the same pass. What changed: the two lists merge on the order number, newest first.
+
+**4. The app showed nothing for up to five seconds at start.** The first frame waited for Firebase, capped at five seconds, so a slow connection was a blank screen. Measured: first contentful paint at 4.87, 4.94 and 5.19 seconds across three runs. What changed: the app draws on the bundled menu immediately and Firebase comes up behind it, with one line above the app that waits two seconds before it says anything, so a fast connection never sees it. Measured again with the same method: 1.53, 1.54 and 1.66 seconds.
+
+**5. The settings rows painted on nothing.** Each row sat inside a coloured box, and a box between a row and the surface above it hides the row's ink and its background. Flutter says so in debug and it is easy to scroll past. Caught the first time that screen was pumped in a test. What changed: the card is a surface with a shape rather than a coloured box.
+
+**6. "1 items".** The cart header said it, and so did an order card and a restaurant header. Caught by reading the screen as a customer would. What changed: all three count.
+
+**7. A header that printed a number it did not know.** The restaurants screen printed "124 curated spots" above whatever the list held, so a filtered result of five read as 124. Caught by emptying the list. What changed: the count is the length of the list.
+
+**8. The home screen overflowed its cards.** The product card's inner column had no bounded height and the grid sized each row to its tallest card, which threw a layout overflow on Home. Caught by building the screen at the design's own size. What changed: the card's column is bounded.
+
+**9. The demo was two people.** The catalogue named one demo address while every capture was taken on a different review account, so the settings and profile screens in the case study showed a name that was not the demo's. Caught by reading the captures against each other. What changed: one demo identity, everywhere.
+
+**10. The evidence was wrong before the app was.** The first motion recordings opened on a missing-glyph box where a waving hand should be, because the emoji font had not loaded when the first frame was grabbed, and the next ones opened on the page transition with the outgoing screen ghosting behind the incoming one. Caught by watching the recordings frame by frame. What changed: the recorder waits for fonts to settle and starts after the transition, and every clip now opens on the screen at rest.
+
+## Measured, not asserted
+
+All of these come from a script driving the release web build at 390x844, 2x, signed in as the demo account. Headless browser on a software renderer, so each figure is a floor: a real phone is faster, never slower.
+
+| What | Before | After |
+| --- | --- | --- |
+| First contentful paint, three runs | 4.87s / 4.94s / 5.19s | 1.53s / 1.54s / 1.66s |
+| Home scroll, settled (median / 95th / worst frame) | 16.7 / 16.8 / 16.8 ms | unchanged |
+| Filter grid scroll | 16.7 / 16.7 / 16.8 ms | unchanged |
+| Restaurant detail scroll, the heaviest page | 16.7 / 16.7 / 16.8 ms | unchanged |
+| Memory, JS heap across screens | 26.6 to 30.0 MB, no climb | unchanged |
+| Tests | 31 | 39, green |
+
+The one long frame anywhere is the first scroll after a cold load (95th percentile 133ms, worst 333ms), while images are still decoding. The same screen scrolled again holds 16.8ms, which is why the number is reported twice rather than once.
+
+`flutter analyze` reports 74 notices, every one of them the same Flutter SDK deprecation of `package:flutter/material.dart`. Nothing in this app. They are left alone on purpose, with the reason in `docs/build-notes.md`: a repo-wide import rename is a large diff for a lint, and it belongs in its own commit if the SDK settles.
+
+## Decisions worth knowing about
+
+- **Parity is measured.** Every screen is compared to its frame element by element, and a row closes only after the measurement: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. 173 rows in `docs/parity/parity-log.md`, each with the fault, the change and how it was closed.
+- **Motion is a system, not decoration.** One file holds every duration: 130ms for a press answering back, 240ms for a list entering, 360ms for a page arriving, 55ms between two items of a staggered list, 380ms for the product photograph travelling between two screens. Every animation checks the platform's reduced-motion setting and draws the end state without moving.
+- **The session decides access, in one place.** Screens do not each decide whether a person may be there. One gate does, in both directions, and the tests hold it to that.
+- **The bundled menu is the floor.** The app never shows an empty catalogue because a network is missing.
+- **Favourites were deliberately not built.** The design draws a heart on the product and restaurant headers and nowhere else: no list, no empty state, no place a saved item would live. The heart toggles the icon on the screen it sits on and forgets when the screen closes. That is a scope decision, recorded in `docs/decisions.md`, not a gap.
+
+## The screens, beside their frames
 
 Every pair below is the Figma frame on the left, exported from the file itself, and the running build on the right, captured at 390x844 @2x. Same height, same order, same spacing, so the two sides can be read against each other.
 
@@ -91,37 +145,15 @@ Menu rows, the address card and log out. The header reads the account Firebase s
 
 <img src="docs/case-study/ring-3d.jpg" width="100%" alt="OTLOB screens arranged in a 3D ring">
 
-## Motion
+## Under the hood
 
-Motion is a small system, not decoration sprinkled per screen.
+Firebase is not a screenshot in this build. The app talks to a live project through three small services, and the screens never import a Firebase package.
 
-- `lib/motion/app_motion.dart` holds every duration and curve in one place: 180ms for press feedback, 320ms for entrances, 260ms for the fade-through transition
-- `AppMotion.staggerAt(index)` spaces the home screen's sections so the header arrives first, then the search, then the banner, then each row
-- `fadeThroughRoute` is the one page transition; the product photo carries a hero between the card and the detail screen
-- The cart badge and the quantity counters animate to their new value instead of snapping
-- Every animation checks the platform's reduced-motion setting and renders the end state without moving
-
-## Firebase
-
-The Firebase layer is real code against a real project. This is exactly what is live and what is not:
-
-| Piece | State |
-| --- | --- |
-| Firebase project | Live. `otlob-app-eg` (OTLOB App), Spark plan, no billing, Firestore in `eur3` |
-| GitHub sign-in | Enabled on the project, with a GitHub OAuth app registered for the auth handler |
-| Firestore security rules | Published, and verified with live requests: a foreign user document returns 403, a missing catalog document returns 404, a catalog write returns 403, a foreign profile write returns 403 |
-| Catalog documents | Not seeded. `tool/seed_catalog.mjs` is in the repo; until it runs, the app reads the bundled catalog |
-| Hosting | Configured in `firebase.json` (web build plus SPA rewrite), not deployed |
-| Push sender | `workers/fcm-sender` is a ready-to-deploy Cloudflare Worker, not deployed. In-app notifications work without it |
-| In-app notifications | Live code: the bell counts unread documents in `users/{uid}/notifications` |
-
-How it is put together:
-
-- `lib/services/app_services.dart` starts Firebase once at launch. If it cannot start, every service stays null, the screens fall back to the bundled catalog, and the UI says it is running offline instead of pretending
-- `auth_service.dart` wraps `FirebaseAuth` and exposes the account as a plain model; screens never import a Firebase package
+- `app_services.dart` starts Firebase once, behind the first frame. If it cannot start, every service stays null, the screens fall back to the bundled menu and the app says so in one line
+- `auth_service.dart` wraps `FirebaseAuth` and exposes the account as a plain model
 - `order_repository.dart` maps `users/{uid}/orders` documents to the app's own `Order` model, so Firestore types stop at the repository boundary
-- `notification_repository.dart` watches the notification feed and marks a line read
-- Checkout writes the order document; the orders screen streams the account's orders and says plainly whether it is showing Firestore, this session, or the design's sample orders
+- `notification_repository.dart` watches the feed and marks a line read
+- Checkout writes the order document; the orders screen streams the account's orders
 
 ```
 firestore.rules
@@ -136,7 +168,7 @@ users/{uid}/notifications/{id} read: that account; write: nobody
 ```
 lib/
   app.dart          the MaterialApp: theme, routes and the first screen
-  main.dart         entry point, and the one place startup waits on Firebase
+  main.dart         entry point: draws the app, then starts Firebase behind it
   routes.dart       every route name, plus the shared page transition
   models/           plain data: product, restaurant, category, cart line, order, app user
   data/             catalog.dart, the single seed source for the bundled menu
@@ -144,9 +176,9 @@ lib/
   services/         Firebase behind three small interfaces: auth, orders, notifications
   motion/           durations, curves and the reduced-motion gate
   screens/          one folder per area, 12 screens
-  widgets/          30 shared widgets: cards, chips, steppers, shimmer, empty state
+  widgets/          34 shared widgets: cards, chips, steppers, shimmer, empty state
   theme/            colours, text styles and the ThemeData every screen inherits
-test/               9 files, 31 tests
+test/               11 files, 39 tests
 tool/               seed_catalog.mjs, the catalog upload script
 workers/fcm-sender/ the Cloudflare Worker that would send the pushes
 docs/               the side-by-side images on this page
@@ -154,31 +186,39 @@ docs/               the side-by-side images on this page
 
 **State flow.** `Catalog` is read-only data that never changes at runtime. `CartModel`, a `ChangeNotifier` provided above the shell, is the only mutable state: screens add lines to it and listen to it. Totals, the item count and the tab badge are derived getters on that one object, so the header, the badge and the checkout button cannot show different numbers. Server data arrives through the three services and never touches the cart.
 
-## Quality
+**State flow.** `Catalog` is read-only data that never changes at runtime. `CartModel`, a `ChangeNotifier` provided above the shell, is the only mutable state: screens add lines to it and listen to it. Totals, the item count and the tab badge are derived getters on that one object, so the header, the badge and the checkout button cannot show different numbers. Server data arrives through the services and never touches the cart.
 
-- `flutter analyze` clean, release web build clean
-- 31 tests: cart arithmetic and merging, the cart screen's totals and empty state, the home skeleton and search, the onboarding walk, product options and price changes, login validation, asset decoding, currency and date formatting
-- Screens fall back to the bundled data and say so, so no screen can fail into a blank page
+## Where the build differs from the file
 
-## Honest status
+The frame is the reference. Where the build does not follow it, the frame's own wording, the app's wording and the reason are here. Nothing is quietly changed.
 
-- The GitHub sign-in path is configured but has not been exercised end to end in a hosted build yet: the demo on GitHub Pages is the earlier static build, and the Firebase build runs locally
-- The catalog is bundled, not seeded: Firestore is empty until `tool/seed_catalog.mjs` runs with a service account
-- Hosting and the push worker are configured and ready, not deployed
-- Payment is cash on delivery; the card row in the design is a placeholder and stays one
-- Everything runs on the Firebase free plan; nothing here needs billing
-- The login heading is the one deliberate correction to the design: the frame spells it "Hi, Wecome Back!" and it reads "Hi, Welcome Back!" here, because a public case study is read as its author's own writing
+- **The cart's primary button.** Frame: "Proceed to Checkout". App: "Place order". The design has no checkout screen, so the press commits the order, writes it to the account and names it in a snackbar. A label that promises a step which does not exist is the wrong label.
+- **The product photographs.** Frame: one photograph in both slots of the Latte grid, the same cup and saucer for Vanilla Latte and Dark Chocolate Latte. App: every product carries its own image, because two different drinks drawn with one identical picture read as an unfinished catalogue.
+- **The two primary buttons.** Frame: "Login" and "Sign Up". App: "Log in" and "Sign up". "Login" is a noun; the action is "log in".
+- **The auth links and the remember row.** Frame: "Don't have an account ? Sign Up", "Remember Me", "Forgot Password". App: "Don't have an account? Sign up", "Remember me", "Forgot password". A space before a question mark and a capital mid-sentence are template residue, not a decision.
+- **The signup field labels.** Frame: "Email Address", "Phone Number". App: "Email address", "Phone number", so the four labels on the two auth screens read the same way.
+- **The sample address in the login field.** Frame: a real-looking address inside the field. App: an empty field with the label above it. An address in a sign-in field reads as an account someone else already owns.
+- **"Choose your side".** Frame: the burger option group titled "Choose your side", with Single, Double and Triple patty under it. App: "Choose your size". A side is a side dish; there is none in that group. The options and their prices are the frame's.
+- **The login heading.** The frame spells it "Hi, Wecome Back!". It reads "Hi, Welcome Back!" here, because a public case study is read as its author's writing.
+- **The typeface.** The file opens view-only and signed out, and the family sits behind inspection. The build keeps the family it already uses, set to the size the design's line breaks land on. A close lookalike would break every line somewhere else and leave no way to tell which differences were mine.
+- **The GitLab button.** Drawn for parity and present where the frame puts it, but Firebase Authentication has no GitLab provider, so it does nothing when pressed: no request, no message, no navigation. GitHub is the one provider wired to a real sign-in.
+- **The settings switches.** The frame draws four; the build keeps one. Order updates is real. Offers, sounds and email receipts were removed because nothing in the build backs them, and the line above them says what the app actually does.
 
-## Deviations
+## What is live, and what is not
 
-- The Settings screen draws four switches; this build keeps one. Order updates is real, and with it off the app writes no notifications. Offers and new items, Sounds and Email receipts were removed because nothing in the build backs them: there are no offer messages, no tone, and no email. The line above them says what the app actually does.
-- The typeface is not the file's. The Figma file could not be read for it: it opens view-only and signed out, and the family and weights sit behind inspection. Rather than substitute a lookalike, the build keeps the family it already uses, and its type is set at the size the design's line breaks land on. This is a deliberate difference, not a match.
-- The GitLab button is drawn for design parity only. Firebase Authentication has no GitLab provider, so the button is present, sits where the frame puts it, and does nothing when pressed: no request, no message, no navigation. GitHub is the one provider wired to a real sign-in.
+| Piece | State |
+| --- | --- |
+| Firebase project | Live: `otlob-app-eg`, free plan, no billing |
+| Sign up, sign in, orders, address book, notifications | Working against the live project, exercised end to end on a release build |
+| GitHub sign-in | Configured on the project with an OAuth app; not yet exercised end to end in a hosted build |
+| Firestore security rules | Published, and checked with live requests: a foreign profile read returns 403, a foreign write 403, a catalog write 403 |
+| Catalogue in Firestore | Not seeded. `tool/seed_catalog.mjs` is in the repo; until it runs the app reads the bundled menu |
+| Hosting and the push worker | Configured, not deployed |
+| Payment | Cash on delivery. The card row in the design is a placeholder and stays one |
+| The demo link | The earlier static build, not the Firebase one. The Firebase build runs locally |
 
 ## Design credit
 
-The interface comes from the Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer and the motion system in this repository are mine. The design is reproduced faithfully, with one deliberate exception: the frame misspells the login heading ("Wecome Back") and it is corrected here. Every other string follows the frame, including where two frames disagree.
-
-## Contact
+The interface comes from the public Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer, the motion system, the security rules, the tests and the parity work in this repository are mine. The demo identity in the app and in every capture is mine, so the build is visibly my own work on someone else's design rather than a design re-uploaded.
 
 Mostafa Ghonime · [GitHub](https://github.com/mostafa-ghonime) · [LinkedIn](https://www.linkedin.com/in/mostafaghonime10) · mostafaghonime1@gmail.com
