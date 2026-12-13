@@ -98,16 +98,64 @@ class CartScreen extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: PrimaryButton(
-              label: 'Proceed to Checkout',
-              trailingLabel: formatEgp(cart.total),
-              onPressed: () => _checkout(context, cart),
+          _CheckoutBar(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: PrimaryButton(
+                label: 'Proceed to Checkout',
+                trailingLabel: formatEgp(cart.total),
+                onPressed: () => _checkout(context, cart),
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The pinned checkout bar: it rises the frame's twelve pixels and fades in
+/// when the cart first has something to check out, and it sits still after.
+class _CheckoutBar extends StatefulWidget {
+  const _CheckoutBar({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_CheckoutBar> createState() => _CheckoutBarState();
+}
+
+class _CheckoutBarState extends State<_CheckoutBar> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.base,
+  )..forward();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (AppMotion.reduced(context)) {
+      return widget.child;
+    }
+    final Animation<double> curved = CurvedAnimation(
+      parent: _controller,
+      curve: AppMotion.enter,
+    );
+    return AnimatedBuilder(
+      animation: curved,
+      builder: (BuildContext context, Widget? child) => Opacity(
+        opacity: curved.value,
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - curved.value)),
+          child: child,
+        ),
+      ),
+      child: widget.child,
     );
   }
 }
