@@ -192,19 +192,21 @@ The file has two pages. `Screens` holds the fourteen frames listed above. `Onboa
 
 Node ids: `Onboarding Flow` 8411:336, `Onboarding Components` 8411:309.
 
-## Restaurant details, read again at 100%
+## Restaurant details
 
-The first pass at 31% zoom lost rows. Read at 100%, the header is taller than the earlier table says.
+Written from a capture of `/restaurant` (before-restaurant.png) against the frame read at 100%. An earlier version of this section listed the meta chips, the offer strip, the tab row, the curated-dishes count and the per-item descriptions as missing from the build. They are all there. The screen does not need rebuilding; it needs the rows below.
 
-| # | Design | Build | Status |
+| # | Design | Build capture | Status |
 | --- | --- | --- | --- |
-| 79 | `★ 4.8 (1,240)` beside the name, then `American • Burgers` | rating present, separator is `·` | differs, bullet character |
-| 80 | meta chips `20–30 mins`, `EGP 15 delivery`, `Min. EGP 50`, `Open until 12:00 AM` | the first two only | differs, two chips missing |
-| 81 | `Award-winning handcrafted smash burgers, artisanal brioche buns, and signature truffle parmesan fries.` | different copy | differs |
-| 82 | offer strip: `Use code BITE10`, `10% off your entire order`, `Apply` | `Free delivery on orders over EGP 100` and `Apply` | differs, different offer copy |
-| 83 | tab row `Popular`, `Burgers`, `Meals`, `Chicken`, the first active | the build's tag row reads `Burgers`, `Wraps`, `Meals`, `Chicken` and is not a tab row | differs |
-| 84 | `Popular Items` with `4 curated dishes` at the right | `Popular Items` with a plain `See all` | differs |
-| 85 | item rows: `Truffle Smash Burger` / `Double angus patty, black truffle aioli, aged swiss,...` / `EGP 180`, then `Smoky Bacon BBQ Burger` / `Crispy bacon, cheddar...` | rows carry no description line | differs |
+| 79 | `★ 4.8 (1,240)` beside the name, then `American • Burgers` | `4.8` pill beside the name, then `American · Gourmet Burgers · Wings · 500 reviews` | differs, review count placement and the separators |
+| 80 | meta chips `20–30 mins`, `EGP 15 delivery`, `Min. EGP 50`, `Open until 12:00 AM` | all four present | match |
+| 81 | `Award-winning handcrafted smash burgers, artisanal brioche buns, and signature truffle parmesan fries.` | `Smash burgers, hand cut fries and thick shakes. Everything is cooked to order on a flat top.` | differs, copy |
+| 82 | offer strip `Use code BITE10`, `10% off your entire order`, `Apply` | identical | match |
+| 83 | tab row `Popular`, `Burgers`, `Meals`, `Chicken`, first active | identical, first active | match |
+| 84 | `Popular Items` with `4 curated dishes` | `Popular items` with `4 curated dishes` | match, apart from the capital I |
+| 85 | item rows carry a description line and a price | description line and price present | match |
+
+The cart bar at the foot of the capture is the `Restaurant Details - Cart` variant, which is a state of this screen rather than a different screen.
 
 ## All restaurants, cards read at 100%
 
