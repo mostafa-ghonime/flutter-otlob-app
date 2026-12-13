@@ -59,21 +59,31 @@ class RestaurantCard extends StatelessWidget {
                       top: 12,
                       left: 12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(20),
+                          // The frame gives each offer its own fill: the
+                          // percentage offer sits on a deep red #B52603, the
+                          // buy-one-get-one offer on the coral.
+                          color: restaurant.promo!.contains('%')
+                              ? const Color(0xFFB52603)
+                              : AppColors.primary,
+                          borderRadius: BorderRadius.circular(9),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            const Icon(Icons.local_offer_rounded, size: 11, color: Colors.white),
+                            const Icon(
+                              Icons.confirmation_number_rounded,
+                              size: 13,
+                              color: Colors.white,
+                            ),
                             const SizedBox(width: 5),
                             Text(
                               restaurant.promo!,
                               style: AppTextStyles.meta.copyWith(
                                 color: Colors.white,
-                                fontSize: 10.5,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

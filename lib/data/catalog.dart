@@ -264,7 +264,7 @@ abstract final class Catalog {
       icon: Icons.lunch_dining_rounded,
       tint: 0,
       distanceKm: 1.8,
-      promo: '20% off up to EGP 50',
+      promo: '20% OFF up to EGP 50',
       imageAsset: 'assets/images/burger_sq.jpg',
     ),
     Restaurant(
