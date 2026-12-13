@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/catalog.dart';
+import '../../motion/app_motion.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../models/category_item.dart';
 import '../../routes.dart';
 import '../../widgets/category_tile.dart';
@@ -38,13 +40,18 @@ class ExploreScreen extends StatelessWidget {
             ),
             itemBuilder: (BuildContext context, int index) {
               final CategoryItem category = Catalog.categories[index];
-              return CategoryTile(
-                category: category,
-                onTap: () => Navigator.of(context).push(
-                  fadeThroughRoute<void>(
-                    builder: (BuildContext context) => FilterScreen(
-                      title: category.name,
-                      products: Catalog.productsForCategory(category.id),
+              // The tiles arrive one after another, capped so a long grid
+              // never keeps the last one waiting. Row 155.
+              return FadeSlideIn(
+                delay: AppMotion.staggerAt(index),
+                child: CategoryTile(
+                  category: category,
+                  onTap: () => Navigator.of(context).push(
+                    fadeThroughRoute<void>(
+                      builder: (BuildContext context) => FilterScreen(
+                        title: category.name,
+                        products: Catalog.productsForCategory(category.id),
+                      ),
                     ),
                   ),
                 ),
@@ -54,17 +61,25 @@ class ExploreScreen extends StatelessWidget {
           const SizedBox(height: 24),
           const SectionHeader(title: 'Brands', eyebrow: true),
           const SizedBox(height: 12),
-          for (final brand in Catalog.brands)
+          for (int i = 0; i < Catalog.brands.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: BrandListRow(
-                brand: brand,
-                productCount: Catalog.productsForBrand(brand.name).length,
-                onTap: () => Navigator.of(context).push(
-                  fadeThroughRoute<void>(
-                    builder: (BuildContext context) => FilterScreen(
-                      title: brand.name,
-                      products: Catalog.productsForBrand(brand.name),
+              // The brands follow the tiles on the same stagger. Row 155.
+              child: FadeSlideIn(
+                delay: AppMotion.staggerAt(Catalog.categories.length + i),
+                child: BrandListRow(
+                  brand: Catalog.brands[i],
+                  productCount: Catalog.productsForBrand(
+                    Catalog.brands[i].name,
+                  ).length,
+                  onTap: () => Navigator.of(context).push(
+                    fadeThroughRoute<void>(
+                      builder: (BuildContext context) => FilterScreen(
+                        title: Catalog.brands[i].name,
+                        products: Catalog.productsForBrand(
+                          Catalog.brands[i].name,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -75,7 +90,8 @@ class ExploreScreen extends StatelessWidget {
             label: 'Browse all restaurants',
             icon: Icons.storefront_outlined,
             tone: ButtonTone.ghost,
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.restaurants),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRoutes.restaurants),
           ),
         ],
       ),
