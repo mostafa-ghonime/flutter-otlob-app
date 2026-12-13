@@ -33,7 +33,7 @@ class SearchField extends StatelessWidget {
             height: 52,
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.line),
             ),
             child: Row(
@@ -88,8 +88,8 @@ class _FilterButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 52,
-          height: 52,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
@@ -100,8 +100,8 @@ class _FilterButton extends StatelessWidget {
             children: <Widget>[
               const Icon(Icons.filter_alt_outlined, size: 22, color: AppColors.primary),
               Positioned(
-                top: 12,
-                right: 12,
+                top: 9,
+                right: 9,
                 child: Container(
                   width: 7,
                   height: 7,
