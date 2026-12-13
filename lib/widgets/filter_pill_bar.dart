@@ -12,6 +12,7 @@ class FilterPillBar extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.scrollable = false,
+    this.icons,
     super.key,
   });
 
@@ -19,6 +20,10 @@ class FilterPillBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final bool scrollable;
+
+  /// Optional trailing glyph per option, drawn as a real icon rather than a
+  /// character from the text face, which does not carry the sort arrows.
+  final List<IconData?>? icons;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +33,7 @@ class FilterPillBar extends StatelessWidget {
           padding: EdgeInsets.only(right: i == options.length - 1 ? 0 : 8),
           child: _Pill(
             label: options[i],
+            icon: icons != null && i < icons!.length ? icons![i] : null,
             selected: i == selectedIndex,
             onTap: () => onSelected(i),
           ),
@@ -45,11 +51,17 @@ class FilterPillBar extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.selected, required this.onTap});
+  const _Pill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +75,25 @@ class _Pill extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           border: Border.all(color: selected ? AppColors.primary : AppColors.line),
         ),
-        child: Text(
-          label,
-          style: AppTextStyles.meta.copyWith(
-            color: selected ? Colors.white : AppColors.inkSoft,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              label,
+              style: AppTextStyles.meta.copyWith(
+                color: selected ? Colors.white : AppColors.inkSoft,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+            if (icon != null) ...<Widget>[
+              const SizedBox(width: 4),
+              Icon(
+                icon,
+                size: 13,
+                color: selected ? Colors.white : AppColors.inkSoft,
+              ),
+            ],
+          ],
         ),
       ),
     );

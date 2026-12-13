@@ -24,7 +24,16 @@ class FilterScreen extends StatefulWidget {
 }
 
 class _FilterScreenState extends State<FilterScreen> {
-  static const List<String> _sorts = <String>['Relevance', 'Price ↑', 'Price ↓', 'A – Z'];
+  static const List<String> _sorts = <String>['Relevance', 'Price', 'Price', 'A – Z'];
+
+  /// The two price pills carry their direction as an icon: the text face has no
+  /// arrow glyph, so the character drew as a stub.
+  static const List<IconData?> _sortIcons = <IconData?>[
+    null,
+    Icons.arrow_upward_rounded,
+    Icons.arrow_downward_rounded,
+    null,
+  ];
 
   int _sortIndex = 0;
   String _query = '';
@@ -110,6 +119,7 @@ class _FilterScreenState extends State<FilterScreen> {
           const SizedBox(height: 14),
           FilterPillBar(
             options: _sorts,
+            icons: _sortIcons,
             selectedIndex: _sortIndex,
             scrollable: true,
             onSelected: (int index) => setState(() => _sortIndex = index),
