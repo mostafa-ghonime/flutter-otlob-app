@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../data/catalog.dart';
 import '../../routes.dart';
+import '../../services/app_services.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/menu_tile.dart';
 import '../../widgets/page_title.dart';
@@ -20,6 +22,7 @@ class ProfileScreen extends StatelessWidget {
 
   void _logOut(BuildContext context) {
     CartScope.of(context).clear();
+    AppServices.auth?.signOut();
     Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (Route<dynamic> route) => false);
   }
 
@@ -32,10 +35,15 @@ class ProfileScreen extends StatelessWidget {
         children: <Widget>[
           const PageTitle(title: 'Profile'),
           const SizedBox(height: 18),
-          ProfileHeaderCard(
-            name: Catalog.userName,
-            email: Catalog.userEmail,
-            onEdit: () => _comingSoon(context, 'Editing your profile'),
+          Builder(
+            builder: (BuildContext context) {
+              final AuthService? auth = AuthScope.maybeOf(context);
+              return ProfileHeaderCard(
+                name: auth?.user?.displayName ?? Catalog.userName,
+                email: auth?.user?.email ?? Catalog.userEmail,
+                onEdit: () => _comingSoon(context, 'Editing your profile'),
+              );
+            },
           ),
           const SizedBox(height: 18),
           MenuTile(

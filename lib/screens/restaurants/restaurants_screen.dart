@@ -12,6 +12,7 @@ import '../../widgets/page_title.dart';
 import '../../widgets/restaurant_card.dart';
 import '../../widgets/search_field.dart';
 import '../restaurant/restaurant_details_screen.dart';
+import '../../routes.dart';
 
 class RestaurantsScreen extends StatefulWidget {
   const RestaurantsScreen({super.key});
@@ -152,7 +153,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                   }
                 }),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  fadeThroughRoute<void>(
                     builder: (BuildContext context) =>
                         RestaurantDetailsScreen(restaurant: restaurant),
                   ),

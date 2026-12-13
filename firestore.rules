@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// OTLOB security rules.
+//
+// The shape of the data is simple on purpose: a public menu that nobody may
+// write from the app, and one private tree per account holding that account's
+// orders and notifications.
+//
+//   catalog/{docId}                     read: anyone   write: nobody (console / admin only)
+//   users/{uid}                         read/write: that account only
+//   users/{uid}/orders/{orderId}        read: that account; create: that account, validated
+//   users/{uid}/notifications/{id}      read: that account; write: nobody (the sender writes it)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // The menu is public: a visitor may read it before signing in.
+    match /catalog/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /orders/{orderId} {
+        allow read: if isOwner(uid);
+
+        // An order is created once, by its owner, and it has to look like an
+        // order: the fields the app writes, a positive total, an item count,
+        // and a status that exists.
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasAll(
+               ['number', 'placedAt', 'status', 'itemCount', 'deliveryType', 'total', 'photos'])
+          && request.resource.data.total is number
+          && request.resource.data.total > 0
+          && request.resource.data.itemCount is int
+          && request.resource.data.itemCount > 0
+          && request.resource.data.status in ['processing', 'delivered', 'cancelled'];
+
+        // An order is history: the app never edits or deletes one. Status
+        // changes come from the order pipeline, not from the phone.
+        allow update, delete: if false;
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if isOwner(uid);
+
+        // The app may mark a notification as read, and nothing else.
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read == true;
+
+        allow create, delete: if false;
+      }
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

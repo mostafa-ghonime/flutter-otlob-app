@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../motion/app_motion.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -38,10 +39,26 @@ class QtyStepper extends StatelessWidget {
           ),
           SizedBox(
             width: compact ? 22 : 28,
-            child: Text(
-              '$quantity',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.cardTitle.copyWith(fontSize: compact ? 12 : 13),
+            child: AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.fast),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.35),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: Text(
+                '$quantity',
+                key: ValueKey<int>(quantity),
+                textAlign: TextAlign.center,
+                style: AppTextStyles.cardTitle.copyWith(fontSize: compact ? 12 : 13),
+              ),
             ),
           ),
           _StepButton(

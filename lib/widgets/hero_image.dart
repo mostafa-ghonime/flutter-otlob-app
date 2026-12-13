@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../motion/app_motion.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
 /// Large tinted hero with the round overlay buttons from the design.
+///
+/// When [heroTag] is set the photograph flies from the card the reader tapped
+/// to this header, so the two screens read as one surface moving, not as two
+/// unrelated pages.
 class HeroImage extends StatelessWidget {
   const HeroImage({
     required this.icon,
@@ -15,6 +20,7 @@ class HeroImage extends StatelessWidget {
     this.onFavourite,
     this.onShare,
     this.isFavourite = false,
+    this.heroTag,
     super.key,
   });
 
@@ -27,9 +33,44 @@ class HeroImage extends StatelessWidget {
   final VoidCallback? onFavourite;
   final VoidCallback? onShare;
   final bool isFavourite;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
+    final Widget picture = imageAsset == null
+        ? Icon(
+            icon,
+            size: height * 0.34,
+            color: AppColors.ink.withValues(alpha: 0.55),
+          )
+        : Image.asset(
+            imageAsset!,
+            width: double.infinity,
+            height: height,
+            fit: BoxFit.cover,
+            frameBuilder: (
+              BuildContext context,
+              Widget child,
+              int? frame,
+              bool wasSynchronouslyLoaded,
+            ) {
+              if (wasSynchronouslyLoaded || AppMotion.reduced(context)) {
+                return child;
+              }
+              return AnimatedOpacity(
+                opacity: frame == null ? 0 : 1,
+                duration: AppMotion.base,
+                curve: AppMotion.enter,
+                child: child,
+              );
+            },
+            errorBuilder: (_, __, ___) => Icon(
+              icon,
+              size: height * 0.34,
+              color: AppColors.ink.withValues(alpha: 0.55),
+            ),
+          );
+
     return SizedBox(
       height: height,
       child: Stack(
@@ -43,23 +84,7 @@ class HeroImage extends StatelessWidget {
             ),
             alignment: Alignment.center,
             clipBehavior: Clip.antiAlias,
-            child: imageAsset == null
-                ? Icon(
-                    icon,
-                    size: height * 0.34,
-                    color: AppColors.ink.withValues(alpha: 0.55),
-                  )
-                : Image.asset(
-                    imageAsset!,
-                    width: double.infinity,
-                    height: height,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Icon(
-                      icon,
-                      size: height * 0.34,
-                      color: AppColors.ink.withValues(alpha: 0.55),
-                    ),
-                  ),
+            child: heroTag == null ? picture : Hero(tag: heroTag!, child: picture),
           ),
           Positioned(
             top: 14,
@@ -114,7 +139,7 @@ class HeroImage extends StatelessWidget {
   }
 }
 
-class _CircleButton extends StatelessWidget {
+class _CircleButton extends StatefulWidget {
   const _CircleButton({
     required this.icon,
     required this.label,
@@ -128,27 +153,42 @@ class _CircleButton extends StatelessWidget {
   final Color color;
 
   @override
+  State<_CircleButton> createState() => _CircleButtonState();
+}
+
+class _CircleButtonState extends State<_CircleButton> {
+  bool _held = false;
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: label,
+      label: widget.label,
       child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.94),
-            shape: BoxShape.circle,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+        onTapDown: (_) => setState(() => _held = true),
+        onTapCancel: () => setState(() => _held = false),
+        onTapUp: (_) => setState(() => _held = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _held && !AppMotion.reduced(context) ? 0.9 : 1,
+          duration: AppMotion.of(context, AppMotion.fast),
+          curve: AppMotion.press,
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.surface.withValues(alpha: 0.94),
+              shape: BoxShape.circle,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(widget.icon, size: 18, color: widget.color),
           ),
-          child: Icon(icon, size: 18, color: color),
         ),
       ),
     );

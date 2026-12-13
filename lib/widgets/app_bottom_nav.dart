@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../motion/app_motion.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -97,32 +98,58 @@ class _NavItem extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: <Widget>[
-                Icon(selected ? activeIcon : icon, size: 23, color: color),
-                if (badgeCount > 0)
-                  Positioned(
-                    right: -7,
-                    top: -5,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      height: 16,
-                      constraints: const BoxConstraints(minWidth: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: AppColors.surface, width: 1.5),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        '$badgeCount',
-                        style: AppTextStyles.label.copyWith(
-                          color: Colors.white,
-                          fontSize: 9,
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.w700,
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 1, end: selected ? 1.14 : 1),
+                  duration: AppMotion.of(context, AppMotion.base),
+                  curve: AppMotion.press,
+                  builder: (BuildContext context, double scale, Widget? child) {
+                    return Transform.scale(scale: scale, child: child);
+                  },
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.of(context, AppMotion.fast),
+                    child: Icon(
+                      selected ? activeIcon : icon,
+                      key: ValueKey<bool>(selected),
+                      size: 23,
+                      color: color,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: -7,
+                  top: -5,
+                  child: IgnorePointer(
+                    child: AnimatedScale(
+                      scale: badgeCount > 0 ? 1 : 0.6,
+                      duration: AppMotion.of(context, AppMotion.fast),
+                      curve: AppMotion.press,
+                      child: AnimatedOpacity(
+                        opacity: badgeCount > 0 ? 1 : 0,
+                        duration: AppMotion.of(context, AppMotion.fast),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          height: 16,
+                          constraints: const BoxConstraints(minWidth: 16),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(color: AppColors.surface, width: 1.5),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '$badgeCount',
+                            style: AppTextStyles.label.copyWith(
+                              color: Colors.white,
+                              fontSize: 9,
+                              letterSpacing: 0,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
+                ),
               ],
             ),
             const SizedBox(height: 4),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/catalog.dart';
+import '../../services/auth_service.dart';
 import '../../routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -33,6 +34,25 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  }
+
+  Future<void> _signInWithGitHub() async {
+    final AuthService? auth = AuthScope.maybeOf(context);
+    if (auth == null) {
+      _comingSoon('GitHub sign in');
+      return;
+    }
+    final bool ok = await auth.signInWithGitHub();
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(auth.error ?? 'GitHub sign-in failed.')));
+    }
   }
 
   void _comingSoon(String label) {
@@ -135,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     SocialButton(
                       label: 'GitHub',
                       icon: Icons.code_rounded,
-                      onPressed: () => _comingSoon('GitHub sign in'),
+                      onPressed: _signInWithGitHub,
                     ),
                     const SizedBox(width: 12),
                     SocialButton(

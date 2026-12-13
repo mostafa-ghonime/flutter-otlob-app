@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../models/option_group.dart';
 import '../../models/product.dart';
+import '../../motion/app_motion.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/currency.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/hero_image.dart';
 import '../../widgets/option_group_view.dart';
 import '../../widgets/primary_button.dart';
@@ -79,6 +81,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         padding: EdgeInsets.zero,
         children: <Widget>[
           HeroImage(
+            heroTag: 'product-image-${product.id}',
             icon: product.icon,
             tint: product.tint,
             imageAsset: product.imageAsset,
@@ -91,7 +94,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ..hideCurrentSnackBar()
               ..showSnackBar(const SnackBar(content: Text('Sharing is not part of this build.'))),
           ),
-          Padding(
+          FadeSlideIn(
+            delay: AppMotion.staggerAt(1),
+            child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,6 +192,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 const SizedBox(height: 110),
               ],
             ),
+          ),
           ),
         ],
       ),

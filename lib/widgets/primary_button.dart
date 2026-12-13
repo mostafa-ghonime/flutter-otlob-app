@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../motion/app_motion.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import 'press_scale.dart';
 
 /// The coral call to action used on every screen.
+///
+/// It presses in slightly under the finger, and the tint of the fill changes
+/// with the tone instead of snapping.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     required this.label,
@@ -39,35 +44,55 @@ class PrimaryButton extends StatelessWidget {
     return SizedBox(
       width: expanded ? double.infinity : null,
       height: 54,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (icon != null) ...<Widget>[
-                    Icon(icon, size: 19, color: foreground),
-                    const SizedBox(width: 9),
-                  ],
-                  Text(label, style: AppTextStyles.button.copyWith(color: foreground)),
-                  if (trailingLabel != null) ...<Widget>[
-                    const SizedBox(width: 8),
-                    Text(
-                      '· $trailingLabel',
-                      style: AppTextStyles.button.copyWith(
-                        color: foreground.withValues(alpha: 0.9),
-                        fontWeight: FontWeight.w500,
-                      ),
+      child: PressScale(
+        scale: 0.98,
+        child: AnimatedContainer(
+          duration: AppMotion.of(context, AppMotion.base),
+          curve: AppMotion.enter,
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: tone == ButtonTone.primary && enabled
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.22),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
                     ),
-                  ],
-                ],
+                  ]
+                : null,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (icon != null) ...<Widget>[
+                        Icon(icon, size: 19, color: foreground),
+                        const SizedBox(width: 9),
+                      ],
+                      Text(label, style: AppTextStyles.button.copyWith(color: foreground)),
+                      if (trailingLabel != null) ...<Widget>[
+                        const SizedBox(width: 8),
+                        Text(
+                          '· $trailingLabel',
+                          style: AppTextStyles.button.copyWith(
+                            color: foreground.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

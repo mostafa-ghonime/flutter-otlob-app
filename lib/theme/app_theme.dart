@@ -8,6 +8,12 @@ abstract final class AppTheme {
   static const double radius = 16;
   static const double screenPadding = 20;
 
+  /// One shadow for every card surface, so depth is a token and not a
+  /// different guess on every screen.
+  static const List<BoxShadow> cardShadow = <BoxShadow>[
+    BoxShadow(color: Color(0x0D0A192F), blurRadius: 16, offset: Offset(0, 6)),
+  ];
+
   static ThemeData get light {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,

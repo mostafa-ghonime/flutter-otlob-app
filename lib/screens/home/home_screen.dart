@@ -1,14 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../data/catalog.dart';
 import '../../models/category_item.dart';
 import '../../models/product.dart';
+import '../../motion/app_motion.dart';
 import '../../routes.dart';
+import '../../services/app_services.dart';
+import '../../services/auth_service.dart';
+import '../../services/notification_repository.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/currency.dart';
 import '../../widgets/category_chip.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../widgets/loading_list.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/promo_banner.dart';
@@ -27,6 +34,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _loading = true;
   String _query = '';
+  StreamSubscription<List<AppNotification>>? _feed;
+  String? _uid;
+  int? _unread;
 
   @override
   void initState() {
@@ -38,6 +48,43 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() => _loading = false);
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The bell counts the signed-in account's unread notifications. Signed out,
+    // or with no Firestore behind the app, it keeps the number the frame draws.
+    final String? uid = AuthScope.maybeOf(context)?.user?.uid;
+    if (uid != _uid) {
+      _uid = uid;
+      _watchNotifications();
+    }
+  }
+
+  void _watchNotifications() {
+    _feed?.cancel();
+    _feed = null;
+    final NotificationRepository? notifications = AppServices.notifications;
+    final String? uid = _uid;
+    if (notifications == null || uid == null) {
+      if (_unread != null) {
+        setState(() => _unread = null);
+      }
+      return;
+    }
+    _feed = notifications.watch(uid).listen((List<AppNotification> items) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _unread = items.where((AppNotification item) => !item.read).length);
+    });
+  }
+
+  @override
+  void dispose() {
+    _feed?.cancel();
+    super.dispose();
   }
 
   List<Product> get _visibleProducts {
@@ -54,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openProduct(Product product) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      fadeThroughRoute<void>(
         builder: (BuildContext context) => ProductDetailsScreen(product: product),
       ),
     );
@@ -79,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openFilter({CategoryItem? category, Brand? brand}) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      fadeThroughRoute<void>(
         builder: (BuildContext context) => FilterScreen(
           title: category?.name ?? brand?.name ?? 'All items',
           products: category != null
@@ -90,6 +137,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  /// One staggered slot: the header arrives first, then the search, then the
+  /// banner, then each section in reading order.
+  Widget _slot(int index, Widget child) {
+    return FadeSlideIn(delay: AppMotion.staggerAt(index), child: child);
   }
 
   @override
@@ -105,91 +158,112 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Text(
-                          greetingFor(DateTime.now()),
-                          style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
-                        ),
-                        const SizedBox(width: 5),
-                        const Icon(Icons.waving_hand_rounded, size: 14, color: Color(0xFFF5A524)),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(Catalog.userFirstName, style: AppTextStyles.display.copyWith(fontSize: 24)),
-                  ],
+          _slot(
+            0,
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Text(
+                            greetingFor(DateTime.now()),
+                            style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
+                          ),
+                          const SizedBox(width: 5),
+                          const Icon(Icons.waving_hand_rounded, size: 14, color: Color(0xFFF5A524)),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(Catalog.userFirstName, style: AppTextStyles.display.copyWith(fontSize: 24)),
+                    ],
+                  ),
                 ),
-              ),
-              _BellButton(count: 2),
-            ],
+                _BellButton(count: _unread ?? 2),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              const Icon(Icons.place_outlined, size: 16, color: AppColors.primary),
-              const SizedBox(width: 6),
-              Text(
-                Catalog.userAddress,
-                style: AppTextStyles.meta.copyWith(color: AppColors.inkSoft, fontWeight: FontWeight.w500),
-              ),
-              const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.inkSoft),
-            ],
+          _slot(
+            1,
+            Row(
+              children: <Widget>[
+                const Icon(Icons.place_outlined, size: 16, color: AppColors.primary),
+                const SizedBox(width: 6),
+                Text(
+                  Catalog.userAddress,
+                  style: AppTextStyles.meta.copyWith(color: AppColors.inkSoft, fontWeight: FontWeight.w500),
+                ),
+                const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.inkSoft),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
-          SearchField(
-            hint: 'Search coffee, cakes, donuts...',
-            onChanged: (String value) => setState(() => _query = value),
-            onFilter: () => _openFilter(),
+          _slot(
+            2,
+            SearchField(
+              hint: 'Search coffee, cakes, donuts...',
+              onChanged: (String value) => setState(() => _query = value),
+              onFilter: () => _openFilter(),
+            ),
           ),
           const SizedBox(height: 18),
-          const PromoBanner(),
+          _slot(3, const PromoBanner()),
           const SizedBox(height: 22),
-          SectionHeader(
-            title: 'Categories',
-            actionLabel: 'See all',
-            onAction: () => _openFilter(),
+          _slot(
+            4,
+            SectionHeader(
+              title: 'Categories',
+              actionLabel: 'See all',
+              onAction: () => _openFilter(),
+            ),
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 84,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: Catalog.categories.length,
-              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 10),
-              itemBuilder: (BuildContext context, int index) {
-                final CategoryItem category = Catalog.categories[index];
-                return CategorySquareTile(
-                  category: category,
-                  onTap: () => _openFilter(category: category),
-                );
-              },
+          _slot(
+            5,
+            SizedBox(
+              height: 84,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: Catalog.categories.length,
+                separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 10),
+                itemBuilder: (BuildContext context, int index) {
+                  final CategoryItem category = Catalog.categories[index];
+                  return CategorySquareTile(
+                    category: category,
+                    onTap: () => _openFilter(category: category),
+                  );
+                },
+              ),
             ),
           ),
           const SizedBox(height: 22),
-          const SectionHeader(title: 'Brands'),
+          _slot(6, const SectionHeader(title: 'Brands')),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 40,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: Catalog.brands.length,
-              separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
-              itemBuilder: (BuildContext context, int index) {
-                final Brand brand = Catalog.brands[index];
-                return BrandChip(brand: brand, onTap: () => _openFilter(brand: brand));
-              },
+          _slot(
+            7,
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: Catalog.brands.length,
+                separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+                itemBuilder: (BuildContext context, int index) {
+                  final Brand brand = Catalog.brands[index];
+                  return BrandChip(brand: brand, onTap: () => _openFilter(brand: brand));
+                },
+              ),
             ),
           ),
           const SizedBox(height: 22),
-          SectionHeader(
-            title: 'Popular right now',
-            subtitle: products.isEmpty ? null : '${products.length} items',
+          _slot(
+            8,
+            SectionHeader(
+              title: 'Popular right now',
+              subtitle: products.isEmpty ? null : '${products.length} items',
+            ),
           ),
           const SizedBox(height: 12),
           if (products.isEmpty)
@@ -222,18 +296,26 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               itemBuilder: (BuildContext context, int index) {
                 final Product product = products[index];
-                return ProductCard(
-                  product: product,
-                  badgeLabel: _categoryLabel(product),
-                  showBrandLine: false,
-                  onTap: () => _openProduct(product),
-                  onAdd: () => _addToCart(product),
+                return FadeSlideIn(
+                  key: ValueKey<String>(product.id),
+                  delay: AppMotion.staggerAt(index + 9),
+                  offset: 18,
+                  child: ProductCard(
+                    product: product,
+                    badgeLabel: _categoryLabel(product),
+                    showBrandLine: false,
+                    onTap: () => _openProduct(product),
+                    onAdd: () => _addToCart(product),
+                  ),
                 );
               },
             ),
           const SizedBox(height: 18),
-          _RestaurantsTeaser(
-            onTap: () => Navigator.of(context).pushNamed(AppRoutes.restaurants),
+          _slot(
+            10,
+            _RestaurantsTeaser(
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.restaurants),
+            ),
           ),
         ],
       ),

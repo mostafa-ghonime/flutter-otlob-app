@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/product.dart';
+import '../motion/app_motion.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_theme.dart';
 import '../utils/currency.dart';
+import 'press_scale.dart';
 
 /// The two column grid card, drawn the way the frames draw it: the photograph
 /// fills the top of the card edge to edge with the label chip sitting on it,
@@ -32,7 +35,7 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color tint = AppColors.tints[product.tint % AppColors.tints.length];
-    return GestureDetector(
+    return PressScale(
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
@@ -40,6 +43,7 @@ class ProductCard extends StatelessWidget {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.line),
+          boxShadow: AppTheme.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,12 +55,31 @@ class ProductCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: <Widget>[
                   if (product.imageAsset != null)
-                    Image.asset(
-                      product.imageAsset!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _Pictogram(
-                        icon: product.icon,
-                        tint: tint,
+                    Hero(
+                      tag: 'product-image-${product.id}',
+                      child: Image.asset(
+                        product.imageAsset!,
+                        fit: BoxFit.cover,
+                        frameBuilder: (
+                          BuildContext context,
+                          Widget child,
+                          int? frame,
+                          bool wasSynchronouslyLoaded,
+                        ) {
+                          if (wasSynchronouslyLoaded || AppMotion.reduced(context)) {
+                            return child;
+                          }
+                          return AnimatedOpacity(
+                            opacity: frame == null ? 0 : 1,
+                            duration: AppMotion.base,
+                            curve: AppMotion.enter,
+                            child: child,
+                          );
+                        },
+                        errorBuilder: (_, __, ___) => _Pictogram(
+                          icon: product.icon,
+                          tint: tint,
+                        ),
                       ),
                     )
                   else
@@ -142,8 +165,9 @@ class ProductCard extends StatelessWidget {
                       Semantics(
                         button: true,
                         label: 'Add ${product.name} to cart',
-                        child: GestureDetector(
+                        child: PressScale(
                           onTap: onAdd,
+                          scale: 0.88,
                           child: Container(
                             width: 30,
                             height: 30,

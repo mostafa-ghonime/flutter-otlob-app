@@ -42,7 +42,7 @@ class ExploreScreen extends StatelessWidget {
               return CategoryTile(
                 category: category,
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  fadeThroughRoute<void>(
                     builder: (BuildContext context) => FilterScreen(
                       title: category.name,
                       products: Catalog.productsForCategory(category.id),
@@ -62,7 +62,7 @@ class ExploreScreen extends StatelessWidget {
                 brand: brand,
                 productCount: Catalog.productsForBrand(brand.name).length,
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  fadeThroughRoute<void>(
                     builder: (BuildContext context) => FilterScreen(
                       title: brand.name,
                       products: Catalog.productsForBrand(brand.name),

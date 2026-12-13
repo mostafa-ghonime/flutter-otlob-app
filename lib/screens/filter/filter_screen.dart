@@ -9,6 +9,7 @@ import '../../widgets/filter_pill_bar.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/search_field.dart';
 import '../product/product_details_screen.dart';
+import '../../routes.dart';
 
 /// One screen behind both "filter by brand" and "filter by category". The
 /// design draws them twice; here they differ only by the list they receive.
@@ -116,7 +117,7 @@ class _FilterScreenState extends State<FilterScreen> {
                 return ProductCard(
                   product: product,
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    fadeThroughRoute<void>(
                       builder: (BuildContext context) => ProductDetailsScreen(product: product),
                     ),
                   ),

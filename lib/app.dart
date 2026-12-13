@@ -10,6 +10,8 @@ import 'screens/product/product_details_screen.dart';
 import 'screens/restaurant/restaurant_details_screen.dart';
 import 'screens/restaurants/restaurants_screen.dart';
 import 'screens/shell/shell_scaffold.dart';
+import 'services/app_services.dart';
+import 'services/auth_service.dart';
 import 'state/cart_model.dart';
 import 'theme/app_theme.dart';
 
@@ -48,9 +50,8 @@ class _OtlobAppState extends State<OtlobApp> {
 
   @override
   Widget build(BuildContext context) {
-    return CartScope(
-      cart: _cart,
-      child: MaterialApp(
+    final AuthService? auth = AppServices.auth;
+    Widget app = MaterialApp(
         title: 'OTLOB',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
@@ -80,7 +81,10 @@ class _OtlobAppState extends State<OtlobApp> {
                 restaurant: Catalog.restaurantById('burger-house'),
               ),
         },
-      ),
-    );
+      );
+    if (auth != null) {
+      app = AuthScope(notifier: auth, child: app);
+    }
+    return CartScope(cart: _cart, child: app);
   }
 }

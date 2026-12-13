@@ -1,0 +1,52 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+
+import '../firebase_options.dart';
+import 'auth_service.dart';
+import 'notification_repository.dart';
+import 'order_repository.dart';
+
+/// Everything the app talks to outside itself, built once at startup.
+///
+/// If Firebase cannot start (no network on a cold load, a blocked domain, a
+/// build with no options) the app still runs: every field stays null, the
+/// screens fall back to the bundled catalog, and [offline] tells the UI to say
+/// so plainly instead of pretending the network is there.
+class AppServices {
+  AppServices._();
+
+  static AuthService? auth;
+  static OrderRepository? orders;
+  static NotificationRepository? notifications;
+
+  static bool _initialised = false;
+  static String? _failure;
+
+  /// True when the app is running on the bundled data only.
+  static bool get offline => auth == null;
+
+  /// Why Firebase did not start, for the one line the UI shows.
+  static String? get failure => _failure;
+
+  static Future<void> initialize() async {
+    if (_initialised) {
+      return;
+    }
+    _initialised = true;
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      final FirebaseFirestore firestore = FirebaseFirestore.instance;
+      auth = AuthService(fb.FirebaseAuth.instance);
+      orders = OrderRepository(firestore);
+      notifications = NotificationRepository(firestore);
+    } catch (error) {
+      _failure = error.toString();
+      debugPrint('Firebase did not start, running on bundled data: $error');
+      auth = null;
+      orders = null;
+      notifications = null;
+    }
+  }
+}

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import 'shimmer.dart';
 
-/// Simple skeleton used while the home catalog is loading.
+/// The skeleton the home catalog shows while it loads: one wide block for the
+/// banner, then card-sized blocks, all sweeping together.
 class LoadingList extends StatelessWidget {
   const LoadingList({this.itemCount = 4, super.key});
 
@@ -15,12 +16,9 @@ class LoadingList extends StatelessWidget {
       itemCount: itemCount,
       separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 12),
       itemBuilder: (BuildContext context, int index) {
-        return Container(
+        return ShimmerBox(
           height: index == 0 ? 120 : 78,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceSoft,
-            borderRadius: BorderRadius.circular(16),
-          ),
+          radius: 16,
         );
       },
     );

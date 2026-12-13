@@ -1,29 +1,99 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../data/catalog.dart';
 import '../../models/order.dart';
+import '../../services/app_services.dart';
+import '../../services/auth_service.dart';
+import '../../services/order_repository.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/order_card.dart';
 import '../../widgets/page_title.dart';
 
-class OrdersScreen extends StatelessWidget {
+/// Order history: the account's real orders from Firestore, newest first,
+/// followed by the ones placed in this session and the two the design draws.
+///
+/// Signed out, or with no network, the list still renders from what the app
+/// already knows, and the screen says which of the three it is showing.
+class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
 
   @override
+  State<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends State<OrdersScreen> {
+  StreamSubscription<List<Order>>? _subscription;
+  List<Order> _fromFirestore = const <Order>[];
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() {
+    final OrderRepository? repository = AppServices.orders;
+    final String? uid = AppServices.auth?.user?.uid;
+    if (repository == null || uid == null) {
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    _subscription = repository.watch(uid).listen(
+      (List<Order> orders) {
+        if (mounted) {
+          setState(() {
+            _fromFirestore = orders;
+            _loading = false;
+          });
+        }
+      },
+      onError: (Object error) {
+        if (mounted) {
+          setState(() {
+            _error = 'Could not load your orders just now.';
+            _loading = false;
+          });
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final AuthService? auth = AuthScope.maybeOf(context);
     final List<Order> orders = <Order>[
+      ..._fromFirestore,
       ...CartScope.of(context).placedOrders,
       ...Catalog.orders,
     ];
 
+    if (orders.isEmpty && _loading) {
+      return const SafeArea(bottom: false, child: Center(child: CircularProgressIndicator()));
+    }
+
     if (orders.isEmpty) {
-      return const SafeArea(
+      return SafeArea(
         bottom: false,
         child: EmptyState(
           icon: Icons.receipt_long_outlined,
           title: 'No orders yet',
-          message: 'Your first order will show up here with its live status.',
+          message: auth == null
+              ? 'Sign in with GitHub and your orders will live here, on your account.'
+              : 'Your first order will show up here with its live status.',
         ),
       );
     }
@@ -37,6 +107,10 @@ class OrdersScreen extends StatelessWidget {
             title: 'My Orders',
             subtitle: '${orders.length} ${orders.length == 1 ? 'order' : 'orders'}',
           ),
+          if (_error != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Text(_error!, style: Theme.of(context).textTheme.bodySmall),
+          ],
           const SizedBox(height: 18),
           for (final Order order in orders)
             Padding(
