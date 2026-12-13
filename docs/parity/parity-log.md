@@ -302,6 +302,7 @@ The All Restaurants card draws Burger House as `4.8 (500+)`. The Restaurant Deta
 The motion pass is specified in `docs/parity/animation-spec.md` before any of it is built: one table per screen, one row per component, each with the plan, the `AppMotion` tokens it uses and what reduced motion leaves. The notes already recorded on rows 99, 102, 103, 108, 110 and 111 are folded into it, so the spec and the log agree. Nothing in it is code yet.
 
 Two rules in it decide the rest: motion never changes rest-state geometry, because those sizes are what the rows above measured, and captures for the pairs are taken with motion disabled so a pair never catches a screen mid-entrance.
+| 112 | Motion, the auth fields: the plan asks for a focus ring that moves on the colour only, with no size change, and a tick that scales in | both were already in the build from rows 110 and 111, so this row records the check rather than a change: a screen recording of the running app shows the email field taking the coral ring on focus and giving it back on blur, with the field's box unchanged, and the typed value landing inside the same box | verified by recording, not by a still, at docs/motion/login-focus.mp4. Captures and recordings run with the same headless setup; the recording is a CDP screencast at 780 wide, assembled at 15 fps. Animation note: this is the first of the spec's steps and it needed no code. |
 
 ## Frame scale factors
 
