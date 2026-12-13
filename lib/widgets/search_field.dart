@@ -13,6 +13,8 @@ class SearchField extends StatelessWidget {
     this.showFilter = true,
     this.showMic = false,
     this.badgeCount = 0,
+    this.radius = 12,
+    this.showBorder = true,
     super.key,
   });
 
@@ -24,6 +26,13 @@ class SearchField extends StatelessWidget {
   final bool showMic;
   final int badgeCount;
 
+  /// Corner radius. The frames disagree: home draws a rounded rectangle, the
+  /// restaurants screen a full pill. Rows 139 and 140.
+  final double radius;
+
+  /// The frames draw no stroke on the field; the hairline was the build's own.
+  final bool showBorder;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -33,8 +42,10 @@ class SearchField extends StatelessWidget {
             height: 47,
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.line),
+              borderRadius: BorderRadius.circular(radius),
+              border: showBorder
+                  ? Border.all(color: AppColors.line)
+                  : Border.all(color: Colors.transparent),
             ),
             child: Row(
               children: <Widget>[

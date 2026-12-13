@@ -242,6 +242,10 @@ class _HomeScreenState extends State<HomeScreen> {
           _slot(
             2,
             SearchField(
+              // The home frame draws a rounded rectangle of radius 16 with no
+              // stroke; the field used to be 12 with a hairline. Row 140.
+              radius: 16,
+              showBorder: false,
               hint: 'Search coffee, cakes, donuts...',
               onChanged: (String value) => setState(() => _query = value),
               onFilter: () => _openFilter(),

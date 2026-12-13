@@ -144,6 +144,10 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 26),
       children: <Widget>[
         SearchField(
+          // The restaurants frame draws the field as a full pill with no
+          // stroke. Row 140.
+          radius: 23.5,
+          showBorder: false,
           hint: 'Search restaurants or dishes',
           showMic: true,
           showFilter: false,
