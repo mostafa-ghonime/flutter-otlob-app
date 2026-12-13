@@ -80,7 +80,7 @@ class CartScreen extends StatelessWidget {
               key: ValueKey<String>(cart.lines[i].product.id),
               delay: AppMotion.staggerAt(i),
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 32),
                 child: CartItemCard(
                   line: cart.lines[i],
                   onIncrement: () => cart.increment(cart.lines[i]),

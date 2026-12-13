@@ -38,7 +38,7 @@ class CartItemCard extends StatelessWidget {
         child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
       ),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -50,7 +50,7 @@ class CartItemCard extends StatelessWidget {
               icon: line.product.icon,
               tint: line.product.tint,
               imageAsset: line.product.imageAsset,
-              size: 58,
+              size: 107,
             ),
             const SizedBox(width: 12),
             Expanded(
