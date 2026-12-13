@@ -215,17 +215,17 @@ The first pass at 31% zoom lost rows. Read at 100%, the header is taller than th
 
 ## Food details, the item sheet
 
-Read at 100%. This is the biggest single gap in the audit: the design has a whole screen for configuring an item and the build has none.
+Correction: an earlier version of this section said the build has no equivalent screen. It does. `/product` renders an item sheet with the same structure: photo with back, share and heart, a badge, rating and brand, the title, price with a struck old price, `ABOUT THIS ITEM`, two option groups with radios and deltas, and a sticky quantity stepper with `Add to cart`. The rows below replace the earlier "missing" entries; they are differences, not a missing screen.
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 88 | `Double Truffle Smash Burger`, `Best seller` and `Spicy` tags, heart button over the photo | no such screen | missing |
-| 89 | `★ 4.9 (340 reviews) • Burger House` under the title | no such screen | missing |
-| 90 | `EGP 180` beside a struck `EGP 220` | no such screen | missing |
-| 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | no such screen | missing |
-| 92 | `Choose your spice level`, chip `Pick 1`, `Customized heat profile`, options `Mild (Standard)` +EGP 0, `Regular` +EGP 0, `Spicy` +EGP 5, `Extra Spicy` +EGP 10, each with a radio | no such screen | missing |
-| 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | no such screen | missing |
-| 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | no such screen | missing |
+| 88 | tags `Best seller` and `Spicy`, heart button over the photo | one badge, `Chef's Signature` | differs |
+| 89 | `★ 4.9 (340 reviews) • Burger House` | `4.8` in a pill and `Burger House`, no review count | differs |
+| 90 | `EGP 180` beside a struck `EGP 220` | `180 EGP` beside a struck `240 EGP` | differs, the struck price |
+| 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | `Two smashed beef patties, aged cheddar, truffle mayo and pickles in a toasted brioche bun. Served with a side of truffle fries.` | differs |
+| 92 | `Choose your spice level`, chip `Pick 1`, subtitle `Customized heat profile`, options `Mild (Standard)` +EGP 0, `Regular` +EGP 0, `Spicy` +EGP 5, `Extra Spicy` +EGP 10 | `Choose your spice level`, chip `Required`, no subtitle, options `Mild` Included, `Regular` Included, `Spicy` +EGP 5, `Extra Spicy` +EGP 10 | differs, labels and the zero deltas |
+| 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | `Choose your size` with `Single Patty`, `Double Patty` `Original` | differs, group name and options |
+| 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | not visible on the first screen of the sheet | open, needs a scroll to confirm |
 
 ## Which variant to follow
 
