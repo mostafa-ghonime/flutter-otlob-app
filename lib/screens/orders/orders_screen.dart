@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../data/catalog.dart';
+import '../../dev/state_harness.dart';
 import '../../models/order.dart';
 import '../../services/app_services.dart';
 import '../../services/auth_service.dart';
@@ -38,6 +39,25 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   void _listen() {
+    final String? forced = forcedState('orders');
+    if (forced == 'loading') {
+      setState(() => _loading = true);
+      return;
+    }
+    if (forced == 'error') {
+      setState(() {
+        _loading = false;
+        _error = 'Orders could not be reached just now.';
+      });
+      return;
+    }
+    if (forced == 'empty') {
+      setState(() {
+        _loading = false;
+        _fromFirestore = const <Order>[];
+      });
+      return;
+    }
     final OrderRepository? repository = AppServices.orders;
     final String? uid = AppServices.auth?.user?.uid;
     if (repository == null || uid == null) {

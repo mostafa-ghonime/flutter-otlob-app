@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/saved_address.dart';
 import '../../services/app_services.dart';
 import '../../services/auth_service.dart';
+import '../../dev/state_harness.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/primary_button.dart';
@@ -29,6 +30,17 @@ class _AddressesScreenState extends State<AddressesScreen> {
   }
 
   Future<void> _load() async {
+    final String? forced = forcedState('addresses');
+    if (forced == 'empty') {
+      setState(() {
+        _addresses = const <SavedAddress>[];
+        _loading = false;
+      });
+      return;
+    }
+    if (forced == 'loading') {
+      return;
+    }
     final List<SavedAddress> addresses =
         await AppServices.profile?.loadAddresses(_uid) ?? const <SavedAddress>[];
     if (!mounted) {

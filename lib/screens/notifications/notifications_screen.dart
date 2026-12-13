@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../services/app_services.dart';
 import '../../services/auth_service.dart';
 import '../../services/notification_repository.dart';
+import '../../dev/state_harness.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/empty_state.dart';
@@ -38,6 +39,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   void _subscribe() {
+    final String? forced = forcedState('notifications');
+    if (forced == 'error') {
+      setState(() => _failed = true);
+      return;
+    }
+    if (forced == 'empty') {
+      setState(() => _items = const <AppNotification>[]);
+      return;
+    }
+    if (forced == 'loading') {
+      return;
+    }
     final NotificationRepository? repo = AppServices.notifications;
     final String? uid = _uid;
     if (repo == null || uid == null) {

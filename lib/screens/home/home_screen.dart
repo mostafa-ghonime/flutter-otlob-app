@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../dev/state_harness.dart';
 import '../../app.dart';
 import '../../data/catalog.dart';
 import '../../models/category_item.dart';
@@ -153,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
+    if (_loading || forcedState('home') == 'loading') {
       return const SafeArea(child: LoadingList());
     }
 

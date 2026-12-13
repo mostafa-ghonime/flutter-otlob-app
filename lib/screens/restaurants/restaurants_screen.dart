@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../dev/state_harness.dart';
 import '../../data/catalog.dart';
 import '../../models/restaurant.dart';
 import '../../theme/app_colors.dart';
@@ -36,6 +37,14 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
   @override
   void initState() {
     super.initState();
+    final String? forced = forcedState('restaurants');
+    if (forced == 'error') {
+      _state = _LoadState.failed;
+      return;
+    }
+    if (forced == 'loading') {
+      return;
+    }
     _load();
   }
 
