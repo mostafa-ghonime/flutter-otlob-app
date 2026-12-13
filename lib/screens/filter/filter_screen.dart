@@ -64,12 +64,39 @@ class _FilterScreenState extends State<FilterScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
-      appBar: AppBar(
-        title: Text(widget.title),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(64),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            child: Row(
+              children: <Widget>[
+                Semantics(
+                  button: true,
+                  label: 'Back',
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.line),
+                      ),
+                      child: const Icon(Icons.chevron_left_rounded, size: 24, color: AppColors.ink),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Text(
+                  widget.title,
+                  style: AppTextStyles.section.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
       body: ListView(
@@ -90,7 +117,7 @@ class _FilterScreenState extends State<FilterScreen> {
           const SizedBox(height: 16),
           Text(
             '${results.length} ${results.length == 1 ? 'item' : 'items'}',
-            style: AppTextStyles.meta.copyWith(color: AppColors.inkSoft, fontWeight: FontWeight.w600),
+            style: AppTextStyles.meta.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 12),
           if (results.isEmpty)
@@ -108,14 +135,15 @@ class _FilterScreenState extends State<FilterScreen> {
               itemCount: results.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.78,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                childAspectRatio: 0.60,
               ),
               itemBuilder: (BuildContext context, int index) {
                 final Product product = results[index];
                 return ProductCard(
                   product: product,
+                  insetImage: true,
                   onTap: () => Navigator.of(context).push(
                     fadeThroughRoute<void>(
                       builder: (BuildContext context) => ProductDetailsScreen(product: product),

@@ -91,37 +91,26 @@ class _FilterButton extends StatelessWidget {
           width: 52,
           height: 52,
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.line),
           ),
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              const Icon(Icons.tune_rounded, size: 21, color: Colors.white),
-              if (badgeCount > 0)
-                Positioned(
-                  top: 9,
-                  right: 9,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    height: 15,
-                    constraints: const BoxConstraints(minWidth: 15),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '$badgeCount',
-                      style: AppTextStyles.label.copyWith(
-                        color: AppColors.primary,
-                        fontSize: 9,
-                        letterSpacing: 0,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+              const Icon(Icons.filter_alt_outlined, size: 22, color: AppColors.primary),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
                   ),
                 ),
+              ),
             ],
           ),
         ),

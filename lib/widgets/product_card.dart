@@ -18,6 +18,7 @@ class ProductCard extends StatelessWidget {
     required this.onAdd,
     this.badgeLabel,
     this.showBrandLine = true,
+    this.insetImage = false,
     super.key,
   });
 
@@ -31,6 +32,10 @@ class ProductCard extends StatelessWidget {
 
   /// The filter frames print the brand in orange above the name.
   final bool showBrandLine;
+
+  /// The filter frames set the photograph inside the card with a margin and
+  /// its own corners, instead of running it edge to edge.
+  final bool insetImage;
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +53,12 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            SizedBox(
-              height: 104,
+            Padding(
+              padding: EdgeInsets.all(insetImage ? 8 : 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(insetImage ? 12 : 0),
+                child: SizedBox(
+              height: insetImage ? 158 : 104,
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
@@ -104,6 +113,8 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+                ),
               ),
             ),
             Padding(
