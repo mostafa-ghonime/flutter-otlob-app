@@ -122,36 +122,38 @@ class RestaurantCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // The logo chip and the delivery time sit on the photograph's
-                      // bottom edge, the chip half over the photo like the frame.
+                      // The frame keeps the logo disc and the delivery time fully
+                      // inside the photograph, 14 from its left edge and 12 from
+                      // its bottom. Row 138.
                       Positioned(
                         left: 12,
-                        bottom: -22,
+                        bottom: 12,
                         child: Row(
                           children: <Widget>[
                             Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
+                              width: 42,
+                              height: 42,
+                              padding: const EdgeInsets.all(3.5),
+                              decoration: const BoxDecoration(
+                                // The frame draws the disc as a circle with a
+                                // white ring round a peach fill, sampled
+                                // #FFDAD2 off the crop. Row 138.
                                 color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(16),
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: AppColors.ink.withValues(
-                                      alpha: 0.08,
-                                    ),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
+                                shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                restaurant.icon,
-                                size: 24,
-                                color: AppColors.ink,
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFFFDAD2),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  restaurant.icon,
+                                  size: 18,
+                                  color: AppColors.ink,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
@@ -192,7 +194,7 @@ class RestaurantCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 30, 14, 14),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
