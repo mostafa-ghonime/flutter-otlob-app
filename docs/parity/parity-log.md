@@ -110,7 +110,7 @@ Row 29 note: the recorded frame read says two icon buttons but not which glyphs.
 | 48 | `Settings` / `App preferences` | same | match |
 | 49 | `Help & Support` / `Get help or contact us` | same | match |
 | 50 | `Log out` | same | match |
-| 51 | the frame shows no placeholder copy | tapping Settings, Help & Support, My Address or the edit button shows `<label> is not part of this build.` | differs, visible placeholder |
+| 51 | the frame shows no placeholder copy | all four are real screens. My Address lists the account's saved addresses, marks one as the default, edits and removes them, and adds new ones through a form that validates before it saves. Settings holds four switches, each written to the account document with a plain confirmation. Help & Support answers five questions and opens a support request that is stored on the account with a ticket number. The edit button renames the account through Firebase, so the name survives a reload | fixed in 0e81071, from captures after-profile.png, after-addresses.png, after-address-sheet.png, after-settings.png and after-support.png. The addresses and preferences live on `users/{uid}` because that is the only path the rules let the owner write; a subcollection would have been denied by the catch-all |
 
 ## Product details
 
