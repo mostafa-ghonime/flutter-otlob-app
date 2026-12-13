@@ -333,3 +333,13 @@ Decision, on the owner's instruction: the screens are not reconciled into a sing
 A pair scales its two halves to the same height, and the frame halves were already resized non-uniformly. So a pair has a different vertical scale from its horizontal one, and nothing may be measured off a pair: it names differences, it does not size them. Every number in these rows comes from the frame crop directly, with that frame's own two factors.
 
 The Cart item card is the open example: off the pair it reads about 97 square for the photograph against the build's 69, but the frame crop does not confirm that, and the card's own bands could not be separated cleanly in the time available because the header's text rows merge into the card's band at the columns sampled. It is unmeasured, not estimated, until the next pass takes it from the crop at a column inside the card's left margin, where the card is white through its full height.
+
+### The three stretched frames: why they still resist
+
+Filter brand, filter category and Profile are assembled differently from the other seven. Their halves are 1134 tall where the others are 1076, and their artboards carry a margin around the phone screen rather than ending at it.
+
+The border method gives filter category an artboard 445 px wide and 1000 tall, which would be factors of 1.141 and 1.185. That cannot be right for the horizontal axis, and the reason is checkable: the frame's two cards plus their gap and the page padding have to fill the screen's width. In raw pixels those measure 174 + 22 + 174 + 12 + 12 = 394, so the screen is 394 px wide for 390, a factor of 1.0103, and the artboard's extra 51 px is margin. The same sum is what makes 1.0103 the right horizontal factor and 1.1410 the wrong one.
+
+Vertically the same test has no equivalent, because nothing in the frame has to fill the screen's height. The artboard gives 1000 px, the content extends 58 to 1093, and neither isolates the screen's own top and bottom. So the vertical factor for these three is unresolved, and every vertical number taken from them so far was divided by the horizontal factor instead. They are wrong by that unknown ratio, and I am not adjusting them by a guess in either direction.
+
+What settles it: an export of these three frames without the artboard's margin, or a single known vertical constant in them that is identical across all ten frames. The owner has been asked for clean exports, which would end it.
