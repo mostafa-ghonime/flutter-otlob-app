@@ -30,7 +30,7 @@ class SearchField extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: Container(
-            height: 52,
+            height: 47,
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
