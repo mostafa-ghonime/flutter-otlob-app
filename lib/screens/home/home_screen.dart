@@ -196,10 +196,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 10),
                       Text(
                         firstName,
-                        style: AppTextStyles.display.copyWith(fontSize: 24),
+                        // The frame sets the name at 28: its glyph box runs 28
+                        // tall where the build's ran 20. Row 142.
+                        style: AppTextStyles.display.copyWith(fontSize: 28),
                       ),
                     ],
                   ),
@@ -212,7 +214,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          // Frame gaps measured off the crop: the name block to the address pill
+          // is 14. Row 142.
+          const SizedBox(height: 20),
           _slot(
             1,
             Align(
@@ -250,7 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           _slot(
             2,
             SearchField(
@@ -263,9 +267,10 @@ class _HomeScreenState extends State<HomeScreen> {
               onFilter: () => _openFilter(),
             ),
           ),
-          const SizedBox(height: 18),
+          // The frame leaves 43 between the field and the banner. Row 142.
+          const SizedBox(height: 46),
           _slot(3, const PromoBanner()),
-          const SizedBox(height: 22),
+          const SizedBox(height: 30),
           _slot(
             4,
             SectionHeader(
@@ -274,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onAction: () => _openFilter(),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 28),
           _slot(
             5,
             SizedBox(
@@ -296,9 +301,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 40),
           _slot(6, const SectionHeader(title: 'Brands')),
-          const SizedBox(height: 10),
+          const SizedBox(height: 30),
           _slot(
             7,
             SizedBox(

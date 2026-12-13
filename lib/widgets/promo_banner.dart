@@ -26,7 +26,7 @@ class _PromoBannerState extends State<PromoBanner> {
     final ({String title, String subtitle, String code}) slide = _slides[_index];
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 19, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 17, 20, 11),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: <Color>[AppColors.primary, Color(0xFFFF7A4D)],

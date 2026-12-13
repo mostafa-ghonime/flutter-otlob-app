@@ -112,6 +112,10 @@ class _FilterScreenState extends State<FilterScreen> {
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 26),
         children: <Widget>[
           SearchField(
+            // The filter frame crops do not reach this field, so it follows the
+            // home field: radius 16, no hairline. Row 142.
+            radius: 16,
+            showBorder: false,
             hint: 'Search products...',
             badgeCount: _sortIndex == 0 ? 0 : 1,
             onChanged: (String value) => setState(() => _query = value),
