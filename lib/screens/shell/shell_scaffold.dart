@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../motion/app_motion.dart';
 import '../../theme/app_colors.dart';
+import '../../services/app_services.dart';
+import '../../services/notification_repository.dart';
+import '../../services/order_repository.dart';
+import '../../services/profile_repository.dart';
+import '../../services/auth_service.dart';
+import '../../services/notification_writer.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../cart/cart_screen.dart';
 import '../explore/explore_screen.dart';
@@ -33,8 +39,31 @@ class _ShellScaffoldState extends State<ShellScaffold> with SingleTickerProvider
     value: 1,
   );
 
+  NotificationWriter? _writer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The app is the sender in this build: while a session is open, it watches
+    // the account's orders and writes one notification per event it sees.
+    final String? uid = AuthScope.maybeOf(context)?.user?.uid;
+    if (uid == null) {
+      _writer?.stop();
+      return;
+    }
+    final OrderRepository? orders = AppServices.orders;
+    final NotificationRepository? notes = AppServices.notifications;
+    final ProfileRepository? profile = AppServices.profile;
+    if (orders == null || notes == null || profile == null) {
+      return;
+    }
+    _writer ??= NotificationWriter(orders: orders, notifications: notes, profile: profile);
+    _writer!.start(uid);
+  }
+
   @override
   void dispose() {
+    _writer?.stop();
     _settle.dispose();
     super.dispose();
   }

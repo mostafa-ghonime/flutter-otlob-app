@@ -7,6 +7,7 @@ import 'screens/auth/signup_screen.dart';
 import 'screens/filter/filter_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/product/product_details_screen.dart';
+import 'screens/notifications/notifications_screen.dart';
 import 'screens/profile/addresses_screen.dart';
 import 'screens/profile/help_support_screen.dart';
 import 'screens/profile/settings_screen.dart';
@@ -86,6 +87,7 @@ class _OtlobAppState extends State<OtlobApp> {
           AppRoutes.addresses: (BuildContext context) => const AddressesScreen(),
           AppRoutes.settings: (BuildContext context) => const SettingsScreen(),
           AppRoutes.support: (BuildContext context) => const HelpSupportScreen(),
+          AppRoutes.notifications: (BuildContext context) => const NotificationsScreen(),
         },
       );
     if (auth != null) {

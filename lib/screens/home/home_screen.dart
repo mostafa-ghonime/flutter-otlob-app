@@ -77,7 +77,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) {
         return;
       }
-      setState(() => _unread = items.where((AppNotification item) => !item.read).length);
+      setState(
+        () =>
+            _unread = items.where((AppNotification item) => !item.read).length,
+      );
     });
   }
 
@@ -93,16 +96,19 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final String query = _query.toLowerCase();
     return Catalog.products
-        .where((Product product) =>
-            product.name.toLowerCase().contains(query) ||
-            product.brand.toLowerCase().contains(query))
+        .where(
+          (Product product) =>
+              product.name.toLowerCase().contains(query) ||
+              product.brand.toLowerCase().contains(query),
+        )
         .toList(growable: false);
   }
 
   void _openProduct(Product product) {
     Navigator.of(context).push(
       fadeThroughRoute<void>(
-        builder: (BuildContext context) => ProductDetailsScreen(product: product),
+        builder: (BuildContext context) =>
+            ProductDetailsScreen(product: product),
       ),
     );
   }
@@ -132,8 +138,8 @@ class _HomeScreenState extends State<HomeScreen> {
           products: category != null
               ? Catalog.productsForCategory(category.id)
               : brand != null
-                  ? Catalog.productsForBrand(brand.name)
-                  : Catalog.products,
+              ? Catalog.productsForBrand(brand.name)
+              : Catalog.products,
         ),
       ),
     );
@@ -178,18 +184,31 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: <Widget>[
                           Text(
                             greetingFor(DateTime.now()),
-                            style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
+                            style: AppTextStyles.meta.copyWith(
+                              color: AppColors.mutedBlue,
+                            ),
                           ),
                           const SizedBox(width: 5),
-                          const Icon(Icons.waving_hand_rounded, size: 14, color: Color(0xFFF5A524)),
+                          const Icon(
+                            Icons.waving_hand_rounded,
+                            size: 14,
+                            color: Color(0xFFF5A524),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(firstName, style: AppTextStyles.display.copyWith(fontSize: 24)),
+                      Text(
+                        firstName,
+                        style: AppTextStyles.display.copyWith(fontSize: 24),
+                      ),
                     ],
                   ),
                 ),
-                _BellButton(count: _unread ?? 2),
+                _BellButton(
+                  count: _unread ?? 2,
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.notifications),
+                ),
               ],
             ),
           ),
@@ -198,13 +217,24 @@ class _HomeScreenState extends State<HomeScreen> {
             1,
             Row(
               children: <Widget>[
-                const Icon(Icons.place_outlined, size: 16, color: AppColors.primary),
+                const Icon(
+                  Icons.place_outlined,
+                  size: 16,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   Catalog.userAddress,
-                  style: AppTextStyles.meta.copyWith(color: AppColors.inkSoft, fontWeight: FontWeight.w500),
+                  style: AppTextStyles.meta.copyWith(
+                    color: AppColors.inkSoft,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.inkSoft),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: AppColors.inkSoft,
+                ),
               ],
             ),
           ),
@@ -236,7 +266,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: Catalog.categories.length,
-                separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 10),
+                separatorBuilder: (BuildContext context, int index) =>
+                    const SizedBox(width: 10),
                 itemBuilder: (BuildContext context, int index) {
                   final CategoryItem category = Catalog.categories[index];
                   return CategorySquareTile(
@@ -257,10 +288,14 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: Catalog.brands.length,
-                separatorBuilder: (BuildContext context, int index) => const SizedBox(width: 8),
+                separatorBuilder: (BuildContext context, int index) =>
+                    const SizedBox(width: 8),
                 itemBuilder: (BuildContext context, int index) {
                   final Brand brand = Catalog.brands[index];
-                  return BrandChip(brand: brand, onTap: () => _openFilter(brand: brand));
+                  return BrandChip(
+                    brand: brand,
+                    onTap: () => _openFilter(brand: brand),
+                  );
                 },
               ),
             ),
@@ -279,9 +314,16 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(vertical: 28),
               child: Column(
                 children: <Widget>[
-                  const Icon(Icons.search_off_rounded, size: 34, color: AppColors.muted),
+                  const Icon(
+                    Icons.search_off_rounded,
+                    size: 34,
+                    color: AppColors.muted,
+                  ),
                   const SizedBox(height: 10),
-                  Text('Nothing matches "$_query"', style: AppTextStyles.cardTitle),
+                  Text(
+                    'Nothing matches "$_query"',
+                    style: AppTextStyles.cardTitle,
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     'Try a brand name, or browse the categories above.',
@@ -322,7 +364,8 @@ class _HomeScreenState extends State<HomeScreen> {
           _slot(
             10,
             _RestaurantsTeaser(
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.restaurants),
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.restaurants),
             ),
           ),
         ],
@@ -332,46 +375,61 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _BellButton extends StatelessWidget {
-  const _BellButton({required this.count});
+  const _BellButton({required this.count, required this.onTap});
 
   final int count;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: AppColors.line),
-          ),
-          child: const Icon(Icons.notifications_none_rounded, size: 20, color: AppColors.ink),
-        ),
-        if (count > 0)
-          Positioned(
-            right: -3,
-            top: -3,
-            child: Container(
-              width: 17,
-              height: 17,
-              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-              alignment: Alignment.center,
-              child: Text(
-                '$count',
-                style: AppTextStyles.label.copyWith(
-                  color: Colors.white,
-                  fontSize: 9,
-                  letterSpacing: 0,
-                  fontWeight: FontWeight.w700,
-                ),
+    return Semantics(
+      button: true,
+      label: 'Notifications',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: const Icon(
+                Icons.notifications_none_rounded,
+                size: 20,
+                color: AppColors.ink,
               ),
             ),
-          ),
-      ],
+            if (count > 0)
+              Positioned(
+                right: -3,
+                top: -3,
+                child: Container(
+                  width: 17,
+                  height: 17,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '$count',
+                    style: AppTextStyles.label.copyWith(
+                      color: Colors.white,
+                      fontSize: 9,
+                      letterSpacing: 0,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -401,12 +459,19 @@ class _RestaurantsTeaser extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     'Browse all restaurants',
-                    style: AppTextStyles.cardTitle.copyWith(color: Colors.white, fontSize: 14),
+                    style: AppTextStyles.cardTitle.copyWith(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+            const Icon(
+              Icons.arrow_forward_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
           ],
         ),
       ),

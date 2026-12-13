@@ -81,43 +81,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: <Widget>[
                 Text('What we tell you about', style: AppTextStyles.screenTitle),
                 const SizedBox(height: 4),
-                Text('Notifications go to the bell in the top bar and to this account.',
-                    style: AppTextStyles.meta),
+                Text(
+                  'Order updates arrive in the bell at the top of Home while you are '
+                  'signed in. They are written by the app as it sees each order event, '
+                  'so nothing arrives while it is closed.',
+                  style: AppTextStyles.meta,
+                ),
                 const SizedBox(height: 16),
                 _Card(
                   children: <Widget>[
                     _Switch(
                       title: 'Order updates',
-                      subtitle: 'When the kitchen starts and when the rider is close',
+                      subtitle: 'When an order is placed, when the kitchen starts, and when it arrives',
                       value: _settings.orderUpdates,
                       onChanged: (bool value) => _write(_settings.copyWith(orderUpdates: value)),
-                    ),
-                    const _Divider(),
-                    _Switch(
-                      title: 'Offers and new items',
-                      subtitle: 'At most twice a week',
-                      value: _settings.offers,
-                      onChanged: (bool value) => _write(_settings.copyWith(offers: value)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Text('On this device', style: AppTextStyles.section),
-                const SizedBox(height: 10),
-                _Card(
-                  children: <Widget>[
-                    _Switch(
-                      title: 'Sounds',
-                      subtitle: 'A short tone when an order changes state',
-                      value: _settings.sounds,
-                      onChanged: (bool value) => _write(_settings.copyWith(sounds: value)),
-                    ),
-                    const _Divider(),
-                    _Switch(
-                      title: 'Email receipts',
-                      subtitle: 'A copy of every order to your email',
-                      value: _settings.receipts,
-                      onChanged: (bool value) => _write(_settings.copyWith(receipts: value)),
                     ),
                   ],
                 ),
@@ -170,14 +147,6 @@ class _Card extends StatelessWidget {
       child: Column(children: children),
     );
   }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) =>
-      const Divider(height: 1, thickness: 1, color: AppColors.line, indent: 16, endIndent: 16);
 }
 
 class _Switch extends StatelessWidget {

@@ -53,12 +53,27 @@ service cloud.firestore {
       match /notifications/{notificationId} {
         allow read: if isOwner(uid);
 
+        // The account writes its own order updates: the app is the sender in
+        // this build, so the owner may create a notification that looks like
+        // one. Nothing wider: no other account, no other collection, and the
+        // document has to carry the fields the list reads.
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasAll(
+               ['title', 'body', 'createdAt', 'read', 'orderNumber', 'status'])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 120
+          && request.resource.data.body is string
+          && request.resource.data.body.size() <= 300
+          && request.resource.data.orderNumber is string
+          && request.resource.data.status in ['processing', 'delivered', 'cancelled']
+          && request.resource.data.read == false;
+
         // The app may mark a notification as read, and nothing else.
         allow update: if isOwner(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
           && request.resource.data.read == true;
 
-        allow create, delete: if false;
+        allow delete: if false;
       }
     }
 

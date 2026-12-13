@@ -68,7 +68,6 @@ class AppBottomNav extends StatelessWidget {
                 Expanded(
                   child: _NavItem(
                     icon: _items[i].icon,
-                    activeIcon: _items[i].active,
                     label: _items[i].label,
                     selected: i == currentIndex,
                     badgeCount: i == 2 ? cartCount : 0,
@@ -86,7 +85,6 @@ class AppBottomNav extends StatelessWidget {
 class _NavItem extends StatefulWidget {
   const _NavItem({
     required this.icon,
-    required this.activeIcon,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -94,7 +92,6 @@ class _NavItem extends StatefulWidget {
   });
 
   final IconData icon;
-  final IconData activeIcon;
   final String label;
   final bool selected;
   final int badgeCount;
@@ -163,11 +160,13 @@ class _NavItemState extends State<_NavItem>
                         (BuildContext context, double scale, Widget? child) {
                           return Transform.scale(scale: scale, child: child);
                         },
-                    child: AnimatedSwitcher(
+                    // The frame keeps one outline glyph per destination and
+                    // marks the selection with the coral alone, so the icon
+                    // does not swap shape when it becomes current.
+                    child: AnimatedContainer(
                       duration: AppMotion.of(context, AppMotion.fast),
                       child: Icon(
-                        selected ? widget.activeIcon : widget.icon,
-                        key: ValueKey<bool>(selected),
+                        widget.icon,
                         size: 23,
                         color: color,
                       ),

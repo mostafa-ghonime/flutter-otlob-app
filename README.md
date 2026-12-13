@@ -171,6 +171,7 @@ docs/               the side-by-side images on this page
 
 ## Deviations
 
+- The Settings screen draws four switches; this build keeps one. Order updates is real, and with it off the app writes no notifications. Offers and new items, Sounds and Email receipts were removed because nothing in the build backs them: there are no offer messages, no tone, and no email. The line above them says what the app actually does.
 - The GitLab button is drawn for design parity only. Firebase Authentication has no GitLab provider, so the button is present, sits where the frame puts it, and does nothing when pressed: no request, no message, no navigation. GitHub is the one provider wired to a real sign-in.
 
 ## Design credit
