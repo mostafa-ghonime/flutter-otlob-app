@@ -4,6 +4,7 @@ import '../../routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/staggered_column.dart';
 
 /// Three page introduction. Skip and Get Started both land on the login
 /// screen, which is the only way into the app.
@@ -91,7 +92,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   final _OnboardingPageData page = _pages[index];
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 26),
-                    child: Column(
+                    // Each page arrives as it comes in, the illustration first.
+                    // Row 158.
+                    child: StaggeredColumn(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
                         Container(
