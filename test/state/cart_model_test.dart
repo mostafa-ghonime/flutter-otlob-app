@@ -72,7 +72,7 @@ void main() {
     });
 
     test('placing an order empties the cart and records the order', () {
-      final CartModel cart = CartModel();
+      final CartModel cart = designCart();
 
       final order = cart.placeOrder();
 

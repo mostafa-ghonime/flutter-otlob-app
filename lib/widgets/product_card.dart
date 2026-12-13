@@ -117,7 +117,10 @@ class ProductCard extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
+            // Flexible bounds the inner column, which needs a finite height
+            // because it pushes the price row to the bottom. Row 146.
+            Flexible(
+              child: Padding(
               padding: const EdgeInsets.fromLTRB(10, 14, 10, 11),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,6 +197,7 @@ class ProductCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ],
         ),

@@ -52,7 +52,9 @@ abstract final class Catalog {
 
   static const OptionGroup sizeGroup = OptionGroup(
     id: 'size',
-    title: 'Choose your side',
+    // The frame draws this group as "Choose your side" over Single, Double and
+    // Triple patty, which are sizes, not sides: template residue. Row 146.
+    title: 'Choose your size',
     required: true,
     defaultOptionId: 'double',
     options: <ProductOption>[

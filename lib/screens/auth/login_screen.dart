@@ -99,7 +99,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 58),
                 AppTextField(
                   label: 'Email',
-                  hint: 'sophat.leat@nintrea.live',
+                  // No invented address: the label above the field says Email.
+                  hint: '',
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
@@ -117,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 18),
                 AppTextField(
                   label: 'Password',
-                  hint: 'Please Enter Your Password',
+                  hint: 'Enter your password',
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,

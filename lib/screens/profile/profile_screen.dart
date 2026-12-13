@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
-import '../../data/catalog.dart';
 import '../../models/app_user.dart';
 import '../../routes.dart';
 import '../../services/app_services.dart';

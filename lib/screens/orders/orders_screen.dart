@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
-import '../../data/catalog.dart';
 import '../../dev/state_harness.dart';
 import '../../models/order.dart';
 import '../../services/app_services.dart';

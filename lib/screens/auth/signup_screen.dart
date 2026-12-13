@@ -129,53 +129,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       : null,
                 ),
                 const SizedBox(height: 19),
-                Row(
-                  children: <Widget>[
-                    GestureDetector(
-                      onTap: () => setState(() => _rememberMe = !_rememberMe),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                            color: _rememberMe ? AppColors.ink : AppColors.line,
-                            width: 1.4,
-                          ),
-                        ),
-                        child: _rememberMe
-                            ? const Icon(Icons.check_rounded, size: 16, color: AppColors.ink)
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        'Remember Me',
-                        style: AppTextStyles.meta,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => _comingSoon('Password reset'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'Forgot Password',
-                        style: AppTextStyles.meta.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                // Nothing to remember and nothing to recover on a form that
+                // creates the account. Row 146.
                 const SizedBox(height: 29),
                 PrimaryButton(
                   label: 'Sign Up',

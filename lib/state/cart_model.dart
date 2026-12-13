@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/catalog.dart';
 import '../models/cart_line.dart';
 import '../models/option_group.dart';
 import '../models/order.dart';

@@ -18,7 +18,6 @@ import '../../utils/currency.dart';
 import '../../widgets/category_chip.dart';
 import '../../widgets/error_retry.dart';
 import '../../widgets/fade_slide_in.dart';
-import '../../widgets/loading_list.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/promo_banner.dart';
 import '../../widgets/search_field.dart';
@@ -471,11 +470,14 @@ class _HomeScreenState extends State<HomeScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: products.length,
+              // A fixed extent rather than an aspect ratio: the card's own
+              // layout needs a bounded height, and a ratio leaves it unbounded
+              // when the grid is asked to shrink-wrap. Row 146.
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 0.78,
+                mainAxisExtent: 217,
               ),
               itemBuilder: (BuildContext context, int index) {
                 final Product product = products[index];

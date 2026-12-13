@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/screens/product/product_details_screen.dart';
 import 'package:otlob_app/state/cart_model.dart';
+import 'package:otlob_app/widgets/option_group_view.dart';
 
 import '../support/harness.dart';
 
@@ -15,9 +16,9 @@ void main() {
 
     expect(find.text('180 EGP'), findsWidgets);
     expect(find.text('Choose your spice level'), findsOneWidget);
-    expect(find.text('Choose your side'), findsOneWidget);
+    expect(find.text('Choose your size'), findsOneWidget);
 
-    await tester.tap(find.text('Triple Patty Beast'));
+    await tester.tap(find.text('Triple Beefy'));
     await tester.pumpAndSettle();
 
     expect(find.text('235 EGP'), findsWidgets);
@@ -30,13 +31,13 @@ void main() {
     );
 
     await tester.scrollUntilVisible(
-      find.text('Triple Patty Beast'),
+      find.text('Triple Beefy'),
       260,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
 
-    final Rect lastOption = tester.getRect(find.text('Triple Patty Beast'));
+    final Rect lastOption = tester.getRect(find.text('Triple Beefy'));
     final Rect bar = tester.getRect(find.text('Add to cart'));
 
     expect(lastOption.bottom, lessThan(bar.top));
@@ -48,10 +49,17 @@ void main() {
       ProductDetailsScreen(product: Catalog.productById('double-truffle-burger')),
     );
 
-    await tester.tap(find.text('Spicy'));
+    // 'Spicy' appears twice: the option chip and the product's own tag. Tap
+    // the chip inside the option group.
+    await tester.tap(find.descendant(
+      of: find.byType(OptionGroupView),
+      matching: find.text('Spicy'),
+    ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add to cart'));
     await tester.pumpAndSettle();
+    // The add runs a short animation before it settles; let its timer finish.
+    await tester.pump(const Duration(milliseconds: 700));
 
     expect(cart.lineCount, 1);
     expect(cart.lines.first.unitPrice, 185);

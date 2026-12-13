@@ -34,6 +34,8 @@ void main() {
     useTallPhone(tester);
     await tester.pumpWidget(app());
 
+    await tester.enterText(find.byType(TextFormField).first, 'reviewer@bite.app');
+    await tester.enterText(find.byType(TextFormField).last, 'otlob12345');
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
 
