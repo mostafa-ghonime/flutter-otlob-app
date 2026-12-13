@@ -216,6 +216,23 @@ The frame is the reference. Where the build does not follow it, the frame's own 
 | Hosting and the push worker | Configured, not deployed |
 | Payment | Cash on delivery. The card row in the design is a placeholder and stays one |
 | The demo link | The earlier static build, not the Firebase one. The Firebase build runs locally |
+| Android | The project is complete and configured: package `com.mostafaghonime.otlob_app`, label OTLOB, minSdk 24, internet permission in the main manifest. Not run on a device from here yet. Every capture in this README comes from the web build at the same 390x844 logical size |
+
+## Run it on Android
+
+The repository is a complete Android project. Open the folder in Android Studio, let Gradle finish syncing, pick a device or an emulator and press Run. From a terminal it is `flutter run` in the same folder. It was built with Flutter 3.50.3 and targets the SDK that version reports.
+
+The first launch works with no setup: the catalogue ships inside the binary, so the app opens on 17 products, 8 categories, 3 brands and 5 restaurants instead of an empty screen.
+
+Firebase on Android is the one step that needs the project owner, and it is one command once the Android app is registered in the Firebase console under the package name `com.mostafaghonime.otlob_app`:
+
+```
+flutterfire configure --project=otlob-app-eg
+```
+
+By hand instead: download `google-services.json` into `android/app/`, then fill the `android` block in `lib/firebase_options.dart` with the values the console shows.
+
+Until that is done, `Firebase.initializeApp` throws, every service stays null, and the screens run on the bundled catalogue with the offline line on. Sign in, orders and the address book are off; nothing crashes and no screen is blank. It is the same fallback the web build uses when the network is gone, and it is why the app is never a white page.
 
 ## Design credit
 
