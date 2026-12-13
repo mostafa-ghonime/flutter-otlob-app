@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../models/restaurant.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import '../utils/currency.dart';
 
 /// The browse card, drawn the way the frame draws it: a full bleed photograph
 /// carrying the offer badge, the heart and the delivery time, with the kitchen's
