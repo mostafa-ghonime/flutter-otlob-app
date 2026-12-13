@@ -15,6 +15,7 @@ Statuses: **match** means the two sides read the same in the captures. **differs
 | 3 | email field placeholder `sophat.leat@nintrea.live` | now the same string | fixed |
 | 4 | `Please Enter Your Password` | now the same string | fixed |
 | 5 | `Remember Me`, `Forgot Password`, `Login`, `Or With`, `GitHub`, `GitLab` | same | match |
+| 5a | GitHub octocat and GitLab tanuki marks on the two buttons | were a `<>` glyph and a triangle; now the official marks as SVG assets, from capture after-login.png | fixed in 93ae30f |
 
 Note on row 1: the frame spells the heading `Wecome`. The build corrected it to `Welcome` on the owner's instruction, and the deviation is recorded in the parity log, in the README's honest-status section and in its design-credit paragraph, so nobody can read the correction as an oversight.
 
@@ -139,7 +140,9 @@ Frame `Restaurant Details`, 390 x 1495, the tallest frame in the file. It runs w
 | 66 | four item rows with a description line and a price each: `Truffle Smash Fries` / `Truffle fries with parmesan and parsley.` / `EGP 95`, `Smoky Bacon BBQ Burger` / `Beef patty, bacon, BBQ sauce and cheddar.` / `EGP 150`, `Truffle Parmesan Fries` / `EGP 95`, `Salted Caramel Milkshake` / `Hand-spun with real caramel.` / `EGP 60` | item rows exist without the description line | differs |
 | 67 | the frame continues below the fold; the canvas shows it ending at 1495 | the build's screen ends after the item list | open, needs the lower part of the frame read at full zoom |
 
-## Item detail sheet (Food Details)
+## Item detail sheet, first pass (superseded by the rows further down)
+
+The rows below said the build had no such screen. It does; the authoritative rows are 88 to 94. Kept so the mistake stays visible.
 
 A third frame exists between the restaurant page and the product page: `Food Details`, an item sheet with options. It has no counterpart in the build.
 
@@ -192,7 +195,9 @@ The file has two pages. `Screens` holds the fourteen frames listed above. `Onboa
 
 Node ids: `Onboarding Flow` 8411:336, `Onboarding Components` 8411:309.
 
-## Restaurant details
+## Restaurant details, first pass (superseded by the rows further down)
+
+Every row here that reads differs was later shown wrong or fixed; the authoritative rows for this screen are 79 to 87. Kept so the mistakes stay visible.
 
 Written from a capture of `/restaurant` (before-restaurant.png) against the frame read at 100%. An earlier version of this section listed the meta chips, the offer strip, the tab row, the curated-dishes count and the per-item descriptions as missing from the build. They are all there. The screen does not need rebuilding; it needs the rows below.
 
@@ -222,11 +227,11 @@ Correction: an earlier version of this section said the build has no equivalent 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
 | 88 | tags `Best seller` and `Spicy`, heart button over the photo | now both tags in the frame's order, the first filled and the second on the surface colour, from capture after-product.png | fixed, the photo header now carries a list of tags |
-| 89 | `★ 4.9 (340 reviews) • Burger House` | `4.8` in a pill and `Burger House`, no review count | differs |
-| 90 | `EGP 180` beside a struck `EGP 220` | `180 EGP` beside a struck `240 EGP` | differs, the struck price |
-| 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | `Two smashed beef patties, aged cheddar, truffle mayo and pickles in a toasted brioche bun. Served with a side of truffle fries.` | differs |
-| 92 | `Choose your spice level`, chip `Pick 1`, subtitle `Customized heat profile`, options `Mild (Standard)` +EGP 0, `Regular` +EGP 0, `Spicy` +EGP 5, `Extra Spicy` +EGP 10 | `Choose your spice level`, chip `Required`, no subtitle, options `Mild` Included, `Regular` Included, `Spicy` +EGP 5, `Extra Spicy` +EGP 10 | differs, labels and the zero deltas |
-| 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | `Choose your size` with `Single Patty`, `Double Patty` `Original` | differs, group name and options |
+| 89 | `★ 4.9 (340 reviews) • Burger House` | now `4.9 (340 reviews) • Burger House`, from capture after-product.png | fixed in 5161b88 |
+| 90 | `EGP 180` beside a struck `EGP 220` | now a struck 220 | fixed in 5161b88 |
+| 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | now the frame's line | fixed in 5161b88 |
+| 92 | `Choose your spice level`, chip `Pick 1`, subtitle `Customized heat profile`, options `Mild (Standard)` +EGP 0, `Regular` +EGP 0, `Spicy` +EGP 5, `Extra Spicy` +EGP 10 | now all of that | fixed in 5161b88 |
+| 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | now the frame's group name and options; the +EGP 55 on Triple Beefy is still unverified against the frame | fixed in 5161b88 |
 | 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | not visible on the first screen of the sheet | open, needs a scroll to confirm |
 
 ## Which variant to follow
