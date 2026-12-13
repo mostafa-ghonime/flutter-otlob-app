@@ -8,6 +8,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/auth_bits.dart';
 import '../../widgets/primary_button.dart';
 import '../../motion/haptics.dart';
+import '../../widgets/staggered_column.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -76,7 +77,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           key: _formKey,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
-            child: Column(
+            child: StaggeredColumn(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text('Create an account', style: AppTextStyles.display.copyWith(fontSize: 26)),
@@ -135,7 +136,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 // creates the account. Row 146.
                 const SizedBox(height: 29),
                 PrimaryButton(
-                  label: 'Sign Up',
+                  label: 'Sign up',
                   onPressed: _submit,
                   radius: 8,
                   height: 49,

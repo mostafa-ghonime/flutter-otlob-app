@@ -42,3 +42,10 @@ Frame: "Email Address" and "Phone Number".
 App: "Email address" and "Phone number".
 
 Reason: sentence case, so the four field labels on the two auth screens read the same way. The login screen's own labels are one word each, so nothing else moves.
+### The two primary buttons
+
+Frame: "Login" on the sign in screen, "Sign Up" on the create account screen.
+
+App: "Log in" and "Sign up".
+
+Reason: "login" is a noun, the action is "log in", and the two screens had started to disagree, with sentence case in the link and title case on the button. Both buttons now read as sentences, in line with the links under them.

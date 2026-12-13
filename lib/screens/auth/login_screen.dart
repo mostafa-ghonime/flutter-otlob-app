@@ -182,7 +182,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 29),
                 PrimaryButton(
-                  label: 'Login',
+                  label: 'Log in',
                   onPressed: _submit,
                   radius: 8,
                   height: 49,
