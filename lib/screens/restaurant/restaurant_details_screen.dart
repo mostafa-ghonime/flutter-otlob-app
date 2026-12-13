@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../data/catalog.dart';
 import '../../models/product.dart';
+import '../../motion/app_motion.dart';
 import '../../models/restaurant.dart';
 import '../../routes.dart';
 import '../../theme/app_colors.dart';
@@ -41,7 +42,32 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
   static const List<String> _tabs = <String>['Popular', 'Burgers', 'Meals', 'Chicken'];
 
   final Map<String, int> _basket = <String, int>{'truffle-smash': 1, 'caramel-shake': 1};
+  final ScrollController _scroll = ScrollController();
+  bool _headerUp = false;
   int _tabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
+  /// The header comes up once the cover has left the top of the screen, and
+  /// goes away when the cover comes back, so both directions read the same.
+  void _onScroll() {
+    final bool up = _scroll.hasClients && _scroll.offset > 168;
+    if (up != _headerUp) {
+      setState(() => _headerUp = up);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
   bool _favourite = false;
 
   List<Product> get _menu => Catalog.burgerHouseMenu;
@@ -77,9 +103,12 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      body: ListView(
-        padding: EdgeInsets.zero,
+      body: Stack(
         children: <Widget>[
+          ListView(
+            controller: _scroll,
+            padding: EdgeInsets.zero,
+            children: <Widget>[
           HeroImage(
             icon: restaurant.icon,
             tint: restaurant.tint,
@@ -234,6 +263,13 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                 const SizedBox(height: 150),
               ],
             ),
+          ),
+            ],
+          ),
+          _ScrollHeader(
+            visible: _headerUp,
+            title: restaurant.name,
+            onBack: () => Navigator.of(context).maybePop(),
           ),
         ],
       ),
@@ -392,6 +428,82 @@ class _MenuRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The bar that comes up as the cover scrolls away. Its height is fixed, so
+/// nothing under it shifts when it arrives.
+class _ScrollHeader extends StatelessWidget {
+  const _ScrollHeader({
+    required this.visible,
+    required this.title,
+    required this.onBack,
+  });
+
+  final bool visible;
+  final String title;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: AppMotion.of(context, AppMotion.fast),
+          curve: AppMotion.enter,
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: SizedBox(
+                height: 56,
+                child: Row(
+                  children: <Widget>[
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: onBack,
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: AppColors.surfaceSoft,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.arrow_back_rounded, size: 19, color: AppColors.ink),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.cardTitle.copyWith(fontSize: 16),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
