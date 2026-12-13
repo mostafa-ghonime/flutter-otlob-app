@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../models/product.dart';
 import '../../dev/state_harness.dart';
+import '../../motion/app_motion.dart';
+import '../../widgets/fade_slide_in.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/empty_state.dart';
@@ -25,7 +27,12 @@ class FilterScreen extends StatefulWidget {
 }
 
 class _FilterScreenState extends State<FilterScreen> {
-  static const List<String> _sorts = <String>['Relevance', 'Price', 'Price', 'A – Z'];
+  static const List<String> _sorts = <String>[
+    'Relevance',
+    'Price',
+    'Price',
+    'A – Z',
+  ];
 
   /// The two price pills carry their direction as an icon: the text face has no
   /// arrow glyph, so the character drew as a stub.
@@ -51,10 +58,12 @@ class _FilterScreenState extends State<FilterScreen> {
   List<Product> get _results {
     final String query = _query.trim().toLowerCase();
     final List<Product> filtered = widget.products
-        .where((Product product) =>
-            query.isEmpty ||
-            product.name.toLowerCase().contains(query) ||
-            product.brand.toLowerCase().contains(query))
+        .where(
+          (Product product) =>
+              query.isEmpty ||
+              product.name.toLowerCase().contains(query) ||
+              product.brand.toLowerCase().contains(query),
+        )
         .toList();
 
     switch (_sortIndex) {
@@ -104,14 +113,21 @@ class _FilterScreenState extends State<FilterScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.line),
                       ),
-                      child: const Icon(Icons.chevron_left_rounded, size: 24, color: AppColors.ink),
+                      child: const Icon(
+                        Icons.chevron_left_rounded,
+                        size: 24,
+                        color: AppColors.ink,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 14),
                 Text(
                   widget.title,
-                  style: AppTextStyles.section.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+                  style: AppTextStyles.section.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -148,7 +164,8 @@ class _FilterScreenState extends State<FilterScreen> {
             EmptyState(
               icon: Icons.search_off_rounded,
               title: 'No products found',
-              message: 'Nothing in ${widget.title} matches your search. Try a different word.',
+              message:
+                  'Nothing in ${widget.title} matches your search. Try a different word.',
               actionLabel: 'Clear search',
               onAction: () => setState(() => _query = ''),
             )
@@ -165,15 +182,20 @@ class _FilterScreenState extends State<FilterScreen> {
               ),
               itemBuilder: (BuildContext context, int index) {
                 final Product product = results[index];
-                return ProductCard(
-                  product: product,
-                  insetImage: true,
-                  onTap: () => Navigator.of(context).push(
-                    fadeThroughRoute<void>(
-                      builder: (BuildContext context) => ProductDetailsScreen(product: product),
+                // Cards arrive on the app's 55ms step. Row 157.
+                return FadeSlideIn(
+                  delay: AppMotion.staggerAt(index),
+                  child: ProductCard(
+                    product: product,
+                    insetImage: true,
+                    onTap: () => Navigator.of(context).push(
+                      fadeThroughRoute<void>(
+                        builder: (BuildContext context) =>
+                            ProductDetailsScreen(product: product),
+                      ),
                     ),
+                    onAdd: () => _addToCart(product),
                   ),
-                  onAdd: () => _addToCart(product),
                 );
               },
             ),
