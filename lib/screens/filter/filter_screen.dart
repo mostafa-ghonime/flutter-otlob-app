@@ -144,7 +144,6 @@ class _FilterScreenState extends State<FilterScreen> {
                 return ProductCard(
                   product: product,
                   insetImage: true,
-                  showBadge: false,
                   onTap: () => Navigator.of(context).push(
                     fadeThroughRoute<void>(
                       builder: (BuildContext context) => ProductDetailsScreen(product: product),

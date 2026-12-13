@@ -19,7 +19,6 @@ class ProductCard extends StatelessWidget {
     this.badgeLabel,
     this.showBrandLine = true,
     this.insetImage = false,
-    this.showBadge = true,
     super.key,
   });
 
@@ -37,9 +36,6 @@ class ProductCard extends StatelessWidget {
   /// The filter frames set the photograph inside the card with a margin and
   /// its own corners, instead of running it edge to edge.
   final bool insetImage;
-
-  /// The filter frames carry no label chip on the photograph.
-  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +93,6 @@ class ProductCard extends StatelessWidget {
                     )
                   else
                     _Pictogram(icon: product.icon, tint: tint),
-                  if (showBadge)
                   Positioned(
                     top: 8,
                     left: 8,
