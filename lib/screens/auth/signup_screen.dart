@@ -199,7 +199,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       label: 'GitLab',
                       iconAsset: 'assets/icons/gitlab.svg',
                       iconColor: const Color(0xFFFC6D26),
-                      onPressed: () => _comingSoon('GitLab sign in'),
+                      onPressed: () {},
                     ),
                   ],
                 ),

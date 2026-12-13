@@ -169,6 +169,10 @@ docs/               the side-by-side images on this page
 - Everything runs on the Firebase free plan; nothing here needs billing
 - The login heading is the one deliberate correction to the design: the frame spells it "Hi, Wecome Back!" and it reads "Hi, Welcome Back!" here, because a public case study is read as its author's own writing
 
+## Deviations
+
+- The GitLab button is drawn for design parity only. Firebase Authentication has no GitLab provider, so the button is present, sits where the frame puts it, and does nothing when pressed: no request, no message, no navigation. GitHub is the one provider wired to a real sign-in.
+
 ## Design credit
 
 The interface comes from the Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer and the motion system in this repository are mine. The design is reproduced faithfully, with one deliberate exception: the frame misspells the login heading ("Wecome Back") and it is corrected here. Every other string follows the frame, including where two frames disagree.
