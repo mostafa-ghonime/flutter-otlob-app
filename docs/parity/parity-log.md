@@ -297,6 +297,12 @@ The All Restaurants card draws Burger House as `4.8 (500+)`. The Restaurant Deta
 | 110 | Login: the frame draws its field labels in the coral, white fields with a hairline border rather than the build's grey fill, a 44 tall field, a 21 square checkbox with a dark border and a dark tick rather than a coral one, a flat 49 tall coral button with an 8 radius and no glow, 49 tall social buttons at the same 8 radius, and the GitLab mark in its own orange | the label colour, field fill, border, radius and height are set in the shared field widget, the checkbox is drawn to the frame instead of the themed one, and the button takes its frame height, radius and flat fill from new parameters so the other screens keep their own | set from the frame; label to field 11, field to label 18, field to the remember row 19, that row to the button 29, button to the rule 32, rule to the social pair 27, and the subtitle to the first label 58. Animation note: the checkbox ticks with a 160ms scale, the button presses to 0.98. Pair: pair-login.png |
 | 111 | Signup carries the same field, checkbox, button and social treatment as the frame, and its own pitch: four fields at 18 between them, the subtitle to the first label at 58, and the same 29, 32 and 27 below the remember row | the shared widgets carry the change, so this screen moved with Login; its own spacing numbers are set from its frame | set from the frame. Pair: pair-signup.png |
 
+## Animation, as a written plan first
+
+The motion pass is specified in `docs/parity/animation-spec.md` before any of it is built: one table per screen, one row per component, each with the plan, the `AppMotion` tokens it uses and what reduced motion leaves. The notes already recorded on rows 99, 102, 103, 108, 110 and 111 are folded into it, so the spec and the log agree. Nothing in it is code yet.
+
+Two rules in it decide the rest: motion never changes rest-state geometry, because those sizes are what the rows above measured, and captures for the pairs are taken with motion disabled so a pair never catches a screen mid-entrance.
+
 ## Frame scale factors
 
 Every frame in `docs/figma-to-flutter/` is a composite: the frame's half on the left, a capture of the build on the right, and the frame's half has been resized by whoever assembled it. A measurement taken off a frame half without deriving that half's own scale is meaningless, so the factor is recorded here and must be re-derived per frame.
