@@ -2,7 +2,7 @@
 
 OTLOB is a coffee and food ordering app for a multi-brand chain: five brands under one roof, a menu of seventeen drinks and dishes, a cart, an account, and an order that can be tracked from the kitchen to the door.
 
-The design existed first, as a public Figma community file. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
+The design existed first, as a public Figma community file by Kemo Tamer. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
 
 [**Live demo**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Figma file**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
 
@@ -228,6 +228,6 @@ GitHub sign-in on Android is the one piece that still needs a fingerprint: add t
 
 ## Design credit
 
-The interface comes from the public Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer, the motion system, the security rules, the tests and the parity work in this repository are mine. The demo identity in the app and in every capture is mine, so the build is visibly my own work on someone else's design rather than a design re-uploaded.
+The interface is designed by Kemo Tamer, published as the public Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer, the motion system, the security rules, the tests and the parity work in this repository are mine. The demo identity in the app and in every capture is mine, so the build is visibly my own work on someone else's design rather than a design re-uploaded.
 
 Mostafa Ghonime · [GitHub](https://github.com/mostafa-ghonime) · [LinkedIn](https://www.linkedin.com/in/mostafaghonime10) · mostafaghonime1@gmail.com
