@@ -64,9 +64,12 @@ class CartScreen extends StatelessWidget {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
+      child: Column(
         children: <Widget>[
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              children: <Widget>[
           PageTitle(
             title: 'Your Cart',
             subtitle: '${cart.lineCount} items · ${formatEgp(cart.total)}',
@@ -92,11 +95,16 @@ class CartScreen extends StatelessWidget {
             deliveryFee: cart.deliveryTotal,
             total: cart.total,
           ),
-          const SizedBox(height: 16),
-          PrimaryButton(
-            label: 'Proceed to Checkout',
-            trailingLabel: formatEgp(cart.total),
-            onPressed: () => _checkout(context, cart),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: PrimaryButton(
+              label: 'Proceed to Checkout',
+              trailingLabel: formatEgp(cart.total),
+              onPressed: () => _checkout(context, cart),
+            ),
           ),
         ],
       ),

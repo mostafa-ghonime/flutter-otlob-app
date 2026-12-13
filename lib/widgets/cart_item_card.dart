@@ -77,7 +77,10 @@ class CartItemCard extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         formatEgp(line.lineTotal),
-                        style: AppTextStyles.price.copyWith(fontSize: 13.5),
+                        style: AppTextStyles.price.copyWith(
+                          fontSize: 13.5,
+                          color: AppColors.primary,
+                        ),
                       ),
                       const Spacer(),
                       QtyStepper(
