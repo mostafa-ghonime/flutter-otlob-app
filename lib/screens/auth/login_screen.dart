@@ -154,13 +154,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: <Widget>[
                     SocialButton(
                       label: 'GitHub',
-                      icon: Icons.code_rounded,
+                      iconAsset: 'assets/icons/github.svg',
                       onPressed: _signInWithGitHub,
                     ),
                     const SizedBox(width: 12),
                     SocialButton(
                       label: 'GitLab',
-                      icon: Icons.change_history_rounded,
+                      iconAsset: 'assets/icons/gitlab.svg',
                       onPressed: () => _comingSoon('GitLab sign in'),
                     ),
                   ],

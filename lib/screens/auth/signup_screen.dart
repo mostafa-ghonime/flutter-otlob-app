@@ -150,13 +150,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   children: <Widget>[
                     SocialButton(
                       label: 'GitHub',
-                      icon: Icons.code_rounded,
+                      iconAsset: 'assets/icons/github.svg',
                       onPressed: () => _comingSoon('GitHub sign in'),
                     ),
                     const SizedBox(width: 12),
                     SocialButton(
                       label: 'GitLab',
-                      icon: Icons.change_history_rounded,
+                      iconAsset: 'assets/icons/gitlab.svg',
                       onPressed: () => _comingSoon('GitLab sign in'),
                     ),
                   ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -28,13 +29,15 @@ class OrDivider extends StatelessWidget {
 class SocialButton extends StatelessWidget {
   const SocialButton({
     required this.label,
-    required this.icon,
+    required this.iconAsset,
     required this.onPressed,
     super.key,
   });
 
   final String label;
-  final IconData icon;
+
+  /// The brand mark as an SVG asset, as the frame draws it.
+  final String iconAsset;
   final VoidCallback onPressed;
 
   @override
@@ -44,7 +47,12 @@ class SocialButton extends StatelessWidget {
         height: 50,
         child: OutlinedButton.icon(
           onPressed: onPressed,
-          icon: Icon(icon, size: 18, color: AppColors.ink),
+          icon: SvgPicture.asset(
+            iconAsset,
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(AppColors.ink, BlendMode.srcIn),
+          ),
           label: Text(label, style: AppTextStyles.meta.copyWith(color: AppColors.ink, fontWeight: FontWeight.w500)),
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: AppColors.line),
