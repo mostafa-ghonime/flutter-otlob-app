@@ -85,7 +85,25 @@ class _HomeScreenState extends State<HomeScreen> {
   /// none, so the header asks for one instead of borrowing the design's.
   /// Row 147.
   Future<void> _loadAddress() async {
-    final String? uid = AppServices.auth?.user?.uid;
+    String? uid = AppServices.auth?.user?.uid;
+    if (uid == null && !AppServices.ready.value) {
+      // The app draws before Firebase answers, so on a cold start there is no
+      // session here yet. Wait for the answer, then read the address, instead
+      // of leaving a returning customer looking at "Set your location".
+      final Completer<void> answered = Completer<void>();
+      void onReady() {
+        if (!answered.isCompleted) {
+          answered.complete();
+        }
+      }
+      AppServices.ready.addListener(onReady);
+      await answered.future.timeout(const Duration(seconds: 6), onTimeout: () {});
+      AppServices.ready.removeListener(onReady);
+      if (!mounted) {
+        return;
+      }
+      uid = AppServices.auth?.user?.uid;
+    }
     if (uid == null) {
       return;
     }

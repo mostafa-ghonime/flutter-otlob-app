@@ -9,31 +9,37 @@ import 'services/auth_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Firebase starts before the first frame, but never holds the demo hostage:
-  // if it has not answered in five seconds the app opens on the bundled
-  // catalog and says so, instead of showing a blank page.
   // Draw first, connect second. Waiting for Firebase before the first frame
   // meant a blank screen for as long as it took to answer, up to five seconds.
   // The app is built to run on the bundled catalog when the network is not
   // there, so it can open on that and switch over when Firebase arrives.
+  // The documentation build takes the other path: it opens the capture
+  // account's session before the first frame, so a capture is never a race
+  // between the screenshot and the sign in. It is dead in any build made
+  // without `STATE_HARNESS=true`.
+  if (kStateHarness) {
+    await AppServices.initialize().timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {},
+    );
+    await _captureSession();
+  }
   runApp(const OtlobApp());
-  unawaited(_startServices());
+  if (!kStateHarness) {
+    unawaited(_startServices());
+  }
 }
 
 /// Brings Firebase up behind the first frame.
 ///
 /// The five second cap stays: a connection that has not answered by then is not
-/// coming, and the app keeps the bundled menu. The capture build opens its
-/// session here too, which is why it happens before the captures are taken
-/// rather than before the app is drawn.
+/// coming, and the app keeps the bundled menu.
 Future<void> _startServices() async {
   await AppServices.initialize().timeout(
     const Duration(seconds: 5),
     onTimeout: () {},
   );
-  if (kStateHarness) {
-    await _captureSession();
-  }
+
 }
 
 /// Opens the capture account's session for the documentation build only.
