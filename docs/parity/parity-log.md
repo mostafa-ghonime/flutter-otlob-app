@@ -312,3 +312,9 @@ Read from flat regions, not from edges, so these are final values rather than pr
 | surface (card) | #FFFFFF | unchanged | #FFFFFF, already exact |
 
 Confirmed by sampling a button's interior rather than a screen-wide mode: the Relevance pill's interior reads #FF6E54 in the capture, which is the token and the frame's value. The earlier warm reading came from the category tints and the promo banner dominating a whole-screen mode, not from the primary.
+
+### Catalog: each screen copies its own frame
+
+The latte category frame lists two Costa items, Vanilla Latte and Dark Chocolate Latte. The Costa brand frame lists four and draws Dark Chocolate Mocha second. One list cannot satisfy both.
+
+Decision, on the owner's instruction: the screens are not reconciled into a single list. Each screen shows what its own frame shows, and where that means the two frames' product sets differ, the difference stays. This is deliberate and it is recorded here so it does not read as an oversight: the build is a replica of the frames, including where the frames disagree with each other.
