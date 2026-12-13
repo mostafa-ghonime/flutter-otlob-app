@@ -5,6 +5,7 @@ import 'routes.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/signup_screen.dart';
 import 'screens/filter/filter_screen.dart';
+import 'dev/app_flags.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/product/product_details_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
@@ -42,7 +43,7 @@ class OtlobApp extends StatefulWidget {
 }
 
 class _OtlobAppState extends State<OtlobApp> {
-  late final CartModel _cart = widget.cart ?? CartModel();
+  late final CartModel _cart = widget.cart ?? CartModel(seeded: kDemoSeed);
 
   @override
   void dispose() {

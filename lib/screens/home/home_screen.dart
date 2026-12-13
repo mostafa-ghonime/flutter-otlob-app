@@ -16,6 +16,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/currency.dart';
 import '../../widgets/category_chip.dart';
+import '../../widgets/error_retry.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/loading_list.dart';
 import '../../widgets/product_card.dart';
@@ -34,6 +35,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _loading = true;
+  bool _error = false;
   String _query = '';
   StreamSubscription<List<AppNotification>>? _feed;
   String? _uid;
@@ -44,11 +46,34 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     // The showcase has no backend, so the catalog "loads" once to exercise the
     // loading state that the design left out.
-    Future<void>.delayed(const Duration(milliseconds: 400)).then((_) {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+    _load();
+  }
+
+  /// The catalog is local, so this stands in for the fetch a real menu would
+  /// make, including the failure that fetch can have. Row 143.
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = false;
     });
+    try {
+      if (forcedState('home') == 'error') {
+        throw StateError('forced');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      if (!mounted) {
+        return;
+      }
+      setState(() => _loading = false);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+    }
   }
 
   @override
@@ -154,9 +179,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading || forcedState('home') == 'loading') {
-      return const SafeArea(child: LoadingList());
-    }
 
     final List<Product> products = _visibleProducts;
 
@@ -269,6 +291,29 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           // The frame leaves 43 between the field and the banner. Row 142.
+          if (_loading || forcedState('home') == 'loading')
+            const Padding(
+              padding: EdgeInsets.only(top: 46),
+              // The header stays; only what sits under it waits. Row 143.
+              child: Column(
+                children: <Widget>[
+                  _SkeletonBlock(height: 56),
+                  SizedBox(height: 18),
+                  _SkeletonBlock(height: 183, radius: 20),
+                  SizedBox(height: 22),
+                  _SkeletonBlock(height: 73),
+                ],
+              ),
+            )
+          else if (_error)
+            Padding(
+              padding: const EdgeInsets.only(top: 46),
+              child: ErrorRetry(
+                message: 'The menu could not be loaded just now.',
+                onRetry: _load,
+              ),
+            )
+          else ...<Widget>[
           const SizedBox(height: 46),
           _slot(3, const PromoBanner()),
           const SizedBox(height: 30),
@@ -393,7 +438,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.of(context).pushNamed(AppRoutes.restaurants),
             ),
           ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// A grey block standing in for content that has not arrived.
+class _SkeletonBlock extends StatelessWidget {
+  const _SkeletonBlock({required this.height, this.radius = 16});
+
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
   }

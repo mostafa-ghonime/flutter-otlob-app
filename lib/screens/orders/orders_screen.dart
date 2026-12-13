@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../data/catalog.dart';
+import '../../dev/app_flags.dart';
 import '../../dev/state_harness.dart';
 import '../../models/order.dart';
 import '../../services/app_services.dart';
 import '../../services/auth_service.dart';
 import '../../services/order_repository.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/error_retry.dart';
 import '../../widgets/order_card.dart';
 import '../../widgets/page_title.dart';
 import 'order_tracking_screen.dart';
@@ -99,8 +101,23 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final List<Order> orders = <Order>[
       ..._fromFirestore,
       ...CartScope.of(context).placedOrders,
-      ...Catalog.orders,
+      // The design's sample orders, kept for the public demo only. Row 143.
+      if (kDemoSeed) ...Catalog.orders,
     ];
+
+    if (_error != null) {
+      return SafeArea(
+        bottom: false,
+        child: ErrorRetry(
+          message: _error!,
+          onRetry: () {
+            setState(() => _error = null);
+            _subscription?.cancel();
+            _listen();
+          },
+        ),
+      );
+    }
 
     if (orders.isEmpty && _loading) {
       return const SafeArea(bottom: false, child: Center(child: CircularProgressIndicator()));
@@ -128,10 +145,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
             title: 'My Orders',
             subtitle: '${orders.length} ${orders.length == 1 ? 'order' : 'orders'}',
           ),
-          if (_error != null) ...<Widget>[
-            const SizedBox(height: 10),
-            Text(_error!, style: Theme.of(context).textTheme.bodySmall),
-          ],
           const SizedBox(height: 18),
           for (final Order order in orders)
             Padding(
