@@ -120,7 +120,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 18),
                 AppTextField(
                   label: 'Password',
-                  hint: 'Please Enter Your Password',
+                  hint: 'Enter your password',
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,
