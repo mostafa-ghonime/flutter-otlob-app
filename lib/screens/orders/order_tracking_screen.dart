@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/staggered_list_view.dart';
+
 import '../../models/order.dart';
 import '../../motion/app_motion.dart';
 import '../../theme/app_colors.dart';
@@ -72,7 +74,9 @@ class OrderTrackingScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
       ),
-      body: ListView(
+      // The blocks arrive on the app's 55ms step with the 12px lift, the same
+      // rhythm as every other screen. Row 169.
+      body: StaggeredListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
         children: <Widget>[
           Container(
