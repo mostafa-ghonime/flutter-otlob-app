@@ -253,7 +253,7 @@ abstract final class Catalog {
       id: 'burger-house',
       name: 'Burger House',
       rating: 4.8,
-      reviews: 1240,
+      reviews: 500,
       tags: <String>['American', 'Gourmet Burgers', 'Wings'],
       deliveryTime: '20–30 mins',
       deliveryFee: 15,

@@ -211,7 +211,7 @@ class RestaurantCard extends StatelessWidget {
                         icon: Icons.delivery_dining_rounded,
                         text: restaurant.deliveryFee == 0
                             ? 'Free delivery'
-                            : '${formatEgp(restaurant.deliveryFee)} delivery',
+                            : 'EGP ${restaurant.deliveryFee.toStringAsFixed(0)} delivery',
                         accent: true,
                       ),
                       const SizedBox(width: 10),
@@ -232,7 +232,7 @@ class RestaurantCard extends StatelessWidget {
     );
   }
 
-  /// 1240 reviews prints as 1.2k, the way the frame shortens it.
+  /// Reviews print the way the frame writes them: 1240 shortens to 1.2k, 500 stays 500+.
   String _reviews(int count) {
     if (count >= 1000) {
       final double k = count / 1000;
