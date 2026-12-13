@@ -14,6 +14,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/order_summary_card.dart';
 import '../../widgets/page_title.dart';
 import '../../widgets/primary_button.dart';
+import '../../motion/haptics.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -24,6 +25,7 @@ class CartScreen extends StatelessWidget {
     if (order == null) {
       return;
     }
+    Haptics.placed();
     // The order becomes a document on the account it belongs to. With no
     // account or no connection it still exists in this session, and the orders
     // screen says where the list came from.

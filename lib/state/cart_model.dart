@@ -4,6 +4,7 @@ import '../models/cart_line.dart';
 import '../models/option_group.dart';
 import '../models/order.dart';
 import '../models/product.dart';
+import '../motion/haptics.dart';
 
 /// The single source of truth for what the customer is buying.
 ///
@@ -43,6 +44,7 @@ class CartModel extends ChangeNotifier {
     int quantity = 1,
     List<ProductOption> options = const <ProductOption>[],
   }) {
+    Haptics.added();
     final CartLine incoming = CartLine(
       product: product,
       quantity: quantity,

@@ -7,6 +7,7 @@ import '../../theme/app_text_styles.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/auth_bits.dart';
 import '../../widgets/primary_button.dart';
+import '../../motion/haptics.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -53,6 +54,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (ok) {
       Navigator.of(context).pushReplacementNamed(AppRoutes.home);
     } else {
+      Haptics.failed();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(auth.error ?? 'The account could not be created.')));

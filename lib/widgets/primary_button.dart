@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../motion/app_motion.dart';
+import '../motion/haptics.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import 'press_scale.dart';
@@ -78,7 +79,12 @@ class PrimaryButton extends StatelessWidget {
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(radius),
             child: InkWell(
-              onTap: onPressed,
+              onTap: onPressed == null
+                  ? null
+                  : () {
+                      Haptics.press();
+                      onPressed!();
+                    },
               borderRadius: BorderRadius.circular(radius),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

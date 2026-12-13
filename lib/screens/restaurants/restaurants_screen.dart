@@ -176,7 +176,8 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         Row(
           children: <Widget>[
             Text(
-              '${Catalog.curatedSpots} CURATED SPOTS',
+              // The count follows the list: no results, no spots. Row 149.
+              '${results.length} ${results.length == 1 ? 'CURATED SPOT' : 'CURATED SPOTS'}',
               style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
             ),
             const Spacer(),
