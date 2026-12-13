@@ -18,52 +18,54 @@ class OrderCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.line),
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
               children: <Widget>[
                 Text(
                   'Order ${order.number}',
-                  style: AppTextStyles.cardTitle.copyWith(fontSize: 14),
+                  style: AppTextStyles.cardTitle.copyWith(fontSize: 15),
                 ),
                 const Spacer(),
                 StatusChip(status: order.status),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
+            Text(formatDate(order.placedAt), style: AppTextStyles.meta.copyWith(fontSize: 12)),
+            const SizedBox(height: 14),
             Row(
               children: <Widget>[
-                Text(formatDate(order.placedAt), style: AppTextStyles.meta.copyWith(fontSize: 11.5)),
-                const SizedBox(width: 12),
                 for (final String photo in order.photos)
                   Padding(
-                    padding: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsets.only(right: 8),
                     child: ProductThumb(
                       icon: Icons.restaurant_rounded,
                       tint: 0,
                       imageAsset: photo,
-                      size: 34,
-                      radius: 9,
+                      size: 50,
+                      radius: 12,
                     ),
                   ),
-                const Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Text(
-                      '${order.itemCount} items · ${order.deliveryType}',
-                      style: AppTextStyles.meta.copyWith(fontSize: 11),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(formatEgp(order.total), style: AppTextStyles.price.copyWith(fontSize: 14)),
-                  ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            Container(height: 1, color: AppColors.line),
+            const SizedBox(height: 14),
+            Row(
+              children: <Widget>[
+                Text(
+                  '${order.itemCount} items \u00b7 ${order.deliveryType}',
+                  style: AppTextStyles.meta.copyWith(fontSize: 12),
                 ),
+                const Spacer(),
+                Text(formatEgp(order.total), style: AppTextStyles.price.copyWith(fontSize: 15)),
               ],
             ),
           ],
