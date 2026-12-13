@@ -6,9 +6,11 @@ import '../../models/product.dart';
 import '../../motion/app_motion.dart';
 import '../../models/restaurant.dart';
 import '../../routes.dart';
+import '../../dev/state_harness.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/currency.dart';
+import '../../widgets/error_retry.dart';
 import '../../widgets/hero_image.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/product_thumb.dart';
@@ -43,6 +45,8 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
 
   final Map<String, int> _basket = <String, int>{'truffle-smash': 1, 'caramel-shake': 1};
   final ScrollController _scroll = ScrollController();
+  bool _loading = true;
+  bool _error = false;
   bool _headerUp = false;
   int _tabIndex = 0;
 
@@ -50,6 +54,35 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    _loadMenu();
+  }
+
+  /// The menu a restaurant page shows is fetched in a real app; the catalog is
+  /// local here, so this stands in for that fetch, including its failure.
+  /// Row 144.
+  Future<void> _loadMenu() async {
+    setState(() {
+      _loading = true;
+      _error = false;
+    });
+    try {
+      if (forcedState('restaurant') == 'error') {
+        throw StateError('forced');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      if (!mounted) {
+        return;
+      }
+      setState(() => _loading = false);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+    }
   }
 
   /// The header comes up once the cover has left the top of the screen, and
@@ -100,6 +133,51 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final Restaurant restaurant = widget.restaurant;
+
+    if (_loading || forcedState('restaurant') == 'loading') {
+      return Scaffold(
+        backgroundColor: AppColors.surface,
+        body: ListView(
+          padding: EdgeInsets.zero,
+          children: <Widget>[
+            Container(height: 210, color: AppColors.surfaceSoft),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _MenuBar(width: 190, height: 26),
+                  SizedBox(height: 12),
+                  _MenuBar(width: 240, height: 16),
+                  SizedBox(height: 26),
+                  _MenuBar(width: double.infinity, height: 40, radius: 12),
+                  SizedBox(height: 20),
+                  _MenuBar(width: double.infinity, height: 96, radius: 18),
+                  SizedBox(height: 16),
+                  _MenuBar(width: double.infinity, height: 96, radius: 18),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_error) {
+      return Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+        body: ErrorRetry(
+          message: 'This restaurant could not be loaded just now.',
+          onRetry: _loadMenu,
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -504,6 +582,26 @@ class _ScrollHeader extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MenuBar extends StatelessWidget {
+  const _MenuBar({required this.width, required this.height, this.radius = 10});
+
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceSoft,
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
   }

@@ -295,13 +295,48 @@ class _HomeScreenState extends State<HomeScreen> {
             const Padding(
               padding: EdgeInsets.only(top: 46),
               // The header stays; only what sits under it waits. Row 143.
+              // Each block is the size and radius of the component it stands
+              // in for, so the swap does not jump when the data lands.
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  _SkeletonBlock(height: 56),
-                  SizedBox(height: 18),
                   _SkeletonBlock(height: 183, radius: 20),
-                  SizedBox(height: 22),
-                  _SkeletonBlock(height: 73),
+                  SizedBox(height: 30),
+                  _SkeletonBlock(width: 110, height: 22, radius: 6),
+                  SizedBox(height: 28),
+                  Row(
+                    children: <Widget>[
+                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
+                      const SizedBox(width: 20),
+                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
+                      const SizedBox(width: 20),
+                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
+                      const SizedBox(width: 20),
+                      const _SkeletonBlock(width: 73, height: 73, radius: 22),
+                    ],
+                  ),
+                  SizedBox(height: 40),
+                  _SkeletonBlock(width: 80, height: 22, radius: 6),
+                  SizedBox(height: 30),
+                  Row(
+                    children: const <Widget>[
+                      _SkeletonBlock(width: 110, height: 46, radius: 12),
+                      SizedBox(width: 15),
+                      _SkeletonBlock(width: 90, height: 46, radius: 12),
+                      SizedBox(width: 15),
+                      _SkeletonBlock(width: 100, height: 46, radius: 12),
+                    ],
+                  ),
+                  SizedBox(height: 30),
+                  _SkeletonBlock(width: 150, height: 22, radius: 6),
+                  SizedBox(height: 16),
+                  Row(
+                    children: const <Widget>[
+                      Expanded(child: _SkeletonBlock(height: 216, radius: 18)),
+                      SizedBox(width: 12),
+                      Expanded(child: _SkeletonBlock(height: 216, radius: 18)),
+                    ],
+                  ),
                 ],
               ),
             )
@@ -447,14 +482,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// A grey block standing in for content that has not arrived.
 class _SkeletonBlock extends StatelessWidget {
-  const _SkeletonBlock({required this.height, this.radius = 16});
+  const _SkeletonBlock({
+    required this.height,
+    this.width = double.infinity,
+    this.radius = 16,
+  });
 
   final double height;
+  final double width;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: width,
       height: height,
       decoration: BoxDecoration(
         color: AppColors.surfaceSoft,
