@@ -98,7 +98,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${restaurant.tags.join(' · ')} · ${restaurant.reviews} reviews',
+                  '${restaurant.tags.join(' • ')} · ${restaurant.reviews} reviews',
                   style: AppTextStyles.meta,
                 ),
                 const SizedBox(height: 12),

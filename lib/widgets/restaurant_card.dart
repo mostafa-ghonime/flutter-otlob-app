@@ -199,7 +199,7 @@ class RestaurantCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    restaurant.tags.join(' · '),
+                    restaurant.tags.join(' • '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.meta.copyWith(fontSize: 11.5),

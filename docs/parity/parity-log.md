@@ -210,8 +210,8 @@ The first pass at 31% zoom lost rows. Read at 100%, the header is taller than th
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 86 | card one: `20% OFF up to EGP 50` ribbon, heart button, `20–30 min` pill, `Burger House`, `★ 4.8 (500+)`, `American • Gourmet Burgers • Wings`, `EGP 15 delivery`, `1.8 km away` | same fields, `·` separators, no ribbon, no heart | differs |
-| 87 | card two: `Buy 1 Get 1 Free` ribbon, `25–35 min`, `Luigi's Oven`, `★ 4.9 (1.2k)`, `Italian • Pizza • Pasta • Artisanal`, `Free delivery`, `2.4 km away` | no second card of this shape in the catalog | open |
+| 86 | card one: `20% OFF up to EGP 50` ribbon, heart button, `20–30 min` pill, `Burger House`, `★ 4.8 (500+)`, `American • Gourmet Burgers • Wings`, `EGP 15 delivery`, `1.8 km away` | every one of those is present; the cuisine separators are now `•` | fixed, separators were `·` |
+| 87 | card two: `Buy 1 Get 1 Free` ribbon, `25–35 min`, `Luigi's Oven`, `★ 4.9 (1.2k)`, `Italian • Pizza • Pasta • Artisanal`, `Free delivery`, `2.4 km away` | ribbon, time, name, rating and distance all match; cuisine reads `Italian • Pizza • 860 reviews` and the fee reads `20 EGP delivery` | differs, data: third cuisine segment and the fee |
 
 ## Food details, the item sheet
 
