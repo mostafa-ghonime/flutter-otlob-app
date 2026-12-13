@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="150" viewBox="0 0 900 150"><style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif}</style>
+<defs>
+  <radialGradient id="bg" cx="60%" cy="40%" r="95%">
+    <stop offset="0%" stop-color="#123055"/><stop offset="55%" stop-color="#0b2038"/><stop offset="100%" stop-color="#06101f"/>
+  </radialGradient>
+  <linearGradient id="glowline" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#FF6B3D"/><stop offset="100%" stop-color="#FFB86B"/>
+  </linearGradient>
+</defs>
+<rect width="900" height="150" fill="url(#bg)"/>
+<circle cx="30" cy="14" r="1.3" fill="#ffd9c7" opacity=".55"><animate attributeName="opacity" values=".55;.15;.55" dur="4.4s" begin="0s" repeatCount="indefinite"/></circle>
+<circle cx="300" cy="10" r="1.3" fill="#ffd9c7" opacity=".55"><animate attributeName="opacity" values=".55;.15;.55" dur="5.1s" begin="-1s" repeatCount="indefinite"/></circle>
+<circle cx="600" cy="12" r="1.3" fill="#ffd9c7" opacity=".55"><animate attributeName="opacity" values=".55;.15;.55" dur="4.7s" begin="-2s" repeatCount="indefinite"/></circle>
+<circle cx="860" cy="10" r="1.3" fill="#ffd9c7" opacity=".55"><animate attributeName="opacity" values=".55;.15;.55" dur="5.5s" begin="-0.7s" repeatCount="indefinite"/></circle>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3.0s" begin="0.0s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" keyTimes="0;.5;1"/>
+<rect x="0.0" y="22" width="135" height="100" rx="14" fill="#0e2743" fill-opacity=".9" stroke="#FF6B3D" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="67.5" cy="58" r="22" fill="#FF6B3D" opacity=".12"/>
+<circle cx="67.5" cy="58" r="16" fill="#FF6B3D" opacity=".9"><animate attributeName="r" values="14;18;14" dur="2.6s" begin="0.0s" repeatCount="indefinite"/></circle>
+<text x="67.5" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Flutter</text>
+<text x="67.5" y="111" text-anchor="middle" font-size="11.5" fill="#a9b7d0">One codebase</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3.4s" begin="0.35s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" keyTimes="0;.5;1"/>
+<rect x="153.0" y="22" width="135" height="100" rx="14" fill="#0e2743" fill-opacity=".9" stroke="#FF8A5B" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="220.5" cy="58" r="22" fill="#FF8A5B" opacity=".12"/>
+<circle cx="220.5" cy="58" r="16" fill="#FF8A5B" opacity=".9"><animate attributeName="r" values="14;18;14" dur="2.6s" begin="0.2975s" repeatCount="indefinite"/></circle>
+<text x="220.5" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">GitHub</text>
+<text x="220.5" y="111" text-anchor="middle" font-size="11.5" fill="#a9b7d0">Sign-in, Auth</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="3.8s" begin="0.7s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" keyTimes="0;.5;1"/>
+<rect x="306.0" y="22" width="135" height="100" rx="14" fill="#0e2743" fill-opacity=".9" stroke="#FFA733" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="373.5" cy="58" r="22" fill="#FFA733" opacity=".12"/>
+<circle cx="373.5" cy="58" r="16" fill="#FFA733" opacity=".9"><animate attributeName="r" values="14;18;14" dur="2.6s" begin="0.595s" repeatCount="indefinite"/></circle>
+<text x="373.5" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Firestore</text>
+<text x="373.5" y="111" text-anchor="middle" font-size="11.5" fill="#a9b7d0">One doc per order</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="4.2s" begin="1.0499999999999998s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" keyTimes="0;.5;1"/>
+<rect x="459.0" y="22" width="135" height="100" rx="14" fill="#0e2743" fill-opacity=".9" stroke="#FF5C39" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="526.5" cy="58" r="22" fill="#FF5C39" opacity=".12"/>
+<circle cx="526.5" cy="58" r="16" fill="#FF5C39" opacity=".9"><animate attributeName="r" values="14;18;14" dur="2.6s" begin="0.8924999999999998s" repeatCount="indefinite"/></circle>
+<text x="526.5" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Rules, tested</text>
+<text x="526.5" y="111" text-anchor="middle" font-size="11.5" fill="#a9b7d0">Live 403 checks</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="4.6s" begin="1.4s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" keyTimes="0;.5;1"/>
+<rect x="612.0" y="22" width="135" height="100" rx="14" fill="#0e2743" fill-opacity=".9" stroke="#FFB86B" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="679.5" cy="58" r="22" fill="#FFB86B" opacity=".12"/>
+<circle cx="679.5" cy="58" r="16" fill="#FFB86B" opacity=".9"><animate attributeName="r" values="14;18;14" dur="2.6s" begin="1.19s" repeatCount="indefinite"/></circle>
+<text x="679.5" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Motion system</text>
+<text x="679.5" y="111" text-anchor="middle" font-size="11.5" fill="#a9b7d0">One file of curves</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="5.0s" begin="1.75s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" keyTimes="0;.5;1"/>
+<rect x="765.0" y="22" width="135" height="100" rx="14" fill="#0e2743" fill-opacity=".9" stroke="#FF7A45" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="832.5" cy="58" r="22" fill="#FF7A45" opacity=".12"/>
+<circle cx="832.5" cy="58" r="16" fill="#FF7A45" opacity=".9"><animate attributeName="r" values="14;18;14" dur="2.6s" begin="1.4875s" repeatCount="indefinite"/></circle>
+<text x="832.5" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Frame parity</text>
+<text x="832.5" y="111" text-anchor="middle" font-size="11.5" fill="#a9b7d0">Frame beside build</text></g>
+</svg>

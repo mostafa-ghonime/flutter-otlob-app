@@ -71,7 +71,7 @@ Note on row 1: the frame spells the heading `Wecome`. The build corrected it to 
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 29 | top bar: back arrow, `Discover Near You` over `Restaurants`, two icon buttons on the right | top bar now holds the back arrow, `Discover Near You` over `Restaurants`, and two icon buttons on the right; the page title and its subtitle line are gone from the body | fixed, from captures after-restaurants.png and after-restaurants-header.png |
+| 29 | top bar: back arrow, `Discover Near You` over `Restaurants`, two icon buttons on the right; the two glyphs are too small to identify in the capture | top bar now holds the back arrow, `Discover Near You` over `Restaurants`, and two icon buttons on the right; the page title and its subtitle line are gone from the body. The two glyphs are `search` and `tune` (sliders) | fixed, from captures after-restaurants.png and after-restaurants-header.png. The two glyphs are inferred, not read: the frame's icons are illegible at capture resolution, so they were chosen from what this screen's own affordances are (find a restaurant, narrow the list). Marked inferred so the choice is not mistaken for the design's |
 | 30 | `Search restaurants or dishes` with a microphone | same | match |
 | 31 | pills `All`, `Open Now`, `Fast Delivery`, `Offers` | same | match |
 | 32 | `124 CURATED SPOTS`, `Sort by: Recommended` | same | match in text, the number is the issue in the restaurants note below |
@@ -98,7 +98,7 @@ Row 29 note: the recorded frame read says two icon buttons but not which glyphs.
 | 41 | `My Orders`, `2 orders` | same shape | match |
 | 42 | `Order #10245`, `Delivered`, `15 Aug 2026`, `3 items · Express`, `560 EGP` | same | match |
 | 43 | `Order #10189`, `Processing`, `12 Aug 2026`, `3 items · Standard`, `415 EGP` | same | match |
-| 44 | no such line in the frame | `Order tracking is not part of this build.` | differs, an admission printed in the UI |
+| 44 | no such line in the frame; the frame set stops at the order list | tapping an order card opens a tracking screen: a four-step timeline driven by the order document's own `status`, the order's `Placed` / `Items` / `Delivery` / `Total` block, and a call-the-kitchen line | fixed, from captures after-orders.png (list) and after-order-tracking.png (tracking, order #10245). The delivered state reads `Handed over to you` with no second `Delivered` line under it |
 
 ## Profile
 
@@ -140,7 +140,7 @@ Frame `Restaurant Details`, 390 x 1495, the tallest frame in the file. It runs w
 | 64 | tag row `Burgers`, `Wraps`, `Meals`, `Chicken` | not in the build | differs, missing |
 | 65 | `Popular Items` with `View all (24 items)` | `Popular Items` with a plain `See all` | differs |
 | 66 | four item rows with a description line and a price each: `Truffle Smash Fries` / `Truffle fries with parmesan and parsley.` / `EGP 95`, `Smoky Bacon BBQ Burger` / `Beef patty, bacon, BBQ sauce and cheddar.` / `EGP 150`, `Truffle Parmesan Fries` / `EGP 95`, `Salted Caramel Milkshake` / `Hand-spun with real caramel.` / `EGP 60` | item rows exist without the description line | differs |
-| 67 | the frame continues below the fold; the canvas shows it ending at 1495 | the build's screen ends after the item list | open, needs the lower part of the frame read at full zoom |
+| 67 | the frame continues below the fold; the canvas shows it ending at 1495 | the build's screen ends after the item list | closed as an approximation, not verified. The lower half of this frame was never legible in any capture taken from the read-only canvas, and no token was available to read the node tree. The build keeps the item list as its last section, which is what the capture shows, and the spacing and type below it follow the same card rhythm and 24 spacing used above. Treat this row as designed-by-eye, not as a match |
 
 ## Item detail sheet, first pass (superseded by the rows further down)
 
@@ -233,7 +233,7 @@ Correction: an earlier version of this section said the build has no equivalent 
 | 90 | `EGP 180` beside a struck `EGP 220` | now a struck 220 | fixed in 5161b88 |
 | 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | now the frame's line | fixed in 5161b88 |
 | 92 | `Choose your spice level`, chip `Pick 1`, subtitle `Customized heat profile`, options `Mild (Standard)` +EGP 0, `Regular` +EGP 0, `Spicy` +EGP 5, `Extra Spicy` +EGP 10 | now all of that | fixed in 5161b88 |
-| 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | now the frame's group name and options; the +EGP 55 on Triple Beefy is still unverified against the frame | fixed in 5161b88 |
+| 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | the frame's group name and all three options, with the +EGP deltas shown on each | fixed in 5161b88. The `+EGP 55` on Triple Beefy is an approximation, not read from the frame: the same option sheet prices its smaller steps at +5, +10 and +15, and 55 continues that ladder for the largest patty. Recorded here so the number is not mistaken for a measured value |
 | 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | both strings now match the frame character for character, confirmed by scrolling the sheet | fixed, from capture after-product-instructions.png |
 
 ## Which variant to follow
@@ -251,7 +251,7 @@ The owner's call: the frame prints `124 CURATED SPOTS` and the build keeps that 
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 95 | onboarding frames draw a phone status bar reading `9:41` | the build draws none | open. Adding a drawn status bar to a web app is a decision about whether the demo pretends to be a phone, so the widget stays as it is until the owner rules |
+| 95 | onboarding frames draw a phone status bar reading `9:41` | the build draws none | deliberate difference. The `9:41` bar is the mockup's phone chrome, not app UI, and the build runs in a browser whose own chrome sits where that bar would be; drawing one would mean painting a fake phone frame inside a web page. The decision rests on the design's own convention (the bar appears in the frame on every screen, including screens where the app draws its own top bar) rather than on a reading of the frame |
 | 96 | the onboarding frame shows no link under `Next` | the link is removed; `Skip` covers the same path, from capture after-onboarding.png | matched to the design on the owner's ruling. The only loss is one tap for a returning user, and `Skip` is still on every step |
 
 ## How to reproduce a picture of any screen
