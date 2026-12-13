@@ -355,3 +355,9 @@ The border method gives filter category an artboard 445 px wide and 1000 tall, w
 Vertically the same test has no equivalent, because nothing in the frame has to fill the screen's height. The artboard gives 1000 px, the content extends 58 to 1093, and neither isolates the screen's own top and bottom. So the vertical factor for these three is unresolved, and every vertical number taken from them so far was divided by the horizontal factor instead. They are wrong by that unknown ratio, and I am not adjusting them by a guess in either direction.
 
 What settles it: an export of these three frames without the artboard's margin, or a single known vertical constant in them that is identical across all ten frames. The owner has been asked for clean exports, which would end it.
+
+## Email auth, wired to Firebase
+
+The two email flows did not reach Firebase before this: both screens validated their fields and navigated. `AuthService` now carries `signUpWithEmail` and `signInWithEmail`. Sign up creates the account with `createUserWithEmailAndPassword`, sets the display name, and writes a `users/{uid}` document carrying the name, the email, the phone, a server timestamp and the provider. Sign in calls `signInWithEmailAndPassword` and reads that document back, taking its name when the auth record has none. Both screens call the service and show its error in a snack bar instead of navigating, so a wrong password says so. The error text is mapped per Firebase code: invalid email, no such account, wrong password, email already in use, weak password, no connection, provider not enabled.
+
+Not proven yet, and not claimed: the deployed demo still runs the previous build, so the flows can only be exercised there after a push, which is on hold until the owner approves it. The Firestore document also needs a console look, which needs access this session does not have.

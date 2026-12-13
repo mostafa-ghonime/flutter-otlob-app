@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -87,6 +88,139 @@ class AuthService extends ChangeNotifier {
       _error = 'The name could not be saved to the account.';
       notifyListeners();
       return false;
+    }
+  }
+
+
+  /// Creates the account in Firebase, names it, and writes its user document.
+  ///
+  /// The document is what the profile screen reads back on the next sign in,
+  /// so the name survives even when the provider carries none.
+  Future<bool> signUpWithEmail({
+    required String name,
+    required String email,
+    required String password,
+    String? phone,
+  }) async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final fb.UserCredential credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final fb.User? user = credential.user;
+      if (user != null) {
+        final String trimmed = name.trim();
+        if (trimmed.isNotEmpty) {
+          await user.updateDisplayName(trimmed);
+        }
+        await _writeUserDocument(user, name: trimmed, phone: phone);
+        _user = _map(user);
+      }
+      _busy = false;
+      notifyListeners();
+      return true;
+    } on fb.FirebaseAuthException catch (error) {
+      _error = _emailMessage(error);
+      _busy = false;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _error = 'The account could not be created. Check the connection and try again.';
+      _busy = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Signs in with the email and password, and reads the stored profile back.
+  Future<bool> signInWithEmail({required String email, required String password}) async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final fb.UserCredential credential = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final fb.User? user = credential.user;
+      if (user != null) {
+        await _readUserDocument(user);
+        _user = _map(user);
+      }
+      _busy = false;
+      notifyListeners();
+      return true;
+    } on fb.FirebaseAuthException catch (error) {
+      _error = _emailMessage(error);
+      _busy = false;
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _error = 'Sign in did not complete. Check the connection and try again.';
+      _busy = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// The profile document, written once when the account is created.
+  Future<void> _writeUserDocument(fb.User user, {required String name, String? phone}) async {
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set(<String, dynamic>{
+        'name': name,
+        'email': user.email,
+        'phone': phone?.trim() ?? '',
+        'createdAt': FieldValue.serverTimestamp(),
+        'provider': 'password',
+      }, SetOptions(merge: true));
+    } catch (_) {
+      // A missing document must not block the sign up: the account exists in
+      // Firebase Auth either way, and the name is on the auth record.
+    }
+  }
+
+  /// Reads the profile document back, and takes its name when the auth record
+  /// has none of its own.
+  Future<void> _readUserDocument(fb.User user) async {
+    try {
+      final DocumentSnapshot<Map<String, dynamic>> snapshot =
+          await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final Map<String, dynamic>? data = snapshot.data();
+      final String? stored = data == null ? null : data['name'] as String?;
+      final bool missing = user.displayName == null || user.displayName!.isEmpty;
+      if (missing && stored != null && stored.isNotEmpty) {
+        await user.updateDisplayName(stored);
+      }
+    } catch (_) {
+      // Offline or rules refused the read; the auth record still signs in.
+    }
+  }
+
+  /// The errors an email sign in or sign up can produce, in words a person reads.
+  static String _emailMessage(fb.FirebaseAuthException error) {
+    switch (error.code) {
+      case 'invalid-email':
+        return 'That email address is not valid.';
+      case 'user-disabled':
+        return 'This account has been disabled.';
+      case 'user-not-found':
+        return 'No account uses that email address.';
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'That password is not right for this account.';
+      case 'email-already-in-use':
+        return 'An account already uses that email address. Sign in instead.';
+      case 'weak-password':
+        return 'Choose a longer password, at least six characters.';
+      case 'network-request-failed':
+        return 'No connection. Try again once the device is online.';
+      case 'operation-not-allowed':
+        return 'Email sign in is not enabled for this project yet.';
+      default:
+        return 'That did not work (${error.code}).';
     }
   }
 

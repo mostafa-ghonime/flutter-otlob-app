@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../routes.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_text_field.dart';
@@ -31,11 +32,31 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
       return;
     }
-    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    final AuthService? auth = AuthScope.maybeOf(context);
+    if (auth == null) {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      return;
+    }
+    final bool ok = await auth.signUpWithEmail(
+      name: _name.text,
+      email: _email.text,
+      password: _password.text,
+      phone: _phone.text,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(auth.error ?? 'The account could not be created.')));
+    }
   }
 
   void _comingSoon(String label) {

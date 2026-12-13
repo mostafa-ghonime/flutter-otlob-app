@@ -28,11 +28,29 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
       return;
     }
-    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    final AuthService? auth = AuthScope.maybeOf(context);
+    if (auth == null) {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      return;
+    }
+    final bool ok = await auth.signInWithEmail(
+      email: _email.text,
+      password: _password.text,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (ok) {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(auth.error ?? 'Sign in did not complete.')));
+    }
   }
 
   Future<void> _signInWithGitHub() async {
