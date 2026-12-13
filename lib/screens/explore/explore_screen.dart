@@ -32,9 +32,9 @@ class ExploreScreen extends StatelessWidget {
             itemCount: Catalog.categories.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisSpacing: 12,
+              mainAxisSpacing: 13,
               crossAxisSpacing: 12,
-              childAspectRatio: 2.3,
+              childAspectRatio: 2.244,
             ),
             itemBuilder: (BuildContext context, int index) {
               final CategoryItem category = Catalog.categories[index];
