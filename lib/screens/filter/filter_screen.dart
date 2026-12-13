@@ -137,7 +137,7 @@ class _FilterScreenState extends State<FilterScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 22,
-                childAspectRatio: 0.66,
+                childAspectRatio: 0.672,
               ),
               itemBuilder: (BuildContext context, int index) {
                 final Product product = results[index];

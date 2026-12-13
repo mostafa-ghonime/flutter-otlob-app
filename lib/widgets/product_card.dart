@@ -124,12 +124,12 @@ class ProductCard extends StatelessWidget {
                 children: <Widget>[
                   if (showBrandLine)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.only(bottom: 5),
                       child: Text(
                         product.brand.toUpperCase(),
                         style: AppTextStyles.meta.copyWith(
                           color: AppColors.primary,
-                          fontSize: 9,
+                          fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.6,
                         ),
@@ -141,7 +141,7 @@ class ProductCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5, height: 1.25),
                   ),
-                  const SizedBox(height: 14),
+                  const Spacer(),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: <Widget>[
@@ -152,12 +152,12 @@ class ProductCard extends StatelessWidget {
                           children: <Widget>[
                             Text(
                               '${product.price}',
-                              style: AppTextStyles.price.copyWith(fontSize: 14),
+                              style: AppTextStyles.price.copyWith(fontSize: 17),
                             ),
                             const SizedBox(width: 3),
                             Text(
                               'EGP',
-                              style: AppTextStyles.meta.copyWith(fontSize: 9.5),
+                              style: AppTextStyles.meta.copyWith(fontSize: 10),
                             ),
                             if (product.isDiscounted)
                               Padding(
@@ -180,13 +180,13 @@ class ProductCard extends StatelessWidget {
                           onTap: onAdd,
                           scale: 0.88,
                           child: Container(
-                            width: 30,
-                            height: 30,
+                            width: 29,
+                            height: 29,
                             decoration: const BoxDecoration(
                               color: AppColors.primary,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+                            child: const Icon(Icons.add_rounded, size: 17, color: Colors.white),
                           ),
                         ),
                       ),

@@ -117,7 +117,7 @@ abstract final class Catalog {
     ),
     Product(
       id: 'dark-chocolate-latte',
-      name: 'Dark Chocolate Mocha',
+      name: 'Dark Chocolate Latte',
       brand: 'Costa',
       category: 'latte',
       price: 145,
