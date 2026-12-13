@@ -18,6 +18,8 @@ class PrimaryButton extends StatelessWidget {
     this.expanded = true,
     this.tone = ButtonTone.primary,
     this.radius = 16,
+    this.height = 54,
+    this.shadow = true,
     super.key,
   });
 
@@ -30,6 +32,12 @@ class PrimaryButton extends StatelessWidget {
 
   /// The frame's own corner radius, where a screen draws a different one.
   final double radius;
+
+  /// The frame's own button height, where a screen draws a different one.
+  final double height;
+
+  /// The frame draws the auth screens' button flat, without the coral glow.
+  final bool shadow;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +55,7 @@ class PrimaryButton extends StatelessWidget {
 
     return SizedBox(
       width: expanded ? double.infinity : null,
-      height: 54,
+      height: height,
       child: PressScale(
         scale: 0.98,
         child: AnimatedContainer(
@@ -56,7 +64,7 @@ class PrimaryButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(radius),
-            boxShadow: tone == ButtonTone.primary && enabled
+            boxShadow: shadow && tone == ButtonTone.primary && enabled
                 ? <BoxShadow>[
                     BoxShadow(
                       color: AppColors.primary.withValues(alpha: 0.22),

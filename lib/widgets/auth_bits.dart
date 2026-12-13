@@ -31,6 +31,7 @@ class SocialButton extends StatelessWidget {
     required this.label,
     required this.iconAsset,
     required this.onPressed,
+    this.iconColor = AppColors.ink,
     super.key,
   });
 
@@ -40,23 +41,26 @@ class SocialButton extends StatelessWidget {
   final String iconAsset;
   final VoidCallback onPressed;
 
+  /// The brand's own colour, where the frame draws the mark in it.
+  final Color iconColor;
+
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: SizedBox(
-        height: 50,
+        height: 49,
         child: OutlinedButton.icon(
           onPressed: onPressed,
           icon: SvgPicture.asset(
             iconAsset,
             width: 18,
             height: 18,
-            colorFilter: const ColorFilter.mode(AppColors.ink, BlendMode.srcIn),
+            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
           ),
           label: Text(label, style: AppTextStyles.meta.copyWith(color: AppColors.ink, fontWeight: FontWeight.w500)),
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: AppColors.line),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             backgroundColor: AppColors.surface,
           ),
         ),
@@ -71,12 +75,16 @@ class AuthLink extends StatelessWidget {
     required this.prompt,
     required this.actionLabel,
     required this.onPressed,
+    this.iconColor = AppColors.ink,
     super.key,
   });
 
   final String prompt;
   final String actionLabel;
   final VoidCallback onPressed;
+
+  /// The brand's own colour, where the frame draws the mark in it.
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {

@@ -73,12 +73,12 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text('Hi, Welcome Back! 👋', style: AppTextStyles.display.copyWith(fontSize: 26)),
-                const SizedBox(height: 6),
+                const SizedBox(height: 7),
                 Text(
                   "Hello again, you've been missed!",
                   style: AppTextStyles.body.copyWith(color: AppColors.mutedBlue),
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 58),
                 AppTextField(
                   label: 'Email',
                   hint: 'sophat.leat@nintrea.live',
@@ -96,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 AppTextField(
                   label: 'Password',
                   hint: 'Please Enter Your Password',
@@ -110,15 +110,29 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 19),
                 Row(
                   children: <Widget>[
-                    Checkbox(
-                      value: _rememberMe,
-                      onChanged: (bool? value) => setState(() => _rememberMe = value ?? false),
-                      visualDensity: VisualDensity.compact,
+                    GestureDetector(
+                      onTap: () => setState(() => _rememberMe = !_rememberMe),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: _rememberMe ? AppColors.ink : AppColors.line,
+                            width: 1.4,
+                          ),
+                        ),
+                        child: _rememberMe
+                            ? const Icon(Icons.check_rounded, size: 16, color: AppColors.ink)
+                            : null,
+                      ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 9),
                     Expanded(
                       child: Text(
                         'Remember Me',
@@ -144,11 +158,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                PrimaryButton(label: 'Login', onPressed: _submit),
-                const SizedBox(height: 22),
+                const SizedBox(height: 29),
+                PrimaryButton(
+                  label: 'Login',
+                  onPressed: _submit,
+                  radius: 8,
+                  height: 49,
+                  shadow: false,
+                ),
+                const SizedBox(height: 32),
                 const OrDivider(),
-                const SizedBox(height: 18),
+                const SizedBox(height: 27),
                 Row(
                   children: <Widget>[
                     SocialButton(
@@ -160,6 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     SocialButton(
                       label: 'GitLab',
                       iconAsset: 'assets/icons/gitlab.svg',
+                      iconColor: const Color(0xFFFC6D26),
                       onPressed: () => _comingSoon('GitLab sign in'),
                     ),
                   ],

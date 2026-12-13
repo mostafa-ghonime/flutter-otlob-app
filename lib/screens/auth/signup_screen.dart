@@ -57,7 +57,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text('Create an account', style: AppTextStyles.display.copyWith(fontSize: 26)),
-                const SizedBox(height: 6),
+                const SizedBox(height: 7),
                 Text(
                   'Connect with your friends today!',
                   style: AppTextStyles.body.copyWith(color: AppColors.mutedBlue),
@@ -71,7 +71,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   validator: (String? value) =>
                       (value ?? '').trim().isEmpty ? 'Enter your name' : null,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 18),
                 AppTextField(
                   label: 'Email Address',
                   hint: 'Enter your email',
@@ -86,7 +86,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 18),
                 AppTextField(
                   label: 'Phone Number',
                   hint: 'Enter your phone',
@@ -96,7 +96,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   validator: (String? value) =>
                       (value ?? '').trim().length < 8 ? 'Enter your phone number' : null,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 18),
                 AppTextField(
                   label: 'Password',
                   hint: 'Please Enter Your Password',
@@ -107,15 +107,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ? 'Password must be at least 6 characters'
                       : null,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 19),
                 Row(
                   children: <Widget>[
-                    Checkbox(
-                      value: _rememberMe,
-                      onChanged: (bool? value) => setState(() => _rememberMe = value ?? false),
-                      visualDensity: VisualDensity.compact,
+                    GestureDetector(
+                      onTap: () => setState(() => _rememberMe = !_rememberMe),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: _rememberMe ? AppColors.ink : AppColors.line,
+                            width: 1.4,
+                          ),
+                        ),
+                        child: _rememberMe
+                            ? const Icon(Icons.check_rounded, size: 16, color: AppColors.ink)
+                            : null,
+                      ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 9),
                     Expanded(
                       child: Text(
                         'Remember Me',
@@ -141,11 +155,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                PrimaryButton(label: 'Sign Up', onPressed: _submit),
-                const SizedBox(height: 22),
+                const SizedBox(height: 29),
+                PrimaryButton(
+                  label: 'Sign Up',
+                  onPressed: _submit,
+                  radius: 8,
+                  height: 49,
+                  shadow: false,
+                ),
+                const SizedBox(height: 32),
                 const OrDivider(),
-                const SizedBox(height: 18),
+                const SizedBox(height: 27),
                 Row(
                   children: <Widget>[
                     SocialButton(
@@ -157,6 +177,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     SocialButton(
                       label: 'GitLab',
                       iconAsset: 'assets/icons/gitlab.svg',
+                      iconColor: const Color(0xFFFC6D26),
                       onPressed: () => _comingSoon('GitLab sign in'),
                     ),
                   ],

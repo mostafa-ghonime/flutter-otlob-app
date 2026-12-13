@@ -36,8 +36,15 @@ class _AppTextFieldState extends State<AppTextField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(widget.label, style: AppTextStyles.meta.copyWith(color: AppColors.inkSoft)),
-        const SizedBox(height: 7),
+        Text(
+          widget.label,
+          style: AppTextStyles.meta.copyWith(
+            color: AppColors.primary,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 11),
         TextFormField(
           controller: widget.controller,
           keyboardType: widget.keyboardType,
@@ -47,13 +54,29 @@ class _AppTextFieldState extends State<AppTextField> {
           style: AppTextStyles.body.copyWith(color: AppColors.ink),
           decoration: InputDecoration(
             hintText: widget.hint,
+            isDense: true,
+            filled: true,
+            fillColor: AppColors.surface,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.line),
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.line),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+            ),
             suffixIcon: widget.obscure
                 ? IconButton(
                     onPressed: () => setState(() => _hidden = !_hidden),
                     tooltip: _hidden ? 'Show password' : 'Hide password',
                     icon: Icon(
                       _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      size: 20,
+                      size: 17,
                       color: AppColors.muted,
                     ),
                   )
