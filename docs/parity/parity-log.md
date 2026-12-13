@@ -323,3 +323,9 @@ Confirmed by sampling a button's interior rather than a screen-wide mode: the Re
 The latte category frame lists two Costa items, Vanilla Latte and Dark Chocolate Latte. The Costa brand frame lists four and draws Dark Chocolate Mocha second. One list cannot satisfy both.
 
 Decision, on the owner's instruction: the screens are not reconciled into a single list. Each screen shows what its own frame shows, and where that means the two frames' product sets differ, the difference stays. This is deliberate and it is recorded here so it does not read as an oversight: the build is a replica of the frames, including where the frames disagree with each other.
+
+### Reading pairs
+
+A pair scales its two halves to the same height, and the frame halves were already resized non-uniformly. So a pair has a different vertical scale from its horizontal one, and nothing may be measured off a pair: it names differences, it does not size them. Every number in these rows comes from the frame crop directly, with that frame's own two factors.
+
+The Cart item card is the open example: off the pair it reads about 97 square for the photograph against the build's 69, but the frame crop does not confirm that, and the card's own bands could not be separated cleanly in the time available because the header's text rows merge into the card's band at the columns sampled. It is unmeasured, not estimated, until the next pass takes it from the crop at a column inside the card's left margin, where the card is white through its full height.
