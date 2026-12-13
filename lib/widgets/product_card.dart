@@ -139,7 +139,7 @@ class ProductCard extends StatelessWidget {
                     product.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5, height: 1.25),
+                    style: AppTextStyles.cardTitle.copyWith(fontSize: 15.5, height: 1.25),
                   ),
                   const Spacer(),
                   Row(
