@@ -166,14 +166,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           setState(() => _selected[group.id] = option.id),
                     ),
                   ),
-                Text('Special instructions', style: AppTextStyles.cardTitle),
+                Text('Special Instructions', style: AppTextStyles.cardTitle),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _instructions,
                   maxLines: 3,
                   style: AppTextStyles.body.copyWith(color: AppColors.ink),
                   decoration: const InputDecoration(
-                    hintText: 'Add a note for the kitchen (optional)',
+                    hintText: 'Add a note for the kitchen (e.g. no onions, extra sauce)',
                   ),
                 ),
                 const SizedBox(height: 14),

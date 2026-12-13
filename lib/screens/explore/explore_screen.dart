@@ -78,12 +78,6 @@ class ExploreScreen extends StatelessWidget {
             tone: ButtonTone.ghost,
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.restaurants),
           ),
-          const SizedBox(height: 18),
-          Text(
-            'Prices include VAT. Delivery is calculated at checkout.',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.meta.copyWith(fontSize: 11),
-          ),
         ],
       ),
     );

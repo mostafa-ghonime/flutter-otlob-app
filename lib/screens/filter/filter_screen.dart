@@ -24,7 +24,7 @@ class FilterScreen extends StatefulWidget {
 }
 
 class _FilterScreenState extends State<FilterScreen> {
-  static const List<String> _sorts = <String>['Relevance', 'Price ↑', 'Price ↓', 'A–Z'];
+  static const List<String> _sorts = <String>['Relevance', 'Price ↑', 'Price ↓', 'A – Z'];
 
   int _sortIndex = 0;
   String _query = '';

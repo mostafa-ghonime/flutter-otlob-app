@@ -395,11 +395,6 @@ class _RestaurantsTeaser extends StatelessWidget {
                     'Browse all restaurants',
                     style: AppTextStyles.cardTitle.copyWith(color: Colors.white, fontSize: 14),
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '124 curated spots near you',
-                    style: AppTextStyles.meta.copyWith(color: Colors.white.withValues(alpha: 0.7)),
-                  ),
                 ],
               ),
             ),

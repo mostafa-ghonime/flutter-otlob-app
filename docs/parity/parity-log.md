@@ -38,7 +38,7 @@ Note on row 1: the frame spells the heading `Wecome`. The build corrected it to 
 | 13 | `Search coffee, cakes, donuts...` | same | match |
 | 14 | `Limited offer`, `Free delivery on your first order`, `Use code BITE10 at checkout` | same | match |
 | 15 | `Categories`, `See all`, `Brands`, `Popular right now` | same | match |
-| 16 | no line about the restaurant count on this screen | `124 curated spots near you` appears in the restaurants teaser | open, needs a look at the frame's teaser area |
+| 16 | no line about the restaurant count on this screen | the teaser now reads `Browse all restaurants` only; the `124 curated spots near you` line is gone | fixed, from captures before-home-teaser.png and after-home-teaser.png |
 
 ## Explore
 
@@ -48,7 +48,7 @@ Note on row 1: the frame spells the heading `Wecome`. The build corrected it to 
 | 18 | `CATEGORIES`, `BRANDS` in caps with letter spacing | `Categories`, `Brands` rendered through an eyebrow style that uppercases | match |
 | 19 | eight category tiles: Frappuccino, Latte, Mocha, Macchiato, Matcha, Cake, Donuts, Salad | same eight | match |
 | 20 | three brand rows: Starbucks, Costa, Cilantro with single-letter marks | same three | match |
-| 21 | no footer line | `Prices include VAT. Delivery is calculated at checkout.` | differs, an addition |
+| 21 | no footer line | the footer line is gone; the screen ends at the `Browse all restaurants` button | fixed, from captures before-explore-footer.png and after-explore-scrolled.png |
 
 ## Filter, brand (Costa)
 
@@ -56,7 +56,7 @@ Note on row 1: the frame spells the heading `Wecome`. The build corrected it to 
 | --- | --- | --- | --- |
 | 22 | header: back arrow and `Costa` | same | match |
 | 23 | `Search products...` | same | match |
-| 24 | pills `Relevance`, `Price ↑`, `Price ↓`, `A – Z` | `Relevance`, `Price ↑`, `Price ↓`, `A–Z` | differs, the frame spaces the en dash |
+| 24 | pills `Relevance`, `Price ↑`, `Price ↓`, `A – Z` | now `A – Z`, spaced the way the frame sets it | fixed, from capture after-filter.png |
 | 25 | `4 items` | `4 items` shape from the result count | match |
 | 26 | card: brand badge, title, `120 EGP`, plus button | same | match |
 
@@ -65,7 +65,7 @@ Note on row 1: the frame spells the heading `Wecome`. The build corrected it to 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
 | 27 | header `Latte`, `2 items` | same | match |
-| 28 | second card reads `Dark Chocolate Mocha`, `145 EGP` | build's Latte category holds a product named `Dark Chocolate Latte` | differs, product name |
+| 28 | second card reads `Dark Chocolate Mocha`, `145 EGP` | the Latte category card now reads `Dark Chocolate Mocha`, `145 EGP` | fixed, from capture after-filter.png; the same card is visible on the home grid in pair-home-teaser.png |
 
 ## All restaurants
 
@@ -232,7 +232,7 @@ Correction: an earlier version of this section said the build has no equivalent 
 | 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | now the frame's line | fixed in 5161b88 |
 | 92 | `Choose your spice level`, chip `Pick 1`, subtitle `Customized heat profile`, options `Mild (Standard)` +EGP 0, `Regular` +EGP 0, `Spicy` +EGP 5, `Extra Spicy` +EGP 10 | now all of that | fixed in 5161b88 |
 | 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | now the frame's group name and options; the +EGP 55 on Triple Beefy is still unverified against the frame | fixed in 5161b88 |
-| 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | not visible on the first screen of the sheet | open, needs a scroll to confirm |
+| 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | both strings now match the frame character for character, confirmed by scrolling the sheet | fixed, from capture after-product-instructions.png |
 
 ## Which variant to follow
 
