@@ -27,3 +27,18 @@ The frame's typeface could not be read. The file opens view-only and signed out,
 The build keeps the family it already uses, set at the size the design's line breaks land on.
 
 I could have picked a face that looks close and called it a match. A close face sets different widths, and every line in the file would break somewhere else, so the whole layout would drift a few pixels at a time and there would be no way to tell which differences were mine and which were the font's. The build holds the layout and the line breaks, and says plainly that the family is its own.
+
+## The auth links and the remember row
+
+Frame: "Don't have an account ? Sign Up" on login, "Already have an account ? Login" on signup, "Remember Me" and "Forgot Password" beside the password field.
+
+App: "Don't have an account? Sign up", "Already have an account? Log in", "Remember me", "Forgot password".
+
+Reason: the frame's strings carry a space before the question mark and a capital in the middle of a sentence. Both are template residue rather than a decision, so they read as written English here. The primary buttons keep the frame's "Login" and "Sign Up", which are labels rather than sentences.
+### The signup field labels
+
+Frame: "Email Address" and "Phone Number".
+
+App: "Email address" and "Phone number".
+
+Reason: sentence case, so the four field labels on the two auth screens read the same way. The login screen's own labels are one word each, so nothing else moves.

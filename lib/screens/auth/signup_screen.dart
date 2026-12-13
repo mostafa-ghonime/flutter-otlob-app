@@ -96,7 +96,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 const SizedBox(height: 18),
                 AppTextField(
-                  label: 'Email Address',
+                  label: 'Email address',
                   hint: 'Enter your email',
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
@@ -111,7 +111,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 const SizedBox(height: 18),
                 AppTextField(
-                  label: 'Phone Number',
+                  label: 'Phone number',
                   hint: 'Enter your phone',
                   controller: _phone,
                   keyboardType: TextInputType.phone,
@@ -162,8 +162,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 const SizedBox(height: 24),
                 AuthLink(
-                  prompt: 'Already have an account ? ',
-                  actionLabel: 'Login',
+                  prompt: 'Already have an account? ',
+                  actionLabel: 'Log in',
                   onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.login),
                 ),
               ],

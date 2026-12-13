@@ -157,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(width: 9),
                     Expanded(
                       child: Text(
-                        'Remember Me',
+                        'Remember me',
                         style: AppTextStyles.meta,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -171,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
-                        'Forgot Password',
+                        'Forgot password',
                         style: AppTextStyles.meta.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
@@ -209,8 +209,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 26),
                 AuthLink(
-                  prompt: "Don't have an account ? ",
-                  actionLabel: 'Sign Up',
+                  prompt: "Don't have an account? ",
+                  actionLabel: 'Sign up',
                   onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.signup),
                 ),
               ],
