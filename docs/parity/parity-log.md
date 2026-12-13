@@ -238,6 +238,13 @@ The file holds more than one state of some screens: two `Home Screen` frames (54
 
 The owner's call: the frame prints `124 CURATED SPOTS` and the build keeps that line over the five restaurants in the catalog. The build is faithful to the frame; nothing changes, and the catalog is not grown. The README already states this plainly.
 
+## Open rows waiting on the owner, not on me
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 95 | onboarding frames draw a phone status bar reading `9:41` | the build draws none | open. Adding a drawn status bar to a web app is a decision about whether the demo pretends to be a phone, so the widget stays as it is until the owner rules |
+| 96 | the onboarding frame shows no link under `Next` | the build draws `I already have an account` under `Next` | open. The link is useful and `Skip` already covers the same path, so it stays in place until the owner rules |
+
 ## How to reproduce a picture of any screen
 
 The app builds for web and every screen has a route, so any screen can be shot directly without clicking through the flow.
