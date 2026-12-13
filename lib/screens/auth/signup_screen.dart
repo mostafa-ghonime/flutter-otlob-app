@@ -65,7 +65,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 24),
                 AppTextField(
                   label: 'Name',
-                  hint: 'Alex Morgan',
+                  hint: 'Enter your name',
                   controller: _name,
                   textInputAction: TextInputAction.next,
                   validator: (String? value) =>
@@ -74,7 +74,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 14),
                 AppTextField(
                   label: 'Email Address',
-                  hint: 'you@example.com',
+                  hint: 'Enter your email',
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
@@ -89,7 +89,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 14),
                 AppTextField(
                   label: 'Phone Number',
-                  hint: '+20 100 000 0000',
+                  hint: 'Enter your phone',
                   controller: _phone,
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
@@ -99,7 +99,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 14),
                 AppTextField(
                   label: 'Password',
-                  hint: 'At least 6 characters',
+                  hint: 'Please Enter Your Password',
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,

@@ -24,7 +24,7 @@ Note on row 1: the frame spells the heading `Wecome`, so the build now spells it
 | --- | --- | --- | --- |
 | 6 | `Create an account`, `Connect with your friends today!` | same | match |
 | 7 | `Name`, `Email Address`, `Phone Number`, `Password` | same | match |
-| 8 | `Enter your name`, `Enter your email`, `Enter your phone`, `Please Enter Your Password` | `Alex Morgan` sample, `you@example.com`, `Your password` | differs |
+| 8 | `Enter your name`, `Enter your email`, `Enter your phone`, `Please Enter Your Password` | now the same four strings | fixed |
 | 9 | `Don't have an account ? Sign Up` under the Login panel | `Already have an account ?` on the sign-up panel, linking back to Login | match in kind, the design puts the line on Login |
 | 10 | `Remember Me`, `Forgot Password`, `Sign Up`, `Or With`, `GitHub`, `GitLab` | same | match |
 
