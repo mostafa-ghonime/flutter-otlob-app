@@ -18,7 +18,7 @@ void main() {
     expect(find.text('Choose your spice level'), findsOneWidget);
     expect(find.text('Choose your size'), findsOneWidget);
 
-    await tester.tap(find.text('Triple Beefy'));
+    await tester.tap(find.text('Triple Patty Beast'));
     await tester.pumpAndSettle();
 
     expect(find.text('235 EGP'), findsWidgets);
@@ -31,13 +31,13 @@ void main() {
     );
 
     await tester.scrollUntilVisible(
-      find.text('Triple Beefy'),
+      find.text('Triple Patty Beast'),
       260,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
 
-    final Rect lastOption = tester.getRect(find.text('Triple Beefy'));
+    final Rect lastOption = tester.getRect(find.text('Triple Patty Beast'));
     final Rect bar = tester.getRect(find.text('Add to cart'));
 
     expect(lastOption.bottom, lessThan(bar.top));
@@ -63,6 +63,6 @@ void main() {
 
     expect(cart.lineCount, 1);
     expect(cart.lines.first.unitPrice, 185);
-    expect(cart.lines.first.optionsLabel, 'Spicy · Double Patty');
+    expect(cart.lines.first.optionsLabel, 'Spicy · Double Patty (Original)');
   });
 }

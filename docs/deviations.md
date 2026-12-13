@@ -112,3 +112,43 @@ Frame: a basket for Cart, and Explore drawn in the active orange on the Home scr
 App: a shopping bag for Cart, and the tab you are on drawn active.
 
 Reason: the frame's own active state cannot be a real one, since Explore is not the screen being shown. The app colours the tab you are on. The basket would need a new icon asset; the bag is the icon the app already uses for the cart everywhere else, and the two read the same at 22 pixels.
+
+### Where the currency sits in a money string
+
+Frame: `EGP 180` on the item sheet, `EGP 255` and `EGP 15` in the cart block, `Min. EGP 50` on the restaurant header. The currency comes first.
+
+App: `180 EGP`, `EGP 15`, `Min. EGP 50`. One formatter prints the amount and then the currency, so every price, subtotal and total in the app reads the same way, and the one string that the frame wrote with the currency first inside a sentence keeps that order.
+
+Reason: the same word order was already recorded here for the cart bar, where the owner accepted it, and changing it now would rewrite every money string on every screen and invalidate every capture and pair in the repository for a difference in presentation that no number depends on. Recorded so the difference is visible.
+
+### Motion values
+
+Frame: the file carries a prototype with its own durations and curves.
+
+App: the app's curve set, 130 / 240 / 360 / 55 / 380 ms, with a 55ms stagger and a 12px lift, the same on every screen.
+
+Reason: the prototype's stored values could not be read from this account. The prototype plays, but nothing in it is tappable in the browser here, and a view-only account has no Prototype tab to read the durations and curves from. The values are asked for; if they arrive, the parity log's row 182 reopens and the app is adjusted to them. Until then the app's own set is the documented behaviour rather than a guess at the file's.
+
+### The chilli glyphs on the spice options
+
+Frame: a chilli glyph beside `Spicy` and two beside `Extra Spicy`.
+
+App: the labels and the deltas only, with no glyph.
+
+Reason: there is no chilli among the assets exported from the file, and the app's rule is the file's own icons before any substitute. A Material flame is not a chilli and would read as a different symbol, so nothing was drawn. Open until the glyph is exported or a substitute is ruled on.
+
+### The item sheet's image caption and badge
+
+Frame: the card on the item sheet carries the caption `Truffle Shroom Double Swiss` and a `Chef's Signature` badge.
+
+App: the photograph with its two tags, and neither the caption nor the badge.
+
+Reason: the read does not settle whether those two strings are interface or annotation on the card. Building them would put a caption and a badge on a real screen on a guess, so they are recorded and left out until the owner rules.
+
+### The note under the special instructions field
+
+Frame: the item sheet carries a kitchen note below the field. The text of that note on this frame has not been read; the Home frame's note card reads `Kitchen will do its absolute best to accommodate your preferences.`
+
+App: `Allergies? Call the kitchen after you place the order.`
+
+Reason: the app's line is its own, written before this frame was read at this zoom, and it says something true and useful about the same situation. It stays until the frame's own line for this sheet is read, and then it is replaced by the frame's.

@@ -71,7 +71,7 @@ The one long frame anywhere is the first scroll after a cold load (95th percenti
 
 ## Decisions worth knowing about
 
-- **Parity is measured, from the captures.** The file opens view-only, with no inspect panel, so every frame was captured and each screen is compared to its capture element by element. A row closes only after the measurement: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. 173 rows in `docs/parity/parity-log.md`, each with the fault, the change and how it was closed.
+- **Parity is measured, from the captures.** The file opens view-only, with no inspect panel, so every frame was captured and each screen is compared to its capture element by element. A row closes only after the measurement: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. 174 rows in `docs/parity/parity-log.md`, each with the fault, the change and how it was closed.
 - **Motion is a system, not decoration.** One file holds every duration: 130ms for a press answering back, 240ms for a list entering, 360ms for a page arriving, 55ms between two items of a staggered list, 380ms for the product photograph travelling between two screens. Every animation checks the platform's reduced-motion setting and draws the end state without moving.
 - **The session decides access, in one place.** Screens do not each decide whether a person may be there. One gate does, in both directions, and the tests hold it to that.
 - **The bundled menu is the floor.** The app never shows an empty catalogue because a network is missing.
@@ -81,7 +81,7 @@ The one long frame anywhere is the first scroll after a cold load (95th percenti
 
 Every pair below is the Figma frame on the left, captured from the file at the design's own size, and the running build on the right, captured at 390x844 @2x. Same height, same order, same spacing, so the two sides can be read against each other.
 
-Nine of the twelve screens are paired here. Onboarding, restaurant details and product details get their pairs in the parity pass, next to their audit.
+Ten of the thirteen screens are paired here. Onboarding, restaurant details and product details get their pairs in the parity pass, next to their audit. The bottom navigation has a pair of its own at the end.
 
 ### Login
 

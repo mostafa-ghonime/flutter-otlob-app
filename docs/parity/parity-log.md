@@ -184,10 +184,10 @@ Read from the file's layers panel, so these are the file's own ids and not estim
 | Cart Screen | 5404:1487 | 390 x 850 |
 | Orders Screen | 5403:1409 | 390 x 850 |
 | Profile Screen | 5403:1299 | 390 x 850 |
-| All Restaurants | 6976:787 | 390 x 1495 |
+| All Restaurants (name only: this frame draws the item sheet) | 6976:787 | 390 x 1,739 |
 | Restaurant Details | 6976:604 | 390 x 1495 |
 | Restaurant Details - Cart | 8409:140 | 390 x 1495 |
-| Food Details | not read yet | item sheet |
+| Food Details | drawn by the frame the file names `All Restaurants`, 6976:787 | item sheet, read at 100% zoom in rows 175 to 184 |
 
 The frames that carry a `Header` and a `Main` child (6976:775, 6976:1035, 6976:1256) are the component frames for the two detail screens.
 
@@ -246,12 +246,29 @@ Correction: an earlier version of this section said the build has no equivalent 
 | 93 | `Choose your side` with `Single Patty`, `Double Patty (Recommended)`, `Triple Beefy` | the frame's group name and all three options, with the +EGP deltas shown on each | fixed in 5161b88. The `+EGP 55` on Triple Beefy is an approximation, not read from the frame: the same option sheet prices its smaller steps at +5, +10 and +15, and 55 continues that ladder for the largest patty. Recorded here so the number is not mistaken for a measured value |
 | 94 | `Special Instructions` with `Add a note for the kitchen (e.g. no onions, extra sauce)` | both strings now match the frame character for character, confirmed by scrolling the sheet | fixed, from capture after-product-instructions.png |
 
+## The item sheet and the list header, read at 100% zoom
+
+Read from the file at 100% zoom, one element at a time. The rows below close what the read settled and record what it could not.
+
+| # | Design | Build | Status |
+| --- | --- | --- | --- |
+| 175 | The list screen's filter glyph carries a small dark-red dot at its top-right as the filters-active indicator. Sampled off the header crop at `#B52603` | the dot was drawn in the app's coral. It is now `#B52603`, the frame's own value, sampled back off the running build at `#B52603` | closed, seen in the running app: `docs/captures/cap-restaurants.png`, header detail at `docs/captures/dot-zoom.png`. The glyphs themselves already matched: an open folded map on the left and three slider tracks on the right, each in a white circle |
+| 176 | `Choose your size` carries the chip `Required`, the subtitle `Portion selection`, and three rows: `Single Patty` `-EGP 30`, `Double Patty (Original)` `Included` and selected, `Triple Patty Beast` `+EGP 55` | the chip read `Pick 1` and the rows read `Single Patty` with no delta, `Double Patty` with `Recommended`, `Triple Beefy`. Now the chip, the subtitle, all three labels and all three right-hand strings are the frame's. The badge is now a property of the group rather than one word for every group, so the spice group keeps `Pick 1` and the size group reads `Required` | closed, seen in the running app: `docs/captures/cap-product-options.png`. This row also closes the `+EGP 55` that row 93 recorded as an approximation: it is now a measured value, and the label is `Triple Patty Beast` |
+| 177 | `EGP 180` beside a struck `EGP 210` on the item sheet's card | the struck price was 220, carried from row 90, which recorded it as the frame's value when the sheet had not been read at this zoom. The frame says 210 and the build now prints 210 | closed, seen in `docs/captures/cap-product.png` |
+| 178 | `Special instructions`, marked `Freeform`, with the placeholder `e.g. No onions, sauce on the side, extra crispy edges...` | the title read `Special Instructions`, had no marker, and the placeholder read `Add a note for the kitchen (e.g. no onions, extra sauce)`. Row 94 closed those strings as matching the frame; that reading was wrong at this zoom and this row replaces it. Now the frame's sentence case, the `Freeform` chip in the same chip style as the option groups, and the frame's placeholder word for word | closed, seen in `docs/captures/cap-product-options.png` |
+| 179 | The rating row on the item sheet reads `4.9 (340 reviews) · Burger House`, with a middle dot before the brand | the build drew a bullet, `• Burger House` | closed: the middle dot is the frame's character |
+| 180 | The review count is written three ways in three nodes: `4.8 (1,240)` in the restaurant block, `★ 4.8 (500+)` on the Burger House card in the list, `★ 4.9 (340 reviews)` on the item sheet | the app prints one value through one formatter, as the owner ruled, and the item sheet prints its own dish's count: `4.9 (340 reviews)`, which is the frame's third string exactly | recorded, not changed. The three nodes and their strings are in `docs/deviations.md` so the design's own contradiction stays visible |
+| 181 | Frame names in the file do not describe what the frames draw: the frame named `All Restaurants` draws the item sheet titled `Food Details`, and the list screen is the frame beside it | the log was checked for rows labelled from a frame name rather than from the screen drawn. There are none: every row is labelled by the screen the build draws, so no closed row changes its verdict on this correction. The two places the name appears, the frame inventory and the variant note, now say what the frame draws | recorded. The frame inventory's `Food Details` line is corrected, and the naming map is written down so the next read does not have to rediscover it |
+| 182 | Motion values: the file's prototype durations and curves | the build keeps its own curve set, 130 / 240 / 360 / 55 / 380 ms | recorded as a deviation. The prototype data could not be read from this account: the prototype plays, nothing in it is tappable in the browser here, and a view-only account has no Prototype tab to read the stored durations from. If the numbers arrive, this row reopens and the build is adjusted to them |
+| 183 | The spice group draws a chilli glyph beside `Spicy` and two beside `Extra Spicy` | the app draws no chilli: there is no chilli glyph among the exported assets, and the build's rule is the file's own icons before any substitute | recorded, open. A Material flame is not a chilli, so nothing was substituted. Either the glyph comes out of the file or the owner rules on a substitute |
+| 184 | The item sheet's card carries an image caption `Truffle Shroom Double Swiss` and a `Chef's Signature` badge | the build draws the photograph with its two tags and neither the caption nor the badge | recorded, open: the read does not settle whether those two are interface or annotation on the card. Nothing was built on a guess |
+
 ## Which variant to follow
 
 The file holds more than one state of some screens: two `Home Screen` frames (5403:852 and 7338:83), `Restaurant Details` (6976:604) and `Restaurant Details - Cart` (8409:140). The rule applied here, set by the owner: match the frame the screen's primary route reaches, and say which one and why. Do not average two frames.
 
 - Home: `5403:852`, the frame the app's home tab lands on. The second Home frame is a scrolled state showing the Popular row further down.
-- Restaurant details: `6976:604`, reached from a restaurant card on All Restaurants. `8409:140` is the same screen with items in the cart, which is a state of that screen rather than a different screen.
+- Restaurant details: `6976:604`, reached from a restaurant card on the restaurant list. That list is the frame the file names `Explore Screen`; the frame named `All Restaurants` draws the item sheet, not the list. `8409:140` is the same screen with items in the cart, which is a state of that screen rather than a different screen.
 
 ## Restaurants count, closed
 

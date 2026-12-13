@@ -175,7 +175,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '• ${product.brand}',
+                        '· ${product.brand}',
                         style: AppTextStyles.meta.copyWith(
                           color: AppColors.inkSoft,
                           fontWeight: FontWeight.w500,
@@ -227,14 +227,45 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           setState(() => _selected[group.id] = option.id),
                     ),
                   ),
-                Text('Special Instructions', style: AppTextStyles.cardTitle),
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        'Special instructions',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.cardTitle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Freeform',
+                        style: AppTextStyles.meta.copyWith(
+                          fontSize: 9.5,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _instructions,
                   maxLines: 3,
                   style: AppTextStyles.body.copyWith(color: AppColors.ink),
                   decoration: const InputDecoration(
-                    hintText: 'Add a note for the kitchen (e.g. no onions, extra sauce)',
+                    hintText:
+                        'e.g. No onions, sauce on the side, extra crispy edges...',
                   ),
                 ),
                 const SizedBox(height: 14),

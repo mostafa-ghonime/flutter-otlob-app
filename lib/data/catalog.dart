@@ -40,6 +40,7 @@ abstract final class Catalog {
     id: 'spice',
     title: 'Choose your spice level',
     subtitle: 'Customized heat profile',
+    badge: 'Pick 1',
     required: true,
     defaultOptionId: 'mild',
     options: <ProductOption>[
@@ -55,12 +56,18 @@ abstract final class Catalog {
     // The frame draws this group as "Choose your side" over Single, Double and
     // Triple patty, which are sizes, not sides: template residue. Row 146.
     title: 'Choose your size',
+    subtitle: 'Portion selection',
+    badge: 'Required',
     required: true,
     defaultOptionId: 'double',
     options: <ProductOption>[
-      ProductOption(id: 'single', label: 'Single Patty'),
-      ProductOption(id: 'double', label: 'Double Patty', note: 'Recommended'),
-      ProductOption(id: 'triple', label: 'Triple Beefy', extraPrice: 55),
+      ProductOption(id: 'single', label: 'Single Patty', extraPrice: -30),
+      ProductOption(
+        id: 'double',
+        label: 'Double Patty (Original)',
+        priceText: 'Included',
+      ),
+      ProductOption(id: 'triple', label: 'Triple Patty Beast', extraPrice: 55),
     ],
   );
 
@@ -211,7 +218,7 @@ abstract final class Catalog {
       brand: 'Burger House',
       category: 'burgers',
       price: 180,
-      oldPrice: 220,
+      oldPrice: 210,
       rating: 4.9,
       reviewCount: 340,
       description:

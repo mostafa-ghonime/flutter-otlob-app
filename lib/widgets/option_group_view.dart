@@ -33,7 +33,7 @@ class OptionGroupView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            if (group.required)
+            if (group.chipLabel != null)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
@@ -41,7 +41,7 @@ class OptionGroupView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  'Pick 1',
+                  group.chipLabel!,
                   style: AppTextStyles.meta.copyWith(
                     fontSize: 9.5,
                     color: AppColors.primary,

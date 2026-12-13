@@ -293,7 +293,9 @@ class _RoundHeaderButton extends StatelessWidget {
                     width: 7,
                     height: 7,
                     decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                      // The frame's dot is dark red, not the app's coral.
+                      // Sampled #B52603 off the header crop. Row 175.
+                      color: Color(0xFFB52603),
                       shape: BoxShape.circle,
                     ),
                   ),
