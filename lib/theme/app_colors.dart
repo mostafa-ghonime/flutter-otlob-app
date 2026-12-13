@@ -35,6 +35,7 @@ abstract final class AppColors {
   static const Color tintGreen = Color(0xFFECFDF5);
   static const Color tintYellow = Color(0xFFFFF9E6);
   static const Color tintRose = Color(0xFFFFF0F0);
+  static const Color tintGrey = Color(0xFFF3F4F6);
 
   static const List<Color> tints = <Color>[
     tintPeach,
@@ -44,6 +45,7 @@ abstract final class AppColors {
     tintGreen,
     tintYellow,
     tintRose,
+    tintGrey,
     primaryTint,
   ];
 }

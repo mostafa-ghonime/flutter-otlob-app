@@ -20,14 +20,14 @@ abstract final class Catalog {
   static const int curatedSpots = 124;
 
   static const List<CategoryItem> categories = <CategoryItem>[
-    CategoryItem(id: 'frappuccino', name: 'Frappuccino', icon: Icons.icecream_rounded, tint: 0),
-    CategoryItem(id: 'latte', name: 'Latte', icon: Icons.coffee_rounded, tint: 1),
-    CategoryItem(id: 'mocha', name: 'Mocha', icon: Icons.coffee_maker_rounded, tint: 2),
-    CategoryItem(id: 'macchiato', name: 'Macchiato', icon: Icons.local_drink_rounded, tint: 3),
+    CategoryItem(id: 'frappuccino', name: 'Frappuccino', icon: Icons.icecream_rounded, tint: 6),
+    CategoryItem(id: 'latte', name: 'Latte', icon: Icons.coffee_rounded, tint: 5),
+    CategoryItem(id: 'mocha', name: 'Mocha', icon: Icons.coffee_maker_rounded, tint: 7),
+    CategoryItem(id: 'macchiato', name: 'Macchiato', icon: Icons.local_drink_rounded, tint: 2),
     CategoryItem(id: 'matcha', name: 'Matcha', icon: Icons.emoji_food_beverage_rounded, tint: 4),
-    CategoryItem(id: 'cake', name: 'Cake', icon: Icons.cake_rounded, tint: 5),
-    CategoryItem(id: 'donuts', name: 'Donuts', icon: Icons.donut_large_rounded, tint: 6),
-    CategoryItem(id: 'salad', name: 'Salad', icon: Icons.eco_rounded, tint: 7),
+    CategoryItem(id: 'cake', name: 'Cake', icon: Icons.cake_rounded, tint: 1),
+    CategoryItem(id: 'donuts', name: 'Donuts', icon: Icons.donut_large_rounded, tint: 0),
+    CategoryItem(id: 'salad', name: 'Salad', icon: Icons.eco_rounded, tint: 3),
   ];
 
   static const List<Brand> brands = <Brand>[
