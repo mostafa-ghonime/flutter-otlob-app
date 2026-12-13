@@ -8,6 +8,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/auth_bits.dart';
 import '../../widgets/primary_button.dart';
 import '../../motion/haptics.dart';
+import '../../widgets/staggered_column.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -89,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
           key: _formKey,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
-            child: Column(
+            child: StaggeredColumn(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text('Hi, Welcome Back! 👋', style: AppTextStyles.display.copyWith(fontSize: 26)),
