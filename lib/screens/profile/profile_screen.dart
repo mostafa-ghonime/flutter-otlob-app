@@ -69,7 +69,7 @@ class ProfileScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).pushReplacementNamed(AppRoutes.orders),
             ),
           ),
-          const SizedBox(height: 17),
+          const SizedBox(height: 12),
           FadeSlideIn(
             delay: AppMotion.staggerAt(3),
             child: MenuTile(
@@ -81,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.addresses),
             ),
           ),
-          const SizedBox(height: 17),
+          const SizedBox(height: 12),
           FadeSlideIn(
             delay: AppMotion.staggerAt(4),
             child: MenuTile(
@@ -93,7 +93,7 @@ class ProfileScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.settings),
             ),
           ),
-          const SizedBox(height: 17),
+          const SizedBox(height: 12),
           FadeSlideIn(
             delay: AppMotion.staggerAt(5),
             child: MenuTile(

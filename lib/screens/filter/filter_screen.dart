@@ -100,7 +100,7 @@ class _FilterScreenState extends State<FilterScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 26),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 26),
         children: <Widget>[
           SearchField(
             hint: 'Search products...',
@@ -135,9 +135,9 @@ class _FilterScreenState extends State<FilterScreen> {
               itemCount: results.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 22,
-                childAspectRatio: 0.672,
+                mainAxisSpacing: 17,
+                crossAxisSpacing: 18,
+                childAspectRatio: 0.70,
               ),
               itemBuilder: (BuildContext context, int index) {
                 final Product product = results[index];
