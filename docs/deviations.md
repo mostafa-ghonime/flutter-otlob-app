@@ -56,3 +56,11 @@ Frame: the Latte grid draws one photograph in both slots, the same cup, saucer, 
 App: each product carries its own photograph. Dark Chocolate Latte takes the latte in a hand, and Double Caramel Frappuccino takes the mocha frappuccino.
 
 Reason: two different drinks drawn with one identical image read as an unfinished catalogue, and this grid is going in front of clients. The change is deliberate and the frame's repetition is not carried over. Two photographs stay unused because no product suits them: an iced coffee and a pizza.
+
+### The cart's primary button
+
+Frame: "Proceed to Checkout".
+
+App: "Place order".
+
+Reason: the design has twelve screens and none of them is a checkout, so there is nothing for a checkout step to be. The button commits the order the moment it is pressed: the order is written to the account, the cart empties and the snackbar names the order number. A label that promises a step which does not exist is the wrong label, so the button says what it does. This is the owner's decision, taken after the alternative, adding a confirmation sheet, was put to him and declined: it would be an element the design does not have.

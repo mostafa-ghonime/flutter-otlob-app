@@ -113,7 +113,7 @@ class CartScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: PrimaryButton(
-                label: 'Proceed to Checkout',
+                label: 'Place order',
                 trailingLabel: formatEgp(cart.total),
                 onPressed: () => _checkout(context, cart),
               ),

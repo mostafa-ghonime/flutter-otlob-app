@@ -35,7 +35,7 @@ Every user-facing string the build can print, grouped by the file that holds it.
 
 - `Order kept on this device: it could not be saved to your account.`
 - `Order ${order.number} placed. Track it in Orders.`
-- `Proceed to Checkout`
+- `Place order` (the frame draws `Proceed to Checkout`; the app places the order on that press, so the label says so. `docs/deviations.md`)
 - `Your cart is empty`
 - `Your Cart`
 - `${cart.lineCount} items · ${formatEgp(cart.total)}`
