@@ -46,7 +46,7 @@ class ProductCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.line),
           boxShadow: AppTheme.cardShadow,
         ),
@@ -118,13 +118,13 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+              padding: const EdgeInsets.fromLTRB(10, 14, 10, 11),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   if (showBrandLine)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
+                      padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
                         product.brand.toUpperCase(),
                         style: AppTextStyles.meta.copyWith(
@@ -141,7 +141,7 @@ class ProductCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5, height: 1.25),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 14),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: <Widget>[
