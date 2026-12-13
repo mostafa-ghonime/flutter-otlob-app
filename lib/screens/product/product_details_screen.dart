@@ -10,6 +10,7 @@ import '../../utils/currency.dart';
 import '../../widgets/fade_slide_in.dart';
 import '../../widgets/hero_image.dart';
 import '../../widgets/option_group_view.dart';
+import '../../widgets/lift_fade_in.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/qty_stepper.dart';
 import '../../widgets/rating_badge.dart';
@@ -53,18 +54,25 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     ];
   }
 
+  bool _added = false;
+
   num get _unitPrice =>
       widget.product.price +
       _selectedOptions.fold<num>(0, (num sum, ProductOption option) => sum + option.extraPrice);
 
   num get _total => _unitPrice * _quantity;
 
-  void _addToCart() {
+  Future<void> _addToCart() async {
     CartScope.of(context).add(
       widget.product,
       quantity: _quantity,
       options: _selectedOptions,
     );
+    setState(() => _added = true);
+    await Future<void>.delayed(AppMotion.of(context, const Duration(milliseconds: 520)));
+    if (!mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('${widget.product.name} added to cart')));
@@ -204,7 +212,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ],
       ),
       bottomNavigationBar: SafeArea(
-        child: Container(
+        child: LiftFadeIn(
+          child: Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -223,15 +232,46 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: PrimaryButton(
-                  label: 'Add to cart',
-                  trailingLabel: formatEgp(_total),
-                  onPressed: _addToCart,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.of(context, AppMotion.base),
+                  switchInCurve: AppMotion.enter,
+                  switchOutCurve: AppMotion.exit,
+                  child: _added
+                      ? Container(
+                          key: const ValueKey<String>('added'),
+                          height: 54,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Icon(Icons.check_rounded, size: 20, color: Colors.white),
+                              SizedBox(width: 8),
+                              Text(
+                                'Added',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : PrimaryButton(
+                          key: const ValueKey<String>('add'),
+                          label: 'Add to cart',
+                          trailingLabel: formatEgp(_total),
+                          onPressed: _addToCart,
+                        ),
                 ),
               ),
             ],
           ),
         ),
+      ),
       ),
     );
   }
