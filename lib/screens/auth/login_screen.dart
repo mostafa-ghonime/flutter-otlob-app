@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../data/catalog.dart';
 import '../../services/auth_service.dart';
 import '../../routes.dart';
 import '../../theme/app_colors.dart';

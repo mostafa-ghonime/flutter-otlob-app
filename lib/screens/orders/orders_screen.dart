@@ -11,6 +11,7 @@ import '../../services/order_repository.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/order_card.dart';
 import '../../widgets/page_title.dart';
+import 'order_tracking_screen.dart';
 
 /// Order history: the account's real orders from Firestore, newest first,
 /// followed by the ones placed in this session and the two the design draws.
@@ -117,11 +118,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
               padding: const EdgeInsets.only(bottom: 12),
               child: OrderCard(
                 order: order,
-                onTap: () => ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    const SnackBar(content: Text('Order tracking is not part of this build.')),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) => OrderTrackingScreen(order: order),
                   ),
+                ),
               ),
             ),
           const SizedBox(height: 6),

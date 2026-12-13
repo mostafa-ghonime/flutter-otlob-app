@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../data/catalog.dart';
 import '../../models/category_item.dart';
 import '../../routes.dart';
-import '../../theme/app_text_styles.dart';
 import '../../widgets/category_tile.dart';
 import '../../widgets/page_title.dart';
 import '../../widgets/primary_button.dart';
