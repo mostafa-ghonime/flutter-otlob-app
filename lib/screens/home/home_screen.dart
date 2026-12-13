@@ -6,6 +6,7 @@ import '../../dev/state_harness.dart';
 import '../../app.dart';
 import '../../data/catalog.dart';
 import '../../models/category_item.dart';
+import '../../models/saved_address.dart';
 import '../../models/product.dart';
 import '../../motion/app_motion.dart';
 import '../../routes.dart';
@@ -35,6 +36,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _loading = true;
   bool _error = false;
+  String? _address;
   String _query = '';
   StreamSubscription<List<AppNotification>>? _feed;
   String? _uid;
@@ -46,6 +48,10 @@ class _HomeScreenState extends State<HomeScreen> {
     // The showcase has no backend, so the catalog "loads" once to exercise the
     // loading state that the design left out.
     _load();
+    _loadAddress();
+    if (forcedState('home') == 'noresults') {
+      _query = 'saffron tonic';
+    }
   }
 
   /// The catalog is local, so this stands in for the fetch a real menu would
@@ -72,6 +78,26 @@ class _HomeScreenState extends State<HomeScreen> {
         _loading = false;
         _error = true;
       });
+    }
+  }
+
+  /// The address on the header is the account's own, and a new account has
+  /// none, so the header asks for one instead of borrowing the design's.
+  /// Row 147.
+  Future<void> _loadAddress() async {
+    final String? uid = AppServices.auth?.user?.uid;
+    if (uid == null) {
+      return;
+    }
+    try {
+      final List<SavedAddress> saved =
+          await AppServices.profile?.loadAddresses(uid) ?? const <SavedAddress>[];
+      if (!mounted) {
+        return;
+      }
+      setState(() => _address = saved.isEmpty ? null : saved.first.line);
+    } catch (_) {
+      // A missing address is a state, not an error: the header asks for one.
     }
   }
 
@@ -277,9 +303,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  signedOut ? 'Set your location' : Catalog.userAddress,
+                  _address ?? 'Set your location',
                   style: AppTextStyles.meta.copyWith(
-                    color: signedOut ? AppColors.primary : AppColors.inkSoft,
+                    color: _address == null ? AppColors.primary : AppColors.inkSoft,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

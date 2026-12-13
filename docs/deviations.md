@@ -1,0 +1,29 @@
+# Where the build differs from the file
+
+The Figma file is the reference. Where the build does not follow it, the reason is here, in the open. Nothing is left out and nothing is quietly fixed.
+
+Each entry gives the frame's own text or value, what the app does instead, and why.
+
+## The sample address in the login field
+
+The frame draws `sophat.leat@nintrea.live` inside the email field.
+
+The app draws an empty field with the `Email` label above it.
+
+That address came with the template the file was built from. It belongs to nobody in this product. A real address sitting in a sign-in field reads as an account someone else already owns, and the first thing a person does is delete it. The field starts empty and the label says what goes in it.
+
+## "Choose your side" on the burger options
+
+The frame titles the burger option group `Choose your side`, with Single, Double and Triple patty under it.
+
+The app titles it `Choose your size`.
+
+Single, Double and Triple patty are sizes. A side is a side dish, and there is no side dish in that group. The title is wrong in the file, so the build does not repeat it. The options and their prices are the file's, unchanged.
+
+## The typeface
+
+The frame's typeface could not be read. The file opens view-only and signed out, and the family and its weights sit behind inspection.
+
+The build keeps the family it already uses, set at the size the design's line breaks land on.
+
+I could have picked a face that looks close and called it a match. A close face sets different widths, and every line in the file would break somewhere else, so the whole layout would drift a few pixels at a time and there would be no way to tell which differences were mine and which were the font's. The build holds the layout and the line breaks, and says plainly that the family is its own.

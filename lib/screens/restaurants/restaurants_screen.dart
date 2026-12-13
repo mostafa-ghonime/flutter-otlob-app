@@ -38,6 +38,9 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
   void initState() {
     super.initState();
     final String? forced = forcedState('restaurants');
+    if (forced == 'noresults') {
+      _query = 'saffron tonic';
+    }
     if (forced == 'error') {
       _state = _LoadState.failed;
       return;
