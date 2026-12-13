@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/category_item.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/app_theme.dart';
 
 /// The large tinted tile used in the Explore categories grid.
 class CategoryTile extends StatelessWidget {
@@ -65,40 +66,34 @@ class BrandListRow extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: AppTheme.cardShadow,
         ),
         child: Row(
           children: <Widget>[
             Container(
-              width: 42,
-              height: 42,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                color: AppColors.tints[brand.tint % AppColors.tints.length],
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(16),
               ),
               alignment: Alignment.center,
               child: Text(
-                brand.initials,
-                style: AppTextStyles.cardTitle.copyWith(fontSize: 13),
+                brand.name.substring(0, 1).toUpperCase(),
+                style: AppTextStyles.cardTitle.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(brand.name, style: AppTextStyles.cardTitle),
-                  const SizedBox(height: 2),
-                  Text(
-                    '$productCount items',
-                    style: AppTextStyles.meta.copyWith(fontSize: 11.5),
-                  ),
-                ],
-              ),
+              child: Text(brand.name, style: AppTextStyles.cardTitle),
             ),
             const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 22),
           ],
