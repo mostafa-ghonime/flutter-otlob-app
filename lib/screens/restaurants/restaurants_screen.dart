@@ -70,6 +70,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
         titleSpacing: 0,
+        centerTitle: false,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16),
           child: GestureDetector(
@@ -77,16 +78,21 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
             child: Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
+              decoration: const BoxDecoration(
+                // The frame fills the back disc grey with no border. Sampled
+                // #EFEFEF off the crop. Row 139.
+                color: AppColors.surfaceSoft,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.line),
               ),
               child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.ink),
             ),
           ),
         ),
-        title: Column(
+        title: Padding(
+          // The frame leaves a gap between the back disc and the title block;
+          // the title was starting flush against it. Row 139.
+          padding: const EdgeInsets.only(left: 8),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -95,12 +101,15 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
               style: AppTextStyles.meta.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: AppColors.mutedBlue,
+                // The frame's eyebrow is grey, not the muted blue it used to
+                // carry. Sampled #6E7075 off the crop. Row 139.
+                color: const Color(0xFF6E7075),
                 letterSpacing: 0.2,
               ),
             ),
             Text('Restaurants', style: AppTextStyles.screenTitle.copyWith(fontSize: 20)),
           ],
+        ),
         ),
         actions: <Widget>[
           _RoundHeaderButton(
@@ -226,12 +235,12 @@ class _RoundHeaderButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(
+            // The frame draws these circles white with no border. Row 139.
             color: AppColors.surface,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.line),
           ),
           child: Stack(
             alignment: Alignment.center,
