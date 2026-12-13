@@ -311,4 +311,4 @@ Read from flat regions, not from edges, so these are final values rather than pr
 | primaryPressed | #E24A29 | #E85F46 | derived, one step down from the new primary |
 | surface (card) | #FFFFFF | unchanged | #FFFFFF, already exact |
 
-One caveat on the coral: a build capture renders the coral about 24 higher in green and 16 higher in blue than the token's own value, and it did so before this change as well, so the capture pipeline carries a shift the frame export does not. The token is set to the frame's value; comparing the two captures directly will therefore still show the build's coral a little warmer than the frame's until the captures are colour managed the same way.
+Confirmed by sampling a button's interior rather than a screen-wide mode: the Relevance pill's interior reads #FF6E54 in the capture, which is the token and the frame's value. The earlier warm reading came from the category tints and the promo banner dominating a whole-screen mode, not from the primary.
