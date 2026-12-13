@@ -50,6 +50,7 @@ class CartItemCard extends StatelessWidget {
               icon: line.product.icon,
               tint: line.product.tint,
               imageAsset: line.product.imageAsset,
+              label: line.product.name,
               size: 107,
             ),
             const SizedBox(width: 12),
