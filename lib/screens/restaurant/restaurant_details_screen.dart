@@ -25,6 +25,18 @@ class RestaurantDetailsScreen extends StatefulWidget {
   State<RestaurantDetailsScreen> createState() => _RestaurantDetailsScreenState();
 }
 
+String _thousands(int value) {
+  final String digits = value.toString();
+  final StringBuffer out = StringBuffer();
+  for (int i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) {
+      out.write(',');
+    }
+    out.write(digits[i]);
+  }
+  return out.toString();
+}
+
 class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
   static const List<String> _tabs = <String>['Popular', 'Burgers', 'Meals', 'Chicken'];
 
@@ -94,11 +106,16 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                       ),
                     ),
                     RatingBadge(rating: restaurant.rating),
+                    const SizedBox(width: 6),
+                    Text(
+                      '(${_thousands(restaurant.reviews)})',
+                      style: AppTextStyles.meta.copyWith(fontSize: 12),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${restaurant.tags.join(' • ')} · ${restaurant.reviews} reviews',
+                  restaurant.tags.join(' • '),
                   style: AppTextStyles.meta,
                 ),
                 const SizedBox(height: 12),
@@ -203,7 +220,7 @@ class _RestaurantDetailsScreenState extends State<RestaurantDetailsScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                const SectionHeader(title: 'Popular items', subtitle: '4 curated dishes'),
+                const SectionHeader(title: 'Popular Items', subtitle: '4 curated dishes'),
                 const SizedBox(height: 10),
                 for (final Product product in _menu)
                   Padding(

@@ -19,17 +19,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingPageData(
       icon: Icons.local_cafe_rounded,
       title: 'Your favorite coffee,\ndelivered fast',
-      body: 'Starbucks, Costa, Cilantro and the local desserts you love, straight to your door in Cairo.',
+      body: 'Fresh from the roastery. Order ahead and have it delivered straight to your door in Cairo.',
     ),
     _OnboardingPageData(
       icon: Icons.local_offer_rounded,
       title: 'Browse brands &\ncategories you love',
-      body: 'Explore Frappuccino, lattes, cakes and donuts from top cafés nearby — filter by brand or category in seconds.',
+      body: 'Explore curated collections, from local roasteries to famous names - find your favorite in seconds.',
     ),
     _OnboardingPageData(
       icon: Icons.celebration_rounded,
       title: 'Ready when\nyou are',
-      body: 'Create your account and enjoy free delivery on your first order with code BITE10.',
+      body: 'Order ahead, skip the line and enjoy free delivery on your first order with code BITE10.',
     ),
   ];
 
