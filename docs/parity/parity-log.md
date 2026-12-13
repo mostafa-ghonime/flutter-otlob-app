@@ -71,13 +71,15 @@ Note on row 1: the frame spells the heading `Wecome`. The build corrected it to 
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 29 | top bar: back arrow, `Discover Near You` over `Restaurants`, two icon buttons on the right | app bar titled `Restaurants`, then `Discover near you` below it, one filter button | differs, different header structure |
+| 29 | top bar: back arrow, `Discover Near You` over `Restaurants`, two icon buttons on the right | top bar now holds the back arrow, `Discover Near You` over `Restaurants`, and two icon buttons on the right; the page title and its subtitle line are gone from the body | fixed, from captures after-restaurants.png and after-restaurants-header.png |
 | 30 | `Search restaurants or dishes` with a microphone | same | match |
 | 31 | pills `All`, `Open Now`, `Fast Delivery`, `Offers` | same | match |
 | 32 | `124 CURATED SPOTS`, `Sort by: Recommended` | same | match in text, the number is the issue in the restaurants note below |
 | 33 | cuisine line `American • Gourmet Burgers • Wings` | now the same, from capture after-restaurants.png | fixed in 3fca620 |
 | 34 | `EGP 15 delivery`, `1.8 km away` | same | match |
 | 35 | `20–30 mins` badge on the photo | same | match |
+
+Row 29 note: the recorded frame read says two icon buttons but not which glyphs. The build uses a search icon and a filter icon, and the search icon clears the query. The exact glyphs stay unverified until the frame can be read again.
 
 ## Cart
 

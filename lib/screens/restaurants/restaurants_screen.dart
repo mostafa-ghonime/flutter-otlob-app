@@ -8,7 +8,6 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/error_retry.dart';
 import '../../widgets/filter_pill_bar.dart';
 import '../../widgets/loading_list.dart';
-import '../../widgets/page_title.dart';
 import '../../widgets/restaurant_card.dart';
 import '../../widgets/search_field.dart';
 import '../restaurant/restaurant_details_screen.dart';
@@ -70,12 +69,41 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        title: const Text('Restaurants'),
+        titleSpacing: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Back',
           onPressed: () => Navigator.of(context).maybePop(),
         ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              'Discover Near You',
+              style: AppTextStyles.meta.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: AppColors.mutedBlue,
+                letterSpacing: 0.2,
+              ),
+            ),
+            Text('Restaurants', style: AppTextStyles.screenTitle.copyWith(fontSize: 20)),
+          ],
+        ),
+        actions: <Widget>[
+          IconButton(
+            icon: const Icon(Icons.search_rounded),
+            tooltip: 'Search',
+            onPressed: () => setState(() => _query = ''),
+          ),
+          IconButton(
+            icon: const Icon(Icons.tune_rounded),
+            tooltip: 'Filters',
+            onPressed: () => setState(() => _filterIndex = 0),
+          ),
+          const SizedBox(width: 6),
+        ],
       ),
       body: switch (_state) {
         _LoadState.loading => const LoadingList(itemCount: 3),
@@ -93,11 +121,6 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 26),
       children: <Widget>[
-        const PageTitle(
-          title: 'Discover near you',
-          subtitle: 'Explore the best spots around Cairo',
-        ),
-        const SizedBox(height: 16),
         SearchField(
           hint: 'Search restaurants or dishes',
           showMic: true,
