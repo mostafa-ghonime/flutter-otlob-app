@@ -237,3 +237,26 @@ The file holds more than one state of some screens: two `Home Screen` frames (54
 ## Restaurants count, closed
 
 The owner's call: the frame prints `124 CURATED SPOTS` and the build keeps that line over the five restaurants in the catalog. The build is faithful to the frame; nothing changes, and the catalog is not grown. The README already states this plainly.
+
+## How to reproduce a picture of any screen
+
+The app builds for web and every screen has a route, so any screen can be shot directly without clicking through the flow.
+
+```
+export PATH=$HOME/flutter/bin:$PATH
+cd /downloads/otlob_app && flutter build web --release      # 40-80s
+cd build/web && python3 -m http.server 8099 &
+python3 /tmp/cap.py "http://127.0.0.1:8099/#/login" /downloads/out.png 8
+```
+
+Kill the headless Chrome on port 9225 and wipe `/tmp/cdp-cap` before each capture. A leftover Chrome keeps its old page and will hand back a stale screenshot that looks plausible, which has already produced one wrong report.
+
+Routes: `/onboarding`, `/login`, `/signup`, `/home`, `/explore`, `/restaurants`, `/restaurant`, `/product`, `/cart`, `/orders`, `/profile`, plus `/filter/brand` and `/filter/category`.
+
+## Open items, in the order to take them
+
+1. Item sheet rows 88 to 94. Rows 88, 89, 90, 93 and part of 92 are data (tags, review count, struck price, group names, option labels); rows 91 and 94 are copy. None of them need a new screen.
+2. Onboarding step one body copy, and whether "I already have an account" under Next stays: the frame does not show it, but Skip already covers that path.
+3. Restaurant details as a whole screen: rating with review count, `Min. EGP 50` and `Open until 12:00 AM` chips, the offer strip copy, the real tab row, `4 curated dishes`, and a description line under each item.
+4. Restaurant cards: ribbon, heart, rating with review count, minimum-order chip.
+5. Motion values and the state set, which still need the Figma token for exact durations and curves.
