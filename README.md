@@ -163,10 +163,11 @@ docs/               the side-by-side images on this page
 - Hosting and the push worker are configured and ready, not deployed
 - Payment is cash on delivery; the card row in the design is a placeholder and stays one
 - Everything runs on the Firebase free plan; nothing here needs billing
+- The login heading is the one deliberate correction to the design: the frame spells it "Hi, Wecome Back!" and it reads "Hi, Welcome Back!" here, because a public case study is read as its author's own writing
 
 ## Design credit
 
-The interface comes from the Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer and the motion system in this repository are mine.
+The interface comes from the Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer and the motion system in this repository are mine. The design is reproduced faithfully, with one deliberate exception: the frame misspells the login heading ("Wecome Back") and it is corrected here. Every other string follows the frame, including where two frames disagree.
 
 ## Contact
 

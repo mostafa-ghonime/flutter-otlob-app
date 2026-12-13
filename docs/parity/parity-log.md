@@ -10,13 +10,13 @@ Statuses: **match** means the two sides read the same in the captures. **differs
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 1 | `Hi, Wecome Back! 👋` | now `Hi, Wecome Back! 👋` | fixed. The frame's spelling is reproduced on purpose, see the note below |
+| 1 | `Hi, Wecome Back! 👋` | `Hi, Welcome Back! 👋` | deliberately different, from capture after-login.png. The owner ruled that the frame's misspelling is corrected and the deviation recorded, because a public case study reads as his own writing |
 | 2 | `Hello again, you've been missed!` | `Hello again, you've been missed!` | match |
 | 3 | email field placeholder `sophat.leat@nintrea.live` | now the same string | fixed |
 | 4 | `Please Enter Your Password` | now the same string | fixed |
 | 5 | `Remember Me`, `Forgot Password`, `Login`, `Or With`, `GitHub`, `GitLab` | same | match |
 
-Note on row 1: the frame spells the heading `Wecome`, so the build now spells it the same way. It is the design's typo, reproduced deliberately so the screen matches character for character. It is listed under design defects below rather than corrected.
+Note on row 1: the frame spells the heading `Wecome`. The build corrected it to `Welcome` on the owner's instruction, and the deviation is recorded in the parity log, in the README's honest-status section and in its design-credit paragraph, so nobody can read the correction as an oversight.
 
 ## Sign up
 
@@ -221,7 +221,7 @@ Correction: an earlier version of this section said the build has no equivalent 
 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
-| 88 | tags `Best seller` and `Spicy`, heart button over the photo | one badge, `Chef's Signature` | differs |
+| 88 | tags `Best seller` and `Spicy`, heart button over the photo | now both tags in the frame's order, the first filled and the second on the surface colour, from capture after-product.png | fixed, the photo header now carries a list of tags |
 | 89 | `★ 4.9 (340 reviews) • Burger House` | `4.8` in a pill and `Burger House`, no review count | differs |
 | 90 | `EGP 180` beside a struck `EGP 220` | `180 EGP` beside a struck `240 EGP` | differs, the struck price |
 | 91 | `Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.` | `Two smashed beef patties, aged cheddar, truffle mayo and pickles in a toasted brioche bun. Served with a side of truffle fries.` | differs |
@@ -245,7 +245,7 @@ The owner's call: the frame prints `124 CURATED SPOTS` and the build keeps that 
 | # | Design | Build | Status |
 | --- | --- | --- | --- |
 | 95 | onboarding frames draw a phone status bar reading `9:41` | the build draws none | open. Adding a drawn status bar to a web app is a decision about whether the demo pretends to be a phone, so the widget stays as it is until the owner rules |
-| 96 | the onboarding frame shows no link under `Next` | the build draws `I already have an account` under `Next` | open. The link is useful and `Skip` already covers the same path, so it stays in place until the owner rules |
+| 96 | the onboarding frame shows no link under `Next` | the link is removed; `Skip` covers the same path, from capture after-onboarding.png | matched to the design on the owner's ruling. The only loss is one tap for a returning user, and `Skip` is still on every step |
 
 ## How to reproduce a picture of any screen
 

@@ -216,6 +216,7 @@ abstract final class Catalog {
       tint: 0,
       imageAsset: 'assets/images/burger.jpg',
       optionGroups: <OptionGroup>[spiceLevel, sizeGroup],
+      tags: <String>['Best seller', 'Spicy'],
     ),
     Product(
       id: 'sushi-platter',

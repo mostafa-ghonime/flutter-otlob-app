@@ -147,15 +147,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 18),
                   PrimaryButton(label: isLast ? 'Get Started' : 'Next', onPressed: _next),
-                  const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: _finish,
-                    style: TextButton.styleFrom(foregroundColor: AppColors.muted),
-                    child: Text(
-                      'I already have an account',
-                      style: AppTextStyles.meta.copyWith(fontWeight: FontWeight.w500),
-                    ),
-                  ),
+
                 ],
               ),
             ),

@@ -73,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text('Hi, Wecome Back! 👋', style: AppTextStyles.display.copyWith(fontSize: 26)),
+                Text('Hi, Welcome Back! 👋', style: AppTextStyles.display.copyWith(fontSize: 26)),
                 const SizedBox(height: 6),
                 Text(
                   "Hello again, you've been missed!",

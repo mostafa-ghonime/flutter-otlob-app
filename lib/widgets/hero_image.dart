@@ -15,7 +15,7 @@ class HeroImage extends StatelessWidget {
     required this.tint,
     this.imageAsset,
     this.height = 220,
-    this.chip,
+    this.tags = const <String>[],
     this.onBack,
     this.onFavourite,
     this.onShare,
@@ -28,7 +28,7 @@ class HeroImage extends StatelessWidget {
   final int tint;
   final String? imageAsset;
   final double height;
-  final String? chip;
+  final List<String> tags;
   final VoidCallback? onBack;
   final VoidCallback? onFavourite;
   final VoidCallback? onShare;
@@ -113,24 +113,31 @@ class HeroImage extends StatelessWidget {
               ],
             ),
           ),
-          if (chip != null)
+          if (tags.isNotEmpty)
             Positioned(
               left: 18,
               bottom: 16,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  chip!,
-                  style: AppTextStyles.meta.copyWith(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              child: Row(
+                children: <Widget>[
+                  for (int i = 0; i < tags.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: i == 0 ? AppColors.primary : AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        tags[i],
+                        style: AppTextStyles.meta.copyWith(
+                          color: i == 0 ? Colors.white : AppColors.ink,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
         ],

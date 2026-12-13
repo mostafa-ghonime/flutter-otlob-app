@@ -20,6 +20,7 @@ class Product {
     this.reviewCount,
     this.imageAsset,
     this.optionGroups = const <OptionGroup>[],
+    this.tags = const <String>[],
   });
 
   final String id;
@@ -38,6 +39,9 @@ class Product {
   final String? imageAsset;
 
   final List<OptionGroup> optionGroups;
+
+  /// The tags the design draws over the photo, in its order.
+  final List<String> tags;
 
   bool get isDiscounted => oldPrice != null && oldPrice! > price;
 

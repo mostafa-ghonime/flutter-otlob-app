@@ -86,7 +86,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             tint: product.tint,
             imageAsset: product.imageAsset,
             height: 240,
-            chip: product.isDiscounted ? "Chef's Signature" : null,
+            tags: product.tags,
             isFavourite: _favourite,
             onBack: () => Navigator.of(context).maybePop(),
             onFavourite: () => setState(() => _favourite = !_favourite),
