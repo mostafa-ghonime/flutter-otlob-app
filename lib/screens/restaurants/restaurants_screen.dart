@@ -70,10 +70,21 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
         titleSpacing: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: GestureDetector(
+            onTap: () => Navigator.of(context).maybePop(),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.line),
+              ),
+              child: const Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.ink),
+            ),
+          ),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,17 +103,19 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
           ],
         ),
         actions: <Widget>[
-          IconButton(
-            icon: const Icon(Icons.search_rounded),
-            tooltip: 'Search',
-            onPressed: () => setState(() => _query = ''),
+          _RoundHeaderButton(
+            icon: Icons.map_outlined,
+            tooltip: 'Map',
+            onTap: () => setState(() => _query = ''),
           ),
-          IconButton(
-            icon: const Icon(Icons.tune_rounded),
+          const SizedBox(width: 10),
+          _RoundHeaderButton(
+            icon: Icons.tune_rounded,
             tooltip: 'Filters',
-            onPressed: () => setState(() => _filterIndex = 0),
+            dot: true,
+            onTap: () => setState(() => _filterIndex = 0),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 20),
         ],
       ),
       body: switch (_state) {
@@ -124,6 +137,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         SearchField(
           hint: 'Search restaurants or dishes',
           showMic: true,
+          showFilter: false,
           onChanged: (String value) => setState(() => _query = value),
         ),
         const SizedBox(height: 14),
@@ -189,3 +203,57 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
 }
 
 enum _LoadState { loading, ready, failed }
+
+/// The two round buttons the restaurant frame puts in the header.
+class _RoundHeaderButton extends StatelessWidget {
+  const _RoundHeaderButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.dot = false,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: <Widget>[
+              Icon(icon, size: 20, color: AppColors.ink),
+              if (dot)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
