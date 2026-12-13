@@ -17,6 +17,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon,
     this.expanded = true,
     this.tone = ButtonTone.primary,
+    this.radius = 16,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool expanded;
   final ButtonTone tone;
+
+  /// The frame's own corner radius, where a screen draws a different one.
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +55,7 @@ class PrimaryButton extends StatelessWidget {
           curve: AppMotion.enter,
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(radius),
             boxShadow: tone == ButtonTone.primary && enabled
                 ? <BoxShadow>[
                     BoxShadow(
@@ -64,10 +68,10 @@ class PrimaryButton extends StatelessWidget {
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(radius),
             child: InkWell(
               onTap: onPressed,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(radius),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: FittedBox(

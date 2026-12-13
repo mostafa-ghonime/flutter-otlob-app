@@ -90,6 +90,7 @@ class ProfileScreen extends StatelessWidget {
             label: 'Log out',
             icon: Icons.logout_rounded,
             tone: ButtonTone.soft,
+            radius: 18,
             onPressed: () => _logOut(context),
           ),
         ],

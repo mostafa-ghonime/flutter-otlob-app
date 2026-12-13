@@ -30,8 +30,7 @@ class MenuTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14.5),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: <Widget>[
@@ -49,7 +48,7 @@ class MenuTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(title, style: AppTextStyles.cardTitle.copyWith(fontSize: 15)),
+                  Text(title, style: AppTextStyles.cardTitle.copyWith(fontSize: 16)),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
