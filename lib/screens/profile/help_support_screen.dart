@@ -5,6 +5,7 @@ import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/staggered_list_view.dart';
 
 /// The questions people actually ask, and a form that opens a request on the
 /// account instead of pointing at a mailbox nobody reads.
@@ -94,7 +95,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
       ),
-      body: ListView(
+      body: StaggeredListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
         children: <Widget>[
           Text('Common questions', style: AppTextStyles.screenTitle),

@@ -5,6 +5,7 @@ import '../../services/app_services.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../widgets/staggered_list_view.dart';
 
 /// The preferences the account keeps: what the app tells you about, and how.
 ///
@@ -76,7 +77,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : StaggeredListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
               children: <Widget>[
                 Text('What we tell you about', style: AppTextStyles.screenTitle),

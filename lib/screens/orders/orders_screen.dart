@@ -13,6 +13,7 @@ import '../../widgets/error_retry.dart';
 import '../../widgets/order_card.dart';
 import '../../widgets/page_title.dart';
 import 'order_tracking_screen.dart';
+import '../../widgets/staggered_list_view.dart';
 
 /// Order history: the account's real orders from Firestore, newest first,
 /// followed by the ones placed in this session and the two the design draws.
@@ -134,7 +135,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
+      child: StaggeredListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
         children: <Widget>[
           PageTitle(

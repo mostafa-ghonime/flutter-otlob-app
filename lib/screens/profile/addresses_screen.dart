@@ -7,6 +7,7 @@ import '../../dev/state_harness.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/staggered_list_view.dart';
 
 /// Where the app delivers to: the addresses on the account, one of them the
 /// default, and a form that adds or edits one.
@@ -112,7 +113,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
+          : StaggeredListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
               children: <Widget>[
                 Text('Deliver to', style: AppTextStyles.screenTitle),
