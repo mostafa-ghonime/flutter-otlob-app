@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Type scale read from the Figma file.
+/// Type scale read off the Figma frame captures.
 abstract final class AppTextStyles {
   static const String fontFamily = 'Poppins';
 

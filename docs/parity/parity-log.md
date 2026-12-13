@@ -2,7 +2,9 @@
 
 How this was produced, so the entries can be trusted for what they are.
 
-The Figma file opens read-only for every session available to this project: the canvas renders, but frames cannot be selected, there is no inspect panel and no Dev Mode, and no Figma token was available. Every pair image in `docs/figma-to-flutter/` was therefore made by screenshotting frames and cropping them, and the app's theme was built by eye from those frames rather than read from the file. This log is a by-eye comparison against the frame captures, accurate for strings and for visible structure, and it does not claim exact numbers for type scale, colour, spacing or radius. Those come next, from the node tree, once a read token exists.
+The Figma file opens read-only for every session available to this project: the canvas renders, but frames cannot be selected, there is no inspect panel and no Dev Mode, and no Figma token was available. Every frame was therefore captured and cropped, and every comparison below is against those captures at their own resolution, not against the file's node tree.
+
+Two kinds of entry sit side by side. Most are read: strings, structure and states, where the two sides either read the same or do not. The rest are measured off the captures: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. A measurement taken off a capture is accurate to that capture, and where a number matters and the capture cannot carry it, the row stays open until a read token exists.
 
 Statuses: **match** means the two sides read the same in the captures. **differs** means a visible difference, with both sides quoted. **open** means it needs the node tree or a decision.
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Every colour in the app comes from the Figma file.
+/// Every colour in the app is sampled from the Figma frame captures.
 ///
 /// The file used three near-identical corals on different screens
 /// (#FF5C39, #F95738, #FF5A36). They are collapsed into [primary] here so a
