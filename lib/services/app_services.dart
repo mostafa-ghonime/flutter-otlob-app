@@ -24,6 +24,11 @@ class AppServices {
   static ProfileRepository? profile;
 
   static bool _initialised = false;
+
+  /// True once the attempt to start Firebase has finished, whichever way it
+  /// went. The UI watches this so it can say something only after the attempt
+  /// is over, never during the first moments of a fast connection.
+  static final ValueNotifier<bool> ready = ValueNotifier<bool>(false);
   static String? _failure;
 
   /// True when the app is running on the bundled data only.
@@ -34,6 +39,7 @@ class AppServices {
 
   static Future<void> initialize() async {
     if (_initialised) {
+      ready.value = true;
       return;
     }
     _initialised = true;
@@ -52,5 +58,6 @@ class AppServices {
       notifications = null;
       profile = null;
     }
+    ready.value = true;
   }
 }

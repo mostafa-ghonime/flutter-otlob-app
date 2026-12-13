@@ -12,6 +12,21 @@ Future<void> main() async {
   // Firebase starts before the first frame, but never holds the demo hostage:
   // if it has not answered in five seconds the app opens on the bundled
   // catalog and says so, instead of showing a blank page.
+  // Draw first, connect second. Waiting for Firebase before the first frame
+  // meant a blank screen for as long as it took to answer, up to five seconds.
+  // The app is built to run on the bundled catalog when the network is not
+  // there, so it can open on that and switch over when Firebase arrives.
+  runApp(const OtlobApp());
+  unawaited(_startServices());
+}
+
+/// Brings Firebase up behind the first frame.
+///
+/// The five second cap stays: a connection that has not answered by then is not
+/// coming, and the app keeps the bundled menu. The capture build opens its
+/// session here too, which is why it happens before the captures are taken
+/// rather than before the app is drawn.
+Future<void> _startServices() async {
   await AppServices.initialize().timeout(
     const Duration(seconds: 5),
     onTimeout: () {},
@@ -19,7 +34,6 @@ Future<void> main() async {
   if (kStateHarness) {
     await _captureSession();
   }
-  runApp(const OtlobApp());
 }
 
 /// Opens the capture account's session for the documentation build only.

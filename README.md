@@ -18,7 +18,7 @@ The design is not mine. OTLOB is a public Figma community file, and the link abo
 ## What it is
 
 - 12 screens: onboarding, sign in, sign up, home, explore, filter (brand and category), all restaurants, restaurant details, product details, cart, orders, profile. The filter screen serves both brand and category, so the app has 13 routes
-- One theme, one cart model, 30 shared widgets, 36 tests
+- One theme, one cart model, 30 shared widgets, 39 tests
 - A bundled catalog: 17 products, 8 categories, 3 brands, 5 restaurants and their menus, so the app opens with content and never shows an empty demo
 - Firebase Auth (GitHub), Cloud Firestore behind a repository layer, per-user security rules, and an in-app notification feed
 - Hand-built motion: staggered entrances, fade-through page transitions, a hero on the product photo, press feedback, and a reduced-motion gate

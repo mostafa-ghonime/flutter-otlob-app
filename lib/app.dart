@@ -16,6 +16,7 @@ import 'screens/restaurants/restaurants_screen.dart';
 import 'screens/shell/shell_scaffold.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
+import 'widgets/services_banner.dart';
 import 'state/cart_model.dart';
 import 'theme/app_theme.dart';
 
@@ -50,6 +51,24 @@ class _OtlobAppState extends State<OtlobApp> {
   void initState() {
     super.initState();
     AppServices.auth?.addListener(_onAuthChanged);
+    // The app draws before Firebase answers, so there is no session to listen
+    // to yet. When the answer arrives, this is where the app starts listening
+    // and re-reads the session, which is what brings a URL that opened on a
+    // protected route back to that route instead of leaving the person at the
+    // login screen.
+    AppServices.ready.addListener(_onServicesReady);
+    if (AppServices.ready.value) {
+      // Firebase answered before this widget existed; read the session now
+      // instead of waiting for a notification that has already been sent.
+      _onServicesReady();
+    }
+  }
+
+  void _onServicesReady() {
+    final AuthService? auth = AppServices.auth;
+    auth?.removeListener(_onAuthChanged);
+    auth?.addListener(_onAuthChanged);
+    _onAuthChanged();
   }
 
   /// The session alone decides which side of the door a person stands on, in
@@ -87,6 +106,7 @@ class _OtlobAppState extends State<OtlobApp> {
 
   @override
   void dispose() {
+    AppServices.ready.removeListener(_onServicesReady);
     AppServices.auth?.removeListener(_onAuthChanged);
     if (widget.cart == null) {
       _cart.dispose();
@@ -140,10 +160,17 @@ class _OtlobAppState extends State<OtlobApp> {
         theme: AppTheme.light,
         navigatorKey: _navigatorKey,
         navigatorObservers: <NavigatorObserver>[_routes],
+        // The app draws before Firebase answers, so it has one line to say when
+        // the answer is that there is no connection. It waits two seconds first.
+        builder: (BuildContext context, Widget? child) =>
+            ServicesBanner(child: child ?? const SizedBox.shrink()),
         initialRoute: AppRoutes.onboarding,
         onGenerateRoute: (RouteSettings settings) {
           final String asked = settings.name ?? AppRoutes.onboarding;
-          final bool signedIn = auth?.isSignedIn ?? false;
+          // Read the session now, not the value this build captured: the app
+          // draws before Firebase answers, so the captured one is null on the
+          // first frame and a route asked for afterwards would be refused.
+          final bool signedIn = AppServices.auth?.isSignedIn ?? false;
           final String name =
               openRoutes.contains(asked) || signedIn ? asked : AppRoutes.login;
           final WidgetBuilder? builder = builders[name];
