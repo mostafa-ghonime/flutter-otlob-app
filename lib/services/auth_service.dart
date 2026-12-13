@@ -14,9 +14,7 @@ import '../models/app_user.dart';
 /// screens stay on models.
 class AuthService extends ChangeNotifier {
   AuthService(this._auth) {
-    _user = _map(_auth.currentUser);
     _subscription = _auth.authStateChanges().listen((fb.User? user) {
-      _user = _map(user);
       _busy = false;
       notifyListeners();
     });
@@ -24,12 +22,19 @@ class AuthService extends ChangeNotifier {
 
   final fb.FirebaseAuth _auth;
   late final StreamSubscription<fb.User?> _subscription;
-  AppUser? _user;
   bool _busy = false;
   String? _error;
 
-  AppUser? get user => _user;
-  bool get isSignedIn => _user != null;
+  /// Read straight from the session, never from a copy of it.
+  ///
+  /// The auth state stream re-emits while a sign up is still finishing, and one
+  /// of those emissions can carry a null user for a moment after the account
+  /// already exists. A cached copy turned that moment into "nobody is signed
+  /// in", which sent a person who had just signed up back to the login screen.
+  /// `currentUser` is set the instant the credential resolves and cleared the
+  /// instant it goes away, so it cannot disagree with the session.
+  AppUser? get user => _map(_auth.currentUser);
+  bool get isSignedIn => _auth.currentUser != null;
   bool get busy => _busy;
   String? get error => _error;
 
@@ -81,7 +86,6 @@ class AuthService extends ChangeNotifier {
     }
     try {
       await _auth.currentUser?.updateDisplayName(trimmed);
-      _user = _map(_auth.currentUser);
       notifyListeners();
       return true;
     } catch (_) {
@@ -117,7 +121,6 @@ class AuthService extends ChangeNotifier {
           await user.updateDisplayName(trimmed);
         }
         await _writeUserDocument(user, name: trimmed, phone: phone);
-        _user = _map(user);
       }
       _busy = false;
       notifyListeners();
@@ -148,7 +151,6 @@ class AuthService extends ChangeNotifier {
       final fb.User? user = credential.user;
       if (user != null) {
         await _readUserDocument(user);
-        _user = _map(user);
       }
       _busy = false;
       notifyListeners();

@@ -44,6 +44,7 @@ class OtlobApp extends StatefulWidget {
 class _OtlobAppState extends State<OtlobApp> {
   late final CartModel _cart = widget.cart ?? CartModel();
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  final _RouteTracker _routes = _RouteTracker();
 
   @override
   void initState() {
@@ -51,15 +52,34 @@ class _OtlobAppState extends State<OtlobApp> {
     AppServices.auth?.addListener(_onAuthChanged);
   }
 
-  /// A session that ends while the app is open sends the person back to the
-  /// door, whatever screen they were on.
+  /// The session alone decides which side of the door a person stands on, in
+  /// both directions.
+  ///
+  /// A sign up or a sign in lands on Home the moment the session exists, even
+  /// when the state stream only speaks after the screen has already asked for a
+  /// route. A session that ends, by signing out or by expiring, goes to the
+  /// login screen at once and takes the stale screen with it. The stream can
+  /// also carry a null user for a moment in the middle of a sign up, so the
+  /// decision is read from the session itself, never from that emission.
   void _onAuthChanged() {
     final AuthService? auth = AppServices.auth;
-    if (auth == null || auth.isSignedIn) {
+    if (auth == null) {
       return;
     }
     final NavigatorState? navigator = _navigatorKey.currentState;
     if (navigator == null) {
+      return;
+    }
+    final String? here = _routes.current;
+    if (auth.isSignedIn) {
+      if (here == AppRoutes.login || here == AppRoutes.signup) {
+        navigator.pushNamedAndRemoveUntil(AppRoutes.home, (Route<dynamic> _) => false);
+      }
+      return;
+    }
+    if (here == AppRoutes.login ||
+        here == AppRoutes.signup ||
+        here == AppRoutes.onboarding) {
       return;
     }
     navigator.pushNamedAndRemoveUntil(AppRoutes.login, (Route<dynamic> _) => false);
@@ -119,6 +139,7 @@ class _OtlobAppState extends State<OtlobApp> {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         navigatorKey: _navigatorKey,
+        navigatorObservers: <NavigatorObserver>[_routes],
         initialRoute: AppRoutes.onboarding,
         onGenerateRoute: (RouteSettings settings) {
           final String asked = settings.name ?? AppRoutes.onboarding;
@@ -139,5 +160,31 @@ class _OtlobAppState extends State<OtlobApp> {
       app = AuthScope(notifier: auth, child: app);
     }
     return CartScope(cart: _cart, child: app);
+  }
+}
+
+/// Keeps the name of the route on top, so a session change knows whether the
+/// person is already on a screen behind the door or still at it.
+class _RouteTracker extends NavigatorObserver {
+  String? current;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    current = route.settings.name;
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    current = newRoute?.settings.name;
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    current = previousRoute?.settings.name;
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    current = previousRoute?.settings.name;
   }
 }

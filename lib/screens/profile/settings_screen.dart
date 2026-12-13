@@ -139,12 +139,16 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
+    // A Material, not a decorated box: a ListTile paints its background and its
+    // ink on the nearest Material above it, so a coloured box in between hides
+    // both. The card looks the same; the rows keep their ripple.
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(children: children),
     );
   }
