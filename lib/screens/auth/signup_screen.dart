@@ -23,7 +23,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _password = TextEditingController();
-  bool _rememberMe = true;
 
   @override
   void dispose() {

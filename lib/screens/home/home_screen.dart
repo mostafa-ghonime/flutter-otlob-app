@@ -39,6 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _address;
   String _query = '';
   StreamSubscription<List<AppNotification>>? _feed;
+  /// The wait for Firebase's first answer, held so the screen can let it go
+  /// when it closes instead of leaving a listener behind.
+  Completer<void>? _readyWait;
+  void Function()? _readyListener;
   String? _uid;
   int? _unread;
 
@@ -96,8 +100,15 @@ class _HomeScreenState extends State<HomeScreen> {
           answered.complete();
         }
       }
+      _readyWait = answered;
+      _readyListener = onReady;
       AppServices.ready.addListener(onReady);
-      await answered.future.timeout(const Duration(seconds: 6), onTimeout: () {});
+      // No timeout here: a timer would outlive the screen in a test and in a
+      // session that closes early. If the answer never comes the header simply
+      // keeps asking for an address, which is the state a visitor sees anyway.
+      await answered.future;
+      _readyWait = null;
+      _readyListener = null;
       AppServices.ready.removeListener(onReady);
       if (!mounted) {
         return;
@@ -155,6 +166,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    final void Function()? listener = _readyListener;
+    if (listener != null) {
+      AppServices.ready.removeListener(listener);
+    }
+    final Completer<void>? wait = _readyWait;
+    if (wait != null && !wait.isCompleted) {
+      wait.complete();
+    }
     _feed?.cancel();
     super.dispose();
   }
@@ -235,7 +254,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final String? firstName = (signedIn != null && signedIn.isNotEmpty)
         ? signedIn.split(' ').first
         : null;
-    final bool signedOut = firstName == null;
 
     return SafeArea(
       bottom: false,
@@ -369,9 +387,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   // than overflowing.
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-                    physics: const NeverScrollableScrollPhysics(),
+                    physics: NeverScrollableScrollPhysics(),
                     child: Row(
-                      children: const <Widget>[
+                      children: <Widget>[
                         _SkeletonBlock(width: 73, height: 73, radius: 22),
                         SizedBox(width: 20),
                         _SkeletonBlock(width: 73, height: 73, radius: 22),
@@ -387,9 +405,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: 30),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-                    physics: const NeverScrollableScrollPhysics(),
+                    physics: NeverScrollableScrollPhysics(),
                     child: Row(
-                      children: const <Widget>[
+                      children: <Widget>[
                         _SkeletonBlock(width: 110, height: 46, radius: 12),
                         SizedBox(width: 15),
                         _SkeletonBlock(width: 90, height: 46, radius: 12),
@@ -402,7 +420,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _SkeletonBlock(width: 150, height: 22, radius: 6),
                   SizedBox(height: 16),
                   Row(
-                    children: const <Widget>[
+                    children: <Widget>[
                       _SkeletonBlock(width: 169, height: 216, radius: 18),
                       SizedBox(width: 12),
                       _SkeletonBlock(width: 169, height: 216, radius: 18),

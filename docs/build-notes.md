@@ -6,7 +6,7 @@ differences (those live in `docs/deviations.md`) and not decisions about scope
 
 ## `flutter analyze`
 
-`flutter analyze` reports 73 issues, and all 73 are the same notice from the
+`flutter analyze` reports 67 issues, and all 67 are the same notice from the
 Flutter SDK: `package:flutter/material.dart` is deprecated in favour of
 `package:material_ui/material_ui.dart`. None of them is a defect in this app,
 and none of them fails the build or the tests.

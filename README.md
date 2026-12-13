@@ -67,7 +67,7 @@ All of these come from a script driving the release web build at 390x844, 2x, si
 
 The one long frame anywhere is the first scroll after a cold load (95th percentile 133ms, worst 333ms), while images are still decoding. The same screen scrolled again holds 16.8ms, which is why the number is reported twice rather than once.
 
-`flutter analyze` reports 74 notices, every one of them the same Flutter SDK deprecation of `package:flutter/material.dart`. Nothing in this app. They are left alone on purpose, with the reason in `docs/build-notes.md`: a repo-wide import rename is a large diff for a lint, and it belongs in its own commit if the SDK settles.
+`flutter analyze` reports 67 notices, every one of them the same Flutter SDK deprecation of `package:flutter/material.dart`. Nothing in this app. They are left alone on purpose, with the reason in `docs/build-notes.md`: a repo-wide import rename is a large diff for a lint, and it belongs in its own commit if the SDK settles.
 
 ## Decisions worth knowing about
 
@@ -185,8 +185,6 @@ docs/               the side-by-side images on this page
 ```
 
 **State flow.** `Catalog` is read-only data that never changes at runtime. `CartModel`, a `ChangeNotifier` provided above the shell, is the only mutable state: screens add lines to it and listen to it. Totals, the item count and the tab badge are derived getters on that one object, so the header, the badge and the checkout button cannot show different numbers. Server data arrives through the three services and never touches the cart.
-
-**State flow.** `Catalog` is read-only data that never changes at runtime. `CartModel`, a `ChangeNotifier` provided above the shell, is the only mutable state: screens add lines to it and listen to it. Totals, the item count and the tab badge are derived getters on that one object, so the header, the badge and the checkout button cannot show different numbers. Server data arrives through the services and never touches the cart.
 
 ## Where the build differs from the file
 
