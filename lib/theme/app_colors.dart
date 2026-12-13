@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 /// (#FF5C39, #F95738, #FF5A36). They are collapsed into [primary] here so a
 /// single token drives the whole app.
 abstract final class AppColors {
-  static const Color primary = Color(0xFFFF5C39);
-  static const Color primaryPressed = Color(0xFFE24A29);
+  static const Color primary = Color(0xFFFF6E54);
+  static const Color primaryPressed = Color(0xFFE85F46);
   static const Color primarySoft = Color(0xFFFFF0F0);
   static const Color primaryTint = Color(0xFFFFF5F3);
 
@@ -18,7 +18,7 @@ abstract final class AppColors {
   static const Color mutedBlue = Color(0xFF667799);
 
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFF9FAFB);
+  static const Color surfaceAlt = Color(0xFFFAFAFA);
   static const Color surfaceSoft = Color(0xFFF3F4F6);
   static const Color line = Color(0xFFE4E4E4);
 
