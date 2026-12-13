@@ -39,6 +39,15 @@ class _FilterScreenState extends State<FilterScreen> {
   int _sortIndex = 0;
   String _query = '';
 
+  @override
+  void initState() {
+    super.initState();
+    // A search with no match, for the state captures. Row 148.
+    if (forcedState('filter') == 'noresults') {
+      _query = 'saffron tonic';
+    }
+  }
+
   List<Product> get _results {
     final String query = _query.trim().toLowerCase();
     final List<Product> filtered = widget.products
