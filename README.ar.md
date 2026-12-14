@@ -2,7 +2,7 @@
 
 تطبيق لطلب القهوة والطعام، أُعيد بناؤه من ملف Figma مجتمعي إلى تطبيق Flutter حقيقي، ثم وُصل بـ Firebase. الكود منشور في هذا المستودع، فما تقرأه هنا هو ما يعمل فعلاً.
 
-[**الديمو**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**ملف Figma**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
+[**الديمو**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app) · [**ملف Figma**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
@@ -107,7 +107,7 @@
 | تسجيل الدخول عبر GitHub | مُفعّل على المشروع، مع GitHub OAuth app مسجل على auth handler |
 | قواعد Firestore | منشورة، ومتحقق منها بطلبات حقيقية: مستند مستخدم آخر يعيد 403، ومستند catalog غير موجود يعيد 404، والكتابة في catalog تعيد 403، والكتابة في ملف شخصي آخر تعيد 403 |
 | مستندات الـ catalog | غير محمّلة. `tool/seed_catalog.mjs` موجود في المستودع، وإلى أن يعمل يقرأ التطبيق الـ catalog المدمج |
-| Hosting | مُهيّأ في `firebase.json` (بناء الويب مع SPA rewrite)، وغير منشور |
+| Hosting | منشور: بناء الويب يعمل على `otlob-app-eg` عبر https://otlob-app-eg.web.app و https://otlob-app-eg.firebaseapp.com |
 | إرسال الإشعارات | `workers/fcm-sender` عامل Cloudflare جاهز للنشر، وغير منشور. الإشعارات داخل التطبيق تعمل دونه |
 | الإشعارات داخل التطبيق | كود يعمل: الجرس يعد المستندات غير المقروءة في `users/{uid}/notifications` |
 
@@ -158,7 +158,7 @@ docs/               صور المقارنة في هذه الصفحة
 
 ## الحالة بصراحة
 
-- مسار تسجيل الدخول عبر GitHub مُهيّأ في المشروع، والديمو على GitHub Pages صار يحمل الكود الحالي من main، لكن التسجيل لم يُكمَل من متصفح عادي على الصفحة المستضافة بعد
+- مسار تسجيل الدخول عبر GitHub يعمل: مُهيّأ في المشروع، والتسجيل اتكمّل من متصفح عادي على الديمو المستضاف
 - الـ catalog مدمج وغير محمّل: Firestore فارغ إلى أن يعمل `tool/seed_catalog.mjs` بـ service account
 - Hosting وعامل الإشعارات مُهيّآن وجاهزان، وغير منشورين
 - الدفع نقداً عند الاستلام، وصف البطاقة في التصميم placeholder ويبقى كذلك

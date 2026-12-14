@@ -4,7 +4,7 @@ OTLOB is a coffee and food ordering app for a multi-brand chain: five brands und
 
 The design existed first, as a public Figma community file by Kemo Tamer. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
 
-[**Live demo**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Figma file**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
+[**Live demo**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app) · [**Figma file**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
@@ -208,12 +208,13 @@ The frame is the reference. Where the build does not follow it, the frame's own 
 | --- | --- |
 | Firebase project | Live: `otlob-app-eg`, free plan, no billing |
 | Sign up, sign in, orders, address book, notifications | Working against the live project, exercised end to end on a release build |
-| GitHub sign-in | Configured on the project with an OAuth app. The demo carries the code and hands the button to it, but the handoff has not been completed in a normal browser from the hosted page |
+| GitHub sign-in | Working. Configured on the project with an OAuth app, and the handoff completes in a normal browser from the hosted demo |
 | Firestore security rules | Published, and checked with live requests: a foreign profile read returns 403, a foreign write 403, a catalog write 403 |
 | Catalogue in Firestore | Not seeded. `tool/seed_catalog.mjs` is in the repo; until it runs the app reads the bundled menu |
-| Hosting and the push worker | Configured, not deployed |
+| Hosting | Deployed: the release web build is live on `otlob-app-eg` at https://otlob-app-eg.web.app and https://otlob-app-eg.firebaseapp.com |
+| The push worker | Configured, not deployed |
 | Payment | Cash on delivery. The card row in the design is a placeholder and stays one |
-| The demo link | The current build, published to GitHub Pages from main. The Firebase Hosting deploy is still to come |
+| The demo link | The current build, published to GitHub Pages from main, and the same build served by Firebase Hosting at https://otlob-app-eg.web.app |
 | Android | The project is complete and configured: package `com.mostafaghonime.otlob_app`, label OTLOB, minSdk 24, internet permission in the main manifest, and the Android app registered in the Firebase project with its values in `lib/firebase_options.dart`. Not run on a device from here yet. Every capture in this README comes from the web build at the same 390x844 logical size |
 
 ## Run it on Android
