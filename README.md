@@ -9,7 +9,7 @@ The design existed first, as a public Figma community file by Kemo Tamer. The wo
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-42%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-46%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="OTLOB home screen on a 3D phone">
 
@@ -22,7 +22,7 @@ That is the whole commercial case: an ordering funnel that works end to end, on 
 - 12 screens across 13 routes: onboarding, sign in, sign up, home, explore, filters, all restaurants, restaurant detail, product detail, cart, orders, profile
 - The order is a real document on the customer's account, written by the app, protected by security rules that allow only the account that owns it
 - The menu ships inside the app, so a demo, a pitch or a phone in airplane mode never shows an empty catalogue. Firestore takes over when the catalogue is seeded
-- 34 shared widgets, 42 tests, 173 logged checks against the design
+- 34 shared widgets, 46 tests, 173 logged checks against the design
 
 ## The problems this build surfaced
 
@@ -63,11 +63,11 @@ All of these come from a script driving the release web build at 390x844, 2x, si
 | Filter grid scroll | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Restaurant detail scroll, the heaviest page | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Memory, JS heap across screens | 26.6 to 30.0 MB, no climb | unchanged |
-| Tests | 31 | 42, green |
+| Tests | 31 | 46, green |
 
 The one long frame anywhere is the first scroll after a cold load (95th percentile 133ms, worst 333ms), while images are still decoding. The same screen scrolled again holds 16.8ms, which is why the number is reported twice rather than once.
 
-`flutter analyze` reports 67 notices, every one of them the same Flutter SDK deprecation of `package:flutter/material.dart`. Nothing in this app. They are left alone on purpose, with the reason in `docs/build-notes.md`: a repo-wide import rename is a large diff for a lint, and it belongs in its own commit if the SDK settles.
+`flutter analyze` reports 69 notices, every one of them the same Flutter SDK deprecation of `package:flutter/material.dart`. Nothing in this app. They are left alone on purpose, with the reason in `docs/build-notes.md`: a repo-wide import rename is a large diff for a lint, and it belongs in its own commit if the SDK settles.
 
 ## Decisions worth knowing about
 
@@ -178,7 +178,7 @@ lib/
   screens/          one folder per area, 12 screens
   widgets/          34 shared widgets: cards, chips, steppers, shimmer, empty state
   theme/            colours, text styles and the ThemeData every screen inherits
-test/               11 files, 42 tests
+test/               13 files, 46 tests
 tool/               seed_catalog.mjs, the catalog upload script
 workers/fcm-sender/ the Cloudflare Worker that would send the pushes
 docs/               the side-by-side images on this page
