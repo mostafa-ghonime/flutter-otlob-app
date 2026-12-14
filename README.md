@@ -71,7 +71,7 @@ The one long frame anywhere is the first scroll after a cold load (95th percenti
 
 ## Decisions worth knowing about
 
-- **Parity is measured, from the captures.** The file opens view-only, with no inspect panel, so every frame was captured and each screen is compared to its capture element by element. A row closes only after the measurement: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. 175 rows in `docs/parity/parity-log.md`, each with the fault, the change and how it was closed.
+- **Parity is measured, from the captures.** The file opens view-only, with no inspect panel, so every frame was captured and each screen is compared to its capture element by element. A row closes only after the measurement: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. 176 rows in `docs/parity/parity-log.md`, each with the fault, the change and how it was closed.
 - **Motion is a system, not decoration.** One file holds every duration: 130ms for a press answering back, 240ms for a list entering, 360ms for a page arriving, 55ms between two items of a staggered list, 380ms for the product photograph travelling between two screens. Every animation checks the platform's reduced-motion setting and draws the end state without moving.
 - **The session decides access, in one place.** Screens do not each decide whether a person may be there. One gate does, in both directions, and the tests hold it to that.
 - **The bundled menu is the floor.** The app never shows an empty catalogue because a network is missing.
@@ -208,7 +208,7 @@ The frame is the reference. Where the build does not follow it, the frame's own 
 | --- | --- |
 | Firebase project | Live: `otlob-app-eg`, free plan, no billing |
 | Sign up, sign in, orders, address book, notifications | Working against the live project, exercised end to end on a release build |
-| GitHub sign-in | Configured on the project with an OAuth app. The demo now carries the code, but the handoff has not been completed in a normal browser from the hosted page |
+| GitHub sign-in | Configured on the project with an OAuth app. The demo carries the code and hands the button to it, but the handoff has not been completed in a normal browser from the hosted page |
 | Firestore security rules | Published, and checked with live requests: a foreign profile read returns 403, a foreign write 403, a catalog write 403 |
 | Catalogue in Firestore | Not seeded. `tool/seed_catalog.mjs` is in the repo; until it runs the app reads the bundled menu |
 | Hosting and the push worker | Configured, not deployed |

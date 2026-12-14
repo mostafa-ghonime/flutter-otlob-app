@@ -59,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _signInWithGitHub() async {
     final AuthService? auth = AuthScope.maybeOf(context);
     if (auth == null) {
-      _comingSoon('GitHub sign in');
+      _notice('Sign-in is not connected yet. Check the connection and try again.');
       return;
     }
     final bool ok = await auth.signInWithGitHub();

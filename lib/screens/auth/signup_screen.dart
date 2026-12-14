@@ -61,6 +61,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
+  void _notice(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _comingSoon(String label) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -149,7 +155,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     SocialButton(
                       label: 'GitHub',
                       iconAsset: 'assets/icons/github.svg',
-                      onPressed: () => _comingSoon('GitHub sign in'),
+                      onPressed: () => _notice('Sign-in is not connected yet. Check the connection and try again.'),
                     ),
                     const SizedBox(width: 12),
                     SocialButton(

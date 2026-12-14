@@ -69,6 +69,13 @@ class _OtlobAppState extends State<OtlobApp> {
     auth?.removeListener(_onAuthChanged);
     auth?.addListener(_onAuthChanged);
     _onAuthChanged();
+    // Firebase answers behind the first frame, and the scope below is only put
+    // over the app when there is a service to hand out. Without this rebuild
+    // the scope never appears on that load, so every screen keeps reading null
+    // and the GitHub button answers "not part of this build". Row 186.
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   /// The session alone decides which side of the door a person stands on, in
