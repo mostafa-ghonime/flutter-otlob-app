@@ -168,6 +168,47 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  /// Sends Firebase's password reset mail to [email].
+  ///
+  /// Returns null when the mail is on its way, or the sentence the screen
+  /// shows. A wrong or unknown address comes back as a message rather than as
+  /// silence, so the button never looks like it did nothing.
+  Future<String?> sendPasswordReset(String email) async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+      _busy = false;
+      notifyListeners();
+      return null;
+    } on fb.FirebaseAuthException catch (error) {
+      _busy = false;
+      notifyListeners();
+      return _resetMessage(error);
+    } catch (_) {
+      _busy = false;
+      notifyListeners();
+      return 'The reset mail did not go out. Check the connection and try again.';
+    }
+  }
+
+  /// The errors a reset mail can produce, in words a person reads.
+  static String _resetMessage(fb.FirebaseAuthException error) {
+    switch (error.code) {
+      case 'invalid-email':
+        return 'That email address is not valid.';
+      case 'user-not-found':
+        return 'No account uses that email address.';
+      case 'too-many-requests':
+        return 'Too many attempts just now. Wait a minute and try again.';
+      case 'network-request-failed':
+        return 'No connection. Try again once the device is online.';
+      default:
+        return 'The reset mail did not go out (${error.code}).';
+    }
+  }
+
   /// The profile document, written once when the account is created.
   Future<void> _writeUserDocument(fb.User user, {required String name, String? phone}) async {
     try {

@@ -75,6 +75,40 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Sends the reset mail to the address typed above.
+  ///
+  /// The frame draws the link inside the remember row, so there is no second
+  /// field to fill: the address is the one in the email field, and the answer
+  /// is a line at the bottom of the screen either way.
+  Future<void> _sendReset() async {
+    final AuthService? auth = AuthScope.maybeOf(context);
+    final String email = _email.text.trim();
+    if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
+      _notice('Type the email you signed up with, then tap Forgot password.');
+      return;
+    }
+    if (auth == null) {
+      _comingSoon('Password reset');
+      return;
+    }
+    final String? failure = await auth.sendPasswordReset(email);
+    if (!mounted) {
+      return;
+    }
+    if (failure == null) {
+      _notice('Reset link sent to $email. Check that inbox.');
+    } else {
+      Haptics.failed();
+      _notice(failure);
+    }
+  }
+
+  void _notice(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _comingSoon(String label) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -163,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     TextButton(
-                      onPressed: () => _comingSoon('Password reset'),
+                      onPressed: _sendReset,
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.primary,
                         padding: EdgeInsets.zero,
