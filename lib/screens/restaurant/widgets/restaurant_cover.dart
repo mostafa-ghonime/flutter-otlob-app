@@ -152,21 +152,37 @@ class _RestaurantCoverState extends State<RestaurantCover>
                       _arrive(
                         _beat(0.32, 0.9),
                         14,
-                        Row(
+                        // A wrap, not a row: at twice the text size the
+                        // rating, the review count and the delivery time do
+                        // not fit on one 280 wide line, and a row would push
+                        // the last item 218 pixels past the edge. The pieces
+                        // keep their order and their dots and move to a
+                        // second line when the text grows.
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          // No spacing of its own: the gaps are the ones the
+                          // row had, so the line at normal text size is the
+                          // same line to the pixel.
+                          runSpacing: 2,
                           children: <Widget>[
-                            const Icon(
-                              Icons.star_rounded,
-                              size: 16,
-                              color: AppColors.ink,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              restaurant.rating.toStringAsFixed(1),
-                              style: AppTextStyles.meta.copyWith(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.ink,
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.star_rounded,
+                                  size: 16,
+                                  color: AppColors.ink,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  restaurant.rating.toStringAsFixed(1),
+                                  style: AppTextStyles.meta.copyWith(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -179,17 +195,11 @@ class _RestaurantCoverState extends State<RestaurantCover>
                               style: AppTextStyles.meta.copyWith(fontSize: 12),
                             ),
                             const _Dot(),
-                            Flexible(
-                              child: Text(
-                                restaurant.deliveryFee == 0
-                                    ? 'Free delivery'
-                                    : '${formatEgp(restaurant.deliveryFee)} delivery',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.meta.copyWith(
-                                  fontSize: 12,
-                                ),
-                              ),
+                            Text(
+                              restaurant.deliveryFee == 0
+                                  ? 'Free delivery'
+                                  : '${formatEgp(restaurant.deliveryFee)} delivery',
+                              style: AppTextStyles.meta.copyWith(fontSize: 12),
                             ),
                           ],
                         ),
