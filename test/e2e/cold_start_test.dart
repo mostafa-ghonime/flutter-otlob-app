@@ -46,10 +46,20 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authProvider.overrideWith((ref) => auth)],
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          debugShowCheckedModeBanner: false,
-          routerConfig: createRouter(initialLocation: AppRoutes.splash),
+        child: Builder(
+          builder: (context) => MediaQuery(
+            // The home screen carries the drifting category rail and the
+            // auto-advancing banner, both designed to run for as long as they
+            // are on screen. This walk is about the order path, so it runs in
+            // the state a person who asked for reduced motion gets: the
+            // screens stand still and every step is still the real step.
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: MaterialApp.router(
+              theme: AppTheme.light,
+              debugShowCheckedModeBanner: false,
+              routerConfig: createRouter(initialLocation: AppRoutes.splash),
+            ),
+          ),
         ),
       ),
     );

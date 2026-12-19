@@ -56,9 +56,20 @@ void main() {
     useTallPhone(tester);
     await tester.pumpWidget(
       ProviderScope(
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          routerConfig: createRouter(initialLocation: location),
+        child: Builder(
+          builder: (context) => MediaQuery(
+            // The home screen carries the drifting category rail and the
+            // auto-advancing banner. Both are designed to run for as long as
+            // they are on screen, and both stand still when the platform asks
+            // for reduced motion, so that is the state this routing test
+            // loads: asking a moving screen to settle would test the motion,
+            // which it is not about.
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: MaterialApp.router(
+              theme: AppTheme.light,
+              routerConfig: createRouter(initialLocation: location),
+            ),
+          ),
         ),
       ),
     );
