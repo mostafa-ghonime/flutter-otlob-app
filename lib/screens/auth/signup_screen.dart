@@ -1,23 +1,26 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/motion/haptics.dart';
+import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
+import 'package:otlob_app/widgets/app_text_field.dart';
+import 'package:otlob_app/design_system/glyphs/git_mark.dart';
+import 'package:otlob_app/widgets/auth_bits.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/staggered_column.dart';
 
-import '../../routes.dart';
-import '../../services/auth_service.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/app_text_field.dart';
-import '../../widgets/auth_bits.dart';
-import '../../widgets/primary_button.dart';
-import '../../motion/haptics.dart';
-import '../../widgets/staggered_column.dart';
-
-class SignUpScreen extends StatefulWidget {
+class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
 
   @override
-  State<SignUpScreen> createState() => _SignUpScreenState();
+  ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-class _SignUpScreenState extends State<SignUpScreen> {
+class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _name = TextEditingController();
   final TextEditingController _email = TextEditingController();
@@ -37,12 +40,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (_formKey.currentState?.validate() != true) {
       return;
     }
-    final AuthService? auth = AuthScope.maybeOf(context);
+    final auth = ref.watch(authProvider);
     if (auth == null) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      context.go(AppRoutes.home);
       return;
     }
-    final bool ok = await auth.signUpWithEmail(
+    final ok = await auth.signUpWithEmail(
       name: _name.text,
       email: _email.text,
       password: _password.text,
@@ -52,25 +55,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
     if (ok) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      context.go(AppRoutes.home);
     } else {
       Haptics.failed();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(auth.error ?? 'The account could not be created.')));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(auth.error ?? 'The account could not be created.'),
+          ),
+        );
     }
   }
 
   void _notice(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _comingSoon(String label) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$label is not part of this build.')));
+      ..showSnackBar(OtlobSnack.message(message));
   }
 
   @override
@@ -85,11 +86,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: StaggeredColumn(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text('Create an account', style: AppTextStyles.display.copyWith(fontSize: 26)),
+                Text(
+                  'Create an account',
+                  style: AppTextStyles.display.copyWith(fontSize: 26),
+                ),
                 const SizedBox(height: 7),
                 Text(
                   'Connect with your friends today!',
-                  style: AppTextStyles.body.copyWith(color: AppColors.mutedBlue),
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.mutedBlue,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 AppTextField(
@@ -97,7 +103,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   hint: 'Enter your name',
                   controller: _name,
                   textInputAction: TextInputAction.next,
-                  validator: (String? value) =>
+                  validator: (value) =>
                       (value ?? '').trim().isEmpty ? 'Enter your name' : null,
                 ),
                 const SizedBox(height: 18),
@@ -107,8 +113,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  validator: (String? value) {
-                    final String text = value?.trim() ?? '';
+                  validator: (value) {
+                    final text = value?.trim() ?? '';
                     if (!text.contains('@') || !text.contains('.')) {
                       return 'Enter a valid email address';
                     }
@@ -122,8 +128,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   controller: _phone,
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
-                  validator: (String? value) =>
-                      (value ?? '').trim().length < 8 ? 'Enter your phone number' : null,
+                  validator: (value) => (value ?? '').trim().length < 8
+                      ? 'Enter your phone number'
+                      : null,
                 ),
                 const SizedBox(height: 18),
                 AppTextField(
@@ -132,7 +139,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,
-                  validator: (String? value) => (value ?? '').length < 6
+                  validator: (value) => (value ?? '').length < 6
                       ? 'Password must be at least 6 characters'
                       : null,
                 ),
@@ -154,15 +161,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   children: <Widget>[
                     SocialButton(
                       label: 'GitHub',
-                      iconAsset: 'assets/icons/github.svg',
-                      onPressed: () => _notice('Sign-in is not connected yet. Check the connection and try again.'),
-                    ),
-                    const SizedBox(width: 12),
-                    SocialButton(
-                      label: 'GitLab',
-                      iconAsset: 'assets/icons/gitlab.svg',
-                      iconColor: const Color(0xFFFC6D26),
-                      onPressed: () {},
+                      icon: const GitMark(),
+                      onPressed: () => _notice(
+                        'Sign-in is not connected yet. Check the connection and try again.',
+                      ),
                     ),
                   ],
                 ),
@@ -170,7 +172,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 AuthLink(
                   prompt: 'Already have an account? ',
                   actionLabel: 'Log in',
-                  onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.login),
+                  onPressed: () => context.pushReplacement(AppRoutes.login),
                 ),
               ],
             ),

@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-
-import '../models/category_item.dart';
-import '../models/order.dart';
-import '../models/option_group.dart';
-import '../models/product.dart';
-import '../models/restaurant.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/models/category_item.dart';
+import 'package:otlob_app/models/option_group.dart';
+import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/models/restaurant.dart';
 
 /// Static catalog for the showcase build. There is no backend in scope, so
 /// every list the app draws lives here.
@@ -16,17 +15,44 @@ abstract final class Catalog {
   static const String userFirstName = 'Alex';
   static const String userAddress = '14 Tahrir Square, Cairo';
 
-  /// The curated spot count the design prints above the restaurant list.
-  static const int curatedSpots = 124;
-
   static const List<CategoryItem> categories = <CategoryItem>[
-    CategoryItem(id: 'frappuccino', name: 'Frappuccino', icon: Icons.icecream_rounded, tint: 6),
-    CategoryItem(id: 'latte', name: 'Latte', icon: Icons.coffee_rounded, tint: 5),
-    CategoryItem(id: 'mocha', name: 'Mocha', icon: Icons.coffee_maker_rounded, tint: 7),
-    CategoryItem(id: 'macchiato', name: 'Macchiato', icon: Icons.local_drink_rounded, tint: 2),
-    CategoryItem(id: 'matcha', name: 'Matcha', icon: Icons.emoji_food_beverage_rounded, tint: 4),
+    CategoryItem(
+      id: 'frappuccino',
+      name: 'Frappuccino',
+      icon: Icons.icecream_rounded,
+      tint: 6,
+    ),
+    CategoryItem(
+      id: 'latte',
+      name: 'Latte',
+      icon: Icons.coffee_rounded,
+      tint: 5,
+    ),
+    CategoryItem(
+      id: 'mocha',
+      name: 'Mocha',
+      icon: Icons.coffee_maker_rounded,
+      tint: 7,
+    ),
+    CategoryItem(
+      id: 'macchiato',
+      name: 'Macchiato',
+      icon: Icons.local_drink_rounded,
+      tint: 2,
+    ),
+    CategoryItem(
+      id: 'matcha',
+      name: 'Matcha',
+      icon: Icons.emoji_food_beverage_rounded,
+      tint: 4,
+    ),
     CategoryItem(id: 'cake', name: 'Cake', icon: Icons.cake_rounded, tint: 1),
-    CategoryItem(id: 'donuts', name: 'Donuts', icon: Icons.donut_large_rounded, tint: 0),
+    CategoryItem(
+      id: 'donuts',
+      name: 'Donuts',
+      icon: Icons.donut_large_rounded,
+      tint: 0,
+    ),
     CategoryItem(id: 'salad', name: 'Salad', icon: Icons.eco_rounded, tint: 3),
   ];
 
@@ -85,31 +111,30 @@ abstract final class Catalog {
 
   static const List<Product> products = <Product>[
     Product(
-      id: 'caramel-frappuccino',
-      name: 'Caramel Frappuccino',
+      id: 'iced-coffee',
+      name: 'Iced Coffee',
       brand: 'Starbucks',
       category: 'frappuccino',
       price: 240,
-      description:
-          'Blended coffee with caramel syrup, whipped cream and a caramel drizzle on top. Served ice cold.',
+      description: 'Brewed coffee poured over ice, served cold.',
       icon: Icons.icecream_rounded,
       tint: 0,
       rating: 4.7,
-      imageAsset: 'assets/images/frappuccino.jpg',
+      imageAsset: 'assets/imagery/products/treated/iced-coffee.jpg',
+
       optionGroups: <OptionGroup>[cupSize],
     ),
     Product(
-      id: 'blueberry-cheesecake',
-      name: 'Blueberry Cheesecake',
+      id: 'chocolate-chip-cookie',
+      name: 'Chocolate Chip Cookie',
       brand: 'Cilantro',
       category: 'cake',
       price: 180,
-      description:
-          'Baked vanilla cheesecake on a buttered biscuit base, topped with blueberry compote and fresh berries.',
+      description: 'A soft-baked cookie with dark chocolate chips.',
       icon: Icons.cake_rounded,
       tint: 5,
       rating: 4.6,
-      imageAsset: 'assets/images/cheesecake.jpg',
+      imageAsset: 'assets/imagery/products/treated/chocolate-chip-cookie.jpg',
     ),
     Product(
       id: 'vanilla-latte',
@@ -121,8 +146,9 @@ abstract final class Catalog {
       icon: Icons.coffee_rounded,
       tint: 1,
       rating: 4.8,
-      imageAsset: 'assets/images/vanilla_latte.jpg',
+
       optionGroups: <OptionGroup>[cupSize],
+      imageAsset: 'assets/imagery/products/treated/vanilla-latte.jpg',
     ),
     Product(
       id: 'dark-chocolate-latte',
@@ -130,11 +156,12 @@ abstract final class Catalog {
       brand: 'Costa',
       category: 'latte',
       price: 145,
-      description: 'Espresso and steamed milk with 70% dark chocolate stirred through.',
+      description:
+          'Espresso and steamed milk with 70% dark chocolate stirred through.',
       icon: Icons.coffee_rounded,
       tint: 3,
       rating: 4.7,
-      imageAsset: 'assets/images/latte_hand.jpg',
+      imageAsset: 'assets/imagery/products/treated/dark-chocolate-latte.jpg',
       optionGroups: <OptionGroup>[cupSize],
     ),
     Product(
@@ -143,36 +170,39 @@ abstract final class Catalog {
       brand: 'Costa',
       category: 'mocha',
       price: 145,
-      description: 'Espresso, dark chocolate sauce and steamed milk under a cocoa dusting.',
+      description:
+          'Espresso, dark chocolate sauce and steamed milk under a cocoa dusting.',
       icon: Icons.coffee_maker_rounded,
       tint: 2,
       rating: 4.9,
-      imageAsset: 'assets/images/dark_mocha.jpg',
+      imageAsset: 'assets/imagery/products/treated/dark-chocolate-mocha.jpg',
       optionGroups: <OptionGroup>[cupSize],
     ),
     Product(
-      id: 'caramel-macchiato',
-      name: 'Caramel Macchiato',
+      id: 'cappuccino',
+      name: 'Cappuccino',
       brand: 'Costa',
       category: 'macchiato',
       price: 155,
-      description: 'Vanilla milk marked with espresso and finished with caramel sauce.',
+      description: 'Espresso and steamed milk under a cap of foam.',
       icon: Icons.local_drink_rounded,
       tint: 4,
       rating: 4.6,
-      imageAsset: 'assets/images/caramel_macchiato.jpg',
+      imageAsset: 'assets/imagery/products/treated/cappuccino.jpg',
+
       optionGroups: <OptionGroup>[cupSize],
     ),
     Product(
-      id: 'on-the-run-macchiato',
+      id: 'hot-caramel-macchiato',
       name: 'Hot Caramel Macchiato',
       brand: 'On The Run',
       category: 'macchiato',
       price: 120,
-      description: 'Espresso marked with a dash of foamed milk, in a travel cup.',
+      description: 'Espresso marked with a dash of foamed milk.',
       icon: Icons.local_drink_rounded,
       tint: 2,
       rating: 4.3,
+      imageAsset: 'assets/imagery/products/treated/macchiato.jpg',
       optionGroups: <OptionGroup>[cupSize],
     ),
     Product(
@@ -185,6 +215,7 @@ abstract final class Catalog {
       icon: Icons.emoji_food_beverage_rounded,
       tint: 4,
       rating: 4.6,
+      imageAsset: 'assets/imagery/products/treated/matcha-latte.jpg',
       optionGroups: <OptionGroup>[cupSize],
     ),
     Product(
@@ -198,10 +229,10 @@ abstract final class Catalog {
       icon: Icons.donut_large_rounded,
       tint: 6,
       rating: 4.6,
-      imageAsset: 'assets/images/donuts.jpg',
+      imageAsset: 'assets/imagery/products/treated/glazed-donuts.jpg',
     ),
     Product(
-      id: 'garden-salad',
+      id: 'garden-salad-bowl',
       name: 'Garden Salad Bowl',
       brand: 'Green Roots',
       category: 'salad',
@@ -210,10 +241,10 @@ abstract final class Catalog {
       icon: Icons.eco_rounded,
       tint: 7,
       rating: 4.5,
-      imageAsset: 'assets/images/salad.jpg',
+      imageAsset: 'assets/imagery/products/treated/garden-salad.jpg',
     ),
     Product(
-      id: 'double-truffle-burger',
+      id: 'double-truffle-smash-burger',
       name: 'Double Truffle Smash Burger',
       brand: 'Burger House',
       category: 'burgers',
@@ -225,21 +256,21 @@ abstract final class Catalog {
           'Two fresh 100% grass-fed Angus beef patties smashed crispy, melted aged Swiss cheese, sautéed wild mushrooms, and house-made black truffle aioli on a toasted artisanal brioche bun.',
       icon: Icons.lunch_dining_rounded,
       tint: 0,
-      imageAsset: 'assets/images/burger.jpg',
+      imageAsset: 'assets/imagery/products/treated/double-truffle-burger.jpg',
       optionGroups: <OptionGroup>[spiceLevel, sizeGroup],
       tags: <String>['Best seller', 'Spicy'],
     ),
     Product(
-      id: 'sushi-platter',
-      name: 'Sushi Platter',
+      id: 'maki-rolls',
+      name: 'Maki Rolls',
       brand: 'Sakura House',
       category: 'sushi',
       price: 220,
-      description: 'Salmon, tuna and prawn nigiri with maki rolls, cut to order.',
+      description: 'Four maki rolls, cut to order.',
       icon: Icons.set_meal_rounded,
       tint: 3,
       rating: 4.7,
-      imageAsset: 'assets/images/sushi.jpg',
+      imageAsset: 'assets/imagery/products/treated/maki-rolls.jpg',
     ),
     Product(
       id: 'double-caramel-frappuccino',
@@ -252,7 +283,7 @@ abstract final class Catalog {
       icon: Icons.icecream_rounded,
       tint: 0,
       rating: 4.8,
-      imageAsset: 'assets/images/frappuccino_mocha.jpg',
+      imageAsset: 'assets/imagery/products/treated/caramel-frappuccino.jpg',
       optionGroups: <OptionGroup>[cupSize],
     ),
   ];
@@ -274,7 +305,6 @@ abstract final class Catalog {
       tint: 0,
       distanceKm: 1.8,
       promo: '20% OFF up to EGP 50',
-      imageAsset: 'assets/images/burger_sq.jpg',
     ),
     Restaurant(
       id: 'luigis-oven',
@@ -286,12 +316,12 @@ abstract final class Catalog {
       deliveryFee: 0,
       minimumOrder: 80,
       hours: 'Open until 1:00 AM',
-      description: 'Wood fired pizza and fresh pasta, made the way Luigi does it in Naples.',
+      description:
+          'Wood fired pizza and fresh pasta, made the way Luigi does it in Naples.',
       icon: Icons.local_pizza_rounded,
       tint: 6,
       distanceKm: 2.4,
       promo: 'Buy 1 Get 1 Free',
-      imageAsset: 'assets/images/pizza_sq.jpg',
     ),
     Restaurant(
       id: 'sakura-house',
@@ -303,7 +333,8 @@ abstract final class Catalog {
       deliveryFee: 0,
       minimumOrder: 120,
       hours: 'Open until 11:30 PM',
-      description: 'Sushi platters and hot bowls, cut to order by the counter chef.',
+      description:
+          'Sushi platters and hot bowls, cut to order by the counter chef.',
       icon: Icons.set_meal_rounded,
       tint: 3,
       distanceKm: 3.1,
@@ -319,7 +350,8 @@ abstract final class Catalog {
       deliveryFee: 10,
       minimumOrder: 60,
       hours: 'Open until 10:00 PM',
-      description: 'Salad bowls, cold pressed juice and grain plates built to order.',
+      description:
+          'Salad bowls, cold pressed juice and grain plates built to order.',
       icon: Icons.eco_rounded,
       tint: 4,
       distanceKm: 0.8,
@@ -334,7 +366,8 @@ abstract final class Catalog {
       deliveryFee: 25,
       minimumOrder: 40,
       hours: 'Closed',
-      description: 'Donuts, cinnamon rolls and layer cakes baked through the night.',
+      description:
+          'Donuts, cinnamon rolls and layer cakes baked through the night.',
       icon: Icons.donut_large_rounded,
       tint: 5,
       distanceKm: 4.6,
@@ -345,41 +378,42 @@ abstract final class Catalog {
 
   static const List<Product> burgerHouseMenu = <Product>[
     Product(
-      id: 'truffle-smash',
+      id: 'truffle-smash-burger',
       name: 'Truffle Smash Burger',
       brand: 'Burger House',
       category: 'burgers',
       price: 160,
       description: 'Double patty, cheddar, truffle mayo.',
-      imageAsset: 'assets/images/burger_closeup.jpg',
       icon: Icons.lunch_dining_rounded,
       tint: 0,
+      imageAsset: 'assets/imagery/products/treated/truffle-smash.jpg',
       optionGroups: <OptionGroup>[spiceLevel],
     ),
     Product(
-      id: 'smoky-bacon-bbq',
+      id: 'smoky-bacon-bbq-burger',
       name: 'Smoky Bacon BBQ Burger',
       brand: 'Burger House',
       category: 'burgers',
       price: 165,
       description: 'Smoked bacon, BBQ sauce, crispy onions.',
-      imageAsset: 'assets/images/burger_board.jpg',
       icon: Icons.lunch_dining_rounded,
       tint: 6,
+      imageAsset: 'assets/imagery/products/treated/smoky-bacon-bbq.jpg',
     ),
     Product(
-      id: 'truffle-fries',
-      name: 'Truffle Parmesan Fries',
+      id: 'crispy-fries',
+      name: 'Crispy Fries',
       brand: 'Burger House',
       category: 'sides',
       price: 75,
-      description: 'Skin on fries, parmesan and truffle oil.',
-      imageAsset: 'assets/images/fries.jpg',
+      description: 'Skin on fries, fried till golden and salted.',
+
       icon: Icons.fastfood_rounded,
       tint: 5,
+      imageAsset: 'assets/imagery/products/treated/crispy-fries.jpg',
     ),
     Product(
-      id: 'caramel-shake',
+      id: 'salted-caramel-milkshake',
       name: 'Salted Caramel Milkshake',
       brand: 'Burger House',
       category: 'drinks',
@@ -387,6 +421,7 @@ abstract final class Catalog {
       description: 'Thick vanilla shake with salted caramel.',
       icon: Icons.icecream_rounded,
       tint: 2,
+      imageAsset: 'assets/imagery/products/treated/salted-caramel-milkshake.jpg',
     ),
   ];
 
@@ -397,8 +432,12 @@ abstract final class Catalog {
       status: OrderStatus.delivered,
       itemCount: 3,
       deliveryType: 'Express',
+      vendor: 'Starbucks',
       total: 560,
-      photos: <String>['assets/images/frappuccino.jpg', 'assets/images/pancakes.jpg'],
+      photos: <String>[
+        'assets/imagery/products/treated/caramel-frappuccino.jpg',
+        'assets/imagery/products/treated/chocolate-cake.jpg',
+      ],
     ),
     Order(
       number: '#10189',
@@ -406,35 +445,63 @@ abstract final class Catalog {
       status: OrderStatus.processing,
       itemCount: 3,
       deliveryType: 'Standard',
+      vendor: 'Cilantro',
       total: 415,
-      photos: <String>['assets/images/iced_latte.jpg', 'assets/images/salad_bowl.jpg'],
+      photos: <String>[
+        'assets/imagery/products/treated/iced-caramel-latte.jpg',
+        'assets/imagery/products/treated/garden-salad.jpg',
+      ],
     ),
   ];
 
   static List<Product> productsForCategory(String categoryId) {
     return products
-        .where((Product product) => product.category == categoryId)
+        .where((product) => product.category == categoryId)
         .toList(growable: false);
   }
 
   static List<Product> productsForBrand(String brandName) {
     return products
-        .where((Product product) => product.brand == brandName)
+        .where((product) => product.brand == brandName)
         .toList(growable: false);
   }
 
   static Product productById(String id) {
-    return products.firstWhere((Product product) => product.id == id);
+    return products.firstWhere((product) => product.id == id);
+  }
+
+  /// The product with [id], or null when a URL names one this build does not
+  /// have. A route reads this, because a path can be typed by anybody.
+  ///
+  /// A restaurant's own menu holds dishes the front list does not, and those
+  /// are the ones a person taps from that menu, so the search covers every
+  /// list this build carries and not only [products].
+  static Product? maybeProductById(String id) {
+    for (final product in <Product>[...products, ...burgerHouseMenu]) {
+      if (product.id == id) {
+        return product;
+      }
+    }
+    return null;
+  }
+
+  static Restaurant? maybeRestaurantById(String id) {
+    for (final restaurant in restaurants) {
+      if (restaurant.id == id) {
+        return restaurant;
+      }
+    }
+    return null;
   }
 
   static Restaurant restaurantById(String id) {
-    return restaurants.firstWhere((Restaurant restaurant) => restaurant.id == id);
+    return restaurants.firstWhere((restaurant) => restaurant.id == id);
   }
 
   /// The category's printed name, or the brand when a product sits outside the
   /// eight categories the design draws.
   static String categoryName(String id) {
-    for (final CategoryItem category in categories) {
+    for (final category in categories) {
       if (category.id == id) {
         return category.name;
       }
@@ -443,6 +510,6 @@ abstract final class Catalog {
   }
 
   static CategoryItem categoryById(String id) {
-    return categories.firstWhere((CategoryItem category) => category.id == id);
+    return categories.firstWhere((category) => category.id == id);
   }
 }

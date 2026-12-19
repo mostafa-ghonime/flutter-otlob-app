@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
-/// "Or With" rule between the form and the social buttons.
+/// The rule between the form and the social buttons.
 class OrDivider extends StatelessWidget {
-  const OrDivider({this.label = 'Or With', super.key});
+  // Sentence case, and it says what it divides to rather than leaving a
+  // fragment of a sentence sitting between two lines.
+  const OrDivider({this.label = 'or continue with', super.key});
 
   final String label;
 
@@ -15,9 +18,20 @@ class OrDivider extends StatelessWidget {
     return Row(
       children: <Widget>[
         const Expanded(child: Divider()),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(label, style: AppTextStyles.meta.copyWith(fontSize: 11.5)),
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            // At a large text size the label has the width between two rules,
+            // which is not enough for a sentence: it says the one word that
+            // carries the meaning instead of showing half of each.
+            child: Text(
+              MediaQuery.textScalerOf(context).scale(14) > 20 ? 'or' : label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.meta.copyWith(fontSize: 11.5),
+            ),
+          ),
         ),
         const Expanded(child: Divider()),
       ],
@@ -29,20 +43,18 @@ class OrDivider extends StatelessWidget {
 class SocialButton extends StatelessWidget {
   const SocialButton({
     required this.label,
-    required this.iconAsset,
+    required this.icon,
     required this.onPressed,
-    this.iconColor = AppColors.ink,
     super.key,
   });
 
   final String label;
 
-  /// The brand mark as an SVG asset, as the frame draws it.
-  final String iconAsset;
+  /// The mark drawn in the app's own hand. It used to be an SVG asset, and
+  /// the assets it pointed at were removed with the borrowed set, which left
+  /// the first screen of the app asking for a file that was not there.
+  final Widget icon;
   final VoidCallback onPressed;
-
-  /// The brand's own colour, where the frame draws the mark in it.
-  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -51,16 +63,19 @@ class SocialButton extends StatelessWidget {
         height: 49,
         child: OutlinedButton.icon(
           onPressed: onPressed,
-          icon: SvgPicture.asset(
-            iconAsset,
-            width: 18,
-            height: 18,
-            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+          icon: icon,
+          label: Text(
+            label,
+            style: AppTextStyles.meta.copyWith(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          label: Text(label, style: AppTextStyles.meta.copyWith(color: AppColors.ink, fontWeight: FontWeight.w500)),
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: AppColors.line),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(OtlobRadius.sm),
+            ),
             backgroundColor: AppColors.surface,
           ),
         ),
@@ -75,16 +90,12 @@ class AuthLink extends StatelessWidget {
     required this.prompt,
     required this.actionLabel,
     required this.onPressed,
-    this.iconColor = AppColors.ink,
     super.key,
   });
 
   final String prompt;
   final String actionLabel;
   final VoidCallback onPressed;
-
-  /// The brand's own colour, where the frame draws the mark in it.
-  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -93,12 +104,12 @@ class AuthLink extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         Text(prompt, style: AppTextStyles.meta),
-        GestureDetector(
+        FocusRing(
           onTap: onPressed,
           child: Text(
             actionLabel,
             style: AppTextStyles.meta.copyWith(
-              color: AppColors.primary,
+              color: AppColors.primaryStrong,
               fontWeight: FontWeight.w600,
             ),
           ),

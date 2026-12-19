@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
-import '../theme/app_colors.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/theme/app_colors.dart';
 
 /// A single skeleton block with a light sweeping across it, used while the
 /// catalog loads. Hand-drawn: no package, one controller, and it stays still
@@ -22,7 +22,8 @@ class ShimmerBox extends StatefulWidget {
   State<ShimmerBox> createState() => _ShimmerBoxState();
 }
 
-class _ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateMixin {
+class _ShimmerBoxState extends State<ShimmerBox>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1300),
@@ -36,18 +37,21 @@ class _ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius radius = BorderRadius.circular(widget.radius);
+    final radius = BorderRadius.circular(widget.radius);
     if (AppMotion.reduced(context)) {
       return Container(
         height: widget.height,
         width: widget.width,
-        decoration: BoxDecoration(color: AppColors.surfaceSoft, borderRadius: radius),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceSoft,
+          borderRadius: radius,
+        ),
       );
     }
     return AnimatedBuilder(
       animation: _controller,
-      builder: (BuildContext context, Widget? child) {
-        final double t = _controller.value;
+      builder: (context, child) {
+        final t = _controller.value;
         return Container(
           height: widget.height,
           width: widget.width,
@@ -61,7 +65,7 @@ class _ShimmerBoxState extends State<ShimmerBox> with SingleTickerProviderStateM
                 AppColors.surface,
                 AppColors.surfaceSoft,
               ],
-              stops: const <double>[0.0, 0.5, 1.0],
+              stops: const <double>[0, 0.5, 1],
             ),
           ),
         );

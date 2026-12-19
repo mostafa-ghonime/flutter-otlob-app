@@ -1,32 +1,35 @@
-import 'package:flutter/material.dart';
-
-import '../../app.dart';
-import '../../models/product.dart';
-import '../../dev/state_harness.dart';
-import '../../motion/app_motion.dart';
-import '../../widgets/fade_slide_in.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/filter_pill_bar.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/search_field.dart';
-import '../product/product_details_screen.dart';
-import '../../routes.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/cart_actions.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
+import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/fade_slide_in.dart';
+import 'package:otlob_app/widgets/filter_pill_bar.dart';
+import 'package:otlob_app/widgets/product_card.dart';
+import 'package:otlob_app/widgets/search_field.dart';
 
 /// One screen behind both "filter by brand" and "filter by category". The
 /// design draws them twice; here they differ only by the list they receive.
-class FilterScreen extends StatefulWidget {
+class FilterScreen extends ConsumerStatefulWidget {
   const FilterScreen({required this.title, required this.products, super.key});
 
   final String title;
   final List<Product> products;
 
   @override
-  State<FilterScreen> createState() => _FilterScreenState();
+  ConsumerState<FilterScreen> createState() => _FilterScreenState();
 }
 
-class _FilterScreenState extends State<FilterScreen> {
+class _FilterScreenState extends ConsumerState<FilterScreen> {
   static const List<String> _sorts = <String>[
     'Relevance',
     'Price',
@@ -56,10 +59,10 @@ class _FilterScreenState extends State<FilterScreen> {
   }
 
   List<Product> get _results {
-    final String query = _query.trim().toLowerCase();
-    final List<Product> filtered = widget.products
+    final query = _query.trim().toLowerCase();
+    final filtered = widget.products
         .where(
-          (Product product) =>
+          (product) =>
               query.isEmpty ||
               product.name.toLowerCase().contains(query) ||
               product.brand.toLowerCase().contains(query),
@@ -68,27 +71,30 @@ class _FilterScreenState extends State<FilterScreen> {
 
     switch (_sortIndex) {
       case 1:
-        filtered.sort((Product a, Product b) => a.price.compareTo(b.price));
+        filtered.sort((a, b) => a.price.compareTo(b.price));
       case 2:
-        filtered.sort((Product a, Product b) => b.price.compareTo(a.price));
+        filtered.sort((a, b) => b.price.compareTo(a.price));
       case 3:
-        filtered.sort((Product a, Product b) => a.name.compareTo(b.name));
+        filtered.sort((a, b) => a.name.compareTo(b.name));
       default:
         break;
     }
     return filtered;
   }
 
-  void _addToCart(Product product) {
-    CartScope.of(context).add(product);
+  Future<void> _addToCart(Product product) async {
+    final added = await addProductToCart(context, ref, product);
+    if (!added || !mounted) {
+      return;
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('${product.name} added to cart')));
+      ..showSnackBar(OtlobSnack.message('${product.name} added to cart'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Product> results = _results;
+    final results = _results;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -103,8 +109,8 @@ class _FilterScreenState extends State<FilterScreen> {
                 Semantics(
                   button: true,
                   label: 'Back',
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).maybePop(),
+                  child: FocusRing(
+                    onTap: () => context.popIfPossible(),
                     child: Container(
                       width: 44,
                       height: 44,
@@ -122,11 +128,18 @@ class _FilterScreenState extends State<FilterScreen> {
                   ),
                 ),
                 const SizedBox(width: 14),
-                Text(
-                  widget.title,
-                  style: AppTextStyles.section.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+                // The title is data: a brand name is longer than a category,
+                // and at a larger text size it has to truncate rather than
+                // push the app bar off the screen.
+                Flexible(
+                  child: Text(
+                    widget.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.section.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -144,7 +157,7 @@ class _FilterScreenState extends State<FilterScreen> {
             showBorder: false,
             hint: 'Search products...',
             badgeCount: _sortIndex == 0 ? 0 : 1,
-            onChanged: (String value) => setState(() => _query = value),
+            onChanged: (value) => setState(() => _query = value),
           ),
           const SizedBox(height: 14),
           FilterPillBar(
@@ -152,7 +165,7 @@ class _FilterScreenState extends State<FilterScreen> {
             icons: _sortIcons,
             selectedIndex: _sortIndex,
             scrollable: true,
-            onSelected: (int index) => setState(() => _sortIndex = index),
+            onSelected: (index) => setState(() => _sortIndex = index),
           ),
           const SizedBox(height: 16),
           Text(
@@ -162,7 +175,6 @@ class _FilterScreenState extends State<FilterScreen> {
           const SizedBox(height: 12),
           if (results.isEmpty)
             EmptyState(
-              icon: Icons.search_off_rounded,
               title: 'No products found',
               message:
                   'Nothing in ${widget.title} matches your search. Try a different word.',
@@ -174,26 +186,35 @@ class _FilterScreenState extends State<FilterScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: results.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              // The card's own height at this text size, from the width the
+              // two columns leave. A fixed ratio clips the words at 200%.
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: ProductCard.columnsFor(context),
                 mainAxisSpacing: 17,
                 crossAxisSpacing: 18,
-                childAspectRatio: 0.70,
+                mainAxisExtent: ProductCard.heightFor(
+                  context,
+                  // The frame's 0.70 ratio, with a floor: a card narrower than
+                  // the frame's own cannot keep the ratio and still hold its
+                  // picture and its two lines of name, so it stops shrinking in
+                  // height at the height its content needs.
+                  base:
+                      ((MediaQuery.sizeOf(context).width - 58) /
+                              ProductCard.columnsFor(context) /
+                              0.70)
+                          .clamp(280.0, 600.0),
+                ),
               ),
-              itemBuilder: (BuildContext context, int index) {
-                final Product product = results[index];
+              itemBuilder: (context, index) {
+                final product = results[index];
                 // Cards arrive on the app's 55ms step. Row 157.
                 return FadeSlideIn(
                   delay: AppMotion.staggerAt(index),
                   child: ProductCard(
                     product: product,
                     insetImage: true,
-                    onTap: () => Navigator.of(context).push(
-                      fadeThroughRoute<void>(
-                        builder: (BuildContext context) =>
-                            ProductDetailsScreen(product: product),
-                      ),
-                    ),
+                    onTap: () =>
+                        context.push(AppRoutes.productPath(product.id)),
                     onAdd: () => _addToCart(product),
                   ),
                 );

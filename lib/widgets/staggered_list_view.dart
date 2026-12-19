@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
-import 'fade_slide_in.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/widgets/fade_slide_in.dart';
 
 /// A [ListView] whose children arrive one after another, [gap] apart.
 ///
-/// The same rhythm as [StaggeredColumn], for the screens that scroll. Spacers
+/// The same rhythm as `StaggeredColumn`, for the screens that scroll. Spacers
 /// take no step, so a gap between two blocks does not delay the block after it.
 class StaggeredListView extends StatelessWidget {
   const StaggeredListView({
@@ -25,26 +25,18 @@ class StaggeredListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    int step = 0;
-    final List<Widget> staggered = <Widget>[];
-    for (final Widget child in children) {
+    var step = 0;
+    final staggered = <Widget>[];
+    for (final child in children) {
       if (child is SizedBox) {
         staggered.add(child);
         continue;
       }
       staggered.add(
-        FadeSlideIn(
-          delay: gap * step,
-          offset: offset,
-          child: child,
-        ),
+        FadeSlideIn(delay: gap * step, offset: offset, child: child),
       );
       step++;
     }
-    return ListView(
-      padding: padding,
-      physics: physics,
-      children: staggered,
-    );
+    return ListView(padding: padding, physics: physics, children: staggered);
   }
 }

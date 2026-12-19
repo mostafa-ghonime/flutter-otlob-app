@@ -1,22 +1,26 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../services/app_services.dart';
-import '../../services/auth_service.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/primary_button.dart';
-import '../../widgets/staggered_list_view.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/staggered_list_view.dart';
 
 /// The questions people actually ask, and a form that opens a request on the
 /// account instead of pointing at a mailbox nobody reads.
-class HelpSupportScreen extends StatefulWidget {
+class HelpSupportScreen extends ConsumerStatefulWidget {
   const HelpSupportScreen({super.key});
 
   @override
-  State<HelpSupportScreen> createState() => _HelpSupportScreenState();
+  ConsumerState<HelpSupportScreen> createState() => _HelpSupportScreenState();
 }
 
-class _HelpSupportScreenState extends State<HelpSupportScreen> {
+class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   static const List<List<String>> _faq = <List<String>>[
     <String>[
       'Where is my order?',
@@ -53,7 +57,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   bool _sending = false;
   String? _ticket;
 
-  String get _uid => AuthScope.maybeOf(context)?.user?.uid ?? 'local';
+  String get _uid => ref.watch(authProvider)?.user?.uid ?? 'local';
 
   @override
   void dispose() {
@@ -66,11 +70,14 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       return;
     }
     setState(() => _sending = true);
-    final String ticket = await AppServices.profile?.sendSupportRequest(
-          _uid,
-          topic: _topic,
-          message: _message.text.trim(),
-        ) ??
+    final ticket =
+        await ref
+            .watch(profileProvider)
+            ?.sendSupportRequest(
+              _uid,
+              topic: _topic,
+              message: _message.text.trim(),
+            ) ??
         'SR-local';
     if (!mounted) {
       return;
@@ -88,33 +95,44 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        title: const Text('Help & Support'),
-        leading: IconButton(
+        actions: const <Widget>[OtlobMarkAction()],
+        title: Text('Help & Support'),
+        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+          onPressed: () => context.popIfPossible(),
+        )),
       ),
       body: StaggeredListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
         children: <Widget>[
-          Text('Common questions', style: AppTextStyles.screenTitle),
+          const Text('Common questions', style: AppTextStyles.screenTitle),
           const SizedBox(height: 4),
-          Text('Tap a question to open the answer.', style: AppTextStyles.meta),
+          const Text(
+            'Tap a question to open the answer.',
+            style: AppTextStyles.meta,
+          ),
           const SizedBox(height: 14),
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.line),
-            ),
+          // A Material, not a Container: an ExpansionTile paints its ink on
+          // the nearest Material, and a DecoratedBox above it swallows both
+          // the splash and the tile's own background.
+          Material(
+            color: AppColors.surface,
             clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(OtlobRadius.xl),
+              side: const BorderSide(color: AppColors.line),
+            ),
             child: Column(
               children: <Widget>[
                 for (int i = 0; i < _faq.length; i++)
                   Theme(
-                    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                    child: ExpansionTile(
+                    data: Theme.of(
+                      context,
+                    ).copyWith(dividerColor: Colors.transparent),
+                    child: FocusHalo(
+                      radius: 12,
+                      child: ExpansionTile(
                       tilePadding: const EdgeInsets.symmetric(horizontal: 16),
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                       title: Text(_faq[i][0], style: AppTextStyles.cardTitle),
@@ -126,22 +144,25 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                           child: Text(_faq[i][1], style: AppTextStyles.body),
                         ),
                       ],
-                    ),
+                    )),
                   ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          Text('Still stuck? Write to us', style: AppTextStyles.section),
+          const Text('Still stuck? Write to us', style: AppTextStyles.section),
           const SizedBox(height: 4),
-          Text('We answer within a day, from 9am to 11pm.', style: AppTextStyles.meta),
+          const Text(
+            'We answer within a day, from 9am to 11pm.',
+            style: AppTextStyles.meta,
+          ),
           const SizedBox(height: 14),
           if (_ticket != null)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.successSoft,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(OtlobRadius.xl),
                 border: Border.all(color: AppColors.success),
               ),
               child: Row(
@@ -152,9 +173,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text('Request $_ticket is with us', style: AppTextStyles.cardTitle),
-                        const SizedBox(height: 3),
                         Text(
+                          'Request $_ticket is with us',
+                          style: AppTextStyles.cardTitle,
+                        ),
+                        const SizedBox(height: 3),
+                        const Text(
                           'It is saved on your account, so you can quote the number and we see the whole history.',
                           style: AppTextStyles.meta,
                         ),
@@ -171,12 +195,22 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 children: <Widget>[
                   DropdownButtonFormField<String>(
                     initialValue: _topic,
-                    decoration: const InputDecoration(labelText: 'What is it about?'),
+                    // The longest topic is 1.5 points wider than the field's
+                    // inner width, which is a RenderFlex overflow: a stripe in
+                    // debug and a clipped glyph in release. Expanded lets the
+                    // selected value take the width it has.
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'What is it about?',
+                    ),
                     items: <DropdownMenuItem<String>>[
                       for (final String topic in _topics)
-                        DropdownMenuItem<String>(value: topic, child: Text(topic)),
+                        DropdownMenuItem<String>(
+                          value: topic,
+                          child: Text(topic),
+                        ),
                     ],
-                    onChanged: (String? value) {
+                    onChanged: (value) {
                       if (value != null) {
                         setState(() => _topic = value);
                       }
@@ -188,9 +222,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     maxLines: 4,
                     decoration: const InputDecoration(
                       labelText: 'Tell us what happened',
-                      hintText: 'Order number if you have one, and what went wrong.',
+                      hintText:
+                          'Order number if you have one, and what went wrong.',
                     ),
-                    validator: (String? value) => (value ?? '').trim().length < 10
+                    validator: (value) => (value ?? '').trim().length < 10
                         ? 'A sentence or two is enough, but we need something to go on.'
                         : null,
                   ),

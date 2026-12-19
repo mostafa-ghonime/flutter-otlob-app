@@ -3,18 +3,17 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 
-import '../models/app_user.dart';
+import 'package:otlob_app/models/app_user.dart';
+import 'package:otlob_app/services/auth_gateway.dart';
 
-/// The signed-in account, and the two things the app does with it: sign in
-/// with GitHub and sign out.
+/// The Firebase implementation of [AuthGateway].
 ///
-/// The rest of the app listens to this and never touches FirebaseAuth, so the
-/// screens stay on models.
-class AuthService extends ChangeNotifier {
+/// The rest of the app listens to the gateway and never touches FirebaseAuth,
+/// so the screens stay on models and a test can replace this whole class.
+class AuthService extends AuthGateway {
   AuthService(this._auth) {
-    _subscription = _auth.authStateChanges().listen((fb.User? user) {
+    _subscription = _auth.authStateChanges().listen((user) {
       _busy = false;
       notifyListeners();
     });
@@ -47,7 +46,9 @@ class AuthService extends ChangeNotifier {
       displayName: user.displayName,
       email: user.email,
       photoUrl: user.photoURL,
-      provider: user.providerData.isEmpty ? null : user.providerData.first.providerId,
+      provider: user.providerData.isEmpty
+          ? null
+          : user.providerData.first.providerId,
     );
   }
 
@@ -57,20 +58,44 @@ class AuthService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final fb.GithubAuthProvider provider = fb.GithubAuthProvider()..addScope('read:user');
+      final provider = fb.GithubAuthProvider()..addScope('read:user');
       if (kIsWeb) {
-        await _auth.signInWithPopup(provider);
+        try {
+          await _auth.signInWithPopup(provider);
+        } on fb.FirebaseAuthException catch (error) {
+          // A blocked popup is not a failure the person can read: the browser
+          // stopped the window before GitHub ever saw them. Redirecting is the
+          // same sign-in down a road the browser cannot block.
+          if (error.code != 'popup-blocked') rethrow;
+          await _auth.signInWithRedirect(provider);
+          return true;
+        }
       } else {
         await _auth.signInWithProvider(provider);
       }
+      // A GitHub account that hides its email gives Firebase a session with no
+      // address, which every screen downstream would then have to tolerate. It
+      // is refused here, at the door, with a sentence that says what to do.
+      if (_auth.currentUser?.email == null) {
+        await _auth.signOut();
+        _error =
+            'GitHub did not share an email address. Make an email public on '
+            'GitHub, or sign in with email instead.';
+        _busy = false;
+        notifyListeners();
+        return false;
+      }
+      _busy = false;
+      notifyListeners();
       return true;
     } on fb.FirebaseAuthException catch (error) {
       _error = _message(error);
       _busy = false;
       notifyListeners();
       return false;
-    } catch (_) {
-      _error = 'GitHub sign-in did not complete. Check the connection and try again.';
+    } on Object catch (_) {
+      _error =
+          'GitHub sign-in did not complete. Check the connection and try again.';
       _busy = false;
       notifyListeners();
       return false;
@@ -80,7 +105,7 @@ class AuthService extends ChangeNotifier {
   /// Renames the account in Firebase, so the new name survives a reload and
   /// shows up on every screen that reads [user].
   Future<bool> updateDisplayName(String name) async {
-    final String trimmed = name.trim();
+    final trimmed = name.trim();
     if (trimmed.isEmpty) {
       return false;
     }
@@ -88,13 +113,12 @@ class AuthService extends ChangeNotifier {
       await _auth.currentUser?.updateDisplayName(trimmed);
       notifyListeners();
       return true;
-    } catch (_) {
+    } on Object catch (_) {
       _error = 'The name could not be saved to the account.';
       notifyListeners();
       return false;
     }
   }
-
 
   /// Creates the account in Firebase, names it, and writes its user document.
   ///
@@ -110,13 +134,13 @@ class AuthService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final fb.UserCredential credential = await _auth.createUserWithEmailAndPassword(
+      final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      final fb.User? user = credential.user;
+      final user = credential.user;
       if (user != null) {
-        final String trimmed = name.trim();
+        final trimmed = name.trim();
         if (trimmed.isNotEmpty) {
           await user.updateDisplayName(trimmed);
         }
@@ -130,8 +154,9 @@ class AuthService extends ChangeNotifier {
       _busy = false;
       notifyListeners();
       return false;
-    } catch (_) {
-      _error = 'The account could not be created. Check the connection and try again.';
+    } on Object catch (_) {
+      _error =
+          'The account could not be created. Check the connection and try again.';
       _busy = false;
       notifyListeners();
       return false;
@@ -139,16 +164,19 @@ class AuthService extends ChangeNotifier {
   }
 
   /// Signs in with the email and password, and reads the stored profile back.
-  Future<bool> signInWithEmail({required String email, required String password}) async {
+  Future<bool> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
     _busy = true;
     _error = null;
     notifyListeners();
     try {
-      final fb.UserCredential credential = await _auth.signInWithEmailAndPassword(
+      final credential = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      final fb.User? user = credential.user;
+      final user = credential.user;
       if (user != null) {
         await _readUserDocument(user);
       }
@@ -160,7 +188,7 @@ class AuthService extends ChangeNotifier {
       _busy = false;
       notifyListeners();
       return false;
-    } catch (_) {
+    } on Object catch (_) {
       _error = 'Sign in did not complete. Check the connection and try again.';
       _busy = false;
       notifyListeners();
@@ -186,7 +214,7 @@ class AuthService extends ChangeNotifier {
       _busy = false;
       notifyListeners();
       return _resetMessage(error);
-    } catch (_) {
+    } on Object catch (_) {
       _busy = false;
       notifyListeners();
       return 'The reset mail did not go out. Check the connection and try again.';
@@ -210,16 +238,23 @@ class AuthService extends ChangeNotifier {
   }
 
   /// The profile document, written once when the account is created.
-  Future<void> _writeUserDocument(fb.User user, {required String name, String? phone}) async {
+  Future<void> _writeUserDocument(
+    fb.User user, {
+    required String name,
+    String? phone,
+  }) async {
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).set(<String, dynamic>{
-        'name': name,
-        'email': user.email,
-        'phone': phone?.trim() ?? '',
-        'createdAt': FieldValue.serverTimestamp(),
-        'provider': 'password',
-      }, SetOptions(merge: true));
-    } catch (_) {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set(<String, dynamic>{
+            'name': name,
+            'email': user.email,
+            'phone': phone?.trim() ?? '',
+            'createdAt': FieldValue.serverTimestamp(),
+            'provider': 'password',
+          }, SetOptions(merge: true));
+    } on Object catch (_) {
       // A missing document must not block the sign up: the account exists in
       // Firebase Auth either way, and the name is on the auth record.
     }
@@ -229,15 +264,17 @@ class AuthService extends ChangeNotifier {
   /// has none of its own.
   Future<void> _readUserDocument(fb.User user) async {
     try {
-      final DocumentSnapshot<Map<String, dynamic>> snapshot =
-          await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
-      final Map<String, dynamic>? data = snapshot.data();
-      final String? stored = data == null ? null : data['name'] as String?;
-      final bool missing = user.displayName == null || user.displayName!.isEmpty;
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+      final data = snapshot.data();
+      final stored = data == null ? null : data['name'] as String?;
+      final missing = user.displayName == null || user.displayName!.isEmpty;
       if (missing && stored != null && stored.isNotEmpty) {
         await user.updateDisplayName(stored);
       }
-    } catch (_) {
+    } on Object catch (_) {
       // Offline or rules refused the read; the auth record still signs in.
     }
   }
@@ -269,6 +306,7 @@ class AuthService extends ChangeNotifier {
 
   Future<void> signOut() async {
     await _auth.signOut();
+    notifyListeners();
   }
 
   static String _message(fb.FirebaseAuthException error) {
@@ -276,6 +314,9 @@ class AuthService extends ChangeNotifier {
       case 'popup-closed-by-user':
       case 'cancelled-popup-request':
         return 'The GitHub window closed before the sign-in finished.';
+      case 'popup-blocked':
+        return 'The browser blocked the GitHub window. Allow pop-ups for this '
+            'site, or sign in with email.';
       case 'account-exists-with-different-credential':
         return 'That email already signs in another way. Use the same method as last time.';
       case 'operation-not-allowed':
@@ -289,16 +330,7 @@ class AuthService extends ChangeNotifier {
 
   @override
   void dispose() {
-    _subscription.cancel();
+    unawaited(_subscription.cancel());
     super.dispose();
   }
-}
-
-/// Hands the one [AuthService] to every screen below it.
-class AuthScope extends InheritedNotifier<AuthService> {
-  const AuthScope({required AuthService super.notifier, required super.child, super.key});
-
-  /// The service, or null when Firebase did not start.
-  static AuthService? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AuthScope>()?.notifier;
 }

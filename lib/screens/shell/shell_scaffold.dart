@@ -1,21 +1,16 @@
-import 'package:flutter/material.dart';
-
-import '../../app.dart';
-import '../../motion/app_motion.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../services/app_services.dart';
-import '../../services/notification_repository.dart';
-import '../../services/order_repository.dart';
-import '../../services/profile_repository.dart';
-import '../../services/auth_service.dart';
-import '../../services/notification_writer.dart';
-import '../../widgets/app_bottom_nav.dart';
-import '../cart/cart_screen.dart';
-import '../explore/explore_screen.dart';
-import '../home/home_screen.dart';
-import '../orders/orders_screen.dart';
-import '../profile/profile_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/screens/cart/cart_screen.dart';
+import 'package:otlob_app/screens/explore/explore_screen.dart';
+import 'package:otlob_app/screens/home/home_screen.dart';
+import 'package:otlob_app/screens/orders/orders_screen.dart';
+import 'package:otlob_app/screens/profile/profile_screen.dart';
+import 'package:otlob_app/services/notification_writer.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 
 /// The signed in frame: five destinations with a persistent bottom bar.
 /// Detail pages are pushed on top of this shell.
@@ -23,16 +18,17 @@ import '../profile/profile_screen.dart';
 /// Switching destination keeps every tab's state (the stack stays mounted) and
 /// settles the new one in with a short fade and lift, so the tap has an answer
 /// even when the tab was already built.
-class ShellScaffold extends StatefulWidget {
+class ShellScaffold extends ConsumerStatefulWidget {
   const ShellScaffold({required this.initialIndex, super.key});
 
   final int initialIndex;
 
   @override
-  State<ShellScaffold> createState() => _ShellScaffoldState();
+  ConsumerState<ShellScaffold> createState() => _ShellScaffoldState();
 }
 
-class _ShellScaffoldState extends State<ShellScaffold> with SingleTickerProviderStateMixin {
+class _ShellScaffoldState extends ConsumerState<ShellScaffold>
+    with SingleTickerProviderStateMixin {
   late int _index = widget.initialIndex;
   late final AnimationController _settle = AnimationController(
     vsync: this,
@@ -47,18 +43,22 @@ class _ShellScaffoldState extends State<ShellScaffold> with SingleTickerProvider
     super.didChangeDependencies();
     // The app is the sender in this build: while a session is open, it watches
     // the account's orders and writes one notification per event it sees.
-    final String? uid = AuthScope.maybeOf(context)?.user?.uid;
+    final uid = ref.watch(authProvider)?.user?.uid;
     if (uid == null) {
       _writer?.stop();
       return;
     }
-    final OrderRepository? orders = AppServices.orders;
-    final NotificationRepository? notes = AppServices.notifications;
-    final ProfileRepository? profile = AppServices.profile;
+    final orders = ref.watch(ordersProvider);
+    final notes = ref.watch(notificationsProvider);
+    final profile = ref.watch(profileProvider);
     if (orders == null || notes == null || profile == null) {
       return;
     }
-    _writer ??= NotificationWriter(orders: orders, notifications: notes, profile: profile);
+    _writer ??= NotificationWriter(
+      orders: orders,
+      notifications: notes,
+      profile: profile,
+    );
     _writer!.start(uid);
   }
 
@@ -81,14 +81,17 @@ class _ShellScaffoldState extends State<ShellScaffold> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final int cartCount = CartScope.of(context).itemCount;
-    final Animation<double> eased = CurvedAnimation(parent: _settle, curve: AppMotion.enter);
+    final cartCount = ref.watch(cartProvider).itemCount;
+    final Animation<double> eased = CurvedAnimation(
+      parent: _settle,
+      curve: AppMotion.enter,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       body: AnimatedBuilder(
         animation: eased,
-        builder: (BuildContext context, Widget? child) {
+        builder: (context, child) {
           return Opacity(
             opacity: 0.35 + 0.65 * eased.value,
             child: Transform.translate(
@@ -111,38 +114,10 @@ class _ShellScaffoldState extends State<ShellScaffold> with SingleTickerProvider
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // The design puts a note directly above the bar on Home. Row 174.
-          if (_index == 0) const _KitchenNote(),
           AppBottomNav(
             currentIndex: _index,
             cartCount: cartCount,
             onSelected: _select,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The line the design draws just above the bottom bar on Home.
-class _KitchenNote extends StatelessWidget {
-  const _KitchenNote();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      color: AppColors.surface,
-      child: Row(
-        children: <Widget>[
-          const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.mutedBlue),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Kitchen will do its absolute best to accommodate your preferences.',
-              style: AppTextStyles.meta.copyWith(fontSize: 11.5, color: AppColors.mutedBlue),
-            ),
           ),
         ],
       ),

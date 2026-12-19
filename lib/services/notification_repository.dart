@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'package:otlob_app/services/notification_gateway.dart';
+
 /// One line in the in-app notification list.
 class AppNotification {
   const AppNotification({
@@ -23,7 +25,7 @@ class AppNotification {
 /// while the app is open, with no push service involved. A document written to
 /// `users/{uid}/notifications` shows up here, and the bell counts the unread
 /// ones.
-class NotificationRepository {
+class NotificationRepository implements NotificationGateway {
   NotificationRepository(this._db);
 
   final FirebaseFirestore _db;
@@ -37,9 +39,9 @@ class NotificationRepository {
         .limit(20)
         .snapshots()
         .map(
-          (QuerySnapshot<Map<String, dynamic>> snapshot) => snapshot.docs
-              .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-                final Map<String, dynamic> data = doc.data();
+          (snapshot) => snapshot.docs
+              .map((doc) {
+                final data = doc.data();
                 final Object? created = data['createdAt'];
                 return AppNotification(
                   id: doc.id,
@@ -66,7 +68,7 @@ class NotificationRepository {
     required String title,
     required String body,
   }) {
-    final String id = '${orderNumber.replaceAll('#', '')}_$status';
+    final id = '${orderNumber.replaceAll('#', '')}_$status';
     return _feed(uid).doc(id).set(<String, dynamic>{
       'title': title,
       'body': body,
@@ -79,14 +81,12 @@ class NotificationRepository {
 
   /// Marks everything currently unread as read, in one batch.
   Future<void> markAllRead(String uid) async {
-    final QuerySnapshot<Map<String, dynamic>> unread = await _feed(
-      uid,
-    ).where('read', isEqualTo: false).get();
+    final unread = await _feed(uid).where('read', isEqualTo: false).get();
     if (unread.docs.isEmpty) {
       return;
     }
-    final WriteBatch batch = _db.batch();
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in unread.docs) {
+    final batch = _db.batch();
+    for (final doc in unread.docs) {
       batch.set(doc.reference, <String, dynamic>{
         'read': true,
       }, SetOptions(merge: true));

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../models/order.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 class StatusChip extends StatelessWidget {
   const StatusChip({required this.status, super.key});
@@ -12,16 +13,25 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color foreground, Color background) = switch (status) {
-      OrderStatus.delivered => (AppColors.success, AppColors.successSoft),
-      OrderStatus.processing => (AppColors.warning, AppColors.warningSoft),
-      OrderStatus.cancelled => (AppColors.muted, AppColors.surfaceSoft),
+      OrderStatus.delivered => (
+        AppColors.statusDelivered,
+        AppColors.statusDeliveredSoft,
+      ),
+      OrderStatus.processing => (
+        AppColors.statusProcessing,
+        AppColors.statusProcessingSoft,
+      ),
+      OrderStatus.cancelled => (
+        AppColors.statusCancelled,
+        AppColors.statusCancelledSoft,
+      ),
     };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(OtlobRadius.card),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -29,7 +39,10 @@ class StatusChip extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: foreground, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: foreground,
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 5),
           Text(

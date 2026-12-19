@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart' as fb;
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/app.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
@@ -17,27 +19,29 @@ import '../support/harness.dart';
 /// the stream that says when that changes. The stream is driven by hand so a
 /// test can hold it back, or make it say the wrong thing for a moment.
 class _FakeAuth implements fb.FirebaseAuth {
-  final StreamController<fb.User?> states = StreamController<fb.User?>.broadcast();
-  fb.User? _current;
+  final StreamController<fb.User?> states =
+      StreamController<fb.User?>.broadcast();
 
-  /// The session exists, but the state stream has not spoken yet.
-  set current(fb.User? user) => _current = user;
+  /// The signed in user as the fake holds it. A test can set it to a session
+  /// the state stream has not spoken about yet.
+  fb.User? current;
 
   /// The session changed and the stream says so.
   void emit(fb.User? user) {
-    _current = user;
+    current = user;
     states.add(user);
   }
 
   @override
-  fb.User? get currentUser => _current;
+  fb.User? get currentUser => current;
 
   @override
   Stream<fb.User?> authStateChanges() => states.stream;
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName} is not part of this test.');
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
+    '${invocation.memberName} is not part of this test.',
+  );
 }
 
 class _FakeUser implements fb.User {
@@ -57,14 +61,15 @@ class _FakeUser implements fb.User {
   List<fb.UserInfo> get providerData => const <fb.UserInfo>[];
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName} is not part of this test.');
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
+    '${invocation.memberName} is not part of this test.',
+  );
 }
 
 /// Pumps frames until the screen has drawn, without waiting on the loading
 /// timers the screens keep running.
 Future<void> settle(WidgetTester tester) async {
-  for (int i = 0; i < 8; i++) {
+  for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 250));
   }
 }
@@ -79,61 +84,72 @@ void main() {
 
   tearDown(() {
     AppServices.auth = null;
-    fake.states.close();
+    unawaited(fake.states.close());
   });
 
-  Future<NavigatorState> open(WidgetTester tester) async {
+  Future<GoRouter> open(WidgetTester tester) async {
     useTallPhone(tester);
-    await tester.pumpWidget(const OtlobApp());
+    await tester.pumpWidget(const ProviderScope(child: OtlobApp()));
     await settle(tester);
-    return tester.state<NavigatorState>(find.byType(Navigator).first);
+    // The router the app is actually running, so a test drives the same gate
+    // the person does.
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    return app.routerConfig! as GoRouter;
   }
 
-  testWidgets('a sign up whose session arrives after the route still lands on Home',
-      (WidgetTester tester) async {
-    final NavigatorState nav = await open(tester);
+  testWidgets(
+    'a sign up whose session arrives after the route still lands on Home',
+    (tester) async {
+      final router = await open(tester);
 
-    nav.pushReplacementNamed(AppRoutes.signup);
-    await settle(tester);
-    expect(find.byType(LoginScreen), findsNothing);
+      router.go(AppRoutes.signup);
+      await settle(tester);
+      expect(find.byType(LoginScreen), findsNothing);
 
-    // The account now exists in Firebase, but the state stream has not spoken.
+      // The account now exists in Firebase, but the state stream has not spoken.
+      fake.current = _FakeUser();
+      router.go(AppRoutes.home);
+      await settle(tester);
+
+      expect(
+        find.byType(LoginScreen),
+        findsNothing,
+        reason: 'a person who just signed up was sent back to the door',
+      );
+      expect(find.byType(ShellScaffold), findsOneWidget);
+
+      // And the stream catching up afterwards must not undo it.
+      fake.emit(_FakeUser());
+      await settle(tester);
+      expect(find.byType(LoginScreen), findsNothing);
+      expect(find.byType(ShellScaffold), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a null emission in the middle of a sign up does not end the session',
+    (tester) async {
+      fake.current = _FakeUser();
+      final router = await open(tester);
+      router.go(AppRoutes.home);
+      await settle(tester);
+      expect(find.byType(ShellScaffold), findsOneWidget);
+
+      // The stream says "nobody" for a moment while the account is already there.
+      fake.states.add(null);
+      await settle(tester);
+
+      expect(find.byType(LoginScreen), findsNothing);
+      expect(find.byType(ShellScaffold), findsOneWidget);
+    },
+  );
+
+  testWidgets('signing out from a protected screen lands on the login screen', (
+    tester,
+  ) async {
     fake.current = _FakeUser();
-    nav.pushReplacementNamed(AppRoutes.home);
-    await settle(tester);
-
-    expect(find.byType(LoginScreen), findsNothing,
-        reason: 'a person who just signed up was sent back to the door');
-    expect(find.byType(ShellScaffold), findsOneWidget);
-
-    // And the stream catching up afterwards must not undo it.
-    fake.emit(_FakeUser());
-    await settle(tester);
-    expect(find.byType(LoginScreen), findsNothing);
-    expect(find.byType(ShellScaffold), findsOneWidget);
-  });
-
-  testWidgets('a null emission in the middle of a sign up does not end the session',
-      (WidgetTester tester) async {
-    fake.current = _FakeUser();
-    final NavigatorState nav = await open(tester);
-    nav.pushReplacementNamed(AppRoutes.home);
-    await settle(tester);
-    expect(find.byType(ShellScaffold), findsOneWidget);
-
-    // The stream says "nobody" for a moment while the account is already there.
-    fake.states.add(null);
-    await settle(tester);
-
-    expect(find.byType(LoginScreen), findsNothing);
-    expect(find.byType(ShellScaffold), findsOneWidget);
-  });
-
-  testWidgets('signing out from a protected screen lands on the login screen',
-      (WidgetTester tester) async {
-    fake.current = _FakeUser();
-    final NavigatorState nav = await open(tester);
-    nav.pushReplacementNamed(AppRoutes.settings);
+    final router = await open(tester);
+    router.go(AppRoutes.settings);
     await settle(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
 
@@ -144,11 +160,12 @@ void main() {
     expect(find.byType(SettingsScreen), findsNothing);
   });
 
-  testWidgets('a session that expires leaves no stale screen behind',
-      (WidgetTester tester) async {
+  testWidgets('a session that expires leaves no stale screen behind', (
+    tester,
+  ) async {
     fake.current = _FakeUser();
-    final NavigatorState nav = await open(tester);
-    nav.pushReplacementNamed(AppRoutes.home);
+    final router = await open(tester);
+    router.go(AppRoutes.home);
     await settle(tester);
     expect(find.byType(ShellScaffold), findsOneWidget);
 

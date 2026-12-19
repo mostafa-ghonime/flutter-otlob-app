@@ -1,28 +1,33 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../models/saved_address.dart';
-import '../../services/app_services.dart';
-import '../../services/auth_service.dart';
-import '../../dev/state_harness.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/primary_button.dart';
-import '../../widgets/staggered_list_view.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/models/saved_address.dart';
+import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/staggered_list_view.dart';
 
 /// Where the app delivers to: the addresses on the account, one of them the
 /// default, and a form that adds or edits one.
-class AddressesScreen extends StatefulWidget {
+class AddressesScreen extends ConsumerStatefulWidget {
   const AddressesScreen({super.key});
 
   @override
-  State<AddressesScreen> createState() => _AddressesScreenState();
+  ConsumerState<AddressesScreen> createState() => _AddressesScreenState();
 }
 
-class _AddressesScreenState extends State<AddressesScreen> {
+class _AddressesScreenState extends ConsumerState<AddressesScreen> {
   List<SavedAddress> _addresses = const <SavedAddress>[];
   bool _loading = true;
 
-  String get _uid => AuthScope.maybeOf(context)?.user?.uid ?? 'local';
+  String get _uid => ref.watch(authProvider)?.user?.uid ?? 'local';
 
   @override
   void initState() {
@@ -31,7 +36,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
   }
 
   Future<void> _load() async {
-    final String? forced = forcedState('addresses');
+    final forced = forcedState('addresses');
     if (forced == 'empty') {
       setState(() {
         _addresses = const <SavedAddress>[];
@@ -42,8 +47,9 @@ class _AddressesScreenState extends State<AddressesScreen> {
     if (forced == 'loading') {
       return;
     }
-    final List<SavedAddress> addresses =
-        await AppServices.profile?.loadAddresses(_uid) ?? const <SavedAddress>[];
+    final addresses =
+        await ref.watch(profileProvider)?.loadAddresses(_uid) ??
+        const <SavedAddress>[];
     if (!mounted) {
       return;
     }
@@ -55,20 +61,20 @@ class _AddressesScreenState extends State<AddressesScreen> {
 
   Future<void> _persist(List<SavedAddress> addresses) async {
     setState(() => _addresses = addresses);
-    await AppServices.profile?.saveAddresses(_uid, addresses);
+    await ref.watch(profileProvider)?.saveAddresses(_uid, addresses);
   }
 
   Future<void> _edit({SavedAddress? existing}) async {
-    final SavedAddress? result = await showModalBottomSheet<SavedAddress>(
+    final result = await showModalBottomSheet<SavedAddress>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (BuildContext context) => _AddressSheet(existing: existing),
+      builder: (context) => _AddressSheet(existing: existing),
     );
     if (result == null) {
       return;
     }
-    final List<SavedAddress> next = <SavedAddress>[
+    final next = <SavedAddress>[
       for (final SavedAddress address in _addresses)
         if (address.id != result.id) address,
       result,
@@ -77,25 +83,30 @@ class _AddressesScreenState extends State<AddressesScreen> {
   }
 
   List<SavedAddress> _makeDefaultIfFirst(List<SavedAddress> addresses) {
-    final bool hasDefault = addresses.any((SavedAddress address) => address.isDefault);
+    final hasDefault = addresses.any((address) => address.isDefault);
     if (hasDefault) {
       return addresses;
     }
     return <SavedAddress>[
       for (int i = 0; i < addresses.length; i++)
-        i == 0 ? addresses[i].copyWith(isDefault: true) : addresses[i],
+        if (i == 0) addresses[i].copyWith(isDefault: true) else addresses[i],
     ];
   }
 
   Future<void> _remove(SavedAddress address) async {
-    await _persist(_makeDefaultIfFirst(
-      _addresses.where((SavedAddress item) => item.id != address.id).toList(growable: false),
-    ));
+    await _persist(
+      _makeDefaultIfFirst(
+        _addresses
+            .where((item) => item.id != address.id)
+            .toList(growable: false),
+      ),
+    );
   }
 
   Future<void> _makeDefault(SavedAddress address) async {
     await _persist(<SavedAddress>[
-      for (final SavedAddress item in _addresses) item.copyWith(isDefault: item.id == address.id),
+      for (final SavedAddress item in _addresses)
+        item.copyWith(isDefault: item.id == address.id),
     ]);
   }
 
@@ -104,19 +115,20 @@ class _AddressesScreenState extends State<AddressesScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        title: const Text('My Address'),
-        leading: IconButton(
+        actions: const <Widget>[OtlobMarkAction()],
+        title: Text('My Address'),
+        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+          onPressed: () => context.popIfPossible(),
+        )),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : StaggeredListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
               children: <Widget>[
-                Text('Deliver to', style: AppTextStyles.screenTitle),
+                const Text('Deliver to', style: AppTextStyles.screenTitle),
                 const SizedBox(height: 4),
                 Text(
                   _addresses.isEmpty
@@ -136,9 +148,11 @@ class _AddressesScreenState extends State<AddressesScreen> {
                 ],
                 const SizedBox(height: 8),
                 PrimaryButton(
-                  label: _addresses.isEmpty ? 'Add an address' : 'Add another address',
+                  label: _addresses.isEmpty
+                      ? 'Add an address'
+                      : 'Add another address',
                   icon: Icons.add_location_alt_outlined,
-                  onPressed: () => _edit(),
+                  onPressed: _edit,
                 ),
               ],
             ),
@@ -165,8 +179,10 @@ class _AddressCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: address.isDefault ? AppColors.primary : AppColors.line),
+        borderRadius: BorderRadius.circular(OtlobRadius.xl),
+        border: Border.all(
+          color: address.isDefault ? AppColors.primary : AppColors.line,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,30 +190,39 @@ class _AddressCard extends StatelessWidget {
           Row(
             children: <Widget>[
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: address.isDefault ? AppColors.primarySoft : AppColors.surfaceSoft,
+                  color: address.isDefault
+                      ? AppColors.primarySoft
+                      : AppColors.surfaceSoft,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  address.isDefault ? '${address.label} · Default' : address.label,
+                  address.isDefault
+                      ? '${address.label} · Default'
+                      : address.label,
                   style: AppTextStyles.meta.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: address.isDefault ? AppColors.primary : AppColors.body,
+                    color: address.isDefault
+                        ? AppColors.primary
+                        : AppColors.body,
                   ),
                 ),
               ),
               const Spacer(),
-              IconButton(
+              FocusHalo(shape: BoxShape.circle, child: IconButton(
                 icon: const Icon(Icons.edit_outlined, size: 20),
                 tooltip: 'Edit address',
                 onPressed: onEdit,
-              ),
-              IconButton(
+              )),
+              FocusHalo(shape: BoxShape.circle, child: IconButton(
                 icon: const Icon(Icons.delete_outline, size: 20),
                 tooltip: 'Remove address',
                 onPressed: onDelete,
-              ),
+              )),
             ],
           ),
           const SizedBox(height: 6),
@@ -230,10 +255,15 @@ class _AddressSheet extends StatefulWidget {
 
 class _AddressSheetState extends State<_AddressSheet> {
   final GlobalKey<FormState> _form = GlobalKey<FormState>();
-  late final TextEditingController _label =
-      TextEditingController(text: widget.existing?.label ?? 'Home');
-  late final TextEditingController _line = TextEditingController(text: widget.existing?.line ?? '');
-  late final TextEditingController _phone = TextEditingController(text: widget.existing?.phone ?? '');
+  late final TextEditingController _label = TextEditingController(
+    text: widget.existing?.label ?? 'Home',
+  );
+  late final TextEditingController _line = TextEditingController(
+    text: widget.existing?.line ?? '',
+  );
+  late final TextEditingController _phone = TextEditingController(
+    text: widget.existing?.phone ?? '',
+  );
 
   @override
   void dispose() {
@@ -247,9 +277,10 @@ class _AddressSheetState extends State<_AddressSheet> {
     if (_form.currentState?.validate() != true) {
       return;
     }
-    Navigator.of(context).pop(
+    context.pop(
       SavedAddress(
-        id: widget.existing?.id ??
+        id:
+            widget.existing?.id ??
             DateTime.now().microsecondsSinceEpoch.toString(),
         label: _label.text.trim(),
         line: _line.text.trim(),
@@ -262,7 +293,9 @@ class _AddressSheetState extends State<_AddressSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Container(
         decoration: const BoxDecoration(
           color: AppColors.surface,
@@ -275,22 +308,28 @@ class _AddressSheetState extends State<_AddressSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(widget.existing == null ? 'New address' : 'Edit address',
-                  style: AppTextStyles.section),
+              Text(
+                widget.existing == null ? 'New address' : 'Edit address',
+                style: AppTextStyles.section,
+              ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _label,
-                decoration: const InputDecoration(labelText: 'Label, for example Home or Work'),
-                validator: (String? value) =>
-                    (value ?? '').trim().isEmpty ? 'Give this address a label.' : null,
+                decoration: const InputDecoration(
+                  labelText: 'Label, for example Home or Work',
+                ),
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? 'Give this address a label.'
+                    : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _line,
                 maxLines: 2,
                 decoration: const InputDecoration(
-                    labelText: 'Street, building, floor, apartment'),
-                validator: (String? value) => (value ?? '').trim().length < 8
+                  labelText: 'Street, building, floor, apartment',
+                ),
+                validator: (value) => (value ?? '').trim().length < 8
                     ? 'Write the address the rider should look for.'
                     : null,
               ),
@@ -298,9 +337,12 @@ class _AddressSheetState extends State<_AddressSheet> {
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone for the rider'),
-                validator: (String? value) =>
-                    (value ?? '').trim().length < 8 ? 'Add a phone number.' : null,
+                decoration: const InputDecoration(
+                  labelText: 'Phone for the rider',
+                ),
+                validator: (value) => (value ?? '').trim().length < 8
+                    ? 'Add a phone number.'
+                    : null,
               ),
               const SizedBox(height: 20),
               PrimaryButton(label: 'Save address', onPressed: _submit),

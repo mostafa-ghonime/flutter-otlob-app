@@ -1,34 +1,40 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../services/app_services.dart';
-import '../../services/auth_service.dart';
-import '../../services/notification_repository.dart';
-import '../../dev/state_harness.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/error_retry.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/core/clock.dart';
+import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/services/notification_repository.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/error_retry.dart';
 
 /// Every order update the account has been sent, newest first.
 ///
 /// The list is the notification documents themselves, so an update that the
 /// bell counted is the same document that appears here, and marking it read is
 /// the same write the bell's count follows.
-class NotificationsScreen extends StatefulWidget {
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  State<NotificationsScreen> createState() => _NotificationsScreenState();
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
 }
 
-class _NotificationsScreenState extends State<NotificationsScreen> {
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   StreamSubscription<List<AppNotification>>? _feed;
   List<AppNotification>? _items;
   bool _failed = false;
 
-  String? get _uid => AuthScope.maybeOf(context)?.user?.uid;
+  String? get _uid => ref.watch(authProvider)?.user?.uid;
 
   @override
   void didChangeDependencies() {
@@ -39,7 +45,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   void _subscribe() {
-    final String? forced = forcedState('notifications');
+    final forced = forcedState('notifications');
     if (forced == 'error') {
       setState(() => _failed = true);
       return;
@@ -51,8 +57,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (forced == 'loading') {
       return;
     }
-    final NotificationRepository? repo = AppServices.notifications;
-    final String? uid = _uid;
+    final repo = ref.watch(notificationsProvider);
+    final uid = _uid;
     if (repo == null || uid == null) {
       setState(() => _items = const <AppNotification>[]);
       return;
@@ -60,7 +66,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _feed = repo
         .watch(uid)
         .listen(
-          (List<AppNotification> items) {
+          (items) {
             if (mounted) {
               setState(() {
                 _items = items;
@@ -77,44 +83,62 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Future<void> _markRead(AppNotification item) async {
-    final String? uid = _uid;
+    final uid = _uid;
     if (uid == null || item.read) {
       return;
     }
-    await AppServices.notifications?.markRead(uid, item.id);
+    await ref.watch(notificationsProvider)?.markRead(uid, item.id);
   }
 
   Future<void> _markAll() async {
-    final String? uid = _uid;
+    final uid = _uid;
     if (uid == null) {
       return;
     }
-    await AppServices.notifications?.markAllRead(uid);
+    await ref.watch(notificationsProvider)?.markAllRead(uid);
   }
 
   @override
   void dispose() {
-    _feed?.cancel();
+    unawaited(_feed?.cancel());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<AppNotification>? items = _items;
-    final bool anyUnread =
-        items?.any((AppNotification item) => !item.read) ?? false;
+    final items = _items;
+    final anyUnread = items?.any((item) => !item.read) ?? false;
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        title: const Text('Notifications'),
-        leading: IconButton(
+        title: Text('Notifications'),
+        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+          onPressed: () => context.popIfPossible(),
+        )),
         actions: <Widget>[
+          const OtlobMarkAction(),
+          // The title and this action share one bar: at 200% text the action
+          // overflowed it by 123 pixels, so it takes the width it can have and
+          // shortens rather than pushing the bar off the screen.
+          // The app bar's action slot is narrow, and at a large text size the
+          // words do not fit in it: the action becomes its icon, with the same
+          // sentence as its tooltip. Nothing is shrunk and nothing is clipped.
           if (anyUnread)
-            TextButton(onPressed: _markAll, child: const Text('Mark all read')),
+            if (MediaQuery.textScalerOf(context).scale(14) > 20)
+              FocusHalo(shape: BoxShape.circle, child: IconButton(
+                onPressed: _markAll,
+                tooltip: 'Mark all read',
+                icon: const Icon(Icons.done_all_rounded),
+              ))
+            else
+              FocusHalo(
+ radius: 10,
+ child: TextButton(
+                onPressed: _markAll,
+                child: const Text('Mark all read'),
+              )),
         ],
       ),
       body: _failed
@@ -126,7 +150,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   _failed = false;
                   _items = null;
                 });
-                _feed?.cancel();
+                unawaited(_feed?.cancel());
                 _feed = null;
                 _subscribe();
               },
@@ -135,7 +159,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : items.isEmpty
           ? const EmptyState(
-              icon: Icons.notifications_none_rounded,
               title: 'Nothing yet',
               message:
                   'Order updates arrive here: when an order is placed, '
@@ -144,9 +167,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
               itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (BuildContext context, int index) {
-                final AppNotification item = items[index];
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final item = items[index];
                 return _NotificationTile(
                   item: item,
                   onTap: () => _markRead(item),
@@ -157,21 +180,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 }
 
-class _NotificationTile extends StatelessWidget {
+class _NotificationTile extends ConsumerWidget {
   const _NotificationTile({required this.item, required this.onTap});
 
   final AppNotification item;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return FocusRing(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(OtlobRadius.field),
           border: Border.all(
             color: item.read
                 ? AppColors.line
@@ -186,7 +209,7 @@ class _NotificationTile extends StatelessWidget {
               height: 38,
               decoration: BoxDecoration(
                 color: item.read ? AppColors.surfaceAlt : AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(OtlobRadius.chip),
               ),
               child: Icon(
                 Icons.receipt_long_outlined,
@@ -226,7 +249,7 @@ class _NotificationTile extends StatelessWidget {
                   Text(item.body, style: AppTextStyles.meta),
                   const SizedBox(height: 4),
                   Text(
-                    _when(item.at),
+                    _when(item.at, ref.watch(clockProvider)()),
                     style: AppTextStyles.meta.copyWith(fontSize: 11),
                   ),
                 ],
@@ -238,8 +261,8 @@ class _NotificationTile extends StatelessWidget {
     );
   }
 
-  static String _when(DateTime at) {
-    final Duration age = DateTime.now().difference(at);
+  static String _when(DateTime at, DateTime now) {
+    final age = now.difference(at);
     if (age.inMinutes < 1) {
       return 'Just now';
     }

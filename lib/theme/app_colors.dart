@@ -1,51 +1,52 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Every colour in the app is sampled from the Figma frame captures.
+import 'package:otlob_app/design_system/design_system.dart';
+
+/// The colour names the screens already use.
 ///
-/// The file used three near-identical corals on different screens
-/// (#FF5C39, #F95738, #FF5A36). They are collapsed into [primary] here so a
-/// single token drives the whole app.
+/// The values live in [OtlobColors] now, so there is one place to change them.
+/// This class stays as the alias layer while the screens are still written
+/// against it, and it disappears when the components are rebuilt.
 abstract final class AppColors {
-  static const Color primary = Color(0xFFFF6E54);
-  static const Color primaryPressed = Color(0xFFE85F46);
-  static const Color primarySoft = Color(0xFFFFF0F0);
-  static const Color primaryTint = Color(0xFFFFF5F3);
+  static const Color primary = OtlobColors.brand;
+  static const Color primaryPressed = OtlobColors.brandPressed;
+  static const Color primaryStrong = OtlobColors.brandStrong;
+  static const Color onPrimary = OtlobColors.onBrand;
+  static const Color primarySoft = OtlobColors.brandSoft;
+  static const Color primaryTint = OtlobColors.brandTint;
 
-  static const Color ink = Color(0xFF0A192F);
-  static const Color inkSoft = Color(0xFF111827);
-  static const Color body = Color(0xFF2C2C2C);
-  static const Color muted = Color(0xFF9D9D9D);
-  static const Color mutedBlue = Color(0xFF667799);
+  static const Color ink = OtlobColors.ink;
+  static const Color inkSoft = OtlobColors.inkSoft;
+  static const Color body = OtlobColors.body;
+  static const Color muted = OtlobColors.muted;
+  static const Color mutedBlue = OtlobColors.mutedBlue;
 
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFFAFAFA);
-  static const Color surfaceSoft = Color(0xFFF3F4F6);
-  static const Color line = Color(0xFFE4E4E4);
+  static const Color surface = OtlobColors.surface;
+  static const Color surfaceAlt = OtlobColors.surfaceAlt;
+  static const Color surfaceSoft = OtlobColors.surfaceSoft;
+  static const Color line = OtlobColors.line;
 
-  static const Color success = Color(0xFF14AE5C);
-  static const Color successSoft = Color(0xFFECFDF5);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color warningSoft = Color(0xFFFFF9E6);
+  static const Color success = OtlobColors.success;
+  static const Color successSoft = OtlobColors.successSoft;
 
-  /// Pastel tints used by category tiles, brand chips and icon chips.
-  static const Color tintPeach = Color(0xFFFFF7ED);
-  static const Color tintPink = Color(0xFFFDF2F8);
-  static const Color tintPurple = Color(0xFFF5F3FF);
-  static const Color tintBlue = Color(0xFFEFF6FF);
-  static const Color tintGreen = Color(0xFFECFDF5);
-  static const Color tintYellow = Color(0xFFFFF9E6);
-  static const Color tintRose = Color(0xFFFFF0F0);
-  static const Color tintGrey = Color(0xFFF3F4F6);
+  static const Color statusProcessing = OtlobColors.statusProcessing;
+  static const Color statusProcessingSoft = OtlobColors.statusProcessingSoft;
+  static const Color statusDelivered = OtlobColors.statusDelivered;
+  static const Color statusDeliveredSoft = OtlobColors.statusDeliveredSoft;
+  static const Color statusCancelled = OtlobColors.statusCancelled;
+  static const Color statusCancelledSoft = OtlobColors.statusCancelledSoft;
+  static const Color warning = OtlobColors.warning;
+  static const Color warningSoft = OtlobColors.warningSoft;
+  static const Color danger = OtlobColors.danger;
 
-  static const List<Color> tints = <Color>[
-    tintPeach,
-    tintPink,
-    tintPurple,
-    tintBlue,
-    tintGreen,
-    tintYellow,
-    tintRose,
-    tintGrey,
-    primaryTint,
-  ];
+  static const Color tintPeach = OtlobColors.tintPeach;
+  static const Color tintPink = OtlobColors.tintPink;
+  static const Color tintPurple = OtlobColors.tintPurple;
+  static const Color tintBlue = OtlobColors.tintBlue;
+  static const Color tintGreen = OtlobColors.tintGreen;
+  static const Color tintYellow = OtlobColors.tintYellow;
+  static const Color tintRose = OtlobColors.tintRose;
+  static const Color tintGrey = OtlobColors.tintGrey;
+
+  static const List<Color> tints = OtlobColors.tints;
 }

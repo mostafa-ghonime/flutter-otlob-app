@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
+import 'package:otlob_app/motion/app_motion.dart';
 
-/// Fades and lifts its child into place once, [delay] after it is first built.
+/// Fades and lifts its child into place once, `delay` after it is first built.
 ///
 /// Used for the staggered entrance of a screen's sections and cards: the eye
 /// follows the order the design reads in, instead of everything appearing at
@@ -36,7 +36,8 @@ class FadeSlideIn extends StatefulWidget {
   State<FadeSlideIn> createState() => _FadeSlideInState();
 }
 
-class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
+class _FadeSlideInState extends State<FadeSlideIn>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: (widget.duration ?? AppMotion.base) * kMotionCaptureScale,

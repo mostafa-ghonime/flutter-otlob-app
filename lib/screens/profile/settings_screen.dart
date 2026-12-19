@@ -1,29 +1,34 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../models/app_settings.dart';
-import '../../services/app_services.dart';
-import '../../services/auth_service.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/staggered_list_view.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/models/app_settings.dart';
+import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
+import 'package:otlob_app/widgets/staggered_list_view.dart';
 
 /// The preferences the account keeps: what the app tells you about, and how.
 ///
 /// Each switch writes straight to the account document, so it holds after a
 /// reload and on the next device. When the write cannot reach the network the
 /// screen says the change is local instead of pretending it saved.
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   AppSettings _settings = const AppSettings();
   bool _loading = true;
 
-  String get _uid => AuthScope.maybeOf(context)?.user?.uid ?? 'local';
+  String get _uid => ref.watch(authProvider)?.user?.uid ?? 'local';
 
   @override
   void initState() {
@@ -32,8 +37,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _load() async {
-    final AppSettings settings =
-        await AppServices.profile?.loadSettings(_uid) ?? const AppSettings();
+    final settings =
+        await ref.watch(profileProvider)?.loadSettings(_uid) ??
+        const AppSettings();
     if (!mounted) {
       return;
     }
@@ -45,44 +51,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _write(AppSettings next) async {
     setState(() => _settings = next);
-    await AppServices.profile?.saveSettings(_uid, next);
+    await ref.watch(profileProvider)?.saveSettings(_uid, next);
     if (!mounted) {
       return;
     }
-    final bool failed = AppServices.profile?.lastWriteFailed ?? false;
+    final failed = ref.watch(profileProvider)?.lastWriteFailed ?? false;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(failed
+        OtlobSnack.message(
+          failed
               ? 'Saved on this device. The account could not be reached.'
-              : 'Saved to your account.'),
-          duration: const Duration(seconds: 2),
+              : 'Saved to your account.',
         ),
       );
   }
 
   @override
   Widget build(BuildContext context) {
-    final String who = AuthScope.maybeOf(context)?.user?.email ?? 'Not signed in on this device';
+    final who =
+        ref.watch(authProvider)?.user?.email ?? 'Not signed in on this device';
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        title: const Text('Settings'),
-        leading: IconButton(
+        actions: const <Widget>[OtlobMarkAction()],
+        title: Text('Settings'),
+        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+          onPressed: () => context.popIfPossible(),
+        )),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : StaggeredListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
               children: <Widget>[
-                Text('What we tell you about', style: AppTextStyles.screenTitle),
+                const Text(
+                  'What we tell you about',
+                  style: AppTextStyles.screenTitle,
+                ),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   'Order updates arrive in the bell at the top of Home while you are '
                   'signed in. They are written by the app as it sees each order event, '
                   'so nothing arrives while it is closed.',
@@ -93,31 +103,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: <Widget>[
                     _Switch(
                       title: 'Order updates',
-                      subtitle: 'When an order is placed, when the kitchen starts, and when it arrives',
+                      subtitle:
+                          'When an order is placed, when the kitchen starts, and when it arrives',
                       value: _settings.orderUpdates,
-                      onChanged: (bool value) => _write(_settings.copyWith(orderUpdates: value)),
+                      onChanged: (value) =>
+                          _write(_settings.copyWith(orderUpdates: value)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
-                Text('Account', style: AppTextStyles.section),
+                const Text('Account', style: AppTextStyles.section),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(OtlobRadius.xl),
                     border: Border.all(color: AppColors.line),
                   ),
                   child: Row(
                     children: <Widget>[
-                      const Icon(Icons.account_circle_outlined, color: AppColors.mutedBlue),
+                      const Icon(
+                        Icons.account_circle_outlined,
+                        color: AppColors.mutedBlue,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text('Signed in as', style: AppTextStyles.meta),
+                            const Text(
+                              'Signed in as',
+                              style: AppTextStyles.meta,
+                            ),
                             const SizedBox(height: 2),
                             Text(who, style: AppTextStyles.cardTitle),
                           ],
@@ -145,8 +163,8 @@ class _Card extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: AppColors.line),
+        borderRadius: BorderRadius.circular(OtlobRadius.xl),
+        side: const BorderSide(color: AppColors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
@@ -169,7 +187,9 @@ class _Switch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile.adaptive(
+    return FocusHalo(
+      radius: OtlobRadius.xl,
+      child: SwitchListTile.adaptive(
       value: value,
       onChanged: onChanged,
       contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
@@ -177,6 +197,7 @@ class _Switch extends StatelessWidget {
       subtitle: Text(subtitle, style: AppTextStyles.meta),
       activeThumbColor: Colors.white,
       activeTrackColor: AppColors.primary,
+      ),
     );
   }
 }

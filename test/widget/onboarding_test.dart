@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
 import 'package:otlob_app/theme/app_theme.dart';
@@ -8,19 +9,35 @@ import '../support/harness.dart';
 
 void main() {
   Widget app() {
-    return MaterialApp(
+    // The screens navigate through the router, so the test mounts one and
+    // gives it stub destinations to land on.
+    return MaterialApp.router(
       theme: AppTheme.light,
-      home: const OnboardingScreen(),
-      routes: <String, WidgetBuilder>{
-        AppRoutes.login: (BuildContext context) =>
-            const Scaffold(body: Text('login screen')),
-        AppRoutes.signup: (BuildContext context) =>
-            const Scaffold(body: Text('signup screen')),
-      },
+      routerConfig: GoRouter(
+        initialLocation: AppRoutes.onboarding,
+        routes: <RouteBase>[
+          GoRoute(
+            path: AppRoutes.onboarding,
+            builder: (context, state) => const OnboardingScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.login,
+            builder: (context, state) =>
+                const Scaffold(body: Text('login screen')),
+          ),
+          GoRoute(
+            path: AppRoutes.signup,
+            builder: (context, state) =>
+                const Scaffold(body: Text('signup screen')),
+          ),
+        ],
+      ),
     );
   }
 
-  testWidgets('walks through the three pages and lands on login', (WidgetTester tester) async {
+  testWidgets('walks through the three pages and lands on login', (
+    tester,
+  ) async {
     useTallPhone(tester);
     await tester.pumpWidget(app());
 
@@ -41,7 +58,7 @@ void main() {
     expect(find.text('login screen'), findsOneWidget);
   });
 
-  testWidgets('skip jumps straight to login', (WidgetTester tester) async {
+  testWidgets('skip jumps straight to login', (tester) async {
     useTallPhone(tester);
     await tester.pumpWidget(app());
 

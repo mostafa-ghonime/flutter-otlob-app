@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import '../models/app_settings.dart';
-import '../models/order.dart';
-import 'notification_repository.dart';
-import 'order_repository.dart';
-import 'profile_repository.dart';
+import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/services/notification_gateway.dart';
+import 'package:otlob_app/services/order_gateway.dart';
+import 'package:otlob_app/services/profile_repository.dart';
 
 /// Turns order events into notifications.
 ///
@@ -24,8 +23,8 @@ class NotificationWriter {
     required this.profile,
   });
 
-  final OrderRepository orders;
-  final NotificationRepository notifications;
+  final OrderGateway orders;
+  final NotificationGateway notifications;
   final ProfileRepository profile;
 
   StreamSubscription<List<Order>>? _feed;
@@ -45,33 +44,33 @@ class NotificationWriter {
   }
 
   void stop() {
-    _feed?.cancel();
+    unawaited(_feed?.cancel());
     _feed = null;
     _uid = null;
   }
 
   Future<void> _onOrders(List<Order> list) async {
-    final String? uid = _uid;
+    final uid = _uid;
     if (uid == null) {
       return;
     }
     if (_baseline) {
-      for (final Order order in list) {
+      for (final order in list) {
         _seen[order.number] = order.status.name;
       }
       _baseline = false;
       return;
     }
-    final AppSettings settings = await profile.loadSettings(uid);
+    final settings = await profile.loadSettings(uid);
     if (!settings.orderUpdates) {
-      for (final Order order in list) {
+      for (final order in list) {
         _seen[order.number] = order.status.name;
       }
       return;
     }
-    for (final Order order in list) {
-      final String? previous = _seen[order.number];
-      final String now = order.status.name;
+    for (final order in list) {
+      final previous = _seen[order.number];
+      final now = order.status.name;
       if (previous == now) {
         continue;
       }
@@ -106,7 +105,10 @@ class NotificationWriter {
       ),
       OrderStatus.delivered => (
         'Order ${order.number} arrived',
-        'Delivered. You can rate it from your order history.',
+        // No promise of a rating: this build has no rating to offer, and a
+        // notification that points at a screen which does not exist is the
+        // app telling the reader something untrue.
+        'Delivered. The order is in your order history.',
       ),
       OrderStatus.cancelled => (
         'Order ${order.number} was cancelled',

@@ -1,4 +1,6 @@
 /// One choice inside an option group, for example "Extra Spicy +EGP 10".
+import 'package:otlob_app/utils/currency.dart';
+
 class ProductOption {
   const ProductOption({
     required this.id,
@@ -21,10 +23,10 @@ class ProductOption {
     if (priceText != null) {
       return priceText!;
     }
-    if (extraPrice < 0) {
-      return '-EGP ${(-extraPrice).toStringAsFixed(0)}';
-    }
-    return '+EGP ${extraPrice.toStringAsFixed(0)}';
+    // Through the app's one money formatter, so an option's price and a line
+    // total cannot be written two different ways.
+    final amount = formatEgp(extraPrice.abs());
+    return extraPrice < 0 ? '-$amount' : '+$amount';
   }
 }
 
@@ -58,12 +60,12 @@ class OptionGroup {
   final String? subtitle;
 
   ProductOption get defaultOption {
-    final String? id = defaultOptionId;
+    final id = defaultOptionId;
     if (id == null) {
       return options.first;
     }
     return options.firstWhere(
-      (ProductOption option) => option.id == id,
+      (option) => option.id == id,
       orElse: () => options.first,
     );
   }

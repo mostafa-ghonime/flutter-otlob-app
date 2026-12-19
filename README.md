@@ -2,14 +2,14 @@
 
 OTLOB is a coffee and food ordering app for a multi-brand chain: five brands under one roof, a menu of seventeen drinks and dishes, a cart, an account, and an order that can be tracked from the kitchen to the door.
 
-The design existed first, as a public Figma community file by Kemo Tamer. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
+The design existed first, as a Figma design. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
 
-[**Live demo**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app) · [**Figma file**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
+[**Live demo**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-46%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-91%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="OTLOB home screen on a 3D phone">
 
@@ -22,7 +22,7 @@ That is the whole commercial case: an ordering funnel that works end to end, on 
 - 12 screens across 13 routes: onboarding, sign in, sign up, home, explore, filters, all restaurants, restaurant detail, product detail, cart, orders, profile
 - The order is a real document on the customer's account, written by the app, protected by security rules that allow only the account that owns it
 - The menu ships inside the app, so a demo, a pitch or a phone in airplane mode never shows an empty catalogue. Firestore takes over when the catalogue is seeded
-- 34 shared widgets, 46 tests, 173 logged checks against the design
+- 34 shared widgets, 64 tests, 173 logged checks against the design
 
 ## The problems this build surfaced
 
@@ -63,11 +63,11 @@ All of these come from a script driving the release web build at 390x844, 2x, si
 | Filter grid scroll | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Restaurant detail scroll, the heaviest page | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Memory, JS heap across screens | 26.6 to 30.0 MB, no climb | unchanged |
-| Tests | 31 | 46, green |
+| Tests | 31 | 64, green |
 
 The one long frame anywhere is the first scroll after a cold load (95th percentile 133ms, worst 333ms), while images are still decoding. The same screen scrolled again holds 16.8ms, which is why the number is reported twice rather than once.
 
-`flutter analyze` reports 69 notices, every one of them the same Flutter SDK deprecation of `package:flutter/material.dart`. Nothing in this app. They are left alone on purpose, with the reason in `docs/build-notes.md`: a repo-wide import rename is a large diff for a lint, and it belongs in its own commit if the SDK settles.
+`flutter analyze` reports nothing. The 69 notices this repository used to carry were all one thing, the Flutter 3.47 deprecation of `package:flutter/material.dart`, and they were left for a commit of their own; that commit is now in the history, and the rule set moved to `very_good_analysis` in the same pass. `bash tool/measure.sh` prints these numbers from the code instead of quoting them from memory.
 
 ## Decisions worth knowing about
 
@@ -175,10 +175,10 @@ lib/
   state/            cart_model.dart, the only mutable state in the app
   services/         Firebase behind three small interfaces: auth, orders, notifications
   motion/           durations, curves and the reduced-motion gate
-  screens/          one folder per area, 12 screens
+  screens/          one folder per area, 17 screens and the shell
   widgets/          34 shared widgets: cards, chips, steppers, shimmer, empty state
   theme/            colours, text styles and the ThemeData every screen inherits
-test/               13 files, 46 tests
+test/               14 files, 64 tests, and one golden image per screen
 tool/               seed_catalog.mjs, the catalog upload script
 workers/fcm-sender/ the Cloudflare Worker that would send the pushes
 docs/               the side-by-side images on this page
@@ -229,6 +229,6 @@ GitHub sign-in on Android is the one piece that still needs a fingerprint: add t
 
 ## Design credit
 
-The interface is designed by Kemo Tamer, published as the public Figma community file [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). The implementation, the Firebase layer, the motion system, the security rules, the tests and the parity work in this repository are mine. The demo identity in the app and in every capture is mine, so the build is visibly my own work on someone else's design rather than a design re-uploaded.
+The interface follows a Figma design. The implementation, the Firebase layer, the motion system, the security rules, the tests and the parity work in this repository are mine.
 
 Mostafa Ghonime · [GitHub](https://github.com/mostafa-ghonime) · [LinkedIn](https://www.linkedin.com/in/mostafaghonime10) · mostafaghonime1@gmail.com

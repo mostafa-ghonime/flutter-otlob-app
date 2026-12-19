@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/brand/absent_photo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/components/live_icon.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// Large tinted hero with the round overlay buttons from the design.
 ///
@@ -37,23 +41,18 @@ class HeroImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget picture = imageAsset == null
-        ? Icon(
-            icon,
-            size: height * 0.34,
-            color: AppColors.ink.withValues(alpha: 0.55),
-          )
+    // A dish with no photograph draws the designed state, the same one the
+    // cards use: the mark on paper. A grey icon on a tint is neither a
+    // photograph nor a deliberate absence, and on the product page, where the
+    // picture is the product, it read as a broken image.
+    final picture = imageAsset == null
+        ? const AbsentPhoto(markFraction: 0.3)
         : Image.asset(
             imageAsset!,
             width: double.infinity,
             height: height,
             fit: BoxFit.cover,
-            frameBuilder: (
-              BuildContext context,
-              Widget child,
-              int? frame,
-              bool wasSynchronouslyLoaded,
-            ) {
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
               if (wasSynchronouslyLoaded || AppMotion.reduced(context)) {
                 return child;
               }
@@ -64,11 +63,7 @@ class HeroImage extends StatelessWidget {
                 child: child,
               );
             },
-            errorBuilder: (_, __, ___) => Icon(
-              icon,
-              size: height * 0.34,
-              color: AppColors.ink.withValues(alpha: 0.55),
-            ),
+            errorBuilder: (_, _, _) => const AbsentPhoto(markFraction: 0.3),
           );
 
     return SizedBox(
@@ -80,11 +75,15 @@ class HeroImage extends StatelessWidget {
             height: height,
             decoration: BoxDecoration(
               color: AppColors.tints[tint % AppColors.tints.length],
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(28),
+              ),
             ),
             alignment: Alignment.center,
             clipBehavior: Clip.antiAlias,
-            child: heroTag == null ? picture : Hero(tag: heroTag!, child: picture),
+            child: heroTag == null
+                ? picture
+                : Hero(tag: heroTag!, child: picture),
           ),
           Positioned(
             top: 14,
@@ -92,7 +91,7 @@ class HeroImage extends StatelessWidget {
             right: 16,
             child: Row(
               children: <Widget>[
-                _CircleButton(
+                HeroCircleButton(
                   icon: Icons.arrow_back_rounded,
                   label: 'Back',
                   onTap: onBack,
@@ -101,12 +100,20 @@ class HeroImage extends StatelessWidget {
                 if (onShare != null)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: _CircleButton(icon: Icons.ios_share_rounded, label: 'Share', onTap: onShare),
+                    child: HeroCircleButton(
+                      icon: Icons.ios_share_rounded,
+                      label: 'Share',
+                      onTap: onShare,
+                    ),
                   ),
                 if (onFavourite != null)
-                  _CircleButton(
-                    icon: isFavourite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    label: isFavourite ? 'Remove from favourites' : 'Add to favourites',
+                  HeroCircleButton(
+                    icon: isFavourite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    label: isFavourite
+                        ? 'Remove from favourites'
+                        : 'Add to favourites',
                     onTap: onFavourite,
                     color: isFavourite ? AppColors.primary : AppColors.ink,
                   ),
@@ -122,10 +129,13 @@ class HeroImage extends StatelessWidget {
                   for (int i = 0; i < tags.length; i++) ...<Widget>[
                     if (i > 0) const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: i == 0 ? AppColors.primary : AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(OtlobRadius.card),
                       ),
                       child: Text(
                         tags[i],
@@ -146,12 +156,13 @@ class HeroImage extends StatelessWidget {
   }
 }
 
-class _CircleButton extends StatefulWidget {
-  const _CircleButton({
+class HeroCircleButton extends StatefulWidget {
+  const HeroCircleButton({
     required this.icon,
     required this.label,
     this.onTap,
     this.color = AppColors.ink,
+    super.key,
   });
 
   final IconData icon;
@@ -160,10 +171,10 @@ class _CircleButton extends StatefulWidget {
   final Color color;
 
   @override
-  State<_CircleButton> createState() => _CircleButtonState();
+  State<HeroCircleButton> createState() => HeroCircleButtonState();
 }
 
-class _CircleButtonState extends State<_CircleButton> {
+class HeroCircleButtonState extends State<HeroCircleButton> {
   bool _held = false;
 
   @override
@@ -171,7 +182,10 @@ class _CircleButtonState extends State<_CircleButton> {
     return Semantics(
       button: true,
       label: widget.label,
-      child: GestureDetector(
+      child: FocusRing(
+        shape: BoxShape.circle,
+        onTap: widget.onTap,
+        child: GestureDetector(
         onTapDown: (_) => setState(() => _held = true),
         onTapCancel: () => setState(() => _held = false),
         onTapUp: (_) => setState(() => _held = false),
@@ -194,9 +208,16 @@ class _CircleButtonState extends State<_CircleButton> {
                 ),
               ],
             ),
-            child: Icon(widget.icon, size: 18, color: widget.color),
+            child: LiveIcon(
+              color: widget.color,
+              pressScale: 1,
+              hoverScale: 1.1,
+              builder: (Color? color) =>
+                  Icon(widget.icon, size: 18, color: color),
+            ),
           ),
         ),
+      ),
       ),
     );
   }

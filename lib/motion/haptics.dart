@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -24,6 +25,6 @@ abstract final class Haptics {
       return;
     }
     // A device without a vibrator must not turn a button press into an error.
-    call().catchError((Object _) {});
+    unawaited(call().catchError((Object _) {}));
   }
 }

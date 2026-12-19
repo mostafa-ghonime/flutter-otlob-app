@@ -1,9 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../models/category_item.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
-import '../theme/app_theme.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/components/live_icon.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/models/category_item.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/theme/app_theme.dart';
+import 'package:otlob_app/widgets/identity_tile.dart';
 
 /// The large tinted tile used in the Explore categories grid.
 class CategoryTile extends StatelessWidget {
@@ -14,23 +19,20 @@ class CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return FocusRing(
       onTap: onTap,
       child: Container(
         height: 74,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.tints[category.tint % AppColors.tints.length],
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(OtlobRadius.field),
         ),
         child: Row(
           children: <Widget>[
-            Image.asset(
-              category.imageAsset,
-              width: 26,
-              height: 26,
-              errorBuilder: (_, __, ___) =>
-                  Icon(category.icon, size: 26, color: AppColors.ink.withValues(alpha: 0.6)),
+            LiveIcon(
+              builder: (Color? color) =>
+                  CategoryGlyph(id: category.id, size: 26, color: color),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -63,39 +65,27 @@ class BrandListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return FocusRing(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(OtlobRadius.card),
           boxShadow: AppTheme.cardShadow,
         ),
         child: Row(
           children: <Widget>[
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                brand.name.substring(0, 1).toUpperCase(),
-                style: AppTextStyles.cardTitle.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
+            // Each brand's own letter on its own tint: two brands sharing a
+            // tile is the same defect as two restaurants sharing one.
+            IdentityTile(name: brand.name, size: 56, radius: 16, fontSize: 18),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(brand.name, style: AppTextStyles.cardTitle),
+            Expanded(child: Text(brand.name, style: AppTextStyles.cardTitle)),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.muted,
+              size: 22,
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 22),
           ],
         ),
       ),

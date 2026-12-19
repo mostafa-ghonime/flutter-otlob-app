@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/option_group.dart';
-import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/state/cart_model.dart';
 
 import '../support/harness.dart';
@@ -9,24 +8,49 @@ import '../support/harness.dart';
 void main() {
   group('CartModel', () {
     test('starts empty, because a cart belongs to the person filling it', () {
-      final CartModel cart = CartModel();
+      final cart = CartModel();
 
       expect(cart.isEmpty, isTrue);
       expect(cart.lineCount, 0);
     });
 
     test('the two lines the design draws add up the way the design does', () {
-      final CartModel cart = designCart();
+      final cart = designCart();
 
       expect(cart.lineCount, 2);
       expect(cart.itemCount, 4);
-      expect(cart.subtotal, 640);
+      expect(cart.subtotal, 880);
       expect(cart.deliveryTotal, 25);
-      expect(cart.total, 665);
+      expect(cart.total, 905);
+      expect(cart.vendor, 'Starbucks');
+    });
+
+    test('a cart belongs to one store, and a second store asks first', () {
+      final cart = CartModel()
+        ..add(Catalog.productById('double-caramel-frappuccino'));
+
+      expect(cart.vendor, 'Starbucks');
+
+      // Costa is a different store: the add is refused, and the cart is intact.
+      final outcome = cart.add(Catalog.productById('vanilla-latte'));
+      expect(outcome, AddOutcome.otherVendor);
+      expect(cart.lineCount, 1);
+      expect(cart.vendor, 'Starbucks');
+
+      // The person said yes to starting over: the old store goes, the new one
+      // arrives, and there is still exactly one vendor and one delivery fee.
+      final replaced = cart.add(
+        Catalog.productById('vanilla-latte'),
+        replaceVendor: true,
+      );
+      expect(replaced, AddOutcome.added);
+      expect(cart.vendor, 'Costa');
+      expect(cart.lineCount, 1);
+      expect(cart.deliveryTotal, 25);
     });
 
     test('an empty cart has no delivery fee', () {
-      final CartModel cart = CartModel();
+      final cart = CartModel();
 
       expect(cart.isEmpty, isTrue);
       expect(cart.itemCount, 0);
@@ -36,11 +60,12 @@ void main() {
     });
 
     test('adding the same product and options merges into one line', () {
-      final CartModel cart = CartModel();
-      final Product product = Catalog.productById('glazed-donuts');
+      final cart = CartModel();
+      final product = Catalog.productById('glazed-donuts');
 
-      cart.add(product);
-      cart.add(product);
+      cart
+        ..add(product)
+        ..add(product);
 
       expect(cart.lineCount, 1);
       expect(cart.itemCount, 2);
@@ -48,13 +73,14 @@ void main() {
     });
 
     test('the same product with different options is a separate line', () {
-      final CartModel cart = CartModel();
-      final Product product = Catalog.productById('double-truffle-burger');
-      const ProductOption spicy = ProductOption(id: 'spicy', label: 'Spicy', extraPrice: 5);
-      const ProductOption mild = ProductOption(id: 'mild', label: 'Mild');
+      final cart = CartModel();
+      final product = Catalog.productById('double-truffle-smash-burger');
+      const spicy = ProductOption(id: 'spicy', label: 'Spicy', extraPrice: 5);
+      const mild = ProductOption(id: 'mild', label: 'Mild');
 
-      cart.add(product, options: <ProductOption>[mild]);
-      cart.add(product, options: <ProductOption>[spicy]);
+      cart
+        ..add(product, options: <ProductOption>[mild])
+        ..add(product, options: <ProductOption>[spicy]);
 
       expect(cart.lineCount, 2);
       expect(cart.subtotal, 180 + 185);
@@ -62,8 +88,7 @@ void main() {
     });
 
     test('decrementing the last unit removes the line', () {
-      final CartModel cart = CartModel();
-      cart.add(Catalog.productById('glazed-donuts'));
+      final cart = CartModel()..add(Catalog.productById('glazed-donuts'));
 
       cart.decrement(cart.lines.first);
 
@@ -72,26 +97,28 @@ void main() {
     });
 
     test('placing an order empties the cart and records the order', () {
-      final CartModel cart = designCart();
+      final cart = designCart();
 
       final order = cart.placeOrder();
 
       expect(order, isNotNull);
-      expect(order!.total, 665);
+      expect(order!.total, 905);
       expect(order.itemCount, 4);
+      expect(order.vendor, 'Starbucks');
       expect(cart.isEmpty, isTrue);
       expect(cart.placedOrders, hasLength(1));
       expect(cart.placeOrder(), isNull);
     });
 
     test('notifies listeners when it changes', () {
-      final CartModel cart = CartModel();
-      int notifications = 0;
+      final cart = CartModel();
+      var notifications = 0;
       cart.addListener(() => notifications++);
 
-      cart.add(Catalog.productById('glazed-donuts'));
-      cart.increment(cart.lines.first);
-      cart.clear();
+      cart
+        ..add(Catalog.productById('glazed-donuts'))
+        ..increment(cart.lines.first)
+        ..clear();
 
       expect(notifications, 3);
     });

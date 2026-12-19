@@ -1,21 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'app_colors.dart';
-import 'app_text_styles.dart';
+import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// One Material theme, built from the tokens in [AppColors] and [AppTextStyles].
 abstract final class AppTheme {
-  static const double radius = 16;
-  static const double screenPadding = 20;
+  static const double radius = OtlobRadius.card;
+  static const double screenPadding = OtlobSpace.screen;
 
   /// One shadow for every card surface, so depth is a token and not a
   /// different guess on every screen.
-  static const List<BoxShadow> cardShadow = <BoxShadow>[
-    BoxShadow(color: Color(0x0D0A192F), blurRadius: 16, offset: Offset(0, 6)),
-  ];
+  static const List<BoxShadow> cardShadow = OtlobElevation.low;
 
   static ThemeData get light {
-    final ColorScheme scheme = ColorScheme.fromSeed(
+    final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       primary: AppColors.primary,
       surface: AppColors.surface,
@@ -27,6 +26,12 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.surfaceAlt,
       fontFamily: AppTextStyles.fontFamily,
       splashFactory: InkSparkle.splashFactory,
+      // Material's own focus fill is switched off: it paints a pale disc over
+      // the whole control, which washed out the coral of the primary button
+      // and told a keyboard user less than the ring does. Every Material
+      // control that takes focus now carries FocusHalo instead, so the ring
+      // is the only focus mark and it looks the same everywhere.
+      focusColor: const Color(0x00000000),
       textTheme: const TextTheme(
         displayLarge: AppTextStyles.display,
         headlineSmall: AppTextStyles.screenTitle,
@@ -51,7 +56,10 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceSoft,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
         hintStyle: AppTextStyles.bodyMuted,
         border: _border(AppColors.line),
         enabledBorder: _border(AppColors.line),
@@ -62,13 +70,13 @@ abstract final class AppTheme {
           fontFamily: AppTextStyles.fontFamily,
           fontSize: 11,
           height: 1.3,
-          color: AppColors.primary,
+          color: AppColors.primaryStrong,
         ),
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
         side: const BorderSide(color: AppColors.line, width: 1.4),
-        fillColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        fillColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
               ? AppColors.primary
               : Colors.transparent;
@@ -78,7 +86,9 @@ abstract final class AppTheme {
         backgroundColor: AppColors.ink,
         contentTextStyle: AppTextStyles.body.copyWith(color: Colors.white),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(OtlobRadius.chip),
+        ),
       ),
     );
   }

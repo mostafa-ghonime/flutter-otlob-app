@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/brand/live_logo.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 class PageTitle extends StatelessWidget {
   const PageTitle({
@@ -23,6 +25,12 @@ class PageTitle extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        // Every screen that names itself in the body carries the mark beside
+        // that name, at the one size the system allows.
+        const Padding(
+          padding: EdgeInsets.only(top: 6, right: 8),
+          child: LiveLogo(size: LogoSize.appBar),
+        ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,7 +43,7 @@ class PageTitle extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
   }

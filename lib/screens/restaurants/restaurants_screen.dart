@@ -1,29 +1,35 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-import '../../dev/state_harness.dart';
-import '../../data/catalog.dart';
-import '../../motion/app_motion.dart';
-import '../../widgets/fade_slide_in.dart';
-import '../../models/restaurant.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/error_retry.dart';
-import '../../widgets/filter_pill_bar.dart';
-import '../../widgets/loading_list.dart';
-import '../../widgets/restaurant_card.dart';
-import '../../widgets/search_field.dart';
-import '../restaurant/restaurant_details_screen.dart';
-import '../../routes.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/icons/otlob_icon.dart';
+import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/models/restaurant.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/favourites_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/error_retry.dart';
+import 'package:otlob_app/widgets/fade_slide_in.dart';
+import 'package:otlob_app/widgets/filter_pill_bar.dart';
+import 'package:otlob_app/widgets/loading_list.dart';
+import 'package:otlob_app/widgets/restaurant_card.dart';
+import 'package:otlob_app/widgets/search_field.dart';
 
-class RestaurantsScreen extends StatefulWidget {
+class RestaurantsScreen extends ConsumerStatefulWidget {
   const RestaurantsScreen({super.key});
 
   @override
-  State<RestaurantsScreen> createState() => _RestaurantsScreenState();
+  ConsumerState<RestaurantsScreen> createState() => _RestaurantsScreenState();
 }
 
-class _RestaurantsScreenState extends State<RestaurantsScreen> {
+class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
   static const List<String> _filters = <String>[
     'All',
     'Open Now',
@@ -31,7 +37,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
     'Offers',
   ];
 
-  final Set<String> _favourites = <String>{};
+
   int _filterIndex = 0;
   String _query = '';
   _LoadState _state = _LoadState.loading;
@@ -39,7 +45,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
   @override
   void initState() {
     super.initState();
-    final String? forced = forcedState('restaurants');
+    final forced = forcedState('restaurants');
     if (forced == 'noresults') {
       _query = 'saffron tonic';
     }
@@ -55,24 +61,24 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
 
   void _load() {
     setState(() => _state = _LoadState.loading);
-    Future<void>.delayed(const Duration(milliseconds: 500)).then((_) {
-      if (mounted) {
-        setState(() => _state = _LoadState.ready);
-      }
-    });
+    unawaited(
+      Future<void>.delayed(const Duration(milliseconds: 500)).then((_) {
+        if (mounted) {
+          setState(() => _state = _LoadState.ready);
+        }
+      }),
+    );
   }
 
   List<Restaurant> get _results {
-    final String query = _query.trim().toLowerCase();
+    final query = _query.trim().toLowerCase();
     return Catalog.restaurants
-        .where((Restaurant restaurant) {
-          final bool matchesQuery =
+        .where((restaurant) {
+          final matchesQuery =
               query.isEmpty ||
               restaurant.name.toLowerCase().contains(query) ||
-              restaurant.tags.any(
-                (String tag) => tag.toLowerCase().contains(query),
-              );
-          final bool matchesFilter = switch (_filterIndex) {
+              restaurant.tags.any((tag) => tag.toLowerCase().contains(query));
+          final matchesFilter = switch (_filterIndex) {
             1 => restaurant.isOpen,
             2 => restaurant.hasFastDelivery,
             3 => restaurant.promo != null,
@@ -92,8 +98,8 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         centerTitle: false,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16),
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
+          child: FocusRing(
+            onTap: () => context.popIfPossible(),
             child: Container(
               width: 44,
               height: 44,
@@ -139,13 +145,13 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         ),
         actions: <Widget>[
           _RoundHeaderButton(
-            icon: Icons.map_outlined,
+            kind: IconKind.location,
             tooltip: 'Map',
             onTap: () => setState(() => _query = ''),
           ),
           const SizedBox(width: 10),
           _RoundHeaderButton(
-            icon: Icons.tune_rounded,
+            kind: IconKind.filter,
             tooltip: 'Filters',
             dot: true,
             onTap: () => setState(() => _filterIndex = 0),
@@ -165,7 +171,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
   }
 
   Widget _buildList() {
-    final List<Restaurant> results = _results;
+    final results = _results;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 26),
       children: <Widget>[
@@ -177,29 +183,40 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
           hint: 'Search restaurants or dishes',
           showMic: true,
           showFilter: false,
-          onChanged: (String value) => setState(() => _query = value),
+          onChanged: (value) => setState(() => _query = value),
         ),
         const SizedBox(height: 14),
         FilterPillBar(
           options: _filters,
           selectedIndex: _filterIndex,
           scrollable: true,
-          onSelected: (int index) => setState(() => _filterIndex = index),
+          onSelected: (index) => setState(() => _filterIndex = index),
         ),
         const SizedBox(height: 18),
         Row(
           children: <Widget>[
-            Text(
-              // The count follows the list: no results, no spots. Row 149.
-              '${results.length} ${results.length == 1 ? 'CURATED SPOT' : 'CURATED SPOTS'}',
-              style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
+            // Both ends are flexible and both truncate: at 390 points the
+            // count and the sort label together are wider than the row, and a
+            // fixed pair overflowed by up to 87 pixels.
+            Flexible(
+              child: Text(
+                // The count follows the list: no results, no spots. Row 149.
+                '${results.length} ${results.length == 1 ? 'CURATED SPOT' : 'CURATED SPOTS'}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
+              ),
             ),
             const Spacer(),
-            Text(
-              'Sort by: Recommended',
-              style: AppTextStyles.meta.copyWith(
-                color: AppColors.inkSoft,
-                fontWeight: FontWeight.w500,
+            Flexible(
+              child: Text(
+                'Sort by: Recommended',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.meta.copyWith(
+                  color: AppColors.inkSoft,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             const Icon(
@@ -212,7 +229,6 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         const SizedBox(height: 12),
         if (results.isEmpty)
           EmptyState(
-            icon: Icons.storefront_outlined,
             title: 'No restaurants match',
             message: 'Try another filter, or search for a different kitchen.',
             actionLabel: 'Reset filters',
@@ -230,18 +246,14 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
                 delay: AppMotion.staggerAt(i),
                 child: RestaurantCard(
                   restaurant: results[i],
-                  isFavourite: _favourites.contains(results[i].id),
-                  onFavourite: () => setState(() {
-                    if (!_favourites.remove(results[i].id)) {
-                      _favourites.add(results[i].id);
-                    }
-                  }),
-                  onTap: () => Navigator.of(context).push(
-                    fadeThroughRoute<void>(
-                      builder: (BuildContext context) =>
-                          RestaurantDetailsScreen(restaurant: results[i]),
-                    ),
-                  ),
+                  isFavourite: ref
+                      .watch(favouritesProvider)
+                      .isFavouriteRestaurant(results[i].id),
+                  onFavourite: () => ref
+                      .read(favouritesProvider)
+                      .toggleRestaurant(results[i].id),
+                  onTap: () =>
+                      context.push(AppRoutes.restaurantPath(results[i].id)),
                 ),
               ),
             ),
@@ -255,13 +267,13 @@ enum _LoadState { loading, ready, failed }
 /// The two round buttons the restaurant frame puts in the header.
 class _RoundHeaderButton extends StatelessWidget {
   const _RoundHeaderButton({
-    required this.icon,
+    required this.kind,
     required this.tooltip,
     required this.onTap,
     this.dot = false,
   });
 
-  final IconData icon;
+  final IconKind kind;
   final String tooltip;
   final VoidCallback onTap;
   final bool dot;
@@ -271,7 +283,7 @@ class _RoundHeaderButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: tooltip,
-      child: GestureDetector(
+      child: FocusRing(
         onTap: onTap,
         child: Container(
           width: 42,
@@ -284,7 +296,7 @@ class _RoundHeaderButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              Icon(icon, size: 20, color: AppColors.ink),
+              OtlobIcon(kind: kind, size: 20, color: AppColors.ink),
               if (dot)
                 Positioned(
                   top: 10,

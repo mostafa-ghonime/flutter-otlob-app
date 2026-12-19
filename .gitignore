@@ -48,3 +48,6 @@ app.*.map.json
 node_modules/
 package-lock.json
 package.json
+
+# Golden test output, written on a failure and never committed.
+test/golden/failures/

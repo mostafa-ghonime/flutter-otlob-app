@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// Horizontal row of selectable pills. Used for the sort row on the filter
 /// screen and the All / Open Now / Fast Delivery / Offers row on the browse
@@ -27,7 +28,7 @@ class FilterPillBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> pills = <Widget>[
+    final pills = <Widget>[
       for (int i = 0; i < options.length; i++)
         Padding(
           padding: EdgeInsets.only(right: i == options.length - 1 ? 0 : 8),
@@ -65,7 +66,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return FocusRing(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
@@ -73,7 +74,9 @@ class _Pill extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.line),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.line,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

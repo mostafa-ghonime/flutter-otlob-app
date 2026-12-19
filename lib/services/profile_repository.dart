@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/app_settings.dart';
-import '../models/saved_address.dart';
+import 'package:otlob_app/models/app_settings.dart';
+import 'package:otlob_app/models/saved_address.dart';
 
 /// The account's own document: display name, preferences, addresses and the
 /// support requests it has sent.
@@ -17,7 +17,8 @@ class ProfileRepository {
 
   /// What was last read or written, per account. It keeps the screens instant
   /// and keeps the choices alive when the network is not there.
-  static final Map<String, Map<String, dynamic>> _cache = <String, Map<String, dynamic>>{};
+  static final Map<String, Map<String, dynamic>> _cache =
+      <String, Map<String, dynamic>>{};
 
   /// True once a write has failed, so a screen can say the change is local.
   bool lastWriteFailed = false;
@@ -26,16 +27,16 @@ class ProfileRepository {
       _db.collection('users').doc(uid);
 
   Future<Map<String, dynamic>> load(String uid) async {
-    final Map<String, dynamic>? cached = _cache[uid];
+    final cached = _cache[uid];
     if (cached != null) {
       return Map<String, dynamic>.of(cached);
     }
     try {
-      final DocumentSnapshot<Map<String, dynamic>> snapshot = await _doc(uid).get();
-      final Map<String, dynamic> data = snapshot.data() ?? <String, dynamic>{};
+      final snapshot = await _doc(uid).get();
+      final data = snapshot.data() ?? <String, dynamic>{};
       _cache[uid] = data;
       return Map<String, dynamic>.of(data);
-    } catch (_) {
+    } on Object catch (_) {
       return <String, dynamic>{};
     }
   }
@@ -45,13 +46,14 @@ class ProfileRepository {
     lastWriteFailed = false;
     try {
       await _doc(uid).set(patch, SetOptions(merge: true));
-    } catch (_) {
+    } on Object catch (_) {
       lastWriteFailed = true;
     }
   }
 
-  Future<AppSettings> loadSettings(String uid) async =>
-      AppSettings.fromMap((await load(uid))['settings'] as Map<String, dynamic>?);
+  Future<AppSettings> loadSettings(String uid) async => AppSettings.fromMap(
+    (await load(uid))['settings'] as Map<String, dynamic>?,
+  );
 
   Future<void> saveSettings(String uid, AppSettings settings) =>
       save(uid, <String, dynamic>{'settings': settings.toMap()});
@@ -63,27 +65,28 @@ class ProfileRepository {
     }
     return raw
         .whereType<Map<dynamic, dynamic>>()
-        .map((Map<dynamic, dynamic> item) => SavedAddress.fromMap(item.cast<String, dynamic>()))
+        .map((item) => SavedAddress.fromMap(item.cast<String, dynamic>()))
         .toList(growable: false);
   }
 
-  Future<void> saveAddresses(String uid, List<SavedAddress> addresses) => save(
-        uid,
-        <String, dynamic>{
-          'addresses': addresses.map((SavedAddress address) => address.toMap()).toList(growable: false),
-        },
-      );
+  Future<void> saveAddresses(String uid, List<SavedAddress> addresses) =>
+      save(uid, <String, dynamic>{
+        'addresses': addresses
+            .map((address) => address.toMap())
+            .toList(growable: false),
+      });
 
   Future<String> sendSupportRequest(
     String uid, {
     required String topic,
     required String message,
   }) async {
-    final String ticket = 'SR-${DateTime.now().millisecondsSinceEpoch.remainder(9000) + 1000}';
-    final List<Map<String, dynamic>> requests = <Map<String, dynamic>>[
-      ...?(((await load(uid))['support'] as List<dynamic>?)?.whereType<Map<dynamic, dynamic>>().map(
-        (Map<dynamic, dynamic> item) => item.cast<String, dynamic>(),
-      )),
+    final ticket =
+        'SR-${DateTime.now().millisecondsSinceEpoch.remainder(9000) + 1000}';
+    final requests = <Map<String, dynamic>>[
+      ...?(((await load(uid))['support'] as List<dynamic>?)
+          ?.whereType<Map<dynamic, dynamic>>()
+          .map((item) => item.cast<String, dynamic>())),
       <String, dynamic>{
         'ticket': ticket,
         'topic': topic,

@@ -10,13 +10,6 @@ class SavedAddress {
     required this.phone,
     this.isDefault = false,
   });
-
-  final String id;
-  final String label;
-  final String line;
-  final String phone;
-  final bool isDefault;
-
   factory SavedAddress.fromMap(Map<String, dynamic> data) {
     return SavedAddress(
       id: (data['id'] as String?) ?? '',
@@ -27,15 +20,26 @@ class SavedAddress {
     );
   }
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'label': label,
-        'line': line,
-        'phone': phone,
-        'isDefault': isDefault,
-      };
+  final String id;
+  final String label;
+  final String line;
+  final String phone;
+  final bool isDefault;
 
-  SavedAddress copyWith({String? label, String? line, String? phone, bool? isDefault}) {
+  Map<String, dynamic> toMap() => <String, dynamic>{
+    'id': id,
+    'label': label,
+    'line': line,
+    'phone': phone,
+    'isDefault': isDefault,
+  };
+
+  SavedAddress copyWith({
+    String? label,
+    String? line,
+    String? phone,
+    bool? isDefault,
+  }) {
     return SavedAddress(
       id: id,
       label: label ?? this.label,

@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-
-import '../models/restaurant.dart';
-import '../theme/app_colors.dart';
-import '../utils/currency.dart';
-import '../theme/app_text_styles.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/models/restaurant.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
 
 /// The browse card, drawn the way the frame draws it: a full bleed photograph
 /// carrying the offer badge, the heart and the delivery time, with the kitchen's
@@ -27,15 +28,13 @@ class RestaurantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color tint =
-        AppColors.tints[restaurant.tint % AppColors.tints.length];
-    return GestureDetector(
+    return FocusRing(
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(OtlobRadius.xl),
           border: Border.all(color: AppColors.line),
         ),
         child: Column(
@@ -57,11 +56,10 @@ class RestaurantCard extends StatelessWidget {
                         Image.asset(
                           restaurant.imageAsset!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              _Cover(icon: restaurant.icon, tint: tint),
+                          errorBuilder: (_, _, _) => const AbsentPhoto(),
                         )
                       else
-                        _Cover(icon: restaurant.icon, tint: tint),
+                        const AbsentPhoto(),
                       if (restaurant.promo != null)
                         Positioned(
                           top: 12,
@@ -102,7 +100,7 @@ class RestaurantCard extends StatelessWidget {
                       Positioned(
                         top: 12,
                         right: 12,
-                        child: GestureDetector(
+                        child: FocusRing(
                           onTap: onFavourite,
                           child: Container(
                             width: 36,
@@ -164,7 +162,9 @@ class RestaurantCard extends StatelessWidget {
                                 color: AppColors.surface.withValues(
                                   alpha: 0.96,
                                 ),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(
+                                  OtlobRadius.card,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -172,7 +172,7 @@ class RestaurantCard extends StatelessWidget {
                                   const Icon(
                                     Icons.access_time_rounded,
                                     size: 12,
-                                    color: AppColors.primary,
+                                    color: AppColors.primaryStrong,
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
@@ -216,7 +216,7 @@ class RestaurantCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.line.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(OtlobRadius.sm),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -224,7 +224,7 @@ class RestaurantCard extends StatelessWidget {
                             const Icon(
                               Icons.star_rounded,
                               size: 13,
-                              color: AppColors.primary,
+                              color: AppColors.primaryStrong,
                             ),
                             const SizedBox(width: 3),
                             Text(
@@ -253,14 +253,19 @@ class RestaurantCard extends StatelessWidget {
                     style: AppTextStyles.meta.copyWith(fontSize: 11.5),
                   ),
                   const SizedBox(height: 10),
+                  // The two facts share one line and one width. Fixed, they
+                  // overflowed the card by up to 38 pixels when the delivery
+                  // fee and the distance were both long.
                   Row(
                     children: <Widget>[
-                      _Info(
-                        icon: Icons.delivery_dining_rounded,
-                        text: restaurant.deliveryFee == 0
-                            ? 'Free delivery'
-                            : 'EGP ${restaurant.deliveryFee.toStringAsFixed(0)} delivery',
-                        accent: true,
+                      Flexible(
+                        child: _Info(
+                          icon: Icons.delivery_dining_rounded,
+                          text: restaurant.deliveryFee == 0
+                              ? 'Free delivery'
+                              : '${formatEgp(restaurant.deliveryFee)} delivery',
+                          accent: true,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Text(
@@ -268,10 +273,12 @@ class RestaurantCard extends StatelessWidget {
                         style: AppTextStyles.meta.copyWith(fontSize: 11),
                       ),
                       const SizedBox(width: 10),
-                      _Info(
-                        icon: Icons.place_outlined,
-                        text:
-                            '${restaurant.distanceKm.toStringAsFixed(1)} km away',
+                      Flexible(
+                        child: _Info(
+                          icon: Icons.place_outlined,
+                          text:
+                              '${restaurant.distanceKm.toStringAsFixed(1)} km away',
+                        ),
                       ),
                     ],
                   ),
@@ -281,23 +288,6 @@ class RestaurantCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-}
-
-class _Cover extends StatelessWidget {
-  const _Cover({required this.icon, required this.tint});
-
-  final IconData icon;
-  final Color tint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: tint,
-      alignment: Alignment.center,
-      child: Icon(icon, size: 52, color: AppColors.ink.withValues(alpha: 0.45)),
     );
   }
 }
@@ -311,15 +301,21 @@ class _Info extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = accent ? AppColors.primary : AppColors.muted;
+    final color = accent ? AppColors.primary : AppColors.muted;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Icon(icon, size: 13, color: color),
         const SizedBox(width: 4),
-        Text(
-          text,
-          style: AppTextStyles.meta.copyWith(fontSize: 11, color: color),
+        // The text gives way before the card does: a long fee and a long
+        // distance on one line were pushing the row past the card edge.
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.meta.copyWith(fontSize: 11, color: color),
+          ),
         ),
       ],
     );

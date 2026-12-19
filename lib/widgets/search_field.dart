@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/focus.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// Search bar with the coral filter button the design puts on the right.
-class SearchField extends StatelessWidget {
+class SearchField extends StatefulWidget {
   const SearchField({
     required this.hint,
     this.controller,
@@ -34,7 +36,37 @@ class SearchField extends StatelessWidget {
   final bool showBorder;
 
   @override
+  State<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<SearchField> {
+  bool _focused = false;
+  final FocusNode _node = FocusNode(debugLabel: 'SearchField');
+
+  @override
+  void initState() {
+    super.initState();
+    _node.addListener(_onFocus);
+  }
+
+  void _onFocus() {
+    if (_node.hasFocus != _focused && mounted) {
+      setState(() => _focused = _node.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _node
+      ..removeListener(_onFocus)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final hint = widget.hint;
+    final radius = widget.radius;
     return Row(
       children: <Widget>[
         Expanded(
@@ -43,9 +75,15 @@ class SearchField extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(radius),
-              border: showBorder
-                  ? Border.all(color: AppColors.line)
-                  : Border.all(color: Colors.transparent),
+              border: Border.all(
+                color: _focused
+                    ? OtlobFocus.ring
+                    : widget.showBorder
+                    ? AppColors.line
+                    : Colors.transparent,
+                width: _focused ? OtlobFocus.ringWidth : 1,
+              ),
+              boxShadow: OtlobFocus.shadows(focused: _focused),
             ),
             child: Row(
               children: <Widget>[
@@ -54,11 +92,21 @@ class SearchField extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
-                    controller: controller,
-                    onChanged: onChanged,
+                    focusNode: _node,
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
+                    controller: widget.controller,
+                    onChanged: widget.onChanged,
                     style: AppTextStyles.body.copyWith(color: AppColors.ink),
                     decoration: InputDecoration(
-                      hintText: hint,
+                      // A hint that cannot fit is shortened to its first
+                      // words rather than chopped mid-word: "Search coff..." is
+                      // a label cut in half.
+                      hintText: MediaQuery.textScalerOf(context).scale(14) > 20
+                          // One word at a large size: even the first phrase
+                          // was too wide and came out as "Search coff...".
+                          ? hint.split(',').first.split(' ').first
+                          : hint,
                       isDense: true,
                       filled: false,
                       border: InputBorder.none,
@@ -69,16 +117,20 @@ class SearchField extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (showMic)
-                  const Icon(Icons.mic_none_rounded, size: 20, color: AppColors.muted),
+                if (widget.showMic)
+                  const Icon(
+                    Icons.mic_none_rounded,
+                    size: 20,
+                    color: AppColors.muted,
+                  ),
                 const SizedBox(width: 12),
               ],
             ),
           ),
         ),
-        if (showFilter) ...<Widget>[
+        if (widget.showFilter) ...<Widget>[
           const SizedBox(width: 10),
-          _FilterButton(onTap: onFilter, badgeCount: badgeCount),
+          _FilterButton(onTap: widget.onFilter, badgeCount: widget.badgeCount),
         ],
       ],
     );
@@ -96,7 +148,8 @@ class _FilterButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Filters',
-      child: GestureDetector(
+      child: FocusRing(
+        shape: BoxShape.circle,
         onTap: onTap,
         child: Container(
           // The frame draws this as a pale pink circle with no border: 34
@@ -110,7 +163,11 @@ class _FilterButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              const Icon(Icons.filter_alt_outlined, size: 18, color: AppColors.primary),
+              const Icon(
+                Icons.filter_alt_outlined,
+                size: 18,
+                color: AppColors.primaryStrong,
+              ),
               Positioned(
                 top: 9,
                 right: 9,

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'option_group.dart';
+import 'package:otlob_app/models/option_group.dart';
 
 /// A sellable item. [imageAsset] is the design's own photograph, bundled from
 /// the Figma file; [icon] and [tint] are the fallback for items the design
@@ -44,5 +44,4 @@ class Product {
   final List<String> tags;
 
   bool get isDiscounted => oldPrice != null && oldPrice! > price;
-
 }

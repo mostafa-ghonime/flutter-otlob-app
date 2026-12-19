@@ -1,8 +1,10 @@
+import 'package:otlob_app/core/day_part.dart';
+
 /// The frames write every amount number first: "180 EGP", "665 EGP",
 /// "EGP 15 delivery" is the one exception the design itself never repeats, so
 /// the app uses "180 EGP" everywhere.
 String formatEgp(num amount) {
-  final String value = amount == amount.roundToDouble()
+  final value = amount == amount.roundToDouble()
       ? amount.toStringAsFixed(0)
       : amount.toStringAsFixed(2);
   return '$value EGP';
@@ -13,7 +15,7 @@ String formatEgp(num amount) {
 /// a count use this one function, so they cannot disagree.
 String formatReviews(int count) {
   if (count >= 1000) {
-    final double k = count / 1000;
+    final k = count / 1000;
     return '${k.toStringAsFixed(k >= 10 ? 0 : 1)}k';
   }
   if (count >= 500) {
@@ -23,19 +25,25 @@ String formatReviews(int count) {
 }
 
 String formatDate(DateTime date) {
-  const List<String> months = <String>[
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  const months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   return '${date.day} ${months[date.month - 1]} ${date.year}';
 }
 
-String greetingFor(DateTime time) {
-  if (time.hour < 12) {
-    return 'Good morning';
-  }
-  if (time.hour < 17) {
-    return 'Good afternoon';
-  }
-  return 'Good evening';
-}
+/// What the header says to somebody opening the app at [time].
+///
+/// The greeting is the day part's own word, not a second opinion about what
+/// time it is: lib/core/day_part.dart decides the part and this reads it.
+String greetingFor(DateTime time) => dayPartFor(time).greeting;

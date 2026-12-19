@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'shimmer.dart';
+import 'package:otlob_app/widgets/shimmer.dart';
 
 /// The skeleton the home catalog shows while it loads: one wide block for the
 /// banner, then card-sized blocks, all sweeping together.
@@ -14,12 +14,9 @@ class LoadingList extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(20),
       itemCount: itemCount,
-      separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 12),
-      itemBuilder: (BuildContext context, int index) {
-        return ShimmerBox(
-          height: index == 0 ? 120 : 78,
-          radius: 16,
-        );
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        return ShimmerBox(height: index == 0 ? 120 : 78, radius: 16);
       },
     );
   }

@@ -1,23 +1,32 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../services/auth_service.dart';
-import '../../routes.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../widgets/app_text_field.dart';
-import '../../widgets/auth_bits.dart';
-import '../../widgets/primary_button.dart';
-import '../../motion/haptics.dart';
-import '../../widgets/staggered_column.dart';
+import 'package:otlob_app/data/brand_copy.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/design_system/brand/mg_mark.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/glyphs/git_mark.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/motion/haptics.dart';
+import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/app_text_field.dart';
+import 'package:otlob_app/widgets/auth_bits.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/staggered_column.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
@@ -34,12 +43,12 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_formKey.currentState?.validate() != true) {
       return;
     }
-    final AuthService? auth = AuthScope.maybeOf(context);
+    final auth = ref.watch(authProvider);
     if (auth == null) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      context.go(AppRoutes.home);
       return;
     }
-    final bool ok = await auth.signInWithEmail(
+    final ok = await auth.signInWithEmail(
       email: _email.text,
       password: _password.text,
     );
@@ -47,31 +56,37 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     if (ok) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      context.go(AppRoutes.home);
     } else {
       Haptics.failed();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(auth.error ?? 'Sign in did not complete.')));
+        ..showSnackBar(
+          OtlobSnack.message(auth.error ?? 'Sign in did not complete.'),
+        );
     }
   }
 
   Future<void> _signInWithGitHub() async {
-    final AuthService? auth = AuthScope.maybeOf(context);
+    final auth = ref.watch(authProvider);
     if (auth == null) {
-      _notice('Sign-in is not connected yet. Check the connection and try again.');
+      _notice(
+        'Sign-in is not connected yet. Check the connection and try again.',
+      );
       return;
     }
-    final bool ok = await auth.signInWithGitHub();
+    final ok = await auth.signInWithGitHub();
     if (!mounted) {
       return;
     }
     if (ok) {
-      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+      context.go(AppRoutes.home);
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(auth.error ?? 'GitHub sign-in failed.')));
+        ..showSnackBar(
+          OtlobSnack.message(auth.error ?? 'GitHub sign-in failed.'),
+        );
     }
   }
 
@@ -81,8 +96,8 @@ class _LoginScreenState extends State<LoginScreen> {
   /// field to fill: the address is the one in the email field, and the answer
   /// is a line at the bottom of the screen either way.
   Future<void> _sendReset() async {
-    final AuthService? auth = AuthScope.maybeOf(context);
-    final String email = _email.text.trim();
+    final auth = ref.watch(authProvider);
+    final email = _email.text.trim();
     if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
       _notice('Type the email you signed up with, then tap Forgot password.');
       return;
@@ -91,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _comingSoon('Password reset');
       return;
     }
-    final String? failure = await auth.sendPasswordReset(email);
+    final failure = await auth.sendPasswordReset(email);
     if (!mounted) {
       return;
     }
@@ -106,13 +121,13 @@ class _LoginScreenState extends State<LoginScreen> {
   void _notice(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(OtlobSnack.message(message));
   }
 
   void _comingSoon(String label) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$label is not part of this build.')));
+      ..showSnackBar(OtlobSnack.message('$label is not part of this build.'));
   }
 
   @override
@@ -122,135 +137,248 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
-            child: StaggeredColumn(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text('Hi, Welcome Back! 👋', style: AppTextStyles.display.copyWith(fontSize: 26)),
-                const SizedBox(height: 7),
-                Text(
-                  "Hello again, you've been missed!",
-                  style: AppTextStyles.body.copyWith(color: AppColors.mutedBlue),
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - 52,
                 ),
-                const SizedBox(height: 58),
-                AppTextField(
-                  label: 'Email',
-                  // No invented address: the label above the field says Email.
-                  hint: '',
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  validator: (String? value) {
-                    final String text = value?.trim() ?? '';
-                    if (text.isEmpty) {
-                      return 'Enter your email address';
-                    }
-                    if (!text.contains('@') || !text.contains('.')) {
-                      return 'Enter a valid email address';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 18),
-                AppTextField(
-                  label: 'Password',
-                  hint: 'Enter your password',
-                  controller: _password,
-                  obscure: true,
-                  textInputAction: TextInputAction.done,
-                  validator: (String? value) {
-                    if ((value ?? '').length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 19),
-                Row(
-                  children: <Widget>[
-                    GestureDetector(
-                      onTap: () => setState(() => _rememberMe = !_rememberMe),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                            color: _rememberMe ? AppColors.ink : AppColors.line,
-                            width: 1.4,
+                child: IntrinsicHeight(
+                  // Three groups held apart across the height: who you are
+                  // signing in to, the form itself, and what waits after it.
+                  // Before this the form sat at the top of a screen whose lower
+                  // half was empty, which reads as a layout that ran out.
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          // The mark, on the first screen a person meets. This
+                          // is the one place it is least optional, so it draws
+                          // itself here rather than appearing finished.
+                          const OtlobLogoArrival(
+                            size: LogoSize.card,
+                            surface: LogoSurface.paper,
+                            loop: false,
                           ),
-                        ),
-                        child: _rememberMe
-                            ? const Icon(Icons.check_rounded, size: 16, color: AppColors.ink)
-                            : null,
+                          const SizedBox(height: 22),
+                          Text(
+                            'Welcome back',
+                            style: AppTextStyles.display.copyWith(fontSize: 26),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            'Sign in to pick up where you left off.',
+                            style: AppTextStyles.body.copyWith(
+                              color: AppColors.mutedBlue,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        'Remember me',
-                        style: AppTextStyles.meta,
-                        overflow: TextOverflow.ellipsis,
+                      StaggeredColumn(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          AppTextField(
+                            label: 'Email',
+                            // An instruction, not an invented address: the field asks for
+                            // the same thing the password field asks for, instead of one
+                            // field having a placeholder and the other having none.
+                            hint: 'Enter your email',
+                            controller: _email,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            validator: (value) {
+                              final text = value?.trim() ?? '';
+                              if (text.isEmpty) {
+                                return 'Enter your email address';
+                              }
+                              if (!text.contains('@') || !text.contains('.')) {
+                                return 'Enter a valid email address';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 18),
+                          AppTextField(
+                            label: 'Password',
+                            hint: 'Enter your password',
+                            controller: _password,
+                            obscure: true,
+                            textInputAction: TextInputAction.done,
+                            validator: (value) {
+                              if ((value ?? '').length < 6) {
+                                return 'Password must be at least 6 characters';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 19),
+                          // A Wrap, not a Row: at a large text size the two
+                          // controls cannot sit side by side, and truncating
+                          // both to "Remem..." and "Forgot p..." is worse than
+                          // letting the second one take its own line.
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 12,
+                            runSpacing: 4,
+                            children: <Widget>[
+                              // The box and its words are one control, so a
+                              // press anywhere on either answers.
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () =>
+                                    setState(() => _rememberMe = !_rememberMe),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 160,
+                                      ),
+                                      width: 22,
+                                      height: 22,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surface,
+                                        borderRadius: BorderRadius.circular(5),
+                                        border: Border.all(
+                                          color: _rememberMe
+                                              ? AppColors.ink
+                                              : AppColors.line,
+                                          width: 1.4,
+                                        ),
+                                      ),
+                                      child: _rememberMe
+                                          ? const Icon(
+                                              Icons.check_rounded,
+                                              size: 16,
+                                              color: AppColors.ink,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 9),
+                                    Flexible(
+                                      child: Text(
+                                        'Remember me',
+                                        maxLines: 2,
+                                        style: AppTextStyles.meta,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              FocusHalo(
+ radius: 10,
+ child: TextButton(
+                                onPressed: _sendReset,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.primary,
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: const Size(0, 32),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: Text(
+                                  'Forgot password',
+                                  // Two lines rather than a truncated word: at
+                                  // 200% "Forgot password" is wider than the
+                                  // screen, and its longest word still fits.
+                                  maxLines: 2,
+                                  textAlign: TextAlign.right,
+                                  style: AppTextStyles.meta.copyWith(
+                                    // The quietest thing on the row: nobody
+                                    // arrives wanting to reset.
+                                    color: AppColors.muted,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              )),
+                            ],
+                          ),
+                          const SizedBox(height: 29),
+                          PrimaryButton(
+                            label: 'Log in',
+                            onPressed: _submit,
+                            radius: 8,
+                            height: 49,
+                            shadow: false,
+                          ),
+                          const SizedBox(height: 32),
+                          const OrDivider(),
+                          const SizedBox(height: 27),
+                          Row(
+                            children: <Widget>[
+                              SocialButton(
+                                label: 'GitHub',
+                                icon: const GitMark(),
+                                onPressed: _signInWithGitHub,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 26),
+                          AuthLink(
+                            prompt: "Don't have an account? ",
+                            actionLabel: 'Sign up',
+                            onPressed: () =>
+                                context.pushReplacement(AppRoutes.signup),
+                          ),
+                        ],
                       ),
-                    ),
-                    TextButton(
-                      onPressed: _sendReset,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'Forgot password',
-                        style: AppTextStyles.meta.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+                      const _FirstOrderCard(),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 29),
-                PrimaryButton(
-                  label: 'Log in',
-                  onPressed: _submit,
-                  radius: 8,
-                  height: 49,
-                  shadow: false,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The line the app already says on its home banner, in the space under the
+/// form, so the lower half of the first screen carries something true rather
+/// than air.
+class _FirstOrderCard extends StatelessWidget {
+  const _FirstOrderCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.primaryTint,
+        borderRadius: BorderRadius.circular(OtlobRadius.field),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Icon(
+            Icons.local_shipping_outlined,
+            size: 20,
+            color: AppColors.primaryStrong,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  BrandCopy.firstOrderOffer,
+                  style: AppTextStyles.cardTitle.copyWith(fontSize: 13),
                 ),
-                const SizedBox(height: 32),
-                const OrDivider(),
-                const SizedBox(height: 27),
-                Row(
-                  children: <Widget>[
-                    SocialButton(
-                      label: 'GitHub',
-                      iconAsset: 'assets/icons/github.svg',
-                      onPressed: _signInWithGitHub,
-                    ),
-                    const SizedBox(width: 12),
-                    SocialButton(
-                      label: 'GitLab',
-                      iconAsset: 'assets/icons/gitlab.svg',
-                      iconColor: const Color(0xFFFC6D26),
-                      onPressed: () {},
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 26),
-                AuthLink(
-                  prompt: "Don't have an account? ",
-                  actionLabel: 'Sign up',
-                  onPressed: () => Navigator.of(context).pushReplacementNamed(AppRoutes.signup),
+                const SizedBox(height: 2),
+                Text(
+                  BrandCopy.firstOrderCodeLine,
+                  style: AppTextStyles.meta.copyWith(color: AppColors.muted),
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

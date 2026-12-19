@@ -42,5 +42,4 @@ class Restaurant {
 
   final bool isOpen;
   final bool hasFastDelivery;
-
 }

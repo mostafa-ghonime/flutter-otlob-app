@@ -17,11 +17,11 @@ class AppUser {
   final String? provider;
 
   String get firstName {
-    final String? name = displayName?.trim();
+    final name = displayName?.trim();
     if (name != null && name.isNotEmpty) {
       return name.split(RegExp(r'\s+')).first;
     }
-    final String? mail = email;
+    final mail = email;
     if (mail != null && mail.contains('@')) {
       return mail.split('@').first;
     }

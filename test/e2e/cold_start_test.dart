@@ -1,0 +1,94 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:otlob_app/router/app_router.dart';
+import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/screens/auth/login_screen.dart';
+import 'package:otlob_app/screens/cart/cart_screen.dart';
+import 'package:otlob_app/screens/cart/order_confirmation_screen.dart';
+import 'package:otlob_app/screens/home/home_screen.dart';
+import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
+import 'package:otlob_app/screens/product/product_details_screen.dart';
+import 'package:otlob_app/services/app_services.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/theme/app_theme.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/product_card.dart';
+
+import '../support/fake_auth.dart';
+import '../support/fake_orders.dart';
+import '../support/harness.dart';
+
+/// The whole path, the way a person meets it on a fresh install: no launch
+/// memory, no cached places, no session, and a store that is not Firestore.
+void main() {
+  late FakeAuth auth;
+  late FakeOrders orders;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    auth = FakeAuth();
+    orders = FakeOrders();
+    AppServices.auth = auth;
+    AppServices.orders = orders;
+    AppServices.ready.value = true;
+  });
+
+  tearDown(() {
+    AppServices.auth = null;
+    AppServices.orders = null;
+  });
+
+  testWidgets('a fresh install reaches a placed order', (tester) async {
+    useTallPhone(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authProvider.overrideWith((ref) => auth)],
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          debugShowCheckedModeBanner: false,
+          routerConfig: createRouter(initialLocation: AppRoutes.splash),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'reviewer@bite.app',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'secret123');
+    await tester.tap(find.text('Log in'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.byType(ProductCard).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductDetailsScreen), findsOneWidget);
+    await tester.tap(find.text('Add to cart'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cart').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(CartScreen), findsOneWidget);
+
+    // No waiting for the snackbar to leave: it floats clear of the bottom bar
+    // now, so it cannot swallow this tap while it is on screen.
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Place order'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OrderConfirmationScreen), findsOneWidget);
+    expect(orders.saved, hasLength(1));
+  });
+}

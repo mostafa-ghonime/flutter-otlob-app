@@ -1,101 +1,611 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/core/clock.dart';
+import 'package:otlob_app/core/day_part.dart';
+import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/state/banner_provider.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// The coral promo card on Home: title, subtitle, code and page dots.
-class PromoBanner extends StatefulWidget {
-  const PromoBanner({super.key});
+///
+/// The slides advance on their own, horizontally, and a drag moves them by
+/// hand. The index and the clock live in [BannerController] above this widget,
+/// so a remount of the tree cannot restart the five seconds.
+///
+/// The artwork is drawn, not photographed: it is the one place in the app with
+/// no real subject to photograph, so it is drawn in the palette on the same
+/// geometry language as the mark. It also gets its own column, because a
+/// picture behind a headline is a watermark however carefully it is drawn.
+class PromoBanner extends StatelessWidget {
+  const PromoBanner({this.compact = false, super.key});
+
+  /// The slides a reader at [part] may be shown. Empty means the banner has
+  /// nothing true to say for that part, and then it says nothing at all.
+  static List<BannerSlide> slidesFor(DayPart part) => _PromoBannerBody.slidesFor(part);
+
+  /// A strip rather than a card: one line, no illustration. On the home screen
+  /// the dish opens the page and the offer is a footnote, so the drawing that
+  /// owned the bottom half of the screen goes away with it.
+  final bool compact;
 
   @override
-  State<PromoBanner> createState() => _PromoBannerState();
+  Widget build(BuildContext context) => _PromoBannerBody(compact: compact);
 }
 
-class _PromoBannerState extends State<PromoBanner> {
-  static const List<({String title, String subtitle, String code})> _slides =
-      <({String title, String subtitle, String code})>[
-    (title: 'Limited offer', subtitle: 'Free delivery on your first order', code: 'BITE10'),
-    (title: 'Coffee o\'clock', subtitle: '20% off every Frappuccino before 11 AM', code: 'MORNING'),
-    (title: 'Sweet weekend', subtitle: 'Buy one donut box, get one free', code: 'SWEET'),
+class _PromoBannerBody extends ConsumerWidget {
+  const _PromoBannerBody({this.compact = false});
+
+  final bool compact;
+
+  /// One motif family, three subjects, and each one matches its own message:
+  /// the bag for the order, the cup for the morning, the donut for the sweet.
+
+  /// A slide says only what the app can keep.
+  ///
+  /// These slides used to promise a percentage, a free delivery and a code.
+  /// Nothing in the app applies a discount or reads a code at checkout, so
+  /// every one of those sentences was a promise the app could not keep, and a
+  /// banner is read before anything else on the screen. What is left says what
+  /// the menu actually holds, and says it only in the part of the day it is
+  /// true of: coffee and pastry in the morning, the savoury side at night. A
+  /// slide whose part of the day is not now simply is not in the carousel, so
+  /// the first thing on the screen cannot contradict the clock.
+  static List<BannerSlide> slidesFor(DayPart part) => _slides
+      .where((slide) => slide.parts.contains(part))
+      .toList(growable: false);
+
+  static const List<BannerSlide> _slides = <BannerSlide>[
+    BannerSlide(
+      title: 'Order ahead',
+      subtitle: 'The brands you already know, delivered',
+      short: 'The brands you already know',
+      subject: BannerSubject.delivery,
+      parts: <DayPart>{DayPart.morning, DayPart.afternoon, DayPart.evening},
+    ),
+    BannerSlide(
+      title: "Coffee o'clock",
+      subtitle: 'Coffee, cake and donuts, from the counter',
+      short: 'Coffee, cake and donuts',
+      subject: BannerSubject.morning,
+      parts: <DayPart>{DayPart.morning},
+    ),
+    BannerSlide(
+      title: 'Dinner time',
+      subtitle: 'Burgers, sushi and salad for tonight',
+      short: 'Burgers, sushi and salad',
+      subject: BannerSubject.sweet,
+      parts: <DayPart>{DayPart.afternoon, DayPart.evening},
+    ),
   ];
 
-  int _index = 0;
+
 
   @override
-  Widget build(BuildContext context) {
-    final ({String title, String subtitle, String code}) slide = _slides[_index];
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 17, 20, 11),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: <Color>[AppColors.primary, Color(0xFFFF7A4D)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              slide.title,
-              style: AppTextStyles.meta.copyWith(
-                color: Colors.white,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            slide.subtitle,
-            // The frame sets this at 26 over two lines, in a banner 183 tall.
-            // Row 141.
-            style: AppTextStyles.section.copyWith(
-              color: Colors.white,
-              fontSize: 26,
-              height: 1.24,
-              fontWeight: FontWeight.w700,
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Reduced motion means the slides stay put; the dots still work.
+    final banner = ref.watch(
+      bannerProvider,
+    )..setAutoAdvance(!(MediaQuery.maybeDisableAnimationsOf(context) ?? false));
+    final slides = slidesFor(dayPartFor(ref.watch(clockProvider)()));
+    if (slides.isEmpty) return const SizedBox.shrink();
+    final index = banner.index % slides.length;
+    final slide = slides[index];
+    // Six hundred milliseconds: the range a promo carousel turns at. The
+    // first version turned in 420, which read as a snap rather than a turn.
+    final duration = OtlobMotion.of(context, const Duration(milliseconds: 600));
+    return GestureDetector(
+      onHorizontalDragStart: (_) => banner.hold(),
+      onHorizontalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity.abs() >= 120) {
+          velocity < 0 ? banner.next() : banner.previous();
+        }
+        banner.release();
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(OtlobRadius.card),
+        child: Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: <Color>[AppColors.primary, Color(0xFFFF7A4D)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            'Use code ${slide.code} at checkout',
-            style: AppTextStyles.meta.copyWith(
-              color: Colors.white.withValues(alpha: 0.95),
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            // The frame puts the page dots at the bottom right. Row 141.
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: <Widget>[
-              for (int i = 0; i < _slides.length; i++)
-                GestureDetector(
-                  onTap: () => setState(() => _index = i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    margin: const EdgeInsets.only(right: 5),
-                    width: i == _index ? 18 : 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: i == _index ? 1 : 0.5),
-                      borderRadius: BorderRadius.circular(3),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // At a large text size the banner is words and nothing else: the
+              // drawing is decoration, and holding space for it pushed the
+              // headline into a column of syllables.
+              final bigText = MediaQuery.textScalerOf(context).scale(14) > 20;
+              final artWidth = (bigText || compact)
+                  ? 0.0
+                  : constraints.maxWidth * 0.38;
+              return Stack(
+                children: <Widget>[
+                  if (!bigText && !compact)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: AnimatedSwitcher(
+                          duration: duration,
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) {
+                            // The art crosses the other way and travels less than
+                            // the text, so the two layers separate while the slide
+                            // turns and the card reads as moving rather than as
+                            // swapping. A little scale keeps it from looking like
+                            // a flat sheet sliding on a rail.
+                            final slide = Tween<Offset>(
+                              begin: const Offset(-0.06, 0),
+                              end: Offset.zero,
+                            ).animate(animation);
+                            // The scale has to outrun the slide, or the art's own
+                            // right edge shows as a hard cut inside the card
+                            // while it travels.
+                            final scale = Tween<double>(
+                              begin: 1.12,
+                              end: 1,
+                            ).animate(animation);
+                            return ClipRect(
+                              child: SlideTransition(
+                                position: slide,
+                                child: ScaleTransition(
+                                  scale: scale,
+                                  child: FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                          // AnimatedSwitcher lays its children out in a Stack,
+                          // which hands them loose constraints; without this the
+                          // painter has no size and the art silently disappears.
+                          child: SizedBox.expand(
+                            key: ValueKey<int>(index),
+                            child: CustomPaint(
+                              painter: _BannerArt(subject: slide.subject),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  AnimatedSwitcher(
+                    duration: duration,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      // The strip is one line with its last word hard against
+                      // the card's edge, so a full-width slide cut that word in
+                      // half on its way in and read as a clipping bug. The
+                      // strip crosses a fraction of the distance and leans on
+                      // the fade instead; the card, which has room, still
+                      // slides.
+                      final offset = Tween<Offset>(
+                        begin: Offset(compact ? 0.08 : 1, 0),
+                        end: Offset.zero,
+                      ).animate(animation);
+                      return ClipRect(
+                        child: SlideTransition(
+                          position: offset,
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        ),
+                      );
+                    },
+                    child: _SlideBody(
+                      key: ValueKey<int>(index),
+                      title: slide.title,
+                      subtitle: slide.subtitle,
+                      short: slide.short,
+                      index: index,
+                      count: slides.length,
+                      rightInset: artWidth,
+                      compact: compact,
+                      onDot: (i) => banner
+                        ..goTo(i)
+                        ..release(),
                     ),
                   ),
-                ),
-            ],
+                  if (!compact)
+                    Positioned(
+                      top: 18,
+                      right: 20,
+                      child: _Dots(
+                        index: index,
+                        count: slides.length,
+                        onDot: (i) => banner
+                          ..goTo(i)
+                          ..release(),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+/// One slide: its words, its drawing, and the parts of the day it is true of.
+class BannerSlide {
+  const BannerSlide({
+    required this.title,
+    required this.subtitle,
+    required this.short,
+    required this.subject,
+    required this.parts,
+  });
+
+  final String title;
+  final String subtitle;
+
+  /// The same line in the words the strip can hold on one line. The card sets
+  /// the subtitle at 24 points across two lines; the strip has a single line,
+  /// and shrinking the type to make the long sentence fit would make it
+  /// unreadable at the size it is read.
+  final String short;
+  final BannerSubject subject;
+  final Set<DayPart> parts;
+}
+
+/// The per-slide shape in the banner's label. Three shapes, one ink, so a
+/// glance at the corner tells you the banner moved without reading the words.
+class _SlideMark extends StatelessWidget {
+  const _SlideMark({required this.index});
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = index % 3;
+    return SizedBox(
+      width: 7,
+      height: 7,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: shape == 1 ? Colors.transparent : AppColors.onPrimary,
+          border: shape == 1
+              ? Border.all(color: AppColors.onPrimary, width: 1.6)
+              : null,
+          borderRadius: BorderRadius.circular(shape == 2 ? 1.5 : 4),
+        ),
+      ),
+    );
+  }
+}
+
+class _Dots extends StatelessWidget {
+  const _Dots({required this.index, required this.count, required this.onDot});
+
+  final int index;
+  final int count;
+  final ValueChanged<int> onDot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        for (int i = 0; i < count; i++)
+          FocusRing(
+            onTap: () => onDot(i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              margin: const EdgeInsets.only(right: 5),
+              width: i == index ? 18 : 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: AppColors.onPrimary.withValues(
+                  alpha: i == index ? 1 : 0.35,
+                ),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SlideBody extends StatelessWidget {
+  const _SlideBody({
+    required this.title,
+    required this.subtitle,
+    required this.short,
+    required this.index,
+    required this.count,
+    required this.rightInset,
+    required this.onDot,
+    this.compact = false,
+    super.key,
+  });
+
+  /// A strip: the offer and its code on one line, no drawing, no dots.
+  final bool compact;
+
+  final String title;
+  final String subtitle;
+
+  /// The offer in one line's worth of words, for the strip.
+  final String short;
+  final int index;
+  final int count;
+
+  /// The width the artwork owns, so the text keeps out of it.
+  final double rightInset;
+  final ValueChanged<int> onDot;
+
+  @override
+  Widget build(BuildContext context) {
+    if (compact) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+        child: Row(
+          children: <Widget>[
+            const Icon(
+              Icons.local_offer_rounded,
+              size: 16,
+              color: OtlobColors.ink,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                short,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.meta.copyWith(
+                  color: OtlobColors.ink,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: OtlobColors.ink,
+            ),
+          ],
+        ),
+      );
+    }
+    // A hero line is allowed to scale less than body text: nobody reads a
+    // banner the way they read a paragraph, and at full 200% the headline broke
+    // into one syllable a line.
+    return LabelType(
+      child: Padding(
+        // Room at the foot for the route, which owns the bottom band.
+        padding: EdgeInsets.fromLTRB(20, 17, rightInset + 16, 34),
+        // The banner is as tall as its words: a height that only works at
+        // normal type clipped 13 pixels of the headline at 200%.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                // Cream on coral: a darker coral on coral separated by nothing
+                // and read as a second smudge.
+                color: OtlobColors.cream,
+                borderRadius: BorderRadius.circular(OtlobRadius.card),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // Each slide carries its own mark inside the label: a filled
+                  // dot, a ring, a bar. A shape rather than a colour on purpose,
+                  // because on coral the only colours that clear contrast are the
+                  // ink already in use and the cream of the label itself, and a
+                  // fourth colour would be invented.
+                  _SlideMark(index: index),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.meta.copyWith(
+                        color: AppColors.onPrimary,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              subtitle,
+              // The frame sets this at 26 over two lines, in a banner 183 tall.
+              style: AppTextStyles.section.copyWith(
+                color: AppColors.onPrimary,
+                fontSize: 24,
+                height: 1.24,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum BannerSubject { delivery, morning, sweet }
+
+/// The banner's picture, drawn in the mark's own language rather than beside
+/// it: one heavy stroke weight, the G's open plate with a terminal entering it,
+/// and a route that starts in the text column, travels across and arrives at
+/// the dot inside the ring. The subject changes per slide; the language does
+/// not, and the route is the thing that ties the words to the picture.
+///
+/// On a coral ground the accent cannot be coral: the same colour on itself
+/// measures 1:1 and disappears. Cream is the palette's other half, so the route
+/// and the dot take cream and everything else takes ink at full strength.
+class _BannerArt extends CustomPainter {
+  const _BannerArt({required this.subject});
+
+  final BannerSubject subject;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.height * 0.038;
+    final ink = Paint()
+      ..color = AppColors.onPrimary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final accent = Paint()
+      ..color = OtlobColors.cream
+      ..style = PaintingStyle.stroke
+      // Lighter than the ring: a line travelling, not a stripe dividing the
+      // card in two.
+      ..strokeWidth = stroke * 0.68
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // The subject's column, and the ring that holds it.
+    final cx = size.width * 0.78;
+    final cy = size.height * 0.50;
+    final r = size.height * 0.26;
+
+    // The plate: an open ring, the way the G is, with the gap at the lower
+    // left where the route comes in.
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(cx, cy), radius: r),
+      math.pi * 1.22,
+      math.pi * 1.56,
+      false,
+      ink,
+    );
+
+    switch (subject) {
+      case BannerSubject.delivery:
+        _bag(canvas, cx, cy, r, ink);
+      case BannerSubject.morning:
+        // A rising sun: a true half circle standing on the horizon, so it
+        // reads as the sun and not as an umbrella.
+        canvas
+          ..drawArc(
+            Rect.fromCircle(
+              center: Offset(cx, cy - r * 0.60),
+              radius: r * 0.32,
+            ),
+            math.pi,
+            math.pi,
+            false,
+            ink,
+          )
+          // The horizon the sun stands on, so it reads as rising and not as a
+          // dome over the cup.
+          ..drawLine(
+            Offset(cx - r * 0.46, cy - r * 0.60),
+            Offset(cx + r * 0.46, cy - r * 0.60),
+            ink,
+          );
+        _cup(canvas, cx, cy + r * 0.26, r * 0.74, ink);
+      case BannerSubject.sweet:
+        _donut(canvas, cx, cy, r * 0.86, ink);
+    }
+
+    // The route: it begins under the copy, runs across the banner and turns
+    // into the ring's opening, ending in the dot inside it.
+    final dot = Offset(cx - r * 0.30, cy + r * 0.52);
+    final laneY = size.height - stroke * 2.2;
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width * 0.16, laneY)
+        ..lineTo(cx - r * 1.85, laneY)
+        ..quadraticBezierTo(cx - r * 1.16, laneY, cx - r * 1.02, cy + r * 0.86)
+        ..quadraticBezierTo(cx - r * 0.92, cy + r * 0.50, dot.dx, dot.dy),
+      accent,
+    );
+    canvas.drawCircle(dot, stroke * 0.85, Paint()..color = OtlobColors.cream);
+  }
+
+  void _cup(Canvas canvas, double cx, double cy, double r, Paint ink) {
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(cx - r * 0.58, cy - r * 0.55)
+          ..lineTo(cx + r * 0.58, cy - r * 0.55)
+          ..lineTo(cx + r * 0.42, cy + r * 0.45)
+          ..lineTo(cx - r * 0.42, cy + r * 0.45)
+          ..close(),
+        ink,
+      )
+      ..drawArc(
+        Rect.fromCircle(
+          center: Offset(cx + r * 0.68, cy - r * 0.08),
+          radius: r * 0.28,
+        ),
+        -math.pi / 2,
+        math.pi,
+        false,
+        ink,
+      );
+  }
+
+  void _bag(Canvas canvas, double cx, double cy, double r, Paint ink) {
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(cx - r * 0.62, cy - r * 0.34)
+          ..lineTo(cx + r * 0.62, cy - r * 0.34)
+          ..lineTo(cx + r * 0.52, cy + r * 0.48)
+          ..lineTo(cx - r * 0.52, cy + r * 0.48)
+          ..close(),
+        ink,
+      )
+      // The handle, standing on the bag's top edge.
+      ..drawArc(
+        Rect.fromCircle(center: Offset(cx, cy - r * 0.34), radius: r * 0.24),
+        math.pi,
+        math.pi,
+        false,
+        ink,
+      )
+      // The fold, across the middle, at the same weight.
+      ..drawLine(
+        Offset(cx - r * 0.58, cy + r * 0.06),
+        Offset(cx + r * 0.58, cy + r * 0.06),
+        ink,
+      );
+  }
+
+  void _donut(Canvas canvas, double cx, double cy, double r, Paint ink) {
+    canvas
+      ..drawCircle(Offset(cx, cy), r * 0.62, ink)
+      ..drawCircle(Offset(cx, cy), r * 0.20, ink);
+    // The icing: a wavy line across the top half, three waves wide in total,
+    // so it reads as a donut and not as a target or a face.
+    final icing = Path()..moveTo(cx - r * 0.36, cy - r * 0.34);
+    for (var i = 0; i < 3; i++) {
+      icing
+        ..relativeQuadraticBezierTo(r * 0.06, -r * 0.13, r * 0.12, 0)
+        ..relativeQuadraticBezierTo(r * 0.06, r * 0.13, r * 0.12, 0);
+    }
+    canvas.drawPath(icing, ink);
+  }
+
+  @override
+  bool shouldRepaint(_BannerArt oldDelegate) => oldDelegate.subject != subject;
 }

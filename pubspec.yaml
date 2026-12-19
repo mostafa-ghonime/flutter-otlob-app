@@ -5,24 +5,51 @@ version: 1.0.0+1
 
 environment:
   sdk: ^3.9.0
+  # material_ui replaced flutter/material in Flutter 3.47.
+  flutter: ">=3.50.0"
 
 dependencies:
+  animations: ^3.0.0
+  cloud_firestore: ^7.1.0
+  cupertino_icons: ^1.0.8
+  firebase_auth: ^7.0.1
+  firebase_core: ^5.1.0
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
-  firebase_core: ^5.1.0
-  firebase_auth: ^7.0.1
-  cloud_firestore: ^7.1.0
+  flutter_riverpod: ^3.5.0
   flutter_svg: ^2.6.0
+  freezed_annotation: ^3.1.0
+  go_router: ^18.2.1
+  http: ^1.7.0
+  material_ui: ^1.14.0
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
+  build_runner: ^2.17.2
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  freezed: ^4.0.3
+  very_good_analysis: ^11.1.0
 
 flutter:
   uses-material-design: true
   fonts:
+    # Arabic is a first-class member of the type family, not a per-widget patch:
+    # real place data arrives in Arabic, and the app's Latin face has no Arabic
+    # letters. Noto Sans Arabic, SIL Open Font License 1.1, licence text beside
+    # the files in assets/fonts/arabic/LICENSE-NotoSansArabic.txt.
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/arabic/NotoSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/arabic/NotoSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/arabic/NotoSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/arabic/NotoSansArabic-Bold.ttf
+          weight: 700
     - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Regular.ttf
@@ -35,5 +62,5 @@ flutter:
           weight: 700
 
   assets:
-    - assets/images/
-    - assets/icons/
+    - assets/imagery/products/treated/
+    - assets/imagery/restaurants/treated/

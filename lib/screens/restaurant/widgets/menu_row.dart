@@ -1,0 +1,93 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/product_thumb.dart';
+
+/// One dish on the restaurant's menu: picture, name, price, and the button
+/// that puts it in the cart.
+class MenuRow extends StatelessWidget {
+  const MenuRow({
+    required this.product,
+    required this.quantity,
+    required this.onAdd,
+  });
+
+  final Product product;
+  final int quantity;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        children: <Widget>[
+          // The dish's own photograph, and the same designed absence when it
+          // has none: the menu is where a person decides what to eat, so the
+          // food is shown there and not only on the dish's own page.
+          ProductThumb(
+            icon: product.icon,
+            tint: product.tint,
+            imageAsset: product.imageAsset,
+            size: 56,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  product.description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.meta.copyWith(fontSize: 11),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  formatEgp(product.price),
+                  style: AppTextStyles.price.copyWith(fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'Add ${product.name}',
+            child: FocusRing(
+              onTap: onAdd,
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  quantity > 0 ? Icons.check_rounded : Icons.add_rounded,
+                  size: 18,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

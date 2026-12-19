@@ -1,8 +1,8 @@
 # OTLOB: دراسة حالة
 
-تطبيق لطلب القهوة والطعام، أُعيد بناؤه من ملف Figma مجتمعي إلى تطبيق Flutter حقيقي، ثم وُصل بـ Firebase. الكود منشور في هذا المستودع، فما تقرأه هنا هو ما يعمل فعلاً.
+تطبيق لطلب القهوة والطعام، أُعيد بناؤه من تصميم Figma إلى تطبيق Flutter حقيقي، ثم وُصل بـ Firebase. الكود منشور في هذا المستودع، فما تقرأه هنا هو ما يعمل فعلاً.
 
-[**الديمو**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app) · [**ملف Figma**](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App)
+[**الديمو**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
@@ -167,7 +167,7 @@ docs/               صور المقارنة في هذه الصفحة
 
 ## نسبة التصميم
 
-الواجهة من تصميم Kemo Tamer، منشورة في ملف Figma المجتمعي [OTLOB App](https://www.figma.com/design/bMsbBO4IuHUvK7tiOjUDnM/OTLOB-App). والتنفيذ وطبقة Firebase ونظام الحركة في هذا المستودع من عملي. والواجهة منقولة بأمانة، باستثناء واحد متعمد: عنوان شاشة الدخول مكتوب في الإطار بخطأ إملائي ("Wecome Back") وصُحّح هنا. وكل نص آخر يتبع الإطار، حتى حيث يختلف إطاران.
+الواجهة تتبع تصميماً على Figma، والتنفيذ وطبقة Firebase ونظام الحركة في هذا المستودع من عملي. والواجهة منقولة بأمانة، باستثناء واحد متعمد: عنوان شاشة الدخول مكتوب في الإطار بخطأ إملائي ("Wecome Back") وصُحّح هنا. وكل نص آخر يتبع الإطار، حتى حيث يختلف إطاران.
 
 ## التواصل
 

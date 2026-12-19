@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
+import 'package:otlob_app/motion/app_motion.dart';
 
 /// Shrinks its child a little while it is held, so every tappable surface
 /// answers the finger.

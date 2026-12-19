@@ -1,44 +1,59 @@
+import 'package:otlob_app/core/clock.dart';
+import 'package:otlob_app/core/day_part.dart';
+import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/design_system/brand/live_logo.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/components/live_icon.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/models/category_item.dart';
+import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/models/saved_address.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/router/app_router.dart';
+import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/screens/home/widgets/hero_dish_card.dart';
+import 'package:otlob_app/screens/home/widgets/home_opening_card.dart';
+import 'package:otlob_app/services/app_services.dart';
+import 'package:otlob_app/services/notification_repository.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/cart_actions.dart';
+import 'package:otlob_app/state/home_popular.dart';
+import 'package:otlob_app/state/home_suggestion.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/browse_all_button.dart';
+import 'package:otlob_app/widgets/category_chip.dart';
+import 'package:otlob_app/widgets/category_rail.dart';
+import 'package:otlob_app/widgets/error_retry.dart';
+import 'package:otlob_app/widgets/fade_slide_in.dart';
+import 'package:otlob_app/widgets/product_card.dart';
+import 'package:otlob_app/widgets/promo_banner.dart';
+import 'package:otlob_app/widgets/search_field.dart';
+import 'package:otlob_app/widgets/section_header.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../dev/state_harness.dart';
-import '../../app.dart';
-import '../../data/catalog.dart';
-import '../../models/category_item.dart';
-import '../../models/saved_address.dart';
-import '../../models/product.dart';
-import '../../motion/app_motion.dart';
-import '../../routes.dart';
-import '../../services/app_services.dart';
-import '../../services/auth_service.dart';
-import '../../services/notification_repository.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../utils/currency.dart';
-import '../../widgets/category_chip.dart';
-import '../../widgets/error_retry.dart';
-import '../../widgets/fade_slide_in.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/promo_banner.dart';
-import '../../widgets/search_field.dart';
-import '../../widgets/section_header.dart';
-import '../filter/filter_screen.dart';
-import '../product/product_details_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _loading = true;
   bool _error = false;
   String? _address;
   String _query = '';
   StreamSubscription<List<AppNotification>>? _feed;
+
   /// The wait for Firebase's first answer, held so the screen can let it go
   /// when it closes instead of leaving a listener behind.
   Completer<void>? _readyWait;
@@ -51,8 +66,8 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     // The showcase has no backend, so the catalog "loads" once to exercise the
     // loading state that the design left out.
-    _load();
-    _loadAddress();
+    unawaited(_load());
+    unawaited(_loadAddress());
     if (forcedState('home') == 'noresults') {
       _query = 'saffron tonic';
     }
@@ -74,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
       setState(() => _loading = false);
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) {
         return;
       }
@@ -89,17 +104,18 @@ class _HomeScreenState extends State<HomeScreen> {
   /// none, so the header asks for one instead of borrowing the design's.
   /// Row 147.
   Future<void> _loadAddress() async {
-    String? uid = AppServices.auth?.user?.uid;
+    var uid = ref.watch(authProvider)?.user?.uid;
     if (uid == null && !AppServices.ready.value) {
       // The app draws before Firebase answers, so on a cold start there is no
       // session here yet. Wait for the answer, then read the address, instead
       // of leaving a returning customer looking at "Set your location".
-      final Completer<void> answered = Completer<void>();
+      final answered = Completer<void>();
       void onReady() {
         if (!answered.isCompleted) {
           answered.complete();
         }
       }
+
       _readyWait = answered;
       _readyListener = onReady;
       AppServices.ready.addListener(onReady);
@@ -113,19 +129,20 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) {
         return;
       }
-      uid = AppServices.auth?.user?.uid;
+      uid = ref.watch(authProvider)?.user?.uid;
     }
     if (uid == null) {
       return;
     }
     try {
-      final List<SavedAddress> saved =
-          await AppServices.profile?.loadAddresses(uid) ?? const <SavedAddress>[];
+      final saved =
+          await ref.watch(profileProvider)?.loadAddresses(uid) ??
+          const <SavedAddress>[];
       if (!mounted) {
         return;
       }
       setState(() => _address = saved.isEmpty ? null : saved.first.line);
-    } catch (_) {
+    } on Object catch (_) {
       // A missing address is a state, not an error: the header asks for one.
     }
   }
@@ -135,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     // The bell counts the signed-in account's unread notifications. Signed out,
     // or with no Firestore behind the app, it keeps the number the frame draws.
-    final String? uid = AuthScope.maybeOf(context)?.user?.uid;
+    final uid = ref.watch(authProvider)?.user?.uid;
     if (uid != _uid) {
       _uid = uid;
       _watchNotifications();
@@ -143,87 +160,109 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _watchNotifications() {
-    _feed?.cancel();
+    unawaited(_feed?.cancel());
     _feed = null;
-    final NotificationRepository? notifications = AppServices.notifications;
-    final String? uid = _uid;
+    final notifications = ref.watch(notificationsProvider);
+    final uid = _uid;
     if (notifications == null || uid == null) {
       if (_unread != null) {
         setState(() => _unread = null);
       }
       return;
     }
-    _feed = notifications.watch(uid).listen((List<AppNotification> items) {
+    _feed = notifications.watch(uid).listen((items) {
       if (!mounted) {
         return;
       }
-      setState(
-        () =>
-            _unread = items.where((AppNotification item) => !item.read).length,
-      );
+      setState(() => _unread = items.where((item) => !item.read).length);
     });
   }
 
   @override
   void dispose() {
-    final void Function()? listener = _readyListener;
+    final listener = _readyListener;
     if (listener != null) {
       AppServices.ready.removeListener(listener);
     }
-    final Completer<void>? wait = _readyWait;
+    final wait = _readyWait;
     if (wait != null && !wait.isCompleted) {
       wait.complete();
     }
-    _feed?.cancel();
+    unawaited(_feed?.cancel());
     super.dispose();
   }
 
   List<Product> get _visibleProducts {
+    // A dish with no correct photograph is not dropped from the menu: its card
+    // carries the designed absent state, because a menu that hides the dishes
+    // it cannot picture lies about what it sells. The dishes it can picture
+    // come first, so the absent state is one honest card in the grid rather
+    // than the first thing on the screen.
     if (_query.trim().isEmpty) {
-      return Catalog.products.take(6).toList(growable: false);
+      // Ranked for the part of the day the reader is in, so the heading over
+      // the grid is true: the dish under "Popular this morning" is a dish the
+      // history carries in the mornings. Until the history arrives, the
+      // catalogue's own order is what shows.
+      final ranked = ref.watch(homePopularProvider).value;
+      if (ranked != null) return ranked.take(6).toList(growable: false);
+      final photographed = Catalog.products.where(
+        (product) => product.imageAsset != null,
+      );
+      final rest = Catalog.products.where(
+        (product) => product.imageAsset == null,
+      );
+      return <Product>[...photographed, ...rest].take(6).toList(growable: false);
     }
-    final String query = _query.toLowerCase();
+    final query = _query.toLowerCase();
     return Catalog.products
         .where(
-          (Product product) =>
+          (product) =>
               product.name.toLowerCase().contains(query) ||
               product.brand.toLowerCase().contains(query),
         )
         .toList(growable: false);
   }
 
+  /// The full-width card is the loudest thing on the screen, so it is the first
+  /// dish the menu can actually show: a missing photograph at that size is the
+  /// whole opening of the page. The dishes without one keep their place in the
+  /// grid below, where the absent state is one card among several.
+  Product get _hero => _heroOf(_visibleProducts);
+
+  Product _heroOf(List<Product> products) =>
+      products.where((product) => product.imageAsset != null).firstOrNull ??
+      products.first;
+
+  /// Everything except the dish that took the full-width card.
+  List<Product> _restOf(List<Product> products) {
+    final hero = _heroOf(products);
+    return products
+        .where((product) => product.id != hero.id)
+        .toList(growable: false);
+  }
+
   void _openProduct(Product product) {
-    Navigator.of(context).push(
-      fadeThroughRoute<void>(
-        builder: (BuildContext context) =>
-            ProductDetailsScreen(product: product),
-      ),
-    );
+    unawaited(context.push(AppRoutes.productPath(product.id)));
   }
 
   /// Home's cards carry the category chip, the way the frame labels them.
-  String _categoryLabel(Product product) {
-    for (final CategoryItem category in Catalog.categories) {
-      if (category.id == product.category) {
-        return category.name;
-      }
+  Future<void> _addToCart(Product product) async {
+    final added = await addProductToCart(context, ref, product);
+    if (!added || !mounted) {
+      return;
     }
-    return product.brand;
-  }
-
-  void _addToCart(Product product) {
-    CartScope.of(context).add(product);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('${product.name} added to cart')));
   }
 
   void _openFilter({CategoryItem? category, Brand? brand}) {
-    Navigator.of(context).push(
-      fadeThroughRoute<void>(
-        builder: (BuildContext context) => FilterScreen(
-          title: category?.name ?? brand?.name ?? 'All items',
-          products: category != null
+    unawaited(
+      context.push(
+        AppRoutes.filterCategory,
+        extra: FilterArgs(
+          category?.name ?? brand?.name ?? 'All items',
+          category != null
               ? Catalog.productsForCategory(category.id)
               : brand != null
               ? Catalog.productsForBrand(brand.name)
@@ -235,23 +274,72 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// One staggered slot: the header arrives first, then the search, then the
   /// banner, then each section in reading order.
+  /// What the opening card shows: the suggestion and the dish it points at.
+  /// Null when the app has nothing it can honestly offer yet.
+  ({Product product, HomeSuggestion suggestion})? get _opening {
+    final suggestion = ref.watch(homeSuggestionProvider).value;
+    if (suggestion == null || suggestion is NoSuggestion) {
+      return null;
+    }
+    final vendor = switch (suggestion) {
+      DayPartHabit(:final vendor) => vendor,
+      LastOrdered(:final vendor) => vendor,
+      NoSuggestion() => null,
+    };
+    if (vendor == null) {
+      return null;
+    }
+    final products = Catalog.products
+        .where((product) => product.brand == vendor)
+        .toList();
+    if (products.isEmpty) {
+      return null;
+    }
+    // A card that shows a dish with no photograph would be a gap in the most
+    // important place on the screen, so the first one that has one wins.
+    final withPhoto = products.where((p) => p.imageAsset != null).toList();
+    return (
+      product: withPhoto.isNotEmpty ? withPhoto.first : products.first,
+      suggestion: suggestion,
+    );
+  }
+
+  /// "Change it" opens the category the offered dish belongs to, so the person
+  /// can pick something else in the same kind of food rather than being dropped
+  /// into a filter with nothing selected.
+  void _openFilterForOpening() {
+    final name = _opening?.product.category;
+    final match = Catalog.categories
+        .where((category) => category.name == name)
+        .firstOrNull;
+    _openFilter(category: match);
+  }
+
   Widget _slot(int index, Widget child) {
     return FadeSlideIn(delay: AppMotion.staggerAt(index), child: child);
   }
 
   @override
   Widget build(BuildContext context) {
-
-    final List<Product> products = _visibleProducts;
+    final products = _visibleProducts;
 
     // The greeting is the signed-in account when there is one, so the home
     // screen and the profile never name two different people.
-    final AuthService? auth = AuthScope.maybeOf(context);
-    final String? signedIn = auth?.user?.displayName?.trim();
+    final auth = ref.watch(authProvider);
+    // The name the account carries, whatever it carries it in. A display name
+    // is the name a person typed; an account that signed up with an address
+    // and no name still knows who it is, and greeting it with a bare "Good
+    // evening" made the header read as a stranger's. AppUser.firstName is the
+    // one place that decides, so the home and the profile cannot disagree.
+    final user = auth?.user;
+    final name = user?.displayName?.trim();
+    final signedIn = (name != null && name.isNotEmpty)
+        ? name
+        : user?.email?.split('@').first.trim();
     // Signed out, the screen greets nobody by name: a visitor is not the demo
     // account, and the address row shows no address it cannot vouch for.
     // Row 145.
-    final String? firstName = (signedIn != null && signedIn.isNotEmpty)
+    final firstName = (signedIn != null && signedIn.isNotEmpty)
         ? signedIn.split(' ').first
         : null;
 
@@ -264,97 +352,55 @@ class _HomeScreenState extends State<HomeScreen> {
             0,
             Row(
               children: <Widget>[
+                // The mark keeps its own loop on the home: it draws, holds,
+                // erases and comes back, on the spec's own clock. Nothing but
+                // the mark's paint moves, so the content under it never shifts,
+                // and the system's reduce-motion setting stops it dead.
+                const LiveLogo(
+                  size: LogoSize.appBar,
+                  loop: true,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Text(
-                            greetingFor(DateTime.now()),
-                            style: AppTextStyles.meta.copyWith(
-                              color: AppColors.mutedBlue,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          const Icon(
-                            Icons.waving_hand_rounded,
-                            size: 14,
-                            color: Color(0xFFF5A524),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      if (firstName != null)
-                        Text(
-                          firstName,
-                          // The frame sets the name at 28: its glyph box runs
-                          // 28 tall where the build's ran 20. Row 142.
-                          style: AppTextStyles.display.copyWith(fontSize: 28),
-                        )
-                      else
-                        GestureDetector(
-                          onTap: () =>
-                              Navigator.of(context).pushNamed(AppRoutes.login),
-                          child: Text(
-                            'Sign in to order',
-                            style: AppTextStyles.display.copyWith(
-                              fontSize: 24,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                    ],
+                  // One small line, as in the concept: the card is what the
+                  // screen opens with, not a greeting at heading size.
+                  child: Text(
+                    firstName == null
+                        ? '${greetingFor(ref.watch(clockProvider)())}'
+                        : '${greetingFor(ref.watch(clockProvider)())}, $firstName',
+                    // Two lines, not one: at 200% text a single line turns the
+                    // greeting into "Good mornin…", and the line that names the
+                    // reader is the one thing on this row that may not be cut.
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.meta.copyWith(
+                      color: AppColors.mutedBlue,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 _BellButton(
                   count: _unread ?? 0,
-                  onTap: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.notifications),
+                  onTap: () => context.push(AppRoutes.notifications),
                 ),
               ],
             ),
           ),
-          // Frame gaps measured off the crop: the name block to the address pill
-          // is 14. Row 142.
-          const SizedBox(height: 20),
-          _slot(
-            1,
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                // The frame sets the address row in a pale pink pill. Row 141.
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryTint,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const Icon(
-                  Icons.place_outlined,
-                  size: 16,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  _address ?? 'Set your location',
-                  style: AppTextStyles.meta.copyWith(
-                    color: _address == null ? AppColors.primary : AppColors.inkSoft,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 18,
-                  color: AppColors.inkSoft,
-                ),
-              ],
-                ),
+          // The opening: one dish with the reason it is being offered, read
+          // from the account's own orders. No history means no card.
+          if (_opening != null) ...<Widget>[
+            const SizedBox(height: 18),
+            _slot(
+              8,
+              HomeOpeningCard(
+                product: _opening!.product,
+                suggestion: _opening!.suggestion,
+                onOrder: () =>
+                    context.push(AppRoutes.product, extra: _opening!.product),
+                onChange: _openFilterForOpening,
               ),
             ),
-          ),
+          ],
           const SizedBox(height: 18),
           _slot(
             2,
@@ -364,8 +410,8 @@ class _HomeScreenState extends State<HomeScreen> {
               radius: 16,
               showBorder: false,
               hint: 'Search coffee, cakes, donuts...',
-              onChanged: (String value) => setState(() => _query = value),
-              onFilter: () => _openFilter(),
+              onChanged: (value) => setState(() => _query = value),
+              onFilter: _openFilter,
             ),
           ),
           // The frame leaves 43 between the field and the banner. Row 142.
@@ -419,11 +465,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: 30),
                   _SkeletonBlock(width: 150, height: 22, radius: 6),
                   SizedBox(height: 16),
+                  // Two fixed 169 point blocks are wider than a 320 point
+                  // screen: the skeleton has to share the width the real grid
+                  // will, or it overflows on the phone it is standing in for.
                   Row(
                     children: <Widget>[
-                      _SkeletonBlock(width: 169, height: 216, radius: 18),
+                      Expanded(
+                        child: _SkeletonBlock(
+                          width: double.infinity,
+                          height: 216,
+                          radius: 18,
+                        ),
+                      ),
                       SizedBox(width: 12),
-                      _SkeletonBlock(width: 169, height: 216, radius: 18),
+                      Expanded(
+                        child: _SkeletonBlock(
+                          width: double.infinity,
+                          height: 216,
+                          radius: 18,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -438,133 +499,152 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             )
           else ...<Widget>[
-          const SizedBox(height: 46),
-          _slot(3, const PromoBanner()),
-          const SizedBox(height: 30),
-          _slot(
-            4,
-            SectionHeader(
-              title: 'Categories',
-              actionLabel: 'See all',
-              onAction: () => _openFilter(),
+            const SizedBox(height: 46),
+            _slot(
+              4,
+              SectionHeader(
+                title: 'Categories',
+                actionLabel: 'See all',
+                onAction: _openFilter,
+              ),
             ),
-          ),
-          const SizedBox(height: 28),
-          _slot(
-            5,
-            SizedBox(
-              // The frame fits four cards across: 73 wide, 20 apart, with the
-              // label below the card. Row 141.
-              height: 100,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: Catalog.categories.length,
-                separatorBuilder: (BuildContext context, int index) =>
-                    const SizedBox(width: 20),
-                itemBuilder: (BuildContext context, int index) {
-                  final CategoryItem category = Catalog.categories[index];
-                  return CategorySquareTile(
-                    category: category,
-                    onTap: () => _openFilter(category: category),
+            const SizedBox(height: 28),
+            _slot(
+              5,
+              CategoryRail(
+                categories: Catalog.categories,
+                onTap: (category) => _openFilter(category: category),
+              ),
+            ),
+            // The offer sits below the categories now: the screen opens with
+            // something personal rather than an advertisement.
+            const SizedBox(height: 26),
+            _slot(3, const PromoBanner(compact: true)),
+            const SizedBox(height: 32),
+            _slot(6, const SectionHeader(title: 'Brands')),
+            const SizedBox(height: 30),
+            _slot(
+              7,
+              SizedBox(
+                // The frame's brand pills are 46 tall and 15 apart. Row 141.
+                height: 46,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: Catalog.brands.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: 15),
+                  itemBuilder: (context, index) {
+                    final brand = Catalog.brands[index];
+                    return BrandChip(
+                      brand: brand,
+                      onTap: () => _openFilter(brand: brand),
+                    );
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            _slot(
+              8,
+              SectionHeader(
+                // The frame draws no item count under this heading. Row 141.
+                // The heading says when the reader is looking, because the
+                // grid under it is the same grid at every hour and a heading
+                // that says "right now" at seven in the morning is a claim
+                // the app cannot make.
+                title:
+                    'Popular ${dayPartFor(ref.watch(clockProvider)()).section}',
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (products.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                child: Column(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.search_off_rounded,
+                      size: 34,
+                      color: AppColors.muted,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Nothing matches "$_query"',
+                      style: AppTextStyles.cardTitle,
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Try a brand name, or browse the categories above.',
+                      style: AppTextStyles.meta,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              )
+            else ...<Widget>[
+              // The first card takes the whole width and the rest follow in
+              // pairs: a grid where every card is the same size is a table,
+              // and this screen is supposed to have a rhythm.
+              FadeSlideIn(
+                key: ValueKey<String>('hero-${_hero.id}'),
+                delay: AppMotion.staggerAt(9),
+                offset: 18,
+                child: HeroDishCard(
+                  product: _hero,
+                  onTap: () => context.push(AppRoutes.product, extra: _hero),
+                  onAdd: () => _addToCart(_hero),
+                ),
+              ),
+              const SizedBox(height: 12),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _restOf(products).length,
+                // A fixed extent rather than an aspect ratio: the card's own
+                // layout needs a bounded height, and a ratio leaves it unbounded
+                // when the grid is asked to shrink-wrap. Row 146.
+                // The row height follows the text size: at the default it is
+                // the frame's 217, and at 200% the card gets the height its
+                // words need rather than clipping them or shrinking the type.
+                // The columns stay two, so this is a reflow, not a redesign.
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: ProductCard.columnsFor(context),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  // The frame's card is 217 tall at 169 wide, so the height
+                  // follows the width the columns leave rather than staying a
+                  // constant that only holds at one screen size.
+                  mainAxisExtent: ProductCard.heightFor(
+                    context,
+                    base:
+                        (MediaQuery.sizeOf(context).width - 52) /
+                        ProductCard.columnsFor(context) *
+                        1.284,
+                  ),
+                ),
+                itemBuilder: (context, index) {
+                  final product = _restOf(products)[index];
+                  return FadeSlideIn(
+                    key: ValueKey<String>(product.id),
+                    delay: AppMotion.staggerAt(index + 9),
+                    offset: 18,
+                    child: ProductCard(
+                      product: product,
+                      showBrandLine: false,
+                      onTap: () => _openProduct(product),
+                      onAdd: () => _addToCart(product),
+                    ),
                   );
                 },
               ),
-            ),
-          ),
-          const SizedBox(height: 40),
-          _slot(6, const SectionHeader(title: 'Brands')),
-          const SizedBox(height: 30),
-          _slot(
-            7,
-            SizedBox(
-              // The frame's brand pills are 46 tall and 15 apart. Row 141.
-              height: 46,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: Catalog.brands.length,
-                separatorBuilder: (BuildContext context, int index) =>
-                    const SizedBox(width: 15),
-                itemBuilder: (BuildContext context, int index) {
-                  final Brand brand = Catalog.brands[index];
-                  return BrandChip(
-                    brand: brand,
-                    onTap: () => _openFilter(brand: brand),
-                  );
-                },
+            ],
+            const SizedBox(height: 18),
+            _slot(
+              10,
+              _RestaurantsTeaser(
+                onTap: () => context.push(AppRoutes.restaurants),
               ),
             ),
-          ),
-          const SizedBox(height: 22),
-          _slot(
-            8,
-            SectionHeader(
-              // The frame draws no item count under this heading. Row 141.
-              title: 'Popular right now',
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (products.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              child: Column(
-                children: <Widget>[
-                  const Icon(
-                    Icons.search_off_rounded,
-                    size: 34,
-                    color: AppColors.muted,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Nothing matches "$_query"',
-                    style: AppTextStyles.cardTitle,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Try a brand name, or browse the categories above.',
-                    style: AppTextStyles.meta,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            )
-          else
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: products.length,
-              // A fixed extent rather than an aspect ratio: the card's own
-              // layout needs a bounded height, and a ratio leaves it unbounded
-              // when the grid is asked to shrink-wrap. Row 146.
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                mainAxisExtent: 217,
-              ),
-              itemBuilder: (BuildContext context, int index) {
-                final Product product = products[index];
-                return FadeSlideIn(
-                  key: ValueKey<String>(product.id),
-                  delay: AppMotion.staggerAt(index + 9),
-                  offset: 18,
-                  child: ProductCard(
-                    product: product,
-                    badgeLabel: _categoryLabel(product),
-                    showBrandLine: false,
-                    onTap: () => _openProduct(product),
-                    onAdd: () => _addToCart(product),
-                  ),
-                );
-              },
-            ),
-          const SizedBox(height: 18),
-          _slot(
-            10,
-            _RestaurantsTeaser(
-              onTap: () =>
-                  Navigator.of(context).pushNamed(AppRoutes.restaurants),
-            ),
-          ),
           ],
         ],
       ),
@@ -608,7 +688,8 @@ class _BellButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Notifications',
-      child: GestureDetector(
+      child: FocusRing(
+        shape: BoxShape.circle,
         onTap: onTap,
         child: Stack(
           clipBehavior: Clip.none,
@@ -622,10 +703,15 @@ class _BellButton extends StatelessWidget {
                 color: AppColors.surface,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.notifications_none_rounded,
-                size: 22,
+              child: LiveIcon(
                 color: AppColors.ink,
+                pressScale: 1,
+                hoverScale: 1.12,
+                builder: (Color? color) => Icon(
+                  Icons.notifications_none_rounded,
+                  size: 22,
+                  color: color,
+                ),
               ),
             ),
             // The frame's badge is a plain dot, not a count, and it only
@@ -656,41 +742,5 @@ class _RestaurantsTeaser extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.ink,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Row(
-          children: <Widget>[
-            const Icon(Icons.storefront_rounded, size: 26, color: Colors.white),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'Browse all restaurants',
-                    style: AppTextStyles.cardTitle.copyWith(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.arrow_forward_rounded,
-              color: Colors.white,
-              size: 18,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => BrowseAllButton(onTap: onTap);
 }

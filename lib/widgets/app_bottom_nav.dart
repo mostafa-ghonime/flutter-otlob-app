@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
-import 'press_scale.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/components/live_icon.dart';
+import 'package:otlob_app/design_system/icons/otlob_icon.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/press_scale.dart';
 
 /// The five destination bar from the design, with the cart badge reading the
 /// cart model.
@@ -19,29 +22,14 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final int cartCount;
 
-  static const List<({IconData icon, IconData active, String label})> _items =
-      <({IconData icon, IconData active, String label})>[
-        (icon: Icons.home_outlined, active: Icons.home_rounded, label: 'Home'),
-        (
-          icon: Icons.explore_outlined,
-          active: Icons.explore_rounded,
-          label: 'Explore',
-        ),
-        (
-          icon: Icons.shopping_bag_outlined,
-          active: Icons.shopping_bag_rounded,
-          label: 'Cart',
-        ),
-        (
-          icon: Icons.receipt_long_outlined,
-          active: Icons.receipt_long_rounded,
-          label: 'Orders',
-        ),
-        (
-          icon: Icons.person_outline_rounded,
-          active: Icons.person_rounded,
-          label: 'Profile',
-        ),
+  // The app's own icons, not Material's: one weight, one corner, one family.
+  static const List<({IconKind kind, String label})> _items =
+      <({IconKind kind, String label})>[
+        (kind: IconKind.home, label: 'Home'),
+        (kind: IconKind.search, label: 'Explore'),
+        (kind: IconKind.bag, label: 'Cart'),
+        (kind: IconKind.receipt, label: 'Orders'),
+        (kind: IconKind.profile, label: 'Profile'),
       ];
 
   @override
@@ -67,7 +55,7 @@ class AppBottomNav extends StatelessWidget {
               for (int i = 0; i < _items.length; i++)
                 Expanded(
                   child: _NavItem(
-                    icon: _items[i].icon,
+                    kind: _items[i].kind,
                     label: _items[i].label,
                     selected: i == currentIndex,
                     badgeCount: i == 2 ? cartCount : 0,
@@ -84,14 +72,14 @@ class AppBottomNav extends StatelessWidget {
 
 class _NavItem extends StatefulWidget {
   const _NavItem({
-    required this.icon,
+    required this.kind,
     required this.label,
     required this.selected,
     required this.onTap,
     this.badgeCount = 0,
   });
 
-  final IconData icon;
+  final IconKind kind;
   final String label;
   final bool selected;
   final int badgeCount;
@@ -130,10 +118,15 @@ class _NavItemState extends State<_NavItem>
 
   @override
   Widget build(BuildContext context) {
-    final bool selected = widget.selected;
-    final int badgeCount = widget.badgeCount;
-    final Color color = selected ? AppColors.primary : AppColors.muted;
-    final Animation<double> pop = Tween<double>(
+    final selected = widget.selected;
+    final badgeCount = widget.badgeCount;
+    // Selected is the strongest ink the bar has, not a second coral: the coral
+    // is what a pointer says, and a state that shares its colour with hover
+    // tells a mouse user nothing about where they already are. The dot under
+    // the drawing carries the selection on its own, for anyone who cannot
+    // separate two corals.
+    final color = selected ? AppColors.ink : AppColors.muted;
+    final pop = Tween<double>(
       begin: 1,
       end: 1.18,
     ).animate(CurvedAnimation(parent: _pop, curve: AppMotion.press));
@@ -144,7 +137,9 @@ class _NavItemState extends State<_NavItem>
       label: widget.label,
       child: PressScale(
         scale: 0.94,
-        child: InkWell(
+        child: FocusHalo(
+ radius: 16,
+ child: InkWell(
           onTap: widget.onTap,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -156,19 +151,24 @@ class _NavItemState extends State<_NavItem>
                     tween: Tween<double>(begin: 1, end: selected ? 1.08 : 1),
                     duration: AppMotion.of(context, AppMotion.base),
                     curve: AppMotion.press,
-                    builder:
-                        (BuildContext context, double scale, Widget? child) {
-                          return Transform.scale(scale: scale, child: child);
-                        },
+                    builder: (context, scale, child) {
+                      return Transform.scale(scale: scale, child: child);
+                    },
                     // The frame keeps one outline glyph per destination and
                     // marks the selection with the coral alone, so the icon
                     // does not swap shape when it becomes current.
                     child: AnimatedContainer(
                       duration: AppMotion.of(context, AppMotion.fast),
-                      child: Icon(
-                        widget.icon,
-                        size: 23,
+                      child: LiveIcon(
+                        selected: selected,
+                        selectedMark: true,
                         color: color,
+                        pulse: true,
+                        builder: (Color? iconColor) => OtlobIcon(
+                          kind: widget.kind,
+                          size: 23,
+                          color: iconColor ?? color,
+                        ),
                       ),
                     ),
                   ),
@@ -229,7 +229,7 @@ class _NavItemState extends State<_NavItem>
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

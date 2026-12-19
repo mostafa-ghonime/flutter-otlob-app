@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// Compact minus / count / plus control used on the cart and the product page.
 class QtyStepper extends StatelessWidget {
@@ -10,6 +11,7 @@ class QtyStepper extends StatelessWidget {
     required this.quantity,
     required this.onDecrement,
     required this.onIncrement,
+    this.canDecrement = true,
     this.compact = false,
     this.diameter,
     super.key,
@@ -17,6 +19,11 @@ class QtyStepper extends StatelessWidget {
 
   final int quantity;
   final VoidCallback onDecrement;
+
+  /// False at the bottom of the range. The button then looks unavailable,
+  /// because a control that is drawn live and does nothing when pressed is the
+  /// defect this whole sweep exists to catch.
+  final bool canDecrement;
   final VoidCallback onIncrement;
   final bool compact;
 
@@ -26,7 +33,7 @@ class QtyStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double size = diameter ?? (compact ? 26 : 30);
+    final size = diameter ?? (compact ? 26 : 30);
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -41,12 +48,13 @@ class QtyStepper extends StatelessWidget {
             size: size,
             semanticLabel: 'Decrease quantity',
             onTap: onDecrement,
+            enabled: canDecrement,
           ),
           SizedBox(
             width: compact ? 22 : 28,
             child: AnimatedSwitcher(
               duration: AppMotion.of(context, AppMotion.fast),
-              transitionBuilder: (Widget child, Animation<double> animation) {
+              transitionBuilder: (child, animation) {
                 return FadeTransition(
                   opacity: animation,
                   child: SlideTransition(
@@ -62,7 +70,9 @@ class QtyStepper extends StatelessWidget {
                 '$quantity',
                 key: ValueKey<int>(quantity),
                 textAlign: TextAlign.center,
-                style: AppTextStyles.cardTitle.copyWith(fontSize: compact ? 12 : 13),
+                style: AppTextStyles.cardTitle.copyWith(
+                  fontSize: compact ? 12 : 13,
+                ),
               ),
             ),
           ),
@@ -79,13 +89,14 @@ class QtyStepper extends StatelessWidget {
   }
 }
 
-class _StepButton extends StatelessWidget {
+class _StepButton extends StatefulWidget {
   const _StepButton({
     required this.icon,
     required this.size,
     required this.semanticLabel,
     required this.onTap,
     this.filled = false,
+    this.enabled = true,
   });
 
   final IconData icon;
@@ -93,26 +104,54 @@ class _StepButton extends StatelessWidget {
   final String semanticLabel;
   final VoidCallback onTap;
   final bool filled;
+  final bool enabled;
+
+  @override
+  State<_StepButton> createState() => _StepButtonState();
+}
+
+class _StepButtonState extends State<_StepButton> {
+  bool _focused = false;
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
+    // The same ring the buttons use, so the keyboard answers the same way on a
+    // stepper as it does on the call to action. Ink on coral, never white:
+    // white on the coral measures 2.76:1 and is not readable.
     return Semantics(
       button: true,
-      label: semanticLabel,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: filled ? AppColors.primary : AppColors.surface,
-            shape: BoxShape.circle,
-            border: Border.all(color: filled ? AppColors.primary : AppColors.line),
-          ),
-          child: Icon(
-            icon,
-            size: size * 0.52,
-            color: filled ? Colors.white : AppColors.inkSoft,
+      enabled: widget.enabled,
+      label: widget.semanticLabel,
+      child: FocusableActionDetector(
+        onShowFocusHighlight: (value) => setState(() => _focused = value),
+        onShowHoverHighlight: (value) => setState(() => _hovered = value),
+        mouseCursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          // No handler at all when it cannot do anything, so the control is
+          // inert by construction rather than by a guard inside the callback.
+          onTap: widget.enabled ? widget.onTap : null,
+          child: AnimatedContainer(
+            duration: AppMotion.of(context, AppMotion.fast),
+            width: widget.size,
+            height: widget.size,
+            decoration: BoxDecoration(
+              color: widget.filled ? AppColors.primary : AppColors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: _hovered && !widget.filled
+                    ? AppColors.inkSoft
+                    : (widget.filled ? AppColors.primary : AppColors.line),
+              ),
+              boxShadow: OtlobFocus.shadows(focused: _focused),
+            ),
+            child: Icon(
+              widget.icon,
+              size: widget.size * 0.52,
+              color: widget.enabled
+                  ? (widget.filled ? AppColors.ink : AppColors.inkSoft)
+                  : AppColors.muted.withValues(alpha: 0.6),
+            ),
           ),
         ),
       ),

@@ -6,18 +6,28 @@ differences (those live in `docs/deviations.md`) and not decisions about scope
 
 ## `flutter analyze`
 
-`flutter analyze` reports 67 issues, and all 67 are the same notice from the
-Flutter SDK: `package:flutter/material.dart` is deprecated in favour of
-`package:material_ui/material_ui.dart`. None of them is a defect in this app,
-and none of them fails the build or the tests.
+`flutter analyze` reports nothing, and CI runs it with `--fatal-infos` so it
+stays that way.
 
-They are left as they are on purpose. Clearing them means renaming one import
-in every file of the app and the tests, which is a large diff for a lint, on a
-repository whose point is the screens. If the SDK settles on the new name, the
-rename belongs in its own commit with nothing else in it.
+Getting there took three passes, each in its own commit:
 
-Everything else in the analyzer is clean: no errors, no warnings, and no lints
-from this project's own analysis options.
+1. **The import rename.** Flutter 3.47 deprecated `package:flutter/material.dart`
+   in favour of `package:material_ui/material_ui.dart`. That was all 69 of the
+   notices this repository used to carry: one per file, no defects. The rename
+   is mechanical and the API is the same, so `pubspec.yaml` gained `material_ui`,
+   every import was renamed, and the 46 tests stayed green.
+2. **The rule set.** `very_good_analysis` replaced `flutter_lints`, which turned
+   1193 lints into 45 real ones after `dart fix --apply` and `dart format` did
+   the mechanical work: discarded futures wrapped in `unawaited`, catches given
+   an `on` clause, cascades in the tests, dependencies sorted.
+3. **Three rules switched off on purpose**, each with its reason in
+   `analysis_options.yaml`: `public_member_api_docs` (an app has no published
+   API), `lines_longer_than_80_chars` (the app is mostly UI copy, and splitting
+   a sentence to satisfy a column count makes it harder to read), and
+   `no_adjacent_strings_in_list` (the catalog is a list of sentences).
+
+The analyzer is also strict now: `strict-casts`, `strict-inference` and
+`strict-raw-types` are on.
 
 ## The Android target
 

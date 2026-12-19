@@ -8,12 +8,22 @@ library;
 
 const bool kStateHarness = bool.fromEnvironment('STATE_HARNESS');
 
+/// A state named directly, for a capture or a test. The query string a real
+/// build reads does not exist inside the test binding, so a harness that runs
+/// there names the state here instead. Null in every build that does not set
+/// it, which is every build.
+Map<String, String>? debugForcedStates;
+
 /// The state named for [screen] in `?screen=<screen>&state=<state>`, or null.
 String? forcedState(String screen) {
+  final direct = debugForcedStates?[screen];
+  if (direct != null) {
+    return direct;
+  }
   if (!kStateHarness) {
     return null;
   }
-  final Uri uri = Uri.base;
+  final uri = Uri.base;
   if (uri.queryParameters['screen'] != screen) {
     return null;
   }

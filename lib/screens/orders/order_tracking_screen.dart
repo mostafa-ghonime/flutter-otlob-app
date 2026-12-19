@@ -1,15 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../widgets/staggered_list_view.dart';
-
-import '../../models/order.dart';
-import '../../motion/app_motion.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_text_styles.dart';
-import '../../utils/currency.dart';
-import '../../widgets/status_chip.dart';
+import 'package:otlob_app/design_system/brand/logo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/staggered_list_view.dart';
+import 'package:otlob_app/widgets/status_chip.dart';
 
 /// One order, followed from the kitchen to the door.
 ///
@@ -43,17 +46,20 @@ class OrderTrackingScreen extends StatelessWidget {
     };
   }
 
+  /// The headline is the status, not a second opinion about it: the chip, the
+  /// timeline and this line all say the same word.
   String get _headline {
     return switch (order.status) {
       OrderStatus.delivered => 'Delivered to your door',
-      OrderStatus.processing => 'On its way to you',
+      OrderStatus.processing => order.status.label,
       OrderStatus.cancelled => 'Cancelled',
     };
   }
 
   String get _eta {
-    final DateTime arrival = order.placedAt.add(const Duration(minutes: 28));
-    final String time = '${arrival.hour.toString().padLeft(2, '0')}:'
+    final arrival = order.placedAt.add(const Duration(minutes: 28));
+    final time =
+        '${arrival.hour.toString().padLeft(2, '0')}:'
         '${arrival.minute.toString().padLeft(2, '0')}';
     return switch (order.status) {
       OrderStatus.delivered => 'Handed over at $time',
@@ -67,12 +73,13 @@ class OrderTrackingScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
+        actions: const <Widget>[OtlobMarkAction()],
         title: Text('Order ${order.number}'),
-        leading: IconButton(
+        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+          onPressed: () => context.popIfPossible(),
+        )),
       ),
       // The blocks arrive on the app's 55ms step with the 12px lift, the same
       // rhythm as every other screen. Row 169.
@@ -83,7 +90,7 @@ class OrderTrackingScreen extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(OtlobRadius.xl),
               border: Border.all(color: AppColors.line),
             ),
             child: Column(
@@ -105,8 +112,12 @@ class OrderTrackingScreen extends StatelessWidget {
                     index: i,
                     title: _steps[i],
                     note: _notes[i],
-                    done: i <= _currentStep && order.status != OrderStatus.cancelled,
-                    current: i == _currentStep && order.status == OrderStatus.processing,
+                    done:
+                        i <= _currentStep &&
+                        order.status != OrderStatus.cancelled,
+                    current:
+                        i == _currentStep &&
+                        order.status == OrderStatus.processing,
                     last: i == _steps.length - 1,
                   ),
               ],
@@ -117,7 +128,7 @@ class OrderTrackingScreen extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(OtlobRadius.xl),
               border: Border.all(color: AppColors.line),
             ),
             child: Column(
@@ -137,13 +148,13 @@ class OrderTrackingScreen extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(OtlobRadius.xl),
               border: Border.all(color: AppColors.line),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Need a hand?', style: AppTextStyles.cardTitle),
+                const Text('Need a hand?', style: AppTextStyles.cardTitle),
                 const SizedBox(height: 6),
                 Text(
                   'Call the kitchen on 16 123 and quote order ${order.number}.',
@@ -158,12 +169,22 @@ class OrderTrackingScreen extends StatelessWidget {
   }
 
   static String _formatPlaced(DateTime placedAt) {
-    const List<String> months = <String>[
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    const months = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
-    final String hour = placedAt.hour.toString().padLeft(2, '0');
-    final String minute = placedAt.minute.toString().padLeft(2, '0');
+    final hour = placedAt.hour.toString().padLeft(2, '0');
+    final minute = placedAt.minute.toString().padLeft(2, '0');
     return '${placedAt.day} ${months[placedAt.month - 1]} · $hour:$minute';
   }
 }
@@ -187,22 +208,14 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color dot = done ? AppColors.primary : AppColors.line;
+    final dot = done ? AppColors.primary : AppColors.line;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Column(
           children: <Widget>[
-            _DotPop(
-              index: index,
-              done: done,
-              colour: dot,
-            ),
-            if (!last)
-              _DrawnLine(
-                index: index,
-                done: done,
-              ),
+            _DotPop(index: index, done: done, colour: dot),
+            if (!last) _DrawnLine(index: index, done: done),
           ],
         ),
         const SizedBox(width: 12),
@@ -253,7 +266,11 @@ class _Row extends StatelessWidget {
 /// The step's dot: it lands with a short overshoot, one after the other down
 /// the list, so the eye follows the order the delivery moves in.
 class _DotPop extends StatefulWidget {
-  const _DotPop({required this.index, required this.done, required this.colour});
+  const _DotPop({
+    required this.index,
+    required this.done,
+    required this.colour,
+  });
 
   final int index;
   final bool done;
@@ -323,7 +340,8 @@ class _DrawnLine extends StatefulWidget {
   State<_DrawnLine> createState() => _DrawnLineState();
 }
 
-class _DrawnLineState extends State<_DrawnLine> with SingleTickerProviderStateMixin {
+class _DrawnLineState extends State<_DrawnLine>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: AppMotion.slow,
@@ -349,7 +367,7 @@ class _DrawnLineState extends State<_DrawnLine> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    final Color colour = widget.done ? AppColors.primarySoft : AppColors.line;
+    final colour = widget.done ? AppColors.primarySoft : AppColors.line;
     if (AppMotion.reduced(context)) {
       return Container(width: 2, height: 38, color: colour);
     }
@@ -364,11 +382,8 @@ class _DrawnLineState extends State<_DrawnLine> with SingleTickerProviderStateMi
         alignment: Alignment.topCenter,
         child: AnimatedBuilder(
           animation: curved,
-          builder: (BuildContext context, Widget? child) => Container(
-            width: 2,
-            height: 38 * curved.value,
-            color: colour,
-          ),
+          builder: (context, child) =>
+              Container(width: 2, height: 38 * curved.value, color: colour),
         ),
       ),
     );

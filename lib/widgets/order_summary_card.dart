@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
-import '../utils/currency.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
 
 /// Subtotal, delivery fee and total block.
 class OrderSummaryCard extends StatelessWidget {
@@ -25,7 +26,7 @@ class OrderSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(OtlobRadius.field),
         border: Border.all(color: AppColors.line),
       ),
       child: Column(
@@ -51,7 +52,11 @@ class OrderSummaryCard extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, this.emphasised = false});
+  const _Row({
+    required this.label,
+    required this.value,
+    this.emphasised = false,
+  });
 
   final String label;
   final String value;
@@ -59,7 +64,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle style = emphasised
+    final style = emphasised
         ? AppTextStyles.cardTitle.copyWith(fontSize: 15)
         : AppTextStyles.body.copyWith(color: AppColors.mutedBlue);
     return Row(
@@ -68,7 +73,10 @@ class _Row extends StatelessWidget {
         Text(
           value,
           style: emphasised
-              ? AppTextStyles.price.copyWith(color: AppColors.primary, fontSize: 17)
+              ? AppTextStyles.price.copyWith(
+                  color: AppColors.primaryStrong,
+                  fontSize: 17,
+                )
               : AppTextStyles.body.copyWith(color: AppColors.ink),
         ),
       ],

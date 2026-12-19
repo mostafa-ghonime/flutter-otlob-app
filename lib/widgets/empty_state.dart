@@ -1,12 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/brand/live_logo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
-/// Used by the cart, the orders list and any empty search result.
+/// The page a list shows when it has nothing in it.
+///
+/// The mark is the picture here. An empty state used to stack the monogram on
+/// top of a tinted icon circle, which read as two logos competing for the same
+/// job, so the circle is gone and the monogram carries the moment on its own.
 class EmptyState extends StatelessWidget {
   const EmptyState({
-    required this.icon,
     required this.title,
     required this.message,
     this.actionLabel,
@@ -14,7 +20,6 @@ class EmptyState extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
   final String title;
   final String message;
   final String? actionLabel;
@@ -22,38 +27,46 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 92,
-              height: 92,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryTint,
-                shape: BoxShape.circle,
+    // Scrollable, because the mark, the title and the message at 200% text are
+    // taller than the space a screen leaves for an empty state.
+    return SingleChildScrollView(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // An empty state is a screen with nothing on it, so the mark is
+              // the one thing a pointer can reach: it draws itself for whoever
+              // lands there.
+              const LiveLogo(size: LogoSize.card),
+              const SizedBox(height: 26),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.section,
               ),
-              alignment: Alignment.center,
-              child: Icon(icon, size: 38, color: AppColors.primary),
-            ),
-            const SizedBox(height: 18),
-            Text(title, textAlign: TextAlign.center, style: AppTextStyles.section),
-            const SizedBox(height: 6),
-            Text(message, textAlign: TextAlign.center, style: AppTextStyles.bodyMuted),
-            if (actionLabel != null && onAction != null) ...<Widget>[
-              const SizedBox(height: 18),
-              TextButton(
-                onPressed: onAction,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  textStyle: AppTextStyles.cardTitle,
-                ),
-                child: Text(actionLabel!),
+              const SizedBox(height: 6),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMuted,
               ),
+              if (actionLabel != null && onAction != null) ...<Widget>[
+                const SizedBox(height: 18),
+                FocusHalo(
+ radius: 10,
+ child: TextButton(
+                  onPressed: onAction,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    textStyle: AppTextStyles.cardTitle,
+                  ),
+                  child: Text(actionLabel!),
+                )),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

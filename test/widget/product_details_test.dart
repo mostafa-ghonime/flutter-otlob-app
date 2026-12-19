@@ -1,17 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/screens/product/product_details_screen.dart';
-import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/widgets/option_group_view.dart';
 
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('choosing a larger size raises the price', (WidgetTester tester) async {
+  testWidgets('choosing a larger size raises the price', (tester) async {
     await pumpScreen(
       tester,
-      ProductDetailsScreen(product: Catalog.productById('double-truffle-burger')),
+      ProductDetailsScreen(
+        product: Catalog.productById('double-truffle-smash-burger'),
+      ),
     );
 
     expect(find.text('180 EGP'), findsWidgets);
@@ -24,10 +25,14 @@ void main() {
     expect(find.text('235 EGP'), findsWidgets);
   });
 
-  testWidgets('the last option scrolls clear of the bottom bar', (WidgetTester tester) async {
+  testWidgets('the last option scrolls clear of the bottom bar', (
+    tester,
+  ) async {
     await pumpScreen(
       tester,
-      ProductDetailsScreen(product: Catalog.productById('double-truffle-burger')),
+      ProductDetailsScreen(
+        product: Catalog.productById('double-truffle-smash-burger'),
+      ),
     );
 
     await tester.scrollUntilVisible(
@@ -37,24 +42,28 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final Rect lastOption = tester.getRect(find.text('Triple Patty Beast'));
-    final Rect bar = tester.getRect(find.text('Add to cart'));
+    final lastOption = tester.getRect(find.text('Triple Patty Beast'));
+    final bar = tester.getRect(find.text('Add to cart'));
 
     expect(lastOption.bottom, lessThan(bar.top));
   });
 
-  testWidgets('adding to cart carries the chosen options', (WidgetTester tester) async {
-    final CartModel cart = await pumpScreen(
+  testWidgets('adding to cart carries the chosen options', (tester) async {
+    final cart = await pumpScreen(
       tester,
-      ProductDetailsScreen(product: Catalog.productById('double-truffle-burger')),
+      ProductDetailsScreen(
+        product: Catalog.productById('double-truffle-smash-burger'),
+      ),
     );
 
     // 'Spicy' appears twice: the option chip and the product's own tag. Tap
     // the chip inside the option group.
-    await tester.tap(find.descendant(
-      of: find.byType(OptionGroupView),
-      matching: find.text('Spicy'),
-    ));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(OptionGroupView),
+        matching: find.text('Spicy'),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add to cart'));
     await tester.pumpAndSettle();

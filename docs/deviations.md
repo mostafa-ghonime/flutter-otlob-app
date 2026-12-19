@@ -152,3 +152,40 @@ Frame: the item sheet carries a kitchen note below the field. The text of that n
 App: `Allergies? Call the kitchen after you place the order.`
 
 Reason: the app's line is its own, written before this frame was read at this zoom, and it says something true and useful about the same situation. It stays until the frame's own line for this sheet is read, and then it is replaced by the frame's.
+
+### The free-delivery strip
+
+Frame: a dark strip under the restaurant's description reading "Free delivery on orders over EGP 100" with an "Apply" button.
+
+App: the strip is gone.
+
+Reason: the app cannot honour it. There is no checkout step to apply anything at, no order logic that reads the threshold, and the button only raised a snackbar saying the offer applies at checkout. A promise the app cannot keep is worse than a missing decoration, so the strip goes and the page keeps what it can stand behind.
+
+### The delivered notification
+
+Frame: the delivered notification reads "Delivered. You can rate it from your order history."
+
+App: "Delivered. The order is in your order history."
+
+Reason: this build has no rating screen, so the frame's sentence pointed at something that does not exist. The order history is real and the sentence now says only that.
+
+### Hot Caramel Macchiato, in a travel cup
+
+Frame: nothing on this product. The description was written with the rest of the
+catalogue, before any photograph was attached to it.
+
+App: `Espresso marked with a dash of foamed milk.` The words "in a travel cup"
+are gone.
+
+Reason: the photograph this product now carries is a ceramic cup on a saucer.
+The name and the description have to describe what the reader can see, so the
+line that described a cup the picture does not show was removed rather than
+left standing over it.
+
+### Products without a photograph
+
+Every one of the seventeen products carries a photograph, so no screen reaches
+the missing-image state by default any more. A product without one draws the missing-image state on its card and
+on its page, which is a designed state and not a fault, but a storefront that
+sells food is not the place to leave it. The four are listed in
+`assets/imagery/SOURCES.md` under "Products still without a photograph".

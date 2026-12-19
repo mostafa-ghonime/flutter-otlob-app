@@ -1,10 +1,20 @@
 import 'package:flutter/foundation.dart';
 
-import '../models/cart_line.dart';
-import '../models/option_group.dart';
-import '../models/order.dart';
-import '../models/product.dart';
-import '../motion/haptics.dart';
+import 'package:otlob_app/models/cart_line.dart';
+import 'package:otlob_app/models/option_group.dart';
+import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/motion/haptics.dart';
+
+/// What an add did, so a screen can tell the person rather than swallow it.
+enum AddOutcome {
+  /// The line is in the cart.
+  added,
+
+  /// The cart already belongs to another store. One order comes from one
+  /// store, so adding this one needs the person's decision first.
+  otherVendor,
+}
 
 /// The single source of truth for what the customer is buying.
 ///
@@ -25,42 +35,65 @@ class CartModel extends ChangeNotifier {
 
   List<CartLine> get lines => List<CartLine>.unmodifiable(_lines);
 
-
   bool get isEmpty => _lines.isEmpty;
 
+  /// The store this cart belongs to: the brand of its first line.
+  ///
+  /// One order, one store, one delivery fee. That is what makes "From Costa"
+  /// on the receipt a fact rather than a guess, and what makes the flat fee a
+  /// promise the app can keep. A cart that mixed Starbucks, Costa and Cilantro
+  /// could not say where the food comes from, and no single fee could pay for
+  /// three deliveries.
+  String? get vendor => _lines.isEmpty ? null : _lines.first.product.brand;
+
+  /// Whether this product belongs in the current cart.
+  bool holds(Product product) => vendor == null || vendor == product.brand;
+
   /// Units, not lines. The badge counts cups, the cart header counts lines.
-  int get itemCount => _lines.fold<int>(0, (int sum, CartLine line) => sum + line.quantity);
+  int get itemCount => _lines.fold<int>(0, (sum, line) => sum + line.quantity);
 
   int get lineCount => _lines.length;
 
-  num get subtotal => _lines.fold<num>(0, (num sum, CartLine line) => sum + line.lineTotal);
+  num get subtotal => _lines.fold<num>(0, (sum, line) => sum + line.lineTotal);
 
   num get deliveryTotal => isEmpty ? 0 : deliveryFee;
 
   num get total => subtotal + deliveryTotal;
 
-  void add(
+  AddOutcome add(
     Product product, {
     int quantity = 1,
     List<ProductOption> options = const <ProductOption>[],
+    bool replaceVendor = false,
   }) {
+    if (!holds(product)) {
+      if (!replaceVendor) {
+        return AddOutcome.otherVendor;
+      }
+      _lines.clear();
+    }
     Haptics.added();
-    final CartLine incoming = CartLine(
+    final incoming = CartLine(
       product: product,
       quantity: quantity,
       options: options,
     );
-    final int index = _lines.indexWhere((CartLine line) => line.signature == incoming.signature);
+    final index = _lines.indexWhere(
+      (line) => line.signature == incoming.signature,
+    );
     if (index == -1) {
       _lines.add(incoming);
     } else {
-      _lines[index] = _lines[index].copyWith(quantity: _lines[index].quantity + quantity);
+      _lines[index] = _lines[index].copyWith(
+        quantity: _lines[index].quantity + quantity,
+      );
     }
     notifyListeners();
+    return AddOutcome.added;
   }
 
   void increment(CartLine line) {
-    final int index = _lines.indexOf(line);
+    final index = _lines.indexOf(line);
     if (index == -1) {
       return;
     }
@@ -70,7 +103,7 @@ class CartModel extends ChangeNotifier {
 
   /// Drops the line when the quantity would go below one.
   void decrement(CartLine line) {
-    final int index = _lines.indexOf(line);
+    final index = _lines.indexOf(line);
     if (index == -1) {
       return;
     }
@@ -79,6 +112,14 @@ class CartModel extends ChangeNotifier {
     } else {
       _lines[index] = line.copyWith(quantity: line.quantity - 1);
     }
+    notifyListeners();
+  }
+
+  /// Puts a removed line back where it was, so undo returns the cart to the
+  /// shape it had rather than to something like it.
+  void restore(CartLine line, int index) {
+    final at = index < 0 || index > _lines.length ? _lines.length : index;
+    _lines.insert(at, line);
     notifyListeners();
   }
 
@@ -96,7 +137,7 @@ class CartModel extends ChangeNotifier {
     if (_lines.isEmpty) {
       return null;
     }
-    final Order order = Order(
+    final order = Order(
       number: '#${number ?? 10246 + _placedOrders.length}',
       placedAt: DateTime.now(),
       status: OrderStatus.processing,
@@ -104,9 +145,10 @@ class CartModel extends ChangeNotifier {
       deliveryType: 'Express',
       total: total,
       photos: _lines
-          .map((CartLine line) => line.product.imageAsset)
+          .map((line) => line.product.imageAsset)
           .whereType<String>()
           .toList(growable: false),
+      vendor: vendor ?? 'OTLOB',
     );
     _placedOrders.insert(0, order);
     _lines.clear();

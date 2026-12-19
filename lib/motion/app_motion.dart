@@ -1,48 +1,28 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// The app's motion system: one place for every duration and curve, and one
-/// place that answers whether motion is allowed at all.
+import 'package:otlob_app/design_system/design_system.dart';
+
+/// The motion names the screens already use, pointed at [OtlobMotion].
 ///
 /// Screens never invent a duration. They ask for one of these, so a press, a
-/// page change and a list entrance all move at the same speed and the whole
-/// app reads as one product instead of a set of widgets.
+/// page change and a list entrance all move at the same speed.
 abstract final class AppMotion {
-  /// A tap answering back.
-  static const Duration fast = Duration(milliseconds: 130);
+  static const Duration fast = OtlobMotion.fast;
+  static const Duration base = OtlobMotion.base;
+  static const Duration slow = OtlobMotion.slow;
+  static const Duration stagger = OtlobMotion.stagger;
+  static const Duration hero = OtlobMotion.hero;
 
-  /// A list entering, a state changing.
-  static const Duration base = Duration(milliseconds: 240);
+  static const Curve enter = OtlobMotion.enter;
+  static const Curve exit = OtlobMotion.exit;
+  static const Curve press = OtlobMotion.press;
+  static const Curve emphasised = OtlobMotion.emphasised;
 
-  /// A page arriving.
-  static const Duration slow = Duration(milliseconds: 360);
+  static bool reduced(BuildContext context) => OtlobMotion.reduced(context);
 
-  /// The gap between two items of a staggered list.
-  static const Duration stagger = Duration(milliseconds: 55);
-
-  /// How long a hero photograph takes to travel between two screens.
-  static const Duration hero = Duration(milliseconds: 380);
-
-  /// Entrances: fast at the start, settled at the end.
-  static const Curve enter = Curves.easeOutCubic;
-
-  /// Exits: the mirror of [enter].
-  static const Curve exit = Curves.easeInCubic;
-
-  /// Press feedback: overshoots a touch so the surface feels physical.
-  static const Curve press = Curves.easeOutBack;
-
-  /// Page changes: no bounce, no drag at either end.
-  static const Curve emphasised = Cubic(0.2, 0, 0, 1);
-
-  /// True when the platform asks for reduced motion, or the test harness does.
-  static bool reduced(BuildContext context) => MediaQuery.disableAnimationsOf(context);
-
-  /// [duration], or nothing at all when motion is reduced.
   static Duration of(BuildContext context, Duration duration) =>
-      reduced(context) ? Duration.zero : duration;
+      OtlobMotion.of(context, duration);
 
-  /// The entrance delay for the item at [index], capped so a long list never
-  /// takes long to arrive.
   static Duration staggerAt(int index, {int max = 8}) =>
-      stagger * (index < max ? index : max);
+      OtlobMotion.staggerAt(index, max: max);
 }

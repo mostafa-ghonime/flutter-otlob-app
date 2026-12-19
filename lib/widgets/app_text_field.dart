@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/focus.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// Labelled text field with the password eye toggle from the design.
 class AppTextField extends StatefulWidget {
@@ -39,7 +41,7 @@ class _AppTextFieldState extends State<AppTextField> {
         Text(
           widget.label,
           style: AppTextStyles.meta.copyWith(
-            color: AppColors.primary,
+            color: AppColors.primaryStrong,
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
           ),
@@ -57,7 +59,10 @@ class _AppTextFieldState extends State<AppTextField> {
             isDense: true,
             filled: true,
             fillColor: AppColors.surface,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 13,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(color: AppColors.line),
@@ -68,16 +73,24 @@ class _AppTextFieldState extends State<AppTextField> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+              borderSide: const BorderSide(
+                color: OtlobFocus.ring,
+                width: OtlobFocus.ringWidth,
+              ),
             ),
             suffixIcon: widget.obscure
-                ? IconButton(
-                    onPressed: () => setState(() => _hidden = !_hidden),
-                    tooltip: _hidden ? 'Show password' : 'Hide password',
-                    icon: Icon(
-                      _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      size: 17,
-                      color: AppColors.muted,
+                ? FocusHalo(
+                    shape: BoxShape.circle,
+                    child: IconButton(
+                      onPressed: () => setState(() => _hidden = !_hidden),
+                      tooltip: _hidden ? 'Show password' : 'Hide password',
+                      icon: Icon(
+                        _hidden
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 17,
+                        color: AppColors.muted,
+                      ),
                     ),
                   )
                 : null,

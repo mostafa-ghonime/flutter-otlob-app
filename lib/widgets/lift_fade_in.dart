@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../motion/app_motion.dart';
+import 'package:otlob_app/motion/app_motion.dart';
 
 /// Lifts its child [pixels] and fades it in once, when it is first built.
 ///
@@ -26,7 +26,8 @@ class LiftFadeIn extends StatefulWidget {
   State<LiftFadeIn> createState() => _LiftFadeInState();
 }
 
-class _LiftFadeInState extends State<LiftFadeIn> with SingleTickerProviderStateMixin {
+class _LiftFadeInState extends State<LiftFadeIn>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: widget.duration ?? AppMotion.base,
@@ -49,7 +50,7 @@ class _LiftFadeInState extends State<LiftFadeIn> with SingleTickerProviderStateM
     );
     return AnimatedBuilder(
       animation: curved,
-      builder: (BuildContext context, Widget? child) => Opacity(
+      builder: (context, child) => Opacity(
         opacity: curved.value,
         child: Transform.translate(
           offset: Offset(0, widget.pixels * (1 - curved.value)),

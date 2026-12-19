@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../models/option_group.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/models/option_group.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// A required choice group on the product page, drawn as radio rows.
 class OptionGroupView extends StatelessWidget {
@@ -38,13 +39,13 @@ class OptionGroupView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(OtlobRadius.card),
                 ),
                 child: Text(
                   group.chipLabel!,
                   style: AppTextStyles.meta.copyWith(
                     fontSize: 9.5,
-                    color: AppColors.primary,
+                    color: AppColors.primaryStrong,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -73,7 +74,9 @@ class OptionGroupView extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: option.id == selectedOptionId ? AppColors.primary : AppColors.line,
+                        color: option.id == selectedOptionId
+                            ? AppColors.primary
+                            : AppColors.line,
                         width: option.id == selectedOptionId ? 6 : 1.5,
                       ),
                       color: AppColors.surface,
@@ -103,7 +106,9 @@ class OptionGroupView extends StatelessWidget {
                               option.note!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.meta.copyWith(fontSize: 10.5),
+                              style: AppTextStyles.meta.copyWith(
+                                fontSize: 10.5,
+                              ),
                             ),
                           ),
                         ],
@@ -119,7 +124,9 @@ class OptionGroupView extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.meta.copyWith(
                         fontSize: 11.5,
-                        color: option.extraPrice == 0 ? AppColors.muted : AppColors.primary,
+                        color: option.extraPrice == 0
+                            ? AppColors.muted
+                            : AppColors.primary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

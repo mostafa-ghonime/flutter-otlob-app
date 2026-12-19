@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:otlob_app/app.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/state/cart_model.dart';
+import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 
 /// Gives the test a tall phone sized surface so long pages build fully.
@@ -13,24 +17,55 @@ void useTallPhone(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
-/// A cart holding the two lines the design draws. A real account starts empty,
-/// so a test that needs the design's two lines asks for them explicitly.
+/// A cart holding two lines from one store. A real account starts empty, so a
+/// test that needs a filled cart asks for one explicitly.
+///
+/// Both lines are Starbucks on purpose: a cart belongs to one store now, so a
+/// fixture that mixed two brands would only half fill a cart and every total
+/// below it would be measuring the wrong thing.
 CartModel designCart() {
-  final CartModel cart = CartModel();
-  cart.add(Catalog.productById('double-caramel-frappuccino'), quantity: 2);
-  cart.add(Catalog.productById('on-the-run-macchiato'), quantity: 2);
-  return cart;
+  return CartModel()
+    ..add(Catalog.productById('double-caramel-frappuccino'), quantity: 2)
+    ..add(Catalog.productById('iced-coffee'), quantity: 2);
 }
 
 /// Wraps a screen in the theme and the cart scope it expects.
-Widget wrapScreen(Widget screen, {CartModel? cart}) {
-  return CartScope(
-    cart: cart ?? CartModel(),
-    child: MaterialApp(
+Widget wrapScreen(Widget screen, {CartModel? cart, DateTime? now}) {
+  return ProviderScope(
+    overrides: [
+      cartProvider.overrideWith((ref) => cart ?? CartModel()),
+      if (now != null) clockProvider.overrideWithValue(() => now),
+    ],
+    // The categories rail drifts for as long as it is on screen, so a screen
+    // with the rail on it never settles on its own. A test asks for the same
+    // thing the platform's reduced-motion setting asks for, and the drift gets
+    // its own test where the setting is off and the clock is driven by hand.
+    child: Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: MaterialApp.router(
       theme: AppTheme.light,
-      // Tab bodies live inside the shell's Scaffold in the app; the tests
-      // provide one so a body can be pumped on its own.
-      home: Scaffold(backgroundColor: Colors.transparent, body: screen),
+      // The app disables it; the harness has to as well, or every golden and
+      // every screenshot carries a red diagonal nobody can tell from design.
+      debugShowCheckedModeBanner: false,
+      // The screens navigate through the router now, so a pumped screen needs
+      // one above it. The real table is mounted too, so a tap that leaves the
+      // screen lands on the screen it would land on in the app.
+      routerConfig: GoRouter(
+        initialLocation: '/screen',
+        routes: <RouteBase>[
+          GoRoute(
+            path: '/screen',
+            // Tab bodies live inside the shell's Scaffold in the app; the tests
+            // provide one so a body can be pumped on its own.
+            builder: (context, state) =>
+                Scaffold(backgroundColor: Colors.transparent, body: screen),
+          ),
+          ...buildRoutes(),
+        ],
+      ),
+        ),
+      ),
     ),
   );
 }
@@ -42,7 +77,7 @@ Future<CartModel> pumpScreen(
   CartModel? cart,
 }) async {
   useTallPhone(tester);
-  final CartModel model = cart ?? CartModel();
+  final model = cart ?? CartModel();
   await tester.pumpWidget(wrapScreen(screen, cart: model));
   await tester.pump(const Duration(milliseconds: 600));
   await tester.pumpAndSettle();

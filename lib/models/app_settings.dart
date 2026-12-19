@@ -10,17 +10,12 @@ class AppSettings {
     this.sounds = true,
     this.receipts = true,
   });
-
-  final bool orderUpdates;
-  final bool offers;
-  final bool sounds;
-  final bool receipts;
-
   factory AppSettings.fromMap(Map<String, dynamic>? data) {
     if (data == null) {
       return const AppSettings();
     }
-    bool read(String key, bool fallback) => data[key] is bool ? data[key] as bool : fallback;
+    bool read(String key, bool fallback) =>
+        data[key] is bool ? data[key] as bool : fallback;
     return AppSettings(
       orderUpdates: read('orderUpdates', true),
       offers: read('offers', false),
@@ -29,7 +24,17 @@ class AppSettings {
     );
   }
 
-  AppSettings copyWith({bool? orderUpdates, bool? offers, bool? sounds, bool? receipts}) {
+  final bool orderUpdates;
+  final bool offers;
+  final bool sounds;
+  final bool receipts;
+
+  AppSettings copyWith({
+    bool? orderUpdates,
+    bool? offers,
+    bool? sounds,
+    bool? receipts,
+  }) {
     return AppSettings(
       orderUpdates: orderUpdates ?? this.orderUpdates,
       offers: offers ?? this.offers,
@@ -39,9 +44,9 @@ class AppSettings {
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'orderUpdates': orderUpdates,
-        'offers': offers,
-        'sounds': sounds,
-        'receipts': receipts,
-      };
+    'orderUpdates': orderUpdates,
+    'offers': offers,
+    'sounds': sounds,
+    'receipts': receipts,
+  };
 }
