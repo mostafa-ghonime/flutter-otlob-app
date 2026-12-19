@@ -5,6 +5,7 @@ import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:otlob_app/widgets/services_banner.dart';
+import 'package:otlob_app/widgets/web_phone_frame.dart';
 
 /// The app: one theme, one router, and the banner that speaks when Firebase is
 /// not there.
@@ -36,8 +37,12 @@ class _OtlobAppState extends ConsumerState<OtlobApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) =>
-          ServicesBanner(child: child ?? const SizedBox.shrink()),
+      // The frame is the outermost layer: on a laptop it owns the page and the
+      // app inside it is a phone, so the banner and the router sit inside the
+      // same 430 wide box the screens were drawn for.
+      builder: (context, child) => WebPhoneFrame(
+        child: ServicesBanner(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }
