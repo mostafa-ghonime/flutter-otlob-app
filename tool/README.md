@@ -20,3 +20,18 @@ Dart VM).
 
 Until the seed is run, the app reads the bundled catalog, which is why the demo
 works with no backend at all.
+
+## `measure.sh`
+
+Prints the numbers the README quotes (test count, analyzer notices) from the
+code itself, so a claim in the README can be checked rather than trusted.
+
+## `treat_imagery.py`
+
+The pass that turns the licensed photographs into the files under
+`assets/imagery/`: one crop and grade per dish, sized for the card it lands in.
+
+## `make_clip.sh`
+
+Turns a folder of captured frames into an mp4 for the motion notes in
+`docs/m2-video.md`.

@@ -4,7 +4,7 @@ OTLOB is a coffee and food ordering app for a multi-brand chain: five brands und
 
 The design existed first, as a Figma design. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
 
-[**Live demo**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app)
+[**Live demo**](https://otlob-app-eg.web.app)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
@@ -178,8 +178,8 @@ lib/
   screens/          one folder per area, 17 screens and the shell
   widgets/          34 shared widgets: cards, chips, steppers, shimmer, empty state
   theme/            colours, text styles and the ThemeData every screen inherits
-test/               14 files, 64 tests, and one golden image per screen
-tool/               seed_catalog.mjs, the catalog upload script
+test/               14 files, 91 tests, and one golden image per screen
+tool/               the catalog seed, the measurement script and the imagery pass
 workers/fcm-sender/ the Cloudflare Worker that would send the pushes
 docs/               the side-by-side images on this page
 ```
@@ -214,7 +214,7 @@ The frame is the reference. Where the build does not follow it, the frame's own 
 | Hosting | Deployed: the release web build is live on `otlob-app-eg` at https://otlob-app-eg.web.app and https://otlob-app-eg.firebaseapp.com |
 | The push worker | Configured, not deployed |
 | Payment | Cash on delivery. The card row in the design is a placeholder and stays one |
-| The demo link | The current build, published to GitHub Pages from main, and the same build served by Firebase Hosting at https://otlob-app-eg.web.app |
+| The demo link | The current build, served by Firebase Hosting at https://otlob-app-eg.web.app |
 | Android | The project is complete and configured: package `com.mostafaghonime.otlob_app`, label OTLOB, minSdk 24, internet permission in the main manifest, and the Android app registered in the Firebase project with its values in `lib/firebase_options.dart`. Not run on a device from here yet. Every capture in this README comes from the web build at the same 390x844 logical size |
 
 ## Run it on Android

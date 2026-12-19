@@ -2,7 +2,7 @@
 
 تطبيق لطلب القهوة والطعام، أُعيد بناؤه من تصميم Figma إلى تطبيق Flutter حقيقي، ثم وُصل بـ Firebase. الكود منشور في هذا المستودع، فما تقرأه هنا هو ما يعمل فعلاً.
 
-[**الديمو**](https://mostafa-ghonime.github.io/flutter-otlob-app/) · [**Firebase Hosting**](https://otlob-app-eg.web.app)
+[**الديمو**](https://otlob-app-eg.web.app)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
