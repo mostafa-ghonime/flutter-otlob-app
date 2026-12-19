@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
@@ -41,13 +43,26 @@ class WebPhoneFrame extends StatelessWidget {
         if (constraints.maxWidth <= minViewportWidth) {
           return child;
         }
+        // A short window shrinks the whole frame, corner radius included,
+        // rather than cropping the bottom of the phone.
+        final scale = math.min<double>(
+          1,
+          math.min<double>(
+            (constraints.maxWidth - 2 * _pagePadding) / frameWidth,
+            (constraints.maxHeight.isFinite
+                    ? constraints.maxHeight - 2 * _pagePadding
+                    : frameHeight) /
+                frameHeight,
+          ),
+        );
         return ColoredBox(
           color: AppColors.primaryTint,
           child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(_pagePadding),
-              child: FittedBox(
-                // A short window shrinks the frame rather than cropping it.
+            child: SizedBox(
+              width: frameWidth * scale,
+              height: frameHeight * scale,
+              child: Transform.scale(
+                scale: scale,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.surface,
