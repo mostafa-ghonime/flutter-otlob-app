@@ -288,6 +288,25 @@ abstract final class Catalog {
     ),
   ];
 
+  /// What a store charges to deliver.
+  ///
+  /// The frame prints the same fee on the restaurant's cart bar and on its cart
+  /// summary: 15 for Burger House. A brand with no restaurant page of its own
+  /// charges the app's standard fee, so one cart is never quoted two numbers.
+  static const num standardDeliveryFee = 25;
+
+  static num deliveryFeeFor(String? brand) {
+    if (brand == null) {
+      return standardDeliveryFee;
+    }
+    for (final restaurant in restaurants) {
+      if (restaurant.name == brand) {
+        return restaurant.deliveryFee;
+      }
+    }
+    return standardDeliveryFee;
+  }
+
   static const List<Restaurant> restaurants = <Restaurant>[
     Restaurant(
       id: 'burger-house',

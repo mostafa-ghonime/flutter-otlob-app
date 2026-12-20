@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/models/option_group.dart';
 import 'package:otlob_app/models/order.dart';
@@ -24,7 +25,8 @@ enum AddOutcome {
 class CartModel extends ChangeNotifier {
   CartModel();
 
-  static const num deliveryFee = 25;
+  /// The fee for a store that has no restaurant page of its own.
+  static const num deliveryFee = Catalog.standardDeliveryFee;
 
   final List<CartLine> _lines = <CartLine>[];
   final List<Order> _placedOrders = <Order>[];
@@ -56,7 +58,9 @@ class CartModel extends ChangeNotifier {
 
   num get subtotal => _lines.fold<num>(0, (sum, line) => sum + line.lineTotal);
 
-  num get deliveryTotal => isEmpty ? 0 : deliveryFee;
+  /// The fee of the store this cart belongs to, not a flat number: the
+  /// restaurant page and the cart screen quote one cart the same total.
+  num get deliveryTotal => isEmpty ? 0 : Catalog.deliveryFeeFor(vendor);
 
   num get total => subtotal + deliveryTotal;
 
