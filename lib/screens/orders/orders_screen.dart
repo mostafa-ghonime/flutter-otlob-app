@@ -33,12 +33,29 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   bool _loading = false;
   String? _error;
 
+  /// The account the open subscription belongs to.
+  ///
+  /// Kept so a rebuild that finds a store or a session it did not have before
+  /// starts the subscription, and so a different account replaces the old one
+  /// instead of reading the previous person's history.
+  String? _watching;
+
   @override
   void initState() {
     super.initState();
     _listen();
   }
 
+  /// Starts following the account's orders, if there is an account and a
+  /// store to follow.
+  ///
+  /// Called from `initState` and again from `build`, because on a cold load
+  /// the first frame is drawn before Firebase answers: the shell builds every
+  /// tab at once, so this screen's `initState` runs while the store and the
+  /// session are both still null. A subscription attempted only once, at that
+  /// moment, never started at all, and the account's orders stayed invisible
+  /// for the whole session: a person who placed an order yesterday read "No
+  /// orders yet" until they restarted the app.
   void _listen() {
     final forced = forcedState('orders');
     if (forced == 'loading') {
@@ -59,11 +76,13 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       });
       return;
     }
-    final repository = ref.watch(ordersProvider);
-    final uid = ref.watch(authProvider)?.user?.uid;
-    if (repository == null || uid == null) {
+    final repository = ref.read(ordersProvider);
+    final uid = ref.read(authProvider)?.user?.uid;
+    if (repository == null || uid == null || uid == _watching) {
       return;
     }
+    unawaited(_subscription?.cancel());
+    _watching = uid;
     setState(() {
       _loading = true;
       _error = null;
@@ -96,9 +115,30 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     super.dispose();
   }
 
+  /// Throws away the open subscription and asks for a new one, for the retry
+  /// button: the same account has to be listened to again after a failure.
+  void _resubscribe() {
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    _watching = null;
+    _listen();
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
+    // Firebase answers behind the first frame. When it does, the store and the
+    // restored session arrive, and the list has to start following them
+    // instead of staying on the nothing it drew before they existed.
+    final ready = ref.watch(servicesReadyProvider).value;
+    final uid = auth?.user?.uid;
+    if (ready && uid != null && uid != _watching) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _listen();
+        }
+      });
+    }
     // An order placed in this session is also written to the account, so both
     // lists can hold the same order. Merge on the order number, newest first,
     // so a person sees each order once and the newest one at the top.
@@ -120,8 +160,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         message: _error!,
         onRetry: () {
           setState(() => _error = null);
-          unawaited(_subscription?.cancel());
-          _listen();
+          _resubscribe();
         },
       );
     } else if (orders.isEmpty && _loading) {
