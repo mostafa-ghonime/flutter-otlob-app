@@ -18,19 +18,19 @@ class OrDivider extends StatelessWidget {
     return Row(
       children: <Widget>[
         const Expanded(child: Divider()),
-        Flexible(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            // At a large text size the label has the width between two rules,
-            // which is not enough for a sentence: it says the one word that
-            // carries the meaning instead of showing half of each.
-            child: Text(
-              MediaQuery.textScalerOf(context).scale(14) > 20 ? 'or' : label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.meta.copyWith(fontSize: 11.5),
-            ),
+        // The label keeps its own width and the two rules share what is left.
+        // Given a share of the width instead, a sentence breaks in the middle
+        // of itself and reads as two fragments; at a large text size it says
+        // the one word that carries the meaning rather than half of each.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            MediaQuery.textScalerOf(context).scale(14) > 20 ? 'or' : label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.meta.copyWith(fontSize: 11.5),
           ),
         ),
         const Expanded(child: Divider()),
