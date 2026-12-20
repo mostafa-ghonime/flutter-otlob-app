@@ -9,7 +9,7 @@ The design existed first, as a Figma design. The work here was to turn it into a
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-171%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-172%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="OTLOB home screen on a 3D phone">
 
@@ -178,7 +178,7 @@ lib/
   screens/          one folder per area, 17 screens and the shell
   widgets/          34 shared widgets: cards, chips, steppers, shimmer, empty state
   theme/            colours, text styles and the ThemeData every screen inherits
-test/               36 files, 171 tests, and one golden image per screen
+test/               36 files, 172 tests, and one golden image per screen
 tool/               the catalog seed, the measurement script and the imagery pass
 workers/fcm-sender/ the Cloudflare Worker that would send the pushes
 docs/               the side-by-side images on this page

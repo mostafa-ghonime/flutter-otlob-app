@@ -7,14 +7,14 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-171%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-172%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="الشاشة الرئيسية على هاتف ثلاثي الأبعاد">
 
 ## ما هو التطبيق
 
 - 12 شاشة: onboarding، تسجيل الدخول، إنشاء حساب، الرئيسية، استكشاف، تصفية، كل المطاعم، تفاصيل مطعم، تفاصيل منتج، السلة، الطلبات، الحساب. شاشة التصفية تخدم الـ brand والفئة، فالمسارات 13
-- theme واحد، وmodel واحد للسلة، و34 widget مشتركة، و171 اختباراً
+- theme واحد، وmodel واحد للسلة، و34 widget مشتركة، و172 اختباراً
 - catalog مدمج: 17 منتجاً و8 فئات و3 brands، مع 5 مطاعم وقوائمها، فيفتح التطبيق بمحتوى ولا يعرض صفحة فارغة
 - Firebase Auth عبر GitHub، وFirestore خلف طبقة repository، وقواعد أمان لكل مستخدم، وقائمة إشعارات داخل التطبيق
 - حركة مكتوبة يدوياً: دخول متتابع، وانتقالات fade-through، وhero على صورة المنتج، واستجابة للضغط، واحترام إعداد تقليل الحركة
@@ -142,7 +142,7 @@ lib/
   screens/          12 شاشة، مجلد لكل جزء
   widgets/          34 widget مشتركة: بطاقات وشرائح وstepper وshimmer وحالة فراغ
   theme/            الألوان وأنماط النص والـ ThemeData التي ترثها كل شاشة
-test/               36 ملف، 171 اختباراً
+test/               36 ملف، 172 اختباراً
 tool/               seed_catalog.mjs، سكربت رفع الـ catalog
 workers/fcm-sender/ عامل Cloudflare الذي يرسل الإشعارات
 docs/               صور المقارنة في هذه الصفحة
@@ -153,7 +153,7 @@ docs/               صور المقارنة في هذه الصفحة
 ## الجودة
 
 - `flutter analyze` يعرض 69 ملاحظة، كلها التحذير نفسه من Flutter SDK بشأن `package:flutter/material.dart`، وبناء الويب release نظيف
-- 171 اختباراً: حساب السلة ودمج السطور، وإجماليات شاشة السلة وحالة الفراغ، وهيكل التحميل في الرئيسية والبحث، ومسار الـ onboarding، وخيارات المنتج وتغير السعر، والتحقق في تسجيل الدخول، وفك ترميز الأصول، وتنسيق العملة والتاريخ
+- 172 اختباراً: حساب السلة ودمج السطور، وإجماليات شاشة السلة وحالة الفراغ، وهيكل التحميل في الرئيسية والبحث، ومسار الـ onboarding، وخيارات المنتج وتغير السعر، والتحقق في تسجيل الدخول، وفك ترميز الأصول، وتنسيق العملة والتاريخ
 - الشاشات تعود إلى البيانات المدمجة وتقول ذلك، فلا تفشل شاشة إلى صفحة فارغة
 
 ## الحالة بصراحة
