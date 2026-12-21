@@ -30,6 +30,7 @@ import 'package:otlob_app/widgets/browse_all_button.dart';
 import 'package:otlob_app/widgets/category_chip.dart';
 import 'package:otlob_app/widgets/category_rail.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
+import 'package:otlob_app/widgets/card_entrance.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart' show kMotionCaptureScale;
 import 'package:otlob_app/widgets/product_card.dart';
@@ -703,10 +704,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   itemBuilder: (context, index) {
                     final product = _restOf(products)[index];
-                    return FadeSlideIn(
-                      key: ValueKey<String>(product.id),
-                      delay: AppMotion.staggerAt(index + 9),
-                      offset: 18,
+                    return CardEntrance(
+                      index: index + 9,
                       child: ProductCard(
                         product: product,
                         showBrandLine: false,

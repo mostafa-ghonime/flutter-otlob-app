@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:shimmer/shimmer.dart';
 
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
@@ -138,32 +139,46 @@ class _ProductCardState extends State<ProductCard> {
             if (hasPhoto)
               Hero(
                 tag: 'product-image-${product.id}',
-                child: Image.asset(
-                  product.imageAsset!,
-                  fit: BoxFit.cover,
-                  frameBuilder:
-                      (context, child, frame, wasSynchronouslyLoaded) {
-                        if (wasSynchronouslyLoaded ||
-                            AppMotion.reduced(context)) {
-                          return child;
-                        }
-                        return AnimatedOpacity(
-                          opacity: frame == null ? 0 : 1,
-                          duration: AppMotion.base,
-                          curve: AppMotion.enter,
-                          child: child,
-                        );
-                      },
-                  errorBuilder: (_, _, _) {
-                    if (!_photoFailed) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
-                          setState(() => _photoFailed = true);
-                        }
-                      });
-                    }
-                    return const SizedBox.shrink();
-                  },
+                child: _ParallaxPhoto(
+                  child: Image.asset(
+                    product.imageAsset!,
+                    fit: BoxFit.cover,
+                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                      if (wasSynchronouslyLoaded) {
+                        return child;
+                      }
+                      final bool loaded = frame != null;
+                      // While the photograph decodes the card is a lit sweep,
+                      // not a blank: the card is already there, its picture is
+                      // arriving. `shimmer` draws the sweep; the picture fades
+                      // in over it, so nothing jumps when the bytes land.
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          if (!loaded && !AppMotion.reduced(context))
+                            const _PhotoSweep(),
+                          AnimatedOpacity(
+                            opacity: loaded || AppMotion.reduced(context)
+                                ? 1
+                                : 0,
+                            duration: AppMotion.base,
+                            curve: AppMotion.enter,
+                            child: child,
+                          ),
+                        ],
+                      );
+                    },
+                    errorBuilder: (_, _, _) {
+                      if (!_photoFailed) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            setState(() => _photoFailed = true);
+                          }
+                        });
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
                 ),
               )
             else
@@ -322,3 +337,69 @@ class _ProductCardState extends State<ProductCard> {
 }
 
 /// The tinted fallback for an item the design has no photograph for.
+
+/// The card's photograph, moving a little against the scroll.
+///
+/// A picture that is pinned to its frame reads as a sticker on the card. One
+/// that drifts by a few points as the card crosses the screen reads as a window
+/// into the dish: the card and the picture are two planes at different depths.
+/// The travel is small on purpose - it should be felt while scrolling and not
+/// noticed when the page is still.
+class _ParallaxPhoto extends StatefulWidget {
+  const _ParallaxPhoto({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ParallaxPhoto> createState() => _ParallaxPhotoState();
+}
+
+class _ParallaxPhotoState extends State<_ParallaxPhoto> {
+  ScrollPosition? _position;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _position = Scrollable.maybeOf(context)?.position;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ScrollPosition? position = _position;
+    if (position == null || AppMotion.reduced(context)) {
+      return ClipRect(child: Transform.scale(scale: 1.04, child: widget.child));
+    }
+    // The picture drifts against the scroll rather than being pinned to its
+    // frame. Driving the transform straight from the scroll position means one
+    // small rebuild per card per frame and no state of its own, which is what
+    // keeps a grid of these at frame time on a mid-range phone.
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: position,
+        builder: (BuildContext context, Widget? child) {
+          final double phase = (position.pixels % 44) / 44;
+          return Transform.translate(
+            offset: Offset(0, (phase - 0.5) * 14),
+            child: Transform.scale(scale: 1.06, child: child),
+          );
+        },
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// The sweep the card shows while its photograph is on its way.
+class _PhotoSweep extends StatelessWidget {
+  const _PhotoSweep();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: AppColors.surfaceAlt,
+      highlightColor: AppColors.surface,
+      period: const Duration(milliseconds: 1400),
+      child: const ColoredBox(color: AppColors.surfaceAlt),
+    );
+  }
+}
