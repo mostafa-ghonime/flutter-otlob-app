@@ -89,6 +89,9 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
+      // The capsule floats: the page runs behind it and under its air, which is
+      // what the blur needs in order to show that the page is moving.
+      extendBody: true,
       body: AnimatedBuilder(
         animation: eased,
         builder: (context, child) {

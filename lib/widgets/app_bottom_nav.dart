@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
@@ -9,8 +11,17 @@ import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/press_scale.dart';
 
-/// The five destination bar from the design, with the cart badge reading the
-/// cart model.
+/// The five destinations, on a capsule that floats over the page.
+///
+/// The bar is not a strip pinned to the edge of the screen: it is a rounded
+/// pane inset from both sides with air under it, so the page can be seen
+/// continuing behind and beneath it. It is translucent and blurred, which is
+/// what makes it belong to the content rather than sit on top of it: a
+/// photograph scrolling under the bar changes the colour of the bar.
+///
+/// The current destination sits in a raised white circle with its own shadow,
+/// its icon in the brand colour and its label heavier. The other four are quiet
+/// line icons with quiet labels. One raised thing, and it is the one you are on.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     required this.currentIndex,
@@ -23,7 +34,17 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final int cartCount;
 
-  // The app's own icons, not Material's: one weight, one corner, one family.
+  /// How far the capsule is inset from the screen's edges, and how much air is
+  /// left under it. The page scrolls through both.
+  static const double inset = 14;
+  static const double air = 10;
+  static const double height = 70;
+  static const double radius = 34;
+
+  /// The space a page needs at its foot so its last row can be scrolled clear of
+  /// the capsule rather than coming to rest behind it.
+  static const double clearance = height + air + 22;
+
   static const List<({IconKind kind, String label})> _items =
       <({IconKind kind, String label})>[
         (kind: IconKind.home, label: 'Home'),
@@ -35,66 +56,59 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: const Border(top: BorderSide(color: AppColors.line)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(inset, 0, inset, air),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final double itemWidth = constraints.maxWidth / _items.length;
-              return Stack(
-                children: <Widget>[
-                  // The selection travels. A tint that switches on under the
-                  // new destination and off under the old one tells you where
-                  // you are but not that you moved; a marker that slides tells
-                  // you both, and it is the one piece of motion on this bar
-                  // that a person will actually watch.
-                  AnimatedPositioned(
-                    duration: OtlobMotion.settle.duration,
-                    curve: OtlobMotion.settle.curve,
-                    left: itemWidth * currentIndex + (itemWidth - 48) / 2,
-                    top: 8,
-                    width: 48,
-                    height: 30,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.22),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: AppColors.ink.withValues(alpha: 0.10),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+              BoxShadow(
+                color: AppColors.ink.withValues(alpha: 0.06),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: BackdropFilter(
+              // One real blur, here, and only here. It is the surface that has
+              // to prove the page is moving under it; every other translucent
+              // surface in the app fakes the same look with a gradient so the
+              // software renderer we record on keeps its frame time.
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                height: height,
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.58),
+                  borderRadius: BorderRadius.circular(radius),
+                  border: Border.all(
+                    color: AppColors.surface.withValues(alpha: 0.9),
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    for (int i = 0; i < _items.length; i++)
+                      Expanded(
+                        child: _NavItem(
+                          kind: _items[i].kind,
+                          label: _items[i].label,
+                          selected: i == currentIndex,
+                          badgeCount: i == 2 ? cartCount : 0,
+                          onTap: () => onSelected(i),
                         ),
                       ),
-                    ),
-                  ),
-                  Row(
-                    children: <Widget>[
-                      for (int i = 0; i < _items.length; i++)
-                        Expanded(
-                          child: _NavItem(
-                            kind: _items[i].kind,
-                            label: _items[i].label,
-                            selected: i == currentIndex,
-                            badgeCount: i == 2 ? cartCount : 0,
-                            onTap: () => onSelected(i),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              );
-            },
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -150,15 +164,10 @@ class _NavItemState extends State<_NavItem>
 
   @override
   Widget build(BuildContext context) {
-    final selected = widget.selected;
-    final badgeCount = widget.badgeCount;
-    // Selected is the strongest ink the bar has, not a second coral: the coral
-    // is what a pointer says, and a state that shares its colour with hover
-    // tells a mouse user nothing about where they already are. The dot under
-    // the drawing carries the selection on its own, for anyone who cannot
-    // separate two corals.
-    final color = selected ? AppColors.ink : AppColors.muted;
-    final pop = Tween<double>(
+    final bool selected = widget.selected;
+    final int badgeCount = widget.badgeCount;
+    final Color color = selected ? AppColors.primary : AppColors.muted;
+    final Animation<double> pop = Tween<double>(
       begin: 1,
       end: 1.18,
     ).animate(CurvedAnimation(parent: _pop, curve: AppMotion.press));
@@ -170,7 +179,7 @@ class _NavItemState extends State<_NavItem>
       child: PressScale(
         scale: 0.94,
         child: FocusHalo(
-          radius: 16,
+          radius: 22,
           child: InkWell(
             onTap: widget.onTap,
             child: Column(
@@ -179,19 +188,35 @@ class _NavItemState extends State<_NavItem>
                 Stack(
                   clipBehavior: Clip.none,
                   children: <Widget>[
-                    TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 1, end: selected ? 1.08 : 1),
-                      duration: AppMotion.of(context, AppMotion.base),
-                      curve: AppMotion.press,
-                      builder: (context, scale, child) {
-                        return Transform.scale(scale: scale, child: child);
-                      },
-                      // The glyph itself carries the state: the current
-                      // destination is the same drawing at a heavier weight.
-                      // The dot that used to sit under it is gone, so the
-                      // travelling marker is the bar's only selection mark.
-                      child: AnimatedContainer(
-                        duration: AppMotion.of(context, AppMotion.fast),
+                    // The raised circle. It grows under the destination you are
+                    // on and shrinks away from the one you left, so the tap has
+                    // an answer in the bar itself before the screen changes.
+                    AnimatedContainer(
+                      duration: OtlobMotion.settle.duration,
+                      curve: OtlobMotion.settle.curve,
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AppColors.surface
+                            : AppColors.surface.withValues(alpha: 0),
+                        shape: BoxShape.circle,
+                        boxShadow: selected
+                            ? <BoxShadow>[
+                                BoxShadow(
+                                  color: AppColors.ink.withValues(alpha: 0.14),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                                BoxShadow(
+                                  color: AppColors.ink.withValues(alpha: 0.05),
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ]
+                            : const <BoxShadow>[],
+                      ),
+                      child: Center(
                         child: LiveIcon(
                           selected: selected,
                           selectedMark: false,
@@ -199,16 +224,16 @@ class _NavItemState extends State<_NavItem>
                           pulse: true,
                           builder: (Color? iconColor) => OtlobIcon(
                             kind: widget.kind,
-                            size: 23,
+                            size: 21,
                             color: iconColor ?? color,
-                            weight: selected ? 1.45 : 1,
+                            weight: selected ? 1.35 : 1,
                           ),
                         ),
                       ),
                     ),
                     Positioned(
-                      right: -7,
-                      top: -5,
+                      right: -4,
+                      top: -3,
                       child: IgnorePointer(
                         child: ScaleTransition(
                           scale: pop,
@@ -237,7 +262,7 @@ class _NavItemState extends State<_NavItem>
                                 child: Text(
                                   '$badgeCount',
                                   style: AppTextStyles.label.copyWith(
-                                    color: Colors.white,
+                                    color: AppColors.surface,
                                     fontSize: 9,
                                     letterSpacing: 0,
                                     fontWeight: FontWeight.w700,
@@ -251,14 +276,13 @@ class _NavItemState extends State<_NavItem>
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
                 Text(
                   widget.label,
                   style: AppTextStyles.label.copyWith(
                     fontSize: 9.5,
                     letterSpacing: 0,
-                    color: color,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: selected ? AppColors.ink : AppColors.muted,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ],
