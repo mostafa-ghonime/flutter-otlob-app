@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/design_system/brand/house_object.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/category_item.dart';
@@ -86,7 +87,6 @@ class CategoryBento extends StatelessWidget {
     bool lead = false,
   }) {
     final Color wash = AppColors.tints[category.tint % AppColors.tints.length];
-    final String? object = CategoryObject.assetFor(category.id);
     final int count = Catalog.productsForCategory(category.id).length;
     return FocusRing(
       onTap: () => onTap(category),
@@ -115,18 +115,14 @@ class CategoryBento extends StatelessWidget {
                 children: <Widget>[
                   Expanded(child: _words(category, count, lead: true)),
                   const SizedBox(width: 12),
-                  _object(object, size: 104, category: category.id),
+                  _object(size: 104, category: category.id),
                 ],
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  _object(
-                    object,
-                    size: height > 115 ? 52 : 44,
-                    category: category.id,
-                  ),
+                  _object(size: height > 115 ? 52 : 44, category: category.id),
                   _words(category, count, lead: false),
                 ],
               ),
@@ -134,26 +130,20 @@ class CategoryBento extends StatelessWidget {
     );
   }
 
-  Widget _object(String? asset, {required double size, String category = ''}) {
-    if (asset == null) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: Center(
-          child: CategoryGlyph(
-            id: category,
-            size: size * 0.6,
-            color: AppColors.ink,
-          ),
-        ),
-      );
+  Widget _object({required double size, required String category}) {
+    if (HouseObject.has(category)) {
+      return HouseObject(id: category, size: size);
     }
-    return Image.asset(
-      asset,
+    return SizedBox(
       width: size,
       height: size,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
+      child: Center(
+        child: CategoryGlyph(
+          id: category,
+          size: size * 0.6,
+          color: AppColors.ink,
+        ),
+      ),
     );
   }
 

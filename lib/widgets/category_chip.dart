@@ -8,6 +8,7 @@ import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/design_system/components/label_type.dart';
+import 'package:otlob_app/design_system/brand/house_object.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 
 /// One category, as a tile whose width is its own name's.
@@ -104,16 +105,33 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
                 decoration: BoxDecoration(
                   color: filled ? AppColors.ink : AppColors.surface,
                   borderRadius: BorderRadius.circular(22),
+                  // The tile is a stage, not a flat square: a pool of light
+                  // where the object stands, so the object has a floor.
+                  gradient: filled
+                      ? null
+                      : RadialGradient(
+                          center: const Alignment(0, 0.55),
+                          radius: 0.95,
+                          colors: <Color>[
+                            AppColors.surface,
+                            Color.lerp(AppColors.surface, OtlobColors.surfaceSoft, 0.55)!,
+                          ],
+                        ),
                 ),
                 alignment: Alignment.center,
-                child: LiveIcon(
-                  pulse: false,
-                  builder: (Color? color) => CategoryGlyph(
-                    id: widget.category.id,
-                    size: 26,
-                    color: filled ? OtlobColors.cream : color,
-                  ),
-                ),
+                // The tile is a stage for the app's own object, the same set
+                // the Explore bento and the Brands band draw from. A category
+                // the set does not know keeps its drawn glyph.
+                child: HouseObject.has(widget.category.id)
+                    ? HouseObject(id: widget.category.id, size: 46)
+                    : LiveIcon(
+                        pulse: false,
+                        builder: (Color? color) => CategoryGlyph(
+                          id: widget.category.id,
+                          size: 26,
+                          color: filled ? OtlobColors.cream : color,
+                        ),
+                      ),
               ),
               const SizedBox(height: 9),
               // A label may scale less than body text, which is what keeps the
