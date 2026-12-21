@@ -13,7 +13,7 @@ import 'package:otlob_app/widgets/press_scale.dart';
 /// The two column grid card, drawn the way the frames draw it: the photograph
 /// fills the top of the card edge to edge with the label chip sitting on it,
 /// then the brand line, the name, and the price with the add button.
-class ProductCard extends StatelessWidget {
+class ProductCard extends StatefulWidget {
   /// The height a card needs at the current text size.
   ///
   /// The card's words are set in the app's type and must not be shrunk to fit a
@@ -49,16 +49,60 @@ class ProductCard extends StatelessWidget {
   final bool showBrandLine;
 
   @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard> {
+  /// Ticks on every add, so the price and the button answer the same finger
+  /// in one movement instead of the button alone acknowledging it.
+  bool _bumped = false;
+
+  void _add() {
+    widget.onAdd();
+    setState(() => _bumped = true);
+    Future<void>.delayed(const Duration(milliseconds: 140), () {
+      if (mounted) {
+        setState(() => _bumped = false);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final Product product = widget.product;
     return PressScale(
-      onTap: onTap,
+      onTap: widget.onTap,
+      scale: 0.965,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.line),
-          boxShadow: AppTheme.cardShadow,
+          // A card is a surface with weight, not a white rectangle with a
+          // line round it: a paper-to-white gradient under three shadows of
+          // different reach, which is what makes it sit above the page.
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[AppColors.surface, AppColors.surfaceAlt],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.line.withValues(alpha: 0.85)),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: AppColors.ink.withValues(alpha: 0.06),
+              blurRadius: 2,
+              offset: const Offset(0, 1),
+            ),
+            BoxShadow(
+              color: AppColors.ink.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+            BoxShadow(
+              color: AppColors.ink.withValues(alpha: 0.04),
+              blurRadius: 26,
+              offset: const Offset(0, 12),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +114,7 @@ class ProductCard extends StatelessWidget {
             // that the card rounds.
             ClipRRect(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(14),
+                top: Radius.circular(18),
               ),
               child: SizedBox(
                 height: 121,
@@ -119,7 +163,7 @@ class ProductCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    if (showBrandLine)
+                    if (widget.showBrandLine)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Text(
@@ -142,36 +186,42 @@ class ProductCard extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        Expanded(child: PriceLine(product: product)),
-                        Semantics(
-                          button: true,
-                          label: 'Add ${product.name} to cart',
-                          child: PressScale(
-                            onTap: onAdd,
-                            scale: 0.88,
-                            child: Container(
-                              width: 29,
-                              height: 29,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                // Ink on coral is 6.38:1; white on coral is
-                                // 2.76:1 and was the only place in the app
-                                // still drawing a white control on the brand
-                                // colour.
-                                Icons.add_rounded,
-                                size: 17,
-                                color: AppColors.ink,
+                    AnimatedScale(
+                      scale: _bumped ? 1.05 : 1,
+                      duration: AppMotion.fast,
+                      curve: AppMotion.press,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          Expanded(child: PriceLine(product: product)),
+                          Semantics(
+                            button: true,
+                            label: 'Add ${product.name} to cart',
+                            child: PressScale(
+                              onTap: _add,
+                              scale: 0.88,
+                              child: Container(
+                                width: 29,
+                                height: 29,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  // Ink on coral is 6.38:1; white on coral is
+                                  // 2.76:1 and was the only place in the app
+                                  // still drawing a white control on the brand
+                                  // colour.
+                                  Icons.add_rounded,
+                                  size: 17,
+                                  color: AppColors.ink,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

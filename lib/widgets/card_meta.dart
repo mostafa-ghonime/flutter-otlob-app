@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/components/mg_chip.dart';
+
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -22,30 +24,12 @@ class PhotoBrandTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: fontSize * 0.85,
-        vertical: fontSize * 0.32,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.ink.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(OtlobRadius.card),
-      ),
-      child: Text(
-        // One meaning for the chip, on every card: where the dish comes from.
-        // Home used to label the same chip with a category and the filter
-        // screens with a brand, so the same corner meant two different facts
-        // depending on the screen.
-        brand,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.meta.copyWith(
-          color: Colors.white,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
+    // One meaning for the chip, on every card: where the dish comes from.
+    // Home used to label the same corner with a category and the filter
+    // screens with a brand, so the same corner meant two different facts
+    // depending on the screen. It is the app's one chip, on its photograph
+    // tone.
+    return MgChip(label: brand, tone: MgChipTone.onPhoto, fontSize: fontSize);
   }
 }
 
