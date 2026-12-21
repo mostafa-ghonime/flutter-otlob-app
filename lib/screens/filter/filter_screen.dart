@@ -212,7 +212,6 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
                   delay: AppMotion.staggerAt(index),
                   child: ProductCard(
                     product: product,
-                    insetImage: true,
                     onTap: () =>
                         context.push(AppRoutes.productPath(product.id)),
                     onAdd: () => _addToCart(product),

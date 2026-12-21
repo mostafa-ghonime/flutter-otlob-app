@@ -26,7 +26,8 @@ class PromoBanner extends StatelessWidget {
 
   /// The slides a reader at [part] may be shown. Empty means the banner has
   /// nothing true to say for that part, and then it says nothing at all.
-  static List<BannerSlide> slidesFor(DayPart part) => _PromoBannerBody.slidesFor(part);
+  static List<BannerSlide> slidesFor(DayPart part) =>
+      _PromoBannerBody.slidesFor(part);
 
   /// A strip rather than a card: one line, no illustration. On the home screen
   /// the dish opens the page and the offer is a footnote, so the drawing that
@@ -92,8 +93,6 @@ class _PromoBannerBody extends ConsumerWidget {
     ),
   ];
 
-
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Reduced motion means the slides stay put; the dots still work.
@@ -151,38 +150,38 @@ class _PromoBannerBody extends ConsumerWidget {
                           child: Transform.scale(
                             scale: 1.08,
                             child: AnimatedSwitcher(
-                          duration: duration,
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            final scale = Tween<double>(
-                              begin: 1.10,
-                              end: 1,
-                            ).animate(animation);
-                            return FadeTransition(
-                              opacity: animation,
-                              child: ScaleTransition(
-                                scale: scale,
-                                child: child,
+                              duration: duration,
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) {
+                                final scale = Tween<double>(
+                                  begin: 1.10,
+                                  end: 1,
+                                ).animate(animation);
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: ScaleTransition(
+                                    scale: scale,
+                                    child: child,
+                                  ),
+                                );
+                              },
+                              child: Image.asset(
+                                slide.photo,
+                                key: ValueKey<String>(slide.photo),
+                                // AnimatedSwitcher lays children out loose, so an
+                                // image without a size takes its own and the card
+                                // shows a photograph with a coral strip beside it.
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                                alignment: Alignment.centerRight,
+                                errorBuilder: (_, _, _) => CustomPaint(
+                                  painter: _BannerArt(subject: slide.subject),
+                                ),
                               ),
-                            );
-                          },
-                          child: Image.asset(
-                            slide.photo,
-                            key: ValueKey<String>(slide.photo),
-                            // AnimatedSwitcher lays children out loose, so an
-                            // image without a size takes its own and the card
-                            // shows a photograph with a coral strip beside it.
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                            alignment: Alignment.centerRight,
-                            errorBuilder: (_, _, _) => CustomPaint(
-                              painter: _BannerArt(subject: slide.subject),
                             ),
                           ),
-                          ),
-                        ),
                         ),
                       ),
                     ),
@@ -199,16 +198,18 @@ class _PromoBannerBody extends ConsumerWidget {
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                               colors: <Color>[
-                                AppColors.primary.withValues(alpha: 0.92),
-                                AppColors.primary.withValues(alpha: 0.62),
+                                AppColors.primary.withValues(alpha: 0.94),
+                                AppColors.primary.withValues(alpha: 0.82),
+                                AppColors.primary.withValues(alpha: 0.34),
                                 AppColors.primary.withValues(alpha: 0.0),
                               ],
-                              // The coral is a panel behind the words, gone by
-                              // the middle of the card: past that the dish is
-                              // the photograph it is, not a tinted rectangle.
-                              // A 0.95 wash over the whole card read as flat
-                              // orange mush.
-                              stops: const <double>[0, 0.40, 0.66],
+                              // The coral has to carry under the last line of
+                              // the headline, which reaches past the middle of
+                              // the card; it clears only where the words end,
+                              // so no line lands on a pale bun and loses its
+                              // weight. Past that the dish is the photograph it
+                              // is, not a tinted rectangle.
+                              stops: const <double>[0, 0.42, 0.60, 0.80],
                             ),
                           ),
                         ),

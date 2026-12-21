@@ -38,7 +38,6 @@ class ProductCard extends StatelessWidget {
     required this.onTap,
     required this.onAdd,
     this.showBrandLine = true,
-    this.insetImage = false,
     super.key,
   });
 
@@ -48,10 +47,6 @@ class ProductCard extends StatelessWidget {
 
   /// The filter frames print the brand in orange above the name.
   final bool showBrandLine;
-
-  /// The filter frames set the photograph inside the card with a margin and
-  /// its own corners, instead of running it edge to edge.
-  final bool insetImage;
 
   @override
   Widget build(BuildContext context) {
@@ -68,52 +63,51 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Padding(
-              padding: EdgeInsets.all(insetImage ? 8 : 0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(insetImage ? 12 : 0),
-                child: SizedBox(
-                  height: insetImage ? 121 : 104,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      if (product.imageAsset != null)
-                        Hero(
-                          tag: 'product-image-${product.id}',
-                          child: Image.asset(
-                            product.imageAsset!,
-                            fit: BoxFit.cover,
-                            frameBuilder:
-                                (
-                                  context,
-                                  child,
-                                  frame,
-                                  wasSynchronouslyLoaded,
-                                ) {
-                                  if (wasSynchronouslyLoaded ||
-                                      AppMotion.reduced(context)) {
-                                    return child;
-                                  }
-                                  return AnimatedOpacity(
-                                    opacity: frame == null ? 0 : 1,
-                                    duration: AppMotion.base,
-                                    curve: AppMotion.enter,
-                                    child: child,
-                                  );
-                                },
-                            errorBuilder: (_, _, _) => const AbsentPhoto(),
-                          ),
-                        )
-                      else
-                        const AbsentPhoto(),
-                      Positioned(
-                        top: 8,
-                        left: 8,
-                        child: PhotoBrandTag(brand: product.brand),
-                      ),
-                    ],
-                  ),
+            // The photograph runs edge to edge and takes the card's own top
+            // corners with it. One treatment for every grid in the app: a card
+            // that insets its picture on one screen and not on another reads
+            // as two designs, and an unclipped picture squares off a corner
+            // that the card rounds.
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(14),
+              ),
+              child: SizedBox(
+                height: 121,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    if (product.imageAsset != null)
+                      Hero(
+                        tag: 'product-image-${product.id}',
+                        child: Image.asset(
+                          product.imageAsset!,
+                          fit: BoxFit.cover,
+                          frameBuilder:
+                              (context, child, frame, wasSynchronouslyLoaded) {
+                                if (wasSynchronouslyLoaded ||
+                                    AppMotion.reduced(context)) {
+                                  return child;
+                                }
+                                return AnimatedOpacity(
+                                  opacity: frame == null ? 0 : 1,
+                                  duration: AppMotion.base,
+                                  curve: AppMotion.enter,
+                                  child: child,
+                                );
+                              },
+                          errorBuilder: (_, _, _) => const AbsentPhoto(),
+                        ),
+                      )
+                    else
+                      const AbsentPhoto(),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: PhotoBrandTag(brand: product.brand),
+                    ),
+                  ],
                 ),
               ),
             ),

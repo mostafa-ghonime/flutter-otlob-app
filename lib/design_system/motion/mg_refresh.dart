@@ -16,10 +16,20 @@ import 'package:otlob_app/design_system/tokens/motion.dart';
 /// It reads the scroll notifications of the child, so the child stays a plain
 /// ListView and knows nothing about this.
 class MgRefresh extends StatefulWidget {
-  const MgRefresh({required this.onRefresh, required this.child, super.key});
+  const MgRefresh({
+    required this.onRefresh,
+    required this.child,
+    this.onPull,
+    super.key,
+  });
 
   final Future<void> Function() onRefresh;
   final Widget child;
+
+  /// Reports the pull as it moves, so a screen can hide whatever the badge
+  /// would otherwise double: the home header carries the same mark, and two
+  /// marks stacked read as a drawing mistake, not as a refresh.
+  final ValueChanged<double>? onPull;
 
   /// How far the pull has to travel before the refresh is armed.
   static const double threshold = 64;
@@ -47,6 +57,15 @@ class _MgRefreshState extends State<MgRefresh>
     super.dispose();
   }
 
+  void _setPull(double value) {
+    final next = value.clamp(0, MgRefresh.maxPull).toDouble();
+    if (next == _pull) {
+      return;
+    }
+    widget.onPull?.call(next);
+    setState(() => _pull = next);
+  }
+
   bool _atTop(ScrollNotification notification) =>
       notification.metrics.extentBefore <= 0;
 
@@ -59,29 +78,26 @@ class _MgRefreshState extends State<MgRefresh>
         notification.dragDetails != null) {
       final delta = notification.overscroll;
       if (delta < 0) {
-        setState(() {
-          _pull = (_pull - delta).clamp(0, MgRefresh.maxPull);
-        });
+        _setPull(_pull - delta);
       }
     } else if (notification is ScrollUpdateNotification &&
         _atTop(notification) &&
         notification.dragDetails != null &&
         notification.scrollDelta != null &&
         notification.scrollDelta! < 0) {
-      setState(() {
-        _pull = (_pull - notification.scrollDelta!).clamp(0, MgRefresh.maxPull);
-      });
+      _setPull(_pull - notification.scrollDelta!);
     } else if (notification is ScrollEndNotification && _pull > 0) {
       if (_pull >= MgRefresh.threshold) {
         unawaited(_run());
       } else {
-        setState(() => _pull = 0);
+        _setPull(0);
       }
     }
     return false;
   }
 
   Future<void> _run() async {
+    widget.onPull?.call(MgRefresh.threshold);
     setState(() {
       _refreshing = true;
       _pull = MgRefresh.threshold;
@@ -93,6 +109,7 @@ class _MgRefreshState extends State<MgRefresh>
       _turn.stop();
       _turn.reset();
       if (mounted) {
+        widget.onPull?.call(0);
         setState(() {
           _refreshing = false;
           _pull = 0;

@@ -42,7 +42,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -54,6 +53,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// The page's own scroll, read by the hero photograph so it can travel
   /// against the scroll instead of being glued to the card.
   final ScrollController _scroll = ScrollController();
+
+  /// How far the pull to refresh has travelled. The header's mark reads it and
+  /// fades while the badge is showing, so the screen never shows the same logo
+  /// twice, one above the other.
+  final ValueNotifier<double> _pull = ValueNotifier<double>(0);
   bool _loading = true;
   bool _error = false;
   String? _address;
@@ -244,7 +248,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final rest = Catalog.products.where(
         (product) => product.imageAsset == null,
       );
-      return <Product>[...photographed, ...rest].take(6).toList(growable: false);
+      return <Product>[
+        ...photographed,
+        ...rest,
+      ].take(6).toList(growable: false);
     }
     final query = _query.toLowerCase();
     return Catalog.products
@@ -386,333 +393,339 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       bottom: false,
       child: MgRefresh(
         onRefresh: _refresh,
+        onPull: (double value) => _pull.value = value,
         child: ListView(
-        controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
-        children: <Widget>[
-          _slot(
-            0,
-            Row(
-              children: <Widget>[
-                // The mark keeps its own loop on the home: it draws, holds,
-                // erases and comes back, on the spec's own clock. Nothing but
-                // the mark's paint moves, so the content under it never shifts,
-                // and the system's reduce-motion setting stops it dead.
-                const LiveLogo(
-                  size: LogoSize.appBar,
-                  loop: true,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  // One small line, as in the concept: the card is what the
-                  // screen opens with, not a greeting at heading size.
-                  child: Text(
-                    firstName == null
-                        ? '${greetingFor(ref.watch(clockProvider)())}'
-                        : '${greetingFor(ref.watch(clockProvider)())}, $firstName',
-                    // Two lines, not one: at 200% text a single line turns the
-                    // greeting into "Good mornin…", and the line that names the
-                    // reader is the one thing on this row that may not be cut.
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.meta.copyWith(
-                      color: AppColors.mutedBlue,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _BellButton(
-                  count: _unread ?? 0,
-                  onTap: () => context.push(AppRoutes.notifications),
-                ),
-              ],
-            ),
-          ),
-          // The opening: one dish with the reason it is being offered, read
-          // from the account's own orders. No history means no card.
-          if (_opening != null) ...<Widget>[
-            const SizedBox(height: 18),
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
+          children: <Widget>[
             _slot(
-              8,
-              HomeOpeningCard(
-                product: _opening!.product,
-                suggestion: _opening!.suggestion,
-                onOrder: () =>
-                    context.push(AppRoutes.product, extra: _opening!.product),
-                onChange: _openFilterForOpening,
-              ),
-            ),
-          ],
-          const SizedBox(height: 18),
-          _slot(
-            2,
-            SearchField(
-              // The home frame draws a rounded rectangle of radius 16 with no
-              // stroke; the field used to be 12 with a hairline. Row 140.
-              radius: 16,
-              showBorder: false,
-              hint: 'Search burgers, pizza, sushi...',
-              onChanged: (value) => setState(() => _query = value),
-              onFilter: _openFilter,
-            ),
-          ),
-          // The frame leaves 43 between the field and the banner. Row 142.
-          if (_loading || forcedState('home') == 'loading')
-            const Padding(
-              padding: EdgeInsets.only(top: 46),
-              // The header stays; only what sits under it waits. Row 143.
-              // Each block is the size and radius of the component it stands
-              // in for, so the swap does not jump when the data lands.
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              0,
+              Row(
                 children: <Widget>[
-                  _SkeletonBlock(height: 183, radius: 20),
-                  SizedBox(height: 30),
-                  _SkeletonBlock(width: 110, height: 22, radius: 6),
-                  SizedBox(height: 28),
-                  // The real rail scrolls and its fourth card sits just past
-                  // the margin, so the skeleton scrolls the same way rather
-                  // than overflowing.
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: NeverScrollableScrollPhysics(),
-                    child: Row(
-                      children: <Widget>[
-                        _SkeletonBlock(width: 73, height: 73, radius: 22),
-                        SizedBox(width: 20),
-                        _SkeletonBlock(width: 73, height: 73, radius: 22),
-                        SizedBox(width: 20),
-                        _SkeletonBlock(width: 73, height: 73, radius: 22),
-                        SizedBox(width: 20),
-                        _SkeletonBlock(width: 73, height: 73, radius: 22),
-                      ],
+                  // The mark keeps its own loop on the home: it draws, holds,
+                  // erases and comes back, on the spec's own clock. Nothing but
+                  // the mark's paint moves, so the content under it never shifts,
+                  // and the system's reduce-motion setting stops it dead.
+                  ValueListenableBuilder<double>(
+                    valueListenable: _pull,
+                    builder:
+                        (BuildContext context, double pull, Widget? child) {
+                          final away = (pull / MgRefresh.threshold).clamp(
+                            0.0,
+                            1.0,
+                          );
+                          return Opacity(opacity: 1 - away, child: child);
+                        },
+                    child: const LiveLogo(size: LogoSize.appBar, loop: true),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    // One small line, as in the concept: the card is what the
+                    // screen opens with, not a greeting at heading size.
+                    child: Text(
+                      firstName == null
+                          ? '${greetingFor(ref.watch(clockProvider)())}'
+                          : '${greetingFor(ref.watch(clockProvider)())}, $firstName',
+                      // Two lines, not one: at 200% text a single line turns the
+                      // greeting into "Good mornin…", and the line that names the
+                      // reader is the one thing on this row that may not be cut.
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.meta.copyWith(
+                        color: AppColors.mutedBlue,
+                      ),
                     ),
                   ),
-                  SizedBox(height: 40),
-                  _SkeletonBlock(width: 80, height: 22, radius: 6),
-                  SizedBox(height: 30),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: NeverScrollableScrollPhysics(),
-                    child: Row(
-                      children: <Widget>[
-                        _SkeletonBlock(width: 110, height: 46, radius: 12),
-                        SizedBox(width: 15),
-                        _SkeletonBlock(width: 90, height: 46, radius: 12),
-                        SizedBox(width: 15),
-                        _SkeletonBlock(width: 100, height: 46, radius: 12),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 30),
-                  _SkeletonBlock(width: 150, height: 22, radius: 6),
-                  SizedBox(height: 16),
-                  // Two fixed 169 point blocks are wider than a 320 point
-                  // screen: the skeleton has to share the width the real grid
-                  // will, or it overflows on the phone it is standing in for.
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: _SkeletonBlock(
-                          width: double.infinity,
-                          height: 216,
-                          radius: 18,
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: _SkeletonBlock(
-                          width: double.infinity,
-                          height: 216,
-                          radius: 18,
-                        ),
-                      ),
-                    ],
+                  const SizedBox(width: 8),
+                  _BellButton(
+                    count: _unread ?? 0,
+                    onTap: () => context.push(AppRoutes.notifications),
                   ),
                 ],
               ),
-            )
-          else if (_error)
-            Padding(
-              padding: const EdgeInsets.only(top: 46),
-              child: ErrorRetry(
-                message: 'The menu could not be loaded just now.',
-                onRetry: _load,
-              ),
-            )
-          else ...<Widget>[
-            const SizedBox(height: 46),
-            // The offer is the full card above the rail: kicker, headline and
-            // the illustration inside it. The slim strip form is not this
-            // screen's banner, and the rail under it is the way into the menu.
-            _slot(
-              3,
-              AnimatedBuilder(
-                animation: _scroll,
-                builder: (context, child) => PromoBanner(
-                  parallax: _scroll.hasClients
-                      ? (_scroll.offset / 420).clamp(0.0, 1.0)
-                      : 0.0,
-                ),
-              ),
             ),
-            const SizedBox(height: 30),
-            _slot(
-              4,
-              SectionHeader(
-                title: 'Categories',
-                actionLabel: 'See all',
-                onAction: _openFilter,
-              ),
-            ),
-            const SizedBox(height: 28),
-            // The rail is the five cuisines this build cooks, in the order the
-            // screen prints them. Coffee is not one of them: no kitchen here
-            // serves it, and the brands row below carries it instead.
-            _slot(
-              5,
-              CategoryRail(
-                categories: Catalog.cuisines,
-                onTap: _openCuisine,
-              ),
-            ),
-            const SizedBox(height: 32),
-            _slot(6, const SectionHeader(title: 'Brands')),
-            const SizedBox(height: 30),
-            _slot(
-              7,
-              SizedBox(
-                // The frame's brand pills are 46 tall and 15 apart. Row 141.
-                height: 46,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: Catalog.brands.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 15),
-                  itemBuilder: (context, index) {
-                    final brand = Catalog.brands[index];
-                    return BrandChip(
-                      brand: brand,
-                      onTap: () => _openFilter(brand: brand),
-                    );
-                  },
+            // The opening: one dish with the reason it is being offered, read
+            // from the account's own orders. No history means no card.
+            if (_opening != null) ...<Widget>[
+              const SizedBox(height: 18),
+              _slot(
+                8,
+                HomeOpeningCard(
+                  product: _opening!.product,
+                  suggestion: _opening!.suggestion,
+                  onOrder: () =>
+                      context.push(AppRoutes.product, extra: _opening!.product),
+                  onChange: _openFilterForOpening,
                 ),
-              ),
-            ),
-            const SizedBox(height: 22),
-            _slot(
-              8,
-              SectionHeader(
-                // The frame draws no item count under this heading. Row 141.
-                // The heading says when the reader is looking, because the
-                // grid under it is the same grid at every hour and a heading
-                // that says "right now" at seven in the morning is a claim
-                // the app cannot make.
-                title:
-                    'Popular ${dayPartFor(ref.watch(clockProvider)()).section}',
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (products.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 28),
-                child: Column(
-                  children: <Widget>[
-                    const Icon(
-                      Icons.search_off_rounded,
-                      size: 34,
-                      color: AppColors.muted,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Nothing matches "$_query"',
-                      style: AppTextStyles.cardTitle,
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Try a brand name, or browse the categories above.',
-                      style: AppTextStyles.meta,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              )
-            else ...<Widget>[
-              // The first card takes the whole width and the rest follow in
-              // pairs: a grid where every card is the same size is a table,
-              // and this screen is supposed to have a rhythm.
-              FadeSlideIn(
-                key: ValueKey<String>('hero-${_hero.id}'),
-                delay: AppMotion.staggerAt(9),
-                offset: 18,
-                child: AnimatedBuilder(
-                  animation: _scroll,
-                  builder: (context, child) {
-                    final progress = _scroll.hasClients
-                        ? (_scroll.offset / 420).clamp(0.0, 1.0)
-                        : 0.0;
-                    return HeroDishCard(
-                      product: _hero,
-                      parallax: progress,
-                      onTap: () =>
-                          context.push(AppRoutes.product, extra: _hero),
-                      onAdd: () => _addToCart(_hero),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _restOf(products).length,
-                // A fixed extent rather than an aspect ratio: the card's own
-                // layout needs a bounded height, and a ratio leaves it unbounded
-                // when the grid is asked to shrink-wrap. Row 146.
-                // The row height follows the text size: at the default it is
-                // the frame's 217, and at 200% the card gets the height its
-                // words need rather than clipping them or shrinking the type.
-                // The columns stay two, so this is a reflow, not a redesign.
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: ProductCard.columnsFor(context),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  // The frame's card is 217 tall at 169 wide, so the height
-                  // follows the width the columns leave rather than staying a
-                  // constant that only holds at one screen size.
-                  mainAxisExtent: ProductCard.heightFor(
-                    context,
-                    base:
-                        (MediaQuery.sizeOf(context).width - 52) /
-                        ProductCard.columnsFor(context) *
-                        1.284,
-                  ),
-                ),
-                itemBuilder: (context, index) {
-                  final product = _restOf(products)[index];
-                  return FadeSlideIn(
-                    key: ValueKey<String>(product.id),
-                    delay: AppMotion.staggerAt(index + 9),
-                    offset: 18,
-                    child: ProductCard(
-                      product: product,
-                      showBrandLine: false,
-                      onTap: () => _openProduct(product),
-                      onAdd: () => _addToCart(product),
-                    ),
-                  );
-                },
               ),
             ],
             const SizedBox(height: 18),
             _slot(
-              10,
-              _RestaurantsTeaser(
-                onTap: () => context.push(AppRoutes.restaurants),
+              2,
+              SearchField(
+                // The home frame draws a rounded rectangle of radius 16 with no
+                // stroke; the field used to be 12 with a hairline. Row 140.
+                radius: 16,
+                showBorder: false,
+                hint: 'Search burgers, pizza, sushi...',
+                onChanged: (value) => setState(() => _query = value),
+                onFilter: _openFilter,
               ),
             ),
+            // The frame leaves 43 between the field and the banner. Row 142.
+            if (_loading || forcedState('home') == 'loading')
+              const Padding(
+                padding: EdgeInsets.only(top: 46),
+                // The header stays; only what sits under it waits. Row 143.
+                // Each block is the size and radius of the component it stands
+                // in for, so the swap does not jump when the data lands.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _SkeletonBlock(height: 183, radius: 20),
+                    SizedBox(height: 30),
+                    _SkeletonBlock(width: 110, height: 22, radius: 6),
+                    SizedBox(height: 28),
+                    // The real rail scrolls and its fourth card sits just past
+                    // the margin, so the skeleton scrolls the same way rather
+                    // than overflowing.
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: NeverScrollableScrollPhysics(),
+                      child: Row(
+                        children: <Widget>[
+                          _SkeletonBlock(width: 73, height: 73, radius: 22),
+                          SizedBox(width: 20),
+                          _SkeletonBlock(width: 73, height: 73, radius: 22),
+                          SizedBox(width: 20),
+                          _SkeletonBlock(width: 73, height: 73, radius: 22),
+                          SizedBox(width: 20),
+                          _SkeletonBlock(width: 73, height: 73, radius: 22),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 40),
+                    _SkeletonBlock(width: 80, height: 22, radius: 6),
+                    SizedBox(height: 30),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: NeverScrollableScrollPhysics(),
+                      child: Row(
+                        children: <Widget>[
+                          _SkeletonBlock(width: 110, height: 46, radius: 12),
+                          SizedBox(width: 15),
+                          _SkeletonBlock(width: 90, height: 46, radius: 12),
+                          SizedBox(width: 15),
+                          _SkeletonBlock(width: 100, height: 46, radius: 12),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 30),
+                    _SkeletonBlock(width: 150, height: 22, radius: 6),
+                    SizedBox(height: 16),
+                    // Two fixed 169 point blocks are wider than a 320 point
+                    // screen: the skeleton has to share the width the real grid
+                    // will, or it overflows on the phone it is standing in for.
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _SkeletonBlock(
+                            width: double.infinity,
+                            height: 216,
+                            radius: 18,
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: _SkeletonBlock(
+                            width: double.infinity,
+                            height: 216,
+                            radius: 18,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            else if (_error)
+              Padding(
+                padding: const EdgeInsets.only(top: 46),
+                child: ErrorRetry(
+                  message: 'The menu could not be loaded just now.',
+                  onRetry: _load,
+                ),
+              )
+            else ...<Widget>[
+              const SizedBox(height: 46),
+              // The offer is the full card above the rail: kicker, headline and
+              // the illustration inside it. The slim strip form is not this
+              // screen's banner, and the rail under it is the way into the menu.
+              _slot(
+                3,
+                AnimatedBuilder(
+                  animation: _scroll,
+                  builder: (context, child) => PromoBanner(
+                    parallax: _scroll.hasClients
+                        ? (_scroll.offset / 420).clamp(0.0, 1.0)
+                        : 0.0,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 30),
+              _slot(
+                4,
+                SectionHeader(
+                  title: 'Categories',
+                  actionLabel: 'See all',
+                  onAction: _openFilter,
+                ),
+              ),
+              const SizedBox(height: 28),
+              // The rail is the five cuisines this build cooks, in the order the
+              // screen prints them. Coffee is not one of them: no kitchen here
+              // serves it, and the brands row below carries it instead.
+              _slot(
+                5,
+                CategoryRail(categories: Catalog.cuisines, onTap: _openCuisine),
+              ),
+              const SizedBox(height: 32),
+              _slot(6, const SectionHeader(title: 'Brands')),
+              const SizedBox(height: 30),
+              _slot(
+                7,
+                SizedBox(
+                  // The frame's brand pills are 46 tall and 15 apart. Row 141.
+                  height: 46,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: Catalog.brands.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 15),
+                    itemBuilder: (context, index) {
+                      final brand = Catalog.brands[index];
+                      return BrandChip(
+                        brand: brand,
+                        onTap: () => _openFilter(brand: brand),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              _slot(
+                8,
+                SectionHeader(
+                  // The frame draws no item count under this heading. Row 141.
+                  // The heading says when the reader is looking, because the
+                  // grid under it is the same grid at every hour and a heading
+                  // that says "right now" at seven in the morning is a claim
+                  // the app cannot make.
+                  title:
+                      'Popular ${dayPartFor(ref.watch(clockProvider)()).section}',
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (products.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Column(
+                    children: <Widget>[
+                      const Icon(
+                        Icons.search_off_rounded,
+                        size: 34,
+                        color: AppColors.muted,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Nothing matches "$_query"',
+                        style: AppTextStyles.cardTitle,
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Try a brand name, or browse the categories above.',
+                        style: AppTextStyles.meta,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                )
+              else ...<Widget>[
+                // The first card takes the whole width and the rest follow in
+                // pairs: a grid where every card is the same size is a table,
+                // and this screen is supposed to have a rhythm.
+                FadeSlideIn(
+                  key: ValueKey<String>('hero-${_hero.id}'),
+                  delay: AppMotion.staggerAt(9),
+                  offset: 18,
+                  child: AnimatedBuilder(
+                    animation: _scroll,
+                    builder: (context, child) {
+                      final progress = _scroll.hasClients
+                          ? (_scroll.offset / 420).clamp(0.0, 1.0)
+                          : 0.0;
+                      return HeroDishCard(
+                        product: _hero,
+                        parallax: progress,
+                        onTap: () =>
+                            context.push(AppRoutes.product, extra: _hero),
+                        onAdd: () => _addToCart(_hero),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _restOf(products).length,
+                  // A fixed extent rather than an aspect ratio: the card's own
+                  // layout needs a bounded height, and a ratio leaves it unbounded
+                  // when the grid is asked to shrink-wrap. Row 146.
+                  // The row height follows the text size: at the default it is
+                  // the frame's 217, and at 200% the card gets the height its
+                  // words need rather than clipping them or shrinking the type.
+                  // The columns stay two, so this is a reflow, not a redesign.
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: ProductCard.columnsFor(context),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    // The frame's card is 217 tall at 169 wide, so the height
+                    // follows the width the columns leave rather than staying a
+                    // constant that only holds at one screen size.
+                    mainAxisExtent: ProductCard.heightFor(
+                      context,
+                      base:
+                          (MediaQuery.sizeOf(context).width - 52) /
+                          ProductCard.columnsFor(context) *
+                          1.284,
+                    ),
+                  ),
+                  itemBuilder: (context, index) {
+                    final product = _restOf(products)[index];
+                    return FadeSlideIn(
+                      key: ValueKey<String>(product.id),
+                      delay: AppMotion.staggerAt(index + 9),
+                      offset: 18,
+                      child: ProductCard(
+                        product: product,
+                        showBrandLine: false,
+                        onTap: () => _openProduct(product),
+                        onAdd: () => _addToCart(product),
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 18),
+              _slot(
+                10,
+                _RestaurantsTeaser(
+                  onTap: () => context.push(AppRoutes.restaurants),
+                ),
+              ),
+            ],
           ],
-        ],
         ),
       ),
     );
