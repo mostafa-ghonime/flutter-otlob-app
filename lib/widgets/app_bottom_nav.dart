@@ -147,8 +147,8 @@ class _AppBottomNavState extends State<AppBottomNav>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: <Color>[
-                      AppColors.surface.withValues(alpha: 0.52),
-                      AppColors.surface.withValues(alpha: 0.30),
+                      AppColors.surface.withValues(alpha: 0.34),
+                      AppColors.surface.withValues(alpha: 0.16),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(AppBottomNav.radius),
@@ -180,7 +180,7 @@ class _AppBottomNavState extends State<AppBottomNav>
                                   decoration: BoxDecoration(
                                     gradient: RadialGradient(
                                       colors: <Color>[
-                                        Colors.white.withValues(alpha: 0.34),
+                                        Colors.white.withValues(alpha: 0.16),
                                         Colors.white.withValues(alpha: 0),
                                       ],
                                     ),
@@ -201,7 +201,7 @@ class _AppBottomNavState extends State<AppBottomNav>
                                     gradient: LinearGradient(
                                       colors: <Color>[
                                         Colors.white.withValues(alpha: 0),
-                                        Colors.white.withValues(alpha: 0.95),
+                                        Colors.white.withValues(alpha: 0.75),
                                         Colors.white.withValues(alpha: 0),
                                       ],
                                     ),

@@ -288,25 +288,42 @@ def salad_material(p, n):
 
 
 def matcha(p):
-    base = bowl(p, r=0.56, depth=0.30)
-    whisk = np.full(p.shape[:-1], 1e3)
-    for i in range(-4, 5):
-        # Each prong leans out from the handle, so the whisk reads as a fan
-        # rather than a block.
-        x0 = i * 0.030
-        for step in range(6):
-            y = 0.34 + step * 0.10
-            x = x0 * (0.35 + step * 0.14)
-            whisk = np.minimum(whisk, sphere(p, (x, y, 0.02), 0.018))
-    return smooth_union(base, whisk, 0.02)
+    # A wide shallow bowl of green tea: the tea is a disc at the surface, so the
+    # bowl holds something instead of being a ring with a hole in it. No whisk:
+    # at 100px a whisk is three pixels and reads as dirt, and the bowl plus the
+    # colour is already unmistakable next to the salad, which has leaves.
+    bowl_ = bowl(p, r=0.60, depth=0.26)
+    surface = cylinder(p, (0, 0.30, 0), 0.54, 0.010)
+    return union(bowl_, surface)
 
 
 def matcha_material(p, n):
+    y = p[..., 1]
+    radial = np.sqrt(p[..., 0] ** 2 + p[..., 2] ** 2)
     col = np.zeros_like(p)
     col[:] = CREAM
+    inside = (y > 0.26) & (radial < 0.55)
+    col = np.where(inside[..., None], MATCHA, col)
+    # A thin lighter ring where the tea meets the rim.
+    rim = (y > 0.26) & (radial > 0.44) & (radial < 0.55)
+    col = np.where(rim[..., None], np.array([0.56, 0.74, 0.40]), col)
+    return col
+
+
+def mocha(p):
+    # A tall glass, not the mug the latte uses: dark coffee at the bottom, a
+    # band of milk through the middle, cream on top.
+    glass = frustum(p, (0, 0.44, 0), 0.24, 0.30, 0.44)
+    return glass
+
+
+def mocha_material(p, n):
     y = p[..., 1]
-    col = np.where((y > 0.30)[..., None], MATCHA, col)
-    col = np.where((y > 0.52)[..., None], BAMBOO, col)
+    col = np.zeros_like(p)
+    col[:] = DARK_COFFEE
+    col = np.where((y > 0.44)[..., None], np.array([0.62, 0.40, 0.24]), col)
+    col = np.where((y > 0.66)[..., None], MILK, col)
+    col = np.where((y > 0.80)[..., None], np.array([0.99, 0.96, 0.92]), col)
     return col
 
 
@@ -460,10 +477,7 @@ OBJECTS = {
         lambda p: mug(p),
         lambda p, n: mug_material(p, n, liquid=COFFEE, foam=True),
     ),
-    "mocha": (
-        lambda p: mug(p),
-        lambda p, n: mug_material(p, n, liquid=DARK_COFFEE, foam=True),
-    ),
+    "mocha": (mocha, mocha_material),
     "macchiato": (tumbler, tumbler_material),
     "matcha": (matcha, matcha_material),
     "salads": (salad, salad_material),
