@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
@@ -67,6 +68,13 @@ class _ProductCardState extends State<ProductCard> {
   /// look like two different designs.
   bool _photoFailed = false;
 
+  void _press() {
+    // A card that only changes colour under a finger is half an answer. The
+    // haptic is the other half, and it is the cheapest one to give.
+    HapticFeedback.lightImpact();
+    widget.onTap();
+  }
+
   void _add() {
     widget.onAdd();
     setState(() => _bumped = true);
@@ -87,7 +95,7 @@ class _ProductCardState extends State<ProductCard> {
     final bool hasPhoto = product.imageAsset != null && !_photoFailed;
     final Color typeColor = hasPhoto ? Colors.white : AppColors.ink;
     return PressScale(
-      onTap: widget.onTap,
+      onTap: _press,
       scale: 0.965,
       child: Container(
         clipBehavior: Clip.antiAlias,
@@ -182,6 +190,47 @@ class _ProductCardState extends State<ProductCard> {
                   ),
                 ),
               ),
+            // The top rim catches the light: a hair of white inside the corner,
+            // fading out by a third of the way down. It is what makes the card
+            // read as an object with a thickness rather than a printed panel.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 64,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        Colors.white.withValues(alpha: hasPhoto ? 0.16 : 0.42),
+                        Colors.white.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // A grain over the surface, faint enough that it is felt rather
+            // than seen: it keeps a large flat area from looking like plastic.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: hasPhoto ? 0.05 : 0.09,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/imagery/grain.png'),
+                        repeat: ImageRepeat.repeat,
+                        filterQuality: FilterQuality.none,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             Positioned(
               top: 8,
               left: 8,

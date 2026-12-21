@@ -16,6 +16,7 @@ dependencies:
   firebase_core: ^5.1.0
   flutter:
     sdk: flutter
+  flutter_animate: ^4.5.2
   flutter_riverpod: ^3.5.0
   flutter_svg: ^2.6.0
   freezed_annotation: ^3.1.0
@@ -63,6 +64,7 @@ flutter:
           weight: 700
 
   assets:
+    - assets/imagery/grain.png
     - assets/imagery/icons3d/
     - assets/imagery/products/treated/
     - assets/imagery/restaurants/treated/

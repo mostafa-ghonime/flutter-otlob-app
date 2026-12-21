@@ -233,14 +233,16 @@ class _CategoryRailState extends State<CategoryRail> {
                     end: Alignment.centerRight,
                     colors: <Color>[
                       Color(0x00000000),
+                      Color(0x00000000),
                       Color(0xFF000000),
                       Color(0xFF000000),
+                      Color(0x00000000),
                       Color(0x00000000),
                     ],
                     // Wide enough that a tile crossing the edge is a shadow rather
                     // than a chopped icon with a stray letter under it: the row
                     // drifts, so there is always a tile half in view.
-                    stops: <double>[0, 0.20, 0.80, 1],
+                    stops: <double>[0, 0.05, 0.26, 0.74, 0.95, 1],
                   ).createShader(
                     Rect.fromLTWH(0, 0, constraints.maxWidth, rect.height),
                   ),
