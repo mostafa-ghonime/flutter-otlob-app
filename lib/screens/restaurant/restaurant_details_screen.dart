@@ -25,6 +25,7 @@ import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/hero_image.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/rating_badge.dart';
 import 'package:otlob_app/widgets/section_header.dart';
@@ -50,7 +51,7 @@ class _RestaurantDetailsScreenState
     'Popular',
     if (_frameTabs.isEmpty) ...<String>[],
     ...<String>{
-      for (final item in Catalog.burgerHouseMenu)
+      for (final item in _menu)
         '${item.category[0].toUpperCase()}${item.category.substring(1)}',
     },
   ];
@@ -63,10 +64,9 @@ class _RestaurantDetailsScreenState
     'Chicken',
   ];
 
-  final Map<String, int> _basket = <String, int>{
-    'truffle-smash-burger': 1,
-    'salted-caramel-milkshake': 1,
-  };
+  // The basket starts empty: arriving at a restaurant is not an order, and a
+  // seeded basket put two dishes in the cart that nobody chose.
+  final Map<String, int> _basket = <String, int>{};
   final ScrollController _scroll = ScrollController();
   bool _loading = true;
   bool _error = false;
@@ -135,7 +135,16 @@ class _RestaurantDetailsScreenState
 
 
 
-  List<Product> get _menu => Catalog.burgerHouseMenu;
+  /// This restaurant's own menu. A page never lists another kitchen's dishes.
+  List<Product> get _menu => Catalog.menuFor(widget.restaurant.id);
+
+  /// The one delivery fee the app knows: the catalog's, read here and in the
+  /// cart, so the bar and the summary can never quote two numbers.
+  num get _deliveryFee => Catalog.deliveryFeeFor(widget.restaurant.name);
+
+  String get _deliveryLabel => _deliveryFee == 0
+      ? 'Free delivery'
+      : 'Delivery ${formatEgp(_deliveryFee)}';
 
   /// What the selected tab shows: everything under Popular, one category
   /// under any other tab.
@@ -161,11 +170,18 @@ class _RestaurantDetailsScreenState
 
   void _add(Product product) {
     setState(() => _basket[product.id] = (_basket[product.id] ?? 0) + 1);
+    // The confirmation floats above the cart bar rather than over it, so the
+    // View Cart button under it stays reachable while the snack is up.
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('${product.name} added to your order')),
+        OtlobSnack.message('${product.name} added to your order'),
       );
+  }
+
+  /// The row opens the dish's page, where its options live.
+  void _openDish(Product product) {
+    unawaited(context.push(AppRoutes.productPath(product.id)));
   }
 
   Future<void> _viewCart() async {
@@ -352,6 +368,33 @@ class _RestaurantDetailsScreenState
                         restaurant.tags.join(' • '),
                         style: AppTextStyles.meta,
                       ),
+                      const SizedBox(height: 8),
+                      // The photograph carries the kitchen; the delivery
+                      // window and the fee still have to be stated, because
+                      // they are what a reader decides on before scrolling.
+                      // A Wrap, not a Row: at 320 points or 2x text the two
+                      // facts are wider than the column and wrap instead of
+                      // overflowing.
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 2,
+                        children: <Widget>[
+                          Text(
+                            restaurant.deliveryTime,
+                            style: AppTextStyles.meta.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            _deliveryFee == 0
+                                ? 'Free delivery'
+                                : '${formatEgp(_deliveryFee)} delivery',
+                            style: AppTextStyles.meta.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 12),
                     ],
                     Wrap(
@@ -450,6 +493,7 @@ class _RestaurantDetailsScreenState
                             product: _visibleMenu[i],
                             quantity: _basket[_visibleMenu[i].id] ?? 0,
                             onAdd: () => _add(_visibleMenu[i]),
+                            onOpen: () => _openDish(_visibleMenu[i]),
                           ),
                         ),
                       ),
@@ -532,8 +576,8 @@ class _RestaurantDetailsScreenState
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            'Delivery ${formatEgp(restaurant.deliveryFee)} · Total '
-                            '${formatEgp(_subtotal + restaurant.deliveryFee)}',
+                            '$_deliveryLabel · Total '
+                            '${formatEgp(_subtotal + _deliveryFee)}',
                             style: AppTextStyles.meta.copyWith(
                               color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 11.5,

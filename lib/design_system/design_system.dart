@@ -16,6 +16,7 @@ export 'components/label_type.dart';
 export 'icons/otlob_icon.dart';
 export 'components/otlob_field.dart';
 export 'motion/motion_widgets.dart';
+export 'motion/shimmer_block.dart';
 export 'tokens/colors.dart';
 export 'tokens/elevation.dart';
 export 'tokens/focus.dart';

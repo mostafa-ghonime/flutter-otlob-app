@@ -7,16 +7,28 @@ import 'package:otlob_app/design_system/design_system.dart';
 /// Screens never invent a duration. They ask for one of these, so a press, a
 /// page change and a list entrance all move at the same speed.
 abstract final class AppMotion {
+  static const Duration instant = OtlobMotion.instant;
   static const Duration fast = OtlobMotion.fast;
   static const Duration base = OtlobMotion.base;
   static const Duration slow = OtlobMotion.slow;
+  static const Duration page = OtlobMotion.page;
   static const Duration stagger = OtlobMotion.stagger;
-  static const Duration hero = OtlobMotion.hero;
+  static const Duration skeleton = OtlobMotion.skeleton;
+
+  /// The shared-element duration, kept under its older name.
+  static const Duration hero = OtlobMotion.page;
 
   static const Curve enter = OtlobMotion.enter;
   static const Curve exit = OtlobMotion.exit;
   static const Curve press = OtlobMotion.press;
   static const Curve emphasised = OtlobMotion.emphasised;
+  static const Curve linear = OtlobMotion.linear;
+  static const Curve loop = OtlobMotion.loop;
+
+  static const SpringSpec land = OtlobMotion.land;
+  static const SpringSpec snap = OtlobMotion.snap;
+  static const SpringSpec settle = OtlobMotion.settle;
+  static const SpringSpec travel = OtlobMotion.travel;
 
   static bool reduced(BuildContext context) => OtlobMotion.reduced(context);
 

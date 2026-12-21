@@ -5,6 +5,34 @@ import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/models/restaurant.dart';
 
+
+/// The two dishes another restaurant's menu shares with the storefront.
+const Product makiRolls = Product(
+  id: 'maki-rolls',
+  name: 'Maki Rolls',
+  brand: 'Sakura House',
+  category: 'sushi',
+  price: 220,
+  description: 'Four maki rolls, cut to order.',
+  icon: Icons.set_meal_rounded,
+  tint: 3,
+  rating: 4.7,
+  imageAsset: 'assets/imagery/products/treated/maki-rolls.jpg',
+);
+
+const Product gardenSaladBowl = Product(
+  id: 'garden-salad-bowl',
+  name: 'Garden Salad Bowl',
+  brand: 'Green Roots',
+  category: 'salad',
+  price: 110,
+  description: 'Leaves, cucumber, tomato and feta with a lemon dressing.',
+  icon: Icons.eco_rounded,
+  tint: 7,
+  rating: 4.5,
+  imageAsset: 'assets/imagery/products/treated/garden-salad.jpg',
+);
+
 /// Static catalog for the showcase build. There is no backend in scope, so
 /// every list the app draws lives here.
 abstract final class Catalog {
@@ -231,18 +259,7 @@ abstract final class Catalog {
       rating: 4.6,
       imageAsset: 'assets/imagery/products/treated/glazed-donuts.jpg',
     ),
-    Product(
-      id: 'garden-salad-bowl',
-      name: 'Garden Salad Bowl',
-      brand: 'Green Roots',
-      category: 'salad',
-      price: 110,
-      description: 'Leaves, cucumber, tomato and feta with a lemon dressing.',
-      icon: Icons.eco_rounded,
-      tint: 7,
-      rating: 4.5,
-      imageAsset: 'assets/imagery/products/treated/garden-salad.jpg',
-    ),
+    gardenSaladBowl,
     Product(
       id: 'double-truffle-smash-burger',
       name: 'Double Truffle Smash Burger',
@@ -260,18 +277,7 @@ abstract final class Catalog {
       optionGroups: <OptionGroup>[spiceLevel, sizeGroup],
       tags: <String>['Best seller', 'Spicy'],
     ),
-    Product(
-      id: 'maki-rolls',
-      name: 'Maki Rolls',
-      brand: 'Sakura House',
-      category: 'sushi',
-      price: 220,
-      description: 'Four maki rolls, cut to order.',
-      icon: Icons.set_meal_rounded,
-      tint: 3,
-      rating: 4.7,
-      imageAsset: 'assets/imagery/products/treated/maki-rolls.jpg',
-    ),
+    makiRolls,
     Product(
       id: 'double-caramel-frappuccino',
       name: 'Double Caramel Frappuccino',
@@ -307,6 +313,9 @@ abstract final class Catalog {
     return standardDeliveryFee;
   }
 
+  /// Every restaurant carries the photograph of its own kitchen. A card or a
+  /// cover that falls back to the drawn placeholder is a restaurant whose
+  /// picture was lost in a catalog edit, and the cover test fails on it.
   static const List<Restaurant> restaurants = <Restaurant>[
     Restaurant(
       id: 'burger-house',
@@ -323,6 +332,7 @@ abstract final class Catalog {
       icon: Icons.lunch_dining_rounded,
       tint: 0,
       distanceKm: 1.8,
+      imageAsset: 'assets/imagery/restaurants/treated/burger-house.jpg',
       promo: '20% OFF up to EGP 50',
     ),
     Restaurant(
@@ -340,6 +350,7 @@ abstract final class Catalog {
       icon: Icons.local_pizza_rounded,
       tint: 6,
       distanceKm: 2.4,
+      imageAsset: 'assets/imagery/restaurants/treated/luigis-oven.jpg',
       promo: 'Buy 1 Get 1 Free',
     ),
     Restaurant(
@@ -357,6 +368,7 @@ abstract final class Catalog {
       icon: Icons.set_meal_rounded,
       tint: 3,
       distanceKm: 3.1,
+      imageAsset: 'assets/imagery/restaurants/treated/sakura-house.jpg',
       promo: 'Free Delivery',
     ),
     Restaurant(
@@ -374,6 +386,7 @@ abstract final class Catalog {
       icon: Icons.eco_rounded,
       tint: 4,
       distanceKm: 0.8,
+      imageAsset: 'assets/imagery/restaurants/treated/green-roots.jpg',
     ),
     Restaurant(
       id: 'tbs-bakery',
@@ -390,6 +403,7 @@ abstract final class Catalog {
       icon: Icons.donut_large_rounded,
       tint: 5,
       distanceKm: 4.6,
+      imageAsset: 'assets/imagery/restaurants/treated/tbs-bakery.jpg',
       isOpen: false,
       hasFastDelivery: false,
     ),
@@ -444,6 +458,175 @@ abstract final class Catalog {
     ),
   ];
 
+
+  /// Luigi's Oven's four dishes. The menu is per restaurant, so a restaurant
+  /// page lists its own kitchen and never another one's.
+  static const List<Product> luigisMenu = <Product>[
+    Product(
+      id: 'margherita-pizza',
+      name: 'Margherita Pizza',
+      brand: "Luigi's Oven",
+      category: 'pizza',
+      price: 140,
+      description:
+          'San Marzano tomato, fior di latte and basil on a wood fired base.',
+      icon: Icons.local_pizza_rounded,
+      tint: 6,
+      rating: 4.9,
+      imageAsset: 'assets/imagery/products/treated/margherita-pizza.jpg',
+    ),
+    Product(
+      id: 'pepperoni-pizza',
+      name: 'Pepperoni Pizza',
+      brand: "Luigi's Oven",
+      category: 'pizza',
+      price: 165,
+      description: 'Cup and char pepperoni over mozzarella on a thin base.',
+      icon: Icons.local_pizza_rounded,
+      tint: 2,
+      rating: 4.8,
+      imageAsset: 'assets/imagery/products/treated/pepperoni-pizza.jpg',
+    ),
+    Product(
+      id: 'spaghetti-pomodoro',
+      name: 'Spaghetti Pomodoro',
+      brand: "Luigi's Oven",
+      category: 'pasta',
+      price: 130,
+      description: 'Spaghetti tossed through slow cooked tomato and basil.',
+      icon: Icons.ramen_dining_rounded,
+      tint: 1,
+      rating: 4.7,
+      imageAsset: 'assets/imagery/products/treated/spaghetti-pomodoro.jpg',
+    ),
+    Product(
+      id: 'tiramisu',
+      name: 'Tiramisu',
+      brand: "Luigi's Oven",
+      category: 'desserts',
+      price: 70,
+      description: 'Espresso soaked sponge under mascarpone and cocoa.',
+      icon: Icons.cake_rounded,
+      tint: 5,
+      rating: 4.9,
+      imageAsset: 'assets/imagery/products/treated/tiramisu.jpg',
+    ),
+  ];
+
+  /// TBS Bakery's three, priced as the counter prices them.
+  static const List<Product> tbsMenu = <Product>[
+    Product(
+      id: 'tbs-chocolate-chip-cookie',
+      name: 'Chocolate Chip Cookie',
+      brand: 'TBS Bakery',
+      category: 'desserts',
+      price: 90,
+      description: 'Soft baked with dark chocolate chips, warm from the tray.',
+      icon: Icons.cookie_rounded,
+      tint: 5,
+      rating: 4.6,
+      imageAsset: 'assets/imagery/products/treated/chocolate-chip-cookie.jpg',
+    ),
+    Product(
+      id: 'tbs-glazed-donuts',
+      name: 'Glazed Donuts',
+      brand: 'TBS Bakery',
+      category: 'desserts',
+      price: 120,
+      description: 'Six soft rings under a light sugar glaze, boxed to share.',
+      icon: Icons.donut_large_rounded,
+      tint: 6,
+      rating: 4.6,
+      imageAsset: 'assets/imagery/products/treated/glazed-donuts.jpg',
+    ),
+    Product(
+      id: 'tbs-chocolate-cake',
+      name: 'Chocolate Cake',
+      brand: 'TBS Bakery',
+      category: 'desserts',
+      price: 150,
+      description: 'A dark chocolate layer cake, cut by the slice.',
+      icon: Icons.cake_rounded,
+      tint: 3,
+      rating: 4.7,
+      imageAsset: 'assets/imagery/products/treated/chocolate-cake.jpg',
+    ),
+  ];
+
+  /// The other two restaurants carry one dish each in this build, so a menu
+  /// page is never a photograph with nothing under it.
+  static const List<Product> sakuraMenu = <Product>[makiRolls];
+  static const List<Product> greenRootsMenu = <Product>[gardenSaladBowl];
+
+  /// Every restaurant's own menu, by restaurant id.
+  static const Map<String, List<Product>> restaurantMenus =
+      <String, List<Product>>{
+        'burger-house': burgerHouseMenu,
+        'luigis-oven': luigisMenu,
+        'sakura-house': sakuraMenu,
+        'green-roots': greenRootsMenu,
+        'tbs-bakery': tbsMenu,
+      };
+
+  /// The dishes [restaurantId] serves, in the order its page shows them.
+  static List<Product> menuFor(String restaurantId) =>
+      restaurantMenus[restaurantId] ?? const <Product>[];
+
+  /// The five cuisines the home rail offers, in the order it draws them.
+  ///
+  /// Coffee is not one of them: no restaurant in this build serves it, so a
+  /// Coffee chip would open an empty page. The brands row carries the coffee.
+  static const List<CategoryItem> cuisines = <CategoryItem>[
+    CategoryItem(
+      id: 'burgers',
+      name: 'Burgers',
+      icon: Icons.lunch_dining_rounded,
+      tint: 0,
+    ),
+    CategoryItem(
+      id: 'pizza',
+      name: 'Pizza',
+      icon: Icons.local_pizza_rounded,
+      tint: 6,
+    ),
+    CategoryItem(id: 'sushi', name: 'Sushi', icon: Icons.set_meal_rounded, tint: 3),
+    CategoryItem(id: 'salads', name: 'Salads', icon: Icons.eco_rounded, tint: 7),
+    CategoryItem(
+      id: 'desserts',
+      name: 'Desserts',
+      icon: Icons.cake_rounded,
+      tint: 1,
+    ),
+  ];
+
+  /// Which restaurants serve a cuisine. One list, read by the chip and by the
+  /// restaurants screen, so a chip can never open a kitchen that does not
+  /// serve what its label says.
+  static const Map<String, List<String>> _cuisineRestaurants =
+      <String, List<String>>{
+        'burgers': <String>['burger-house'],
+        'pizza': <String>['luigis-oven'],
+        'sushi': <String>['sakura-house'],
+        'salads': <String>['green-roots'],
+        'desserts': <String>['tbs-bakery'],
+      };
+
+  static List<Restaurant> restaurantsForCuisine(String cuisineId) {
+    final ids = _cuisineRestaurants[cuisineId] ?? const <String>[];
+    return restaurants
+        .where((restaurant) => ids.contains(restaurant.id))
+        .toList(growable: false);
+  }
+
+  static String cuisineName(String id) {
+    for (final cuisine in cuisines) {
+      if (cuisine.id == id) {
+        return cuisine.name;
+      }
+    }
+    return '';
+  }
+
   static final List<Order> orders = <Order>[
     Order(
       number: '#10245',
@@ -496,7 +679,11 @@ abstract final class Catalog {
   /// are the ones a person taps from that menu, so the search covers every
   /// list this build carries and not only [products].
   static Product? maybeProductById(String id) {
-    for (final product in <Product>[...products, ...burgerHouseMenu]) {
+    final every = <Product>[
+      ...products,
+      for (final menu in restaurantMenus.values) ...menu,
+    ];
+    for (final product in every) {
       if (product.id == id) {
         return product;
       }

@@ -39,6 +39,11 @@ class CategoryGlyph extends StatelessWidget {
     'cake',
     'donuts',
     'salad',
+    'burgers',
+    'pizza',
+    'sushi',
+    'salads',
+    'desserts',
   };
 
   /// The mark's letter stroke as a fraction of its box.
@@ -128,6 +133,63 @@ Path categoryGlyphPath(String id) {
         ..moveTo(0.30, 0.30)
         ..quadraticBezierTo(0.50, 0.04, 0.70, 0.30)
         ..quadraticBezierTo(0.50, 0.34, 0.30, 0.30);
+    case 'burgers':
+      // A burger read as three strokes: a domed top bun, the patty line, and a
+      // flatter bottom bun. At 26 points the lines are the whole drawing, so
+      // nothing sits between them.
+      path
+        ..moveTo(0.18, 0.48)
+        ..quadraticBezierTo(0.50, 0.16, 0.82, 0.48)
+        ..lineTo(0.82, 0.52)
+        ..moveTo(0.20, 0.62)
+        ..lineTo(0.80, 0.62)
+        ..moveTo(0.24, 0.74)
+        ..quadraticBezierTo(0.50, 0.88, 0.76, 0.74);
+    case 'pizza':
+      // A slice: the crust along the bottom, two sides meeting at the point,
+      // and three dots for the topping, because a plain triangle reads as a
+      // warning sign at this size.
+      path
+        ..moveTo(0.50, 0.14)
+        ..lineTo(0.86, 0.80)
+        ..quadraticBezierTo(0.50, 0.90, 0.14, 0.80)
+        ..close();
+    case 'sushi':
+      // A maki roll seen end on: the nori ring, the rice inside it, and the
+      // filling as one dot, which is all that survives at 26 points.
+      path.addArc(
+        Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.34),
+        0,
+        math.pi * 2,
+      );
+      path.addArc(
+        Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.20),
+        0,
+        math.pi * 2,
+      );
+    case 'salads':
+      // The same bowl as 'salad', under the cuisine's plural id.
+      path
+        ..moveTo(0.16, 0.56)
+        ..quadraticBezierTo(0.50, 0.94, 0.84, 0.56)
+        ..lineTo(0.16, 0.56);
+      for (final dx in <double>[-0.18, 0, 0.18]) {
+        path
+          ..moveTo(0.5 + dx, 0.50)
+          ..quadraticBezierTo(0.5 + dx * 1.7, 0.30, 0.5 + dx * 2.0, 0.12);
+      }
+    case 'desserts':
+      // A slice of cake with a candle's dot: the dessert the rail means, not
+      // the cup that would have stood for a coffee shop.
+      path
+        ..moveTo(0.20, 0.80)
+        ..lineTo(0.80, 0.80)
+        ..lineTo(0.80, 0.46)
+        ..lineTo(0.20, 0.64)
+        ..close()
+        ..moveTo(0.20, 0.64)
+        ..lineTo(0.50, 0.52)
+        ..lineTo(0.80, 0.46);
     case 'cake':
       path
         ..moveTo(0.22, 0.78)
@@ -167,6 +229,13 @@ Path categoryGlyphPath(String id) {
 List<Offset> categoryGlyphDots(String id) => switch (id) {
   'macchiato' => const <Offset>[Offset(0.49, 0.52)],
   'cake' => const <Offset>[Offset(0.50, 0.28)],
+  'desserts' => const <Offset>[Offset(0.50, 0.30)],
+  'pizza' => const <Offset>[
+    Offset(0.44, 0.60),
+    Offset(0.58, 0.62),
+    Offset(0.50, 0.74),
+  ],
+  'sushi' => const <Offset>[Offset(0.50, 0.50)],
   _ => const <Offset>[],
 };
 

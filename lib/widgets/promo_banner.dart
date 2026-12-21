@@ -22,7 +22,7 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 /// geometry language as the mark. It also gets its own column, because a
 /// picture behind a headline is a watermark however carefully it is drawn.
 class PromoBanner extends StatelessWidget {
-  const PromoBanner({this.compact = false, super.key});
+  const PromoBanner({this.compact = false, this.parallax = 0, super.key});
 
   /// The slides a reader at [part] may be shown. Empty means the banner has
   /// nothing true to say for that part, and then it says nothing at all.
@@ -33,14 +33,20 @@ class PromoBanner extends StatelessWidget {
   /// owned the bottom half of the screen goes away with it.
   final bool compact;
 
+  /// How far the page has scrolled through the card, 0 to 1. The photograph
+  /// travels against the scroll inside the card, the way the hero's does.
+  final double parallax;
+
   @override
-  Widget build(BuildContext context) => _PromoBannerBody(compact: compact);
+  Widget build(BuildContext context) =>
+      _PromoBannerBody(compact: compact, parallax: parallax);
 }
 
 class _PromoBannerBody extends ConsumerWidget {
-  const _PromoBannerBody({this.compact = false});
+  const _PromoBannerBody({this.compact = false, this.parallax = 0});
 
   final bool compact;
+  final double parallax;
 
   /// One motif family, three subjects, and each one matches its own message:
   /// the bag for the order, the cup for the morning, the donut for the sweet.
@@ -65,6 +71,7 @@ class _PromoBannerBody extends ConsumerWidget {
       subtitle: 'The brands you already know, delivered',
       short: 'The brands you already know',
       subject: BannerSubject.delivery,
+      photo: 'assets/imagery/products/treated/truffle-smash.jpg',
       parts: <DayPart>{DayPart.morning, DayPart.afternoon, DayPart.evening},
     ),
     BannerSlide(
@@ -72,6 +79,7 @@ class _PromoBannerBody extends ConsumerWidget {
       subtitle: 'Coffee, cake and donuts, from the counter',
       short: 'Coffee, cake and donuts',
       subject: BannerSubject.morning,
+      photo: 'assets/imagery/products/treated/iced-coffee.jpg',
       parts: <DayPart>{DayPart.morning},
     ),
     BannerSlide(
@@ -79,6 +87,7 @@ class _PromoBannerBody extends ConsumerWidget {
       subtitle: 'Burgers, sushi and salad for tonight',
       short: 'Burgers, sushi and salad',
       subject: BannerSubject.sweet,
+      photo: 'assets/imagery/products/treated/smoky-bacon-bbq.jpg',
       parts: <DayPart>{DayPart.afternoon, DayPart.evening},
     ),
   ];
@@ -129,50 +138,72 @@ class _PromoBannerBody extends ConsumerWidget {
                   : constraints.maxWidth * 0.38;
               return Stack(
                 children: <Widget>[
-                  if (!bigText && !compact)
+                  // The card's visual: a real dish from the menu, full bleed,
+                  // with the coral kept as the scrim over it. The drawing that
+                  // used to sit here was the one place the app stopped using
+                  // the photographs it already ships.
+                  if (!compact)
                     Positioned.fill(
-                      child: IgnorePointer(
-                        child: AnimatedSwitcher(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(OtlobRadius.card),
+                        child: Transform.translate(
+                          offset: Offset(0, (parallax - 0.5) * 22),
+                          child: Transform.scale(
+                            scale: 1.08,
+                            child: AnimatedSwitcher(
                           duration: duration,
                           switchInCurve: Curves.easeOutCubic,
                           switchOutCurve: Curves.easeInCubic,
                           transitionBuilder: (child, animation) {
-                            // The art crosses the other way and travels less than
-                            // the text, so the two layers separate while the slide
-                            // turns and the card reads as moving rather than as
-                            // swapping. A little scale keeps it from looking like
-                            // a flat sheet sliding on a rail.
-                            final slide = Tween<Offset>(
-                              begin: const Offset(-0.06, 0),
-                              end: Offset.zero,
-                            ).animate(animation);
-                            // The scale has to outrun the slide, or the art's own
-                            // right edge shows as a hard cut inside the card
-                            // while it travels.
                             final scale = Tween<double>(
-                              begin: 1.12,
+                              begin: 1.10,
                               end: 1,
                             ).animate(animation);
-                            return ClipRect(
-                              child: SlideTransition(
-                                position: slide,
-                                child: ScaleTransition(
-                                  scale: scale,
-                                  child: FadeTransition(
-                                    opacity: animation,
-                                    child: child,
-                                  ),
-                                ),
+                            return FadeTransition(
+                              opacity: animation,
+                              child: ScaleTransition(
+                                scale: scale,
+                                child: child,
                               ),
                             );
                           },
-                          // AnimatedSwitcher lays its children out in a Stack,
-                          // which hands them loose constraints; without this the
-                          // painter has no size and the art silently disappears.
-                          child: SizedBox.expand(
-                            key: ValueKey<int>(index),
-                            child: CustomPaint(
+                          child: Image.asset(
+                            slide.photo,
+                            key: ValueKey<String>(slide.photo),
+                            // AnimatedSwitcher lays children out loose, so an
+                            // image without a size takes its own and the card
+                            // shows a photograph with a coral strip beside it.
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                            alignment: Alignment.centerRight,
+                            errorBuilder: (_, _, _) => CustomPaint(
                               painter: _BannerArt(subject: slide.subject),
+                            ),
+                          ),
+                          ),
+                        ),
+                        ),
+                      ),
+                    ),
+                  if (!compact)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            // Coral over the photograph: strongest where the
+                            // words are, clearing towards the dish, so the card
+                            // is still the app's coral and the food is still a
+                            // photograph rather than a tinted rectangle.
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: <Color>[
+                                AppColors.primary.withValues(alpha: 0.95),
+                                AppColors.primary.withValues(alpha: 0.72),
+                                AppColors.primary.withValues(alpha: 0.10),
+                              ],
+                              stops: const <double>[0, 0.52, 1],
                             ),
                           ),
                         ),
@@ -246,6 +277,7 @@ class BannerSlide {
     required this.subtitle,
     required this.short,
     required this.subject,
+    required this.photo,
     required this.parts,
   });
 
@@ -258,6 +290,12 @@ class BannerSlide {
   /// unreadable at the size it is read.
   final String short;
   final BannerSubject subject;
+
+  /// The photograph the card is built on. The banner is the first thing on the
+  /// screen, so it carries a real dish rather than a drawing: the menu has
+  /// photographs and a drawn swirl was the one place the app stopped using
+  /// them.
+  final String photo;
   final Set<DayPart> parts;
 }
 

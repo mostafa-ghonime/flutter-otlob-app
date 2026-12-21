@@ -5,6 +5,8 @@ import 'package:otlob_app/design_system/brand/live_logo.dart';
 import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
+import 'package:otlob_app/design_system/motion/mg_refresh.dart';
+import 'package:otlob_app/design_system/motion/shimmer_block.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/category_item.dart';
@@ -29,6 +31,7 @@ import 'package:otlob_app/widgets/category_chip.dart';
 import 'package:otlob_app/widgets/category_rail.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
+import 'package:otlob_app/widgets/fade_slide_in.dart' show kMotionCaptureScale;
 import 'package:otlob_app/widgets/product_card.dart';
 import 'package:otlob_app/widgets/promo_banner.dart';
 import 'package:otlob_app/widgets/search_field.dart';
@@ -48,6 +51,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  /// The page's own scroll, read by the hero photograph so it can travel
+  /// against the scroll instead of being glued to the card.
+  final ScrollController _scroll = ScrollController();
   bool _loading = true;
   bool _error = false;
   String? _address;
@@ -84,7 +90,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (forcedState('home') == 'error') {
         throw StateError('forced');
       }
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      // The wait scales with the recording clock so a clip can see the
+      // skeleton rather than a single frame of it.
+      await Future<void>.delayed(
+        Duration(milliseconds: (400 * kMotionCaptureScale).round()),
+      );
       if (!mounted) {
         return;
       }
@@ -180,6 +190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     final listener = _readyListener;
     if (listener != null) {
       AppServices.ready.removeListener(listener);
@@ -254,6 +265,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('${product.name} added to cart')));
+  }
+
+  /// A cuisine chip opens the kitchens that serve it; a card in that list
+  /// opens the restaurant itself.
+  void _openCuisine(CategoryItem cuisine) {
+    unawaited(context.push(AppRoutes.restaurants, extra: cuisine.id));
   }
 
   void _openFilter({CategoryItem? category, Brand? brand}) {
@@ -345,7 +362,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
+      child: MgRefresh(
+        onRefresh: _load,
+        child: ListView(
+        controller: _scroll,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
         children: <Widget>[
           _slot(
@@ -409,7 +429,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               // stroke; the field used to be 12 with a hairline. Row 140.
               radius: 16,
               showBorder: false,
-              hint: 'Search coffee, cakes, donuts...',
+              hint: 'Search burgers, pizza, sushi...',
               onChanged: (value) => setState(() => _query = value),
               onFilter: _openFilter,
             ),
@@ -500,6 +520,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             )
           else ...<Widget>[
             const SizedBox(height: 46),
+            // The offer is the full card above the rail: kicker, headline and
+            // the illustration inside it. The slim strip form is not this
+            // screen's banner, and the rail under it is the way into the menu.
+            _slot(
+              3,
+              AnimatedBuilder(
+                animation: _scroll,
+                builder: (context, child) => PromoBanner(
+                  parallax: _scroll.hasClients
+                      ? (_scroll.offset / 420).clamp(0.0, 1.0)
+                      : 0.0,
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
             _slot(
               4,
               SectionHeader(
@@ -509,17 +544,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             const SizedBox(height: 28),
+            // The rail is the five cuisines this build cooks, in the order the
+            // screen prints them. Coffee is not one of them: no kitchen here
+            // serves it, and the brands row below carries it instead.
             _slot(
               5,
               CategoryRail(
-                categories: Catalog.categories,
-                onTap: (category) => _openFilter(category: category),
+                categories: Catalog.cuisines,
+                onTap: _openCuisine,
               ),
             ),
-            // The offer sits below the categories now: the screen opens with
-            // something personal rather than an advertisement.
-            const SizedBox(height: 26),
-            _slot(3, const PromoBanner(compact: true)),
             const SizedBox(height: 32),
             _slot(6, const SectionHeader(title: 'Brands')),
             const SizedBox(height: 30),
@@ -589,10 +623,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 key: ValueKey<String>('hero-${_hero.id}'),
                 delay: AppMotion.staggerAt(9),
                 offset: 18,
-                child: HeroDishCard(
-                  product: _hero,
-                  onTap: () => context.push(AppRoutes.product, extra: _hero),
-                  onAdd: () => _addToCart(_hero),
+                child: AnimatedBuilder(
+                  animation: _scroll,
+                  builder: (context, child) {
+                    final progress = _scroll.hasClients
+                        ? (_scroll.offset / 420).clamp(0.0, 1.0)
+                        : 0.0;
+                    return HeroDishCard(
+                      product: _hero,
+                      parallax: progress,
+                      onTap: () =>
+                          context.push(AppRoutes.product, extra: _hero),
+                      onAdd: () => _addToCart(_hero),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 12),
@@ -647,12 +691,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ],
         ],
+        ),
       ),
     );
   }
 }
 
-/// A grey block standing in for content that has not arrived.
+/// A block standing in for content that has not arrived. The shimmer is the
+/// design system's, on the motion system's clock.
 class _SkeletonBlock extends StatelessWidget {
   const _SkeletonBlock({
     required this.height,
@@ -666,14 +712,7 @@ class _SkeletonBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceSoft,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-    );
+    return ShimmerBlock(height: height, width: width, radius: radius);
   }
 }
 

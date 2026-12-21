@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/app.dart';
+import 'package:otlob_app/dev/capture_session.dart';
 import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/models/app_user.dart';
 import 'package:otlob_app/services/app_services.dart';
 
 Future<void> main() async {
@@ -17,6 +19,19 @@ Future<void> main() async {
   // account's session before the first frame, so a capture is never a race
   // between the screenshot and the sign in. It is dead in any build made
   // without `STATE_HARNESS=true`.
+  if (kCaptureSession) {
+    // A recording build: a session held in memory, no Firebase, so the clips
+    // can walk the screens behind the sign-in gate. Dead in every shipped
+    // build; it signs nobody in anywhere.
+    AppServices.auth = CaptureAuth(
+      user: const AppUser(
+        uid: 'capture',
+        displayName: 'Mostafa Ghonime',
+        email: 'mostafa.ghonime@bite.app',
+      ),
+    );
+    AppServices.ready.value = true;
+  }
   if (kStateHarness) {
     await AppServices.initialize().timeout(
       const Duration(seconds: 5),
@@ -27,7 +42,7 @@ Future<void> main() async {
   // Riverpod owns the state the screens read. The scope sits above the app so
   // nothing below it has to know the container exists.
   runApp(const ProviderScope(child: OtlobApp()));
-  if (!kStateHarness) {
+  if (!kStateHarness && !kCaptureSession) {
     unawaited(_startServices());
   }
 }

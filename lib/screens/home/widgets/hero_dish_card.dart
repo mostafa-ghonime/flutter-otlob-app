@@ -22,12 +22,19 @@ class HeroDishCard extends StatelessWidget {
     required this.product,
     required this.onTap,
     required this.onAdd,
+    this.parallax = 0,
     super.key,
   });
 
   final Product product;
   final VoidCallback onTap;
   final VoidCallback onAdd;
+
+  /// How far the page has scrolled through this card, from 0 (untouched) to 1
+  /// (a screen further down). The photograph travels a little against the
+  /// scroll inside its own frame, which is what gives the card depth: the
+  /// picture and the card are not one flat plane.
+  final double parallax;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +61,18 @@ class HeroDishCard extends StatelessWidget {
                   if (product.imageAsset == null)
                     const AbsentPhoto()
                   else
-                    Image.asset(product.imageAsset!, fit: BoxFit.cover),
+                    ClipRect(
+                      child: Transform.translate(
+                        offset: Offset(0, (parallax - 0.5) * 26),
+                        child: Transform.scale(
+                          scale: 1.14,
+                          child: Image.asset(
+                            product.imageAsset!,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    ),
                   if (product.imageAsset != null)
                     Positioned(
                       top: 12,

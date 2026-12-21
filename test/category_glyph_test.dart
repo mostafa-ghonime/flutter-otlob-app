@@ -20,7 +20,12 @@ void main() {
   test('every catalog category has a drawing of its own', () {
     final ids = Catalog.categories.map((c) => c.id).toList();
     expect(ids, hasLength(8));
-    for (final id in ids) {
+    // The home rail is the cuisine set, and it is held to the same rule: a
+    // chip whose glyph is missing falls back to the house cup, which is a
+    // silently wrong picture rather than a failure.
+    final cuisines = Catalog.cuisines.map((c) => c.id).toList();
+    expect(cuisines, hasLength(5));
+    for (final id in <String>[...ids, ...cuisines]) {
       expect(
         CategoryGlyph.drawn,
         contains(id),

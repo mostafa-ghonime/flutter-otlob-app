@@ -328,6 +328,10 @@ and the second coffee shop was a wide, empty room with cold daylight.
 | File | Subject | Photographer | Source URL | Downloaded |
 | --- | --- | --- | --- | --- |
 | `products/treated/iced-coffee.jpg` | Iced latte in a glass on dark wood | Daniel Torobekov | https://www.pexels.com/photo/close-up-photo-of-a-glass-with-brown-liquid-13689962/ | 2026-12-19 |
-| `restaurants/treated/second-coffee.jpg` | Coffee counter with warm lamps and shelves | Việt Anh Nguyễn | https://www.pexels.com/photo/cozy-coffee-shop-interior-with-decorative-lights-34386530/ | 2026-12-19 |
+| `restaurants/treated/second-coffee.jpg` | Coffee shop window bar with stools (re-derived 2026-12-21 at the cover's own 1600x1200 crop from the 2400-wide original, because the 2026-12-19 pass left it 1200x1200) | Amelia Hallsworth | https://www.pexels.com/photo/chairs-and-tables-on-the-windows-of-a-coffee-shop-5461666/ | 2026-12-18 |
 
 Originals: `products/13689962.jpg`, `restaurants/34386530.jpg`.
+| `products/treated/margherita-pizza.jpg` | Whole margherita pizza on a rustic table | Anhelina Vasylyk | https://www.pexels.com/photo/delicious-margherita-pizza-on-rustic-table-33593001/ | 2026-12-21 |
+| `products/treated/pepperoni-pizza.jpg` | Sliced pepperoni pizza, close up | Polina Tankilevitch | https://www.pexels.com/photo/sliced-pepperoni-pizza-in-close-up-view-4109083/ | 2026-12-21 |
+| `products/treated/spaghetti-pomodoro.jpg` | Spaghetti with tomato sauce and basil | Willians Huerta | https://www.pexels.com/photo/delicious-spaghetti-with-tomato-sauce-on-plate-36430170/ | 2026-12-21 |
+| `products/treated/tiramisu.jpg` | Tiramisu dusted with cocoa | Tochukwu Ekeh | https://www.pexels.com/photo/delicious-tiramisu-dessert-on-plate-37934621/ | 2026-12-21 |

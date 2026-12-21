@@ -22,8 +22,24 @@ import 'package:otlob_app/widgets/loading_list.dart';
 import 'package:otlob_app/widgets/restaurant_card.dart';
 import 'package:otlob_app/widgets/search_field.dart';
 
+/// The four ways the list can be ordered. The row prints the mode's own name
+/// and nothing else, so the label never has to be cut to fit.
+enum RestaurantSort {
+  recommended('Recommended'),
+  topRated('Top rated'),
+  fastest('Fastest'),
+  nearest('Nearest');
+
+  const RestaurantSort(this.label);
+
+  final String label;
+}
+
 class RestaurantsScreen extends ConsumerStatefulWidget {
-  const RestaurantsScreen({super.key});
+  const RestaurantsScreen({this.cuisineId, super.key});
+
+  /// The cuisine a home chip opened, or null when the list is every kitchen.
+  final String? cuisineId;
 
   @override
   ConsumerState<RestaurantsScreen> createState() => _RestaurantsScreenState();
@@ -39,6 +55,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
 
 
   int _filterIndex = 0;
+  RestaurantSort _sort = RestaurantSort.recommended;
   String _query = '';
   _LoadState _state = _LoadState.loading;
 
@@ -72,7 +89,11 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
 
   List<Restaurant> get _results {
     final query = _query.trim().toLowerCase();
-    return Catalog.restaurants
+    final cuisine = widget.cuisineId;
+    final source = cuisine == null
+        ? Catalog.restaurants
+        : Catalog.restaurantsForCuisine(cuisine);
+    final matches = source
         .where((restaurant) {
           final matchesQuery =
               query.isEmpty ||
@@ -86,7 +107,27 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
           };
           return matchesQuery && matchesFilter;
         })
-        .toList(growable: false);
+        .toList(growable: true);
+    switch (_sort) {
+      case RestaurantSort.recommended:
+        break;
+      case RestaurantSort.topRated:
+        matches.sort((a, b) => b.rating.compareTo(a.rating));
+      case RestaurantSort.fastest:
+        matches.sort(
+          (a, b) => _minutes(a.deliveryTime).compareTo(_minutes(b.deliveryTime)),
+        );
+      case RestaurantSort.nearest:
+        matches.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    }
+    return List<Restaurant>.unmodifiable(matches);
+  }
+
+  /// The lower bound of a delivery window, in minutes, so "20–30 min" orders
+  /// ahead of "35–45 min" without reading the label.
+  static int _minutes(String window) {
+    final digits = RegExp(r'\d+').firstMatch(window)?.group(0);
+    return digits == null ? 1 << 20 : int.parse(digits);
   }
 
   @override
@@ -137,7 +178,9 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                 ),
               ),
               Text(
-                'Restaurants',
+                widget.cuisineId == null
+                    ? 'Restaurants'
+                    : Catalog.cuisineName(widget.cuisineId!),
                 style: AppTextStyles.screenTitle.copyWith(fontSize: 20),
               ),
             ],
@@ -193,38 +236,75 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
           onSelected: (index) => setState(() => _filterIndex = index),
         ),
         const SizedBox(height: 18),
-        Row(
-          children: <Widget>[
-            // Both ends are flexible and both truncate: at 390 points the
-            // count and the sort label together are wider than the row, and a
-            // fixed pair overflowed by up to 87 pixels.
-            Flexible(
-              child: Text(
-                // The count follows the list: no results, no spots. Row 149.
-                '${results.length} ${results.length == 1 ? 'CURATED SPOT' : 'CURATED SPOTS'}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
+        // At the default text size the count and the sort control share one
+        // line; at 2.0x on a 320 point screen they cannot, so the control
+        // moves under the count rather than cutting the mode's name or
+        // overflowing the row.
+        Builder(
+          builder: (context) {
+            final count = Text(
+              // The count follows the list: no results, no spots. Row 149.
+              '${results.length} ${results.length == 1 ? 'CURATED SPOT' : 'CURATED SPOTS'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
+            );
+            final wide = MediaQuery.textScalerOf(context).scale(14) > 20;
+            final sort = PopupMenuButton<RestaurantSort>(
+              initialValue: _sort,
+              tooltip: 'Sort the list',
+              // No inner padding: the label and the chevron are the whole
+              // control, and 16 points of padding is what pushed it 4.8 over
+              // the row at 2.0x text on a 320 point screen.
+              padding: EdgeInsets.zero,
+              onSelected: (value) => setState(() => _sort = value),
+              itemBuilder: (context) => <PopupMenuEntry<RestaurantSort>>[
+                for (final mode in RestaurantSort.values)
+                  PopupMenuItem<RestaurantSort>(
+                    value: mode,
+                    child: Text(mode.label),
+                  ),
+              ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // The label is the mode's own name, sized to its content and
+                  // never shortened: it is the one thing on this row that says
+                  // what the list is ordered by.
+                  Text(
+                    _sort.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: AppTextStyles.meta.copyWith(
+                      color: AppColors.inkSoft,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  // At 2.0x text the chevron is the 18 points that do not
+                  // fit; the label alone still opens the menu.
+                  if (!wide)
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 18,
+                      color: AppColors.inkSoft,
+                    ),
+                ],
               ),
-            ),
-            const Spacer(),
-            Flexible(
-              child: Text(
-                'Sort by: Recommended',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.meta.copyWith(
-                  color: AppColors.inkSoft,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 18,
-              color: AppColors.inkSoft,
-            ),
-          ],
+            );
+            if (wide) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[count, const SizedBox(height: 4), sort],
+              );
+            }
+            return Row(
+              children: <Widget>[
+                Expanded(child: count),
+                const SizedBox(width: 8),
+                sort,
+              ],
+            );
+          },
         ),
         const SizedBox(height: 12),
         if (results.isEmpty)

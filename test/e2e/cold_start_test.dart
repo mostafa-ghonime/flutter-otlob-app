@@ -81,6 +81,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
 
+    // The promo card on home is tall, so the first dish card starts below the
+    // fold; a blind tap at its centre would miss it. Scroll it in, as a person
+    // would, then tap it.
+    await tester.scrollUntilVisible(
+      find.byType(ProductCard).first,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(ProductCard).first);
     await tester.pumpAndSettle();
     expect(find.byType(ProductDetailsScreen), findsOneWidget);

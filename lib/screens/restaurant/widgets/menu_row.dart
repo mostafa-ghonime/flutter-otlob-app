@@ -9,16 +9,23 @@ import 'package:otlob_app/widgets/product_thumb.dart';
 
 /// One dish on the restaurant's menu: picture, name, price, and the button
 /// that puts it in the cart.
+///
+/// Two targets, not one. The row opens the dish's own page, where its options
+/// and its photograph live; the button beside it adds the dish in place,
+/// without taking the person off the menu they are reading.
 class MenuRow extends StatelessWidget {
   const MenuRow({
     required this.product,
     required this.quantity,
     required this.onAdd,
+    required this.onOpen,
+    super.key,
   });
 
   final Product product;
   final int quantity;
   final VoidCallback onAdd;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -31,39 +38,55 @@ class MenuRow extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          // The dish's own photograph, and the same designed absence when it
-          // has none: the menu is where a person decides what to eat, so the
-          // food is shown there and not only on the dish's own page.
-          ProductThumb(
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: 'Open ${product.name}',
+              child: FocusRing(
+                onTap: onOpen,
+                child: Row(
+                  children: <Widget>[
+                    // The dish's own photograph, and the same designed absence
+                    // when it has none: the menu is where a person decides what
+                    // to eat, so the food is shown there and not only on the
+                    // dish's own page.
+                    ProductThumb(
             icon: product.icon,
             tint: product.tint,
-            imageAsset: product.imageAsset,
-            size: 56,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  product.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.cardTitle.copyWith(fontSize: 13.5),
+                      imageAsset: product.imageAsset,
+                      size: 56,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.cardTitle.copyWith(
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            product.description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.meta.copyWith(fontSize: 11),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            formatEgp(product.price),
+                            style: AppTextStyles.price.copyWith(fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  product.description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.meta.copyWith(fontSize: 11),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  formatEgp(product.price),
-                  style: AppTextStyles.price.copyWith(fontSize: 13),
-                ),
-              ],
+              ),
             ),
           ),
           Semantics(

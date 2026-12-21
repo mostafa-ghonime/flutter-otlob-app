@@ -176,7 +176,10 @@ List<RouteBase> buildRoutes() {
     ),
     GoRoute(
       path: AppRoutes.restaurants,
-      builder: (context, state) => const RestaurantsScreen(),
+      // A cuisine chip carries the cuisine it stands for, so the list it opens
+      // is the kitchens that serve it rather than the whole city.
+      builder: (context, state) =>
+          RestaurantsScreen(cuisineId: state.extra as String?),
     ),
     GoRoute(
       path: AppRoutes.filterBrand,

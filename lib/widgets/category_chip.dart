@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
 import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/design_system/tokens/motion.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -83,14 +84,21 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
-      child: SizedBox(
+      // The tile answers the finger on the spring, not on a linear tween: it
+      // gives a little and comes back, which is what makes a chip feel like a
+      // piece of the page rather than a drawn rectangle.
+      child: AnimatedScale(
+        scale: _pressed ? 0.94 : 1,
+        duration: OtlobMotion.of(context, OtlobMotion.snap.duration),
+        curve: OtlobMotion.press,
+        child: SizedBox(
         width: width,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
-              curve: Curves.easeOut,
+              duration: OtlobMotion.of(context, OtlobMotion.fast),
+              curve: OtlobMotion.press,
               height: CategorySquareTile.minWidth,
               width: width,
               decoration: BoxDecoration(
@@ -120,6 +128,7 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

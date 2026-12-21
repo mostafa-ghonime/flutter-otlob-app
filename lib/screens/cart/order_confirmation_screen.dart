@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
@@ -29,6 +30,18 @@ class OrderConfirmationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final placed = order;
+    // An order placed without a session lives in this session only, so the
+    // screen says so in the sentence it already prints instead of leaving the
+    // person to find out when they reopen the app.
+    final signedIn = ref.watch(authProvider)?.isSignedIn ?? false;
+    final sentence = placed == null
+        ? 'Your order is on its way to the kitchen.'
+        : signedIn
+        ? 'Order ${placed.number} is with ${placed.vendor}. '
+              'You can follow it from your orders.'
+        : 'Order ${placed.number} is with ${placed.vendor}. '
+              'It is on your orders screen until you close the app; '
+              'sign in to keep it.';
     return Scaffold(
       backgroundColor: OtlobColors.paper,
       body: SafeArea(
@@ -51,12 +64,9 @@ class OrderConfirmationScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    placed == null
-                        ? 'Your order is on its way to the kitchen.'
-                        // The store is in the sentence, because the order
-                        // belongs to one store: that is what the cart enforces.
-                        : 'Order ${placed.number} is with ${placed.vendor}. '
-                              'You can follow it from your orders.',
+                    // The store is in the sentence, because the order belongs
+                    // to one store: that is what the cart enforces.
+                    sentence,
                     textAlign: TextAlign.center,
                     style: AppTextStyles.bodyMuted,
                   ),

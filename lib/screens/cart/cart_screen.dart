@@ -127,6 +127,11 @@ class CartScreen extends ConsumerWidget {
                   ),
                 const SizedBox(height: 8),
                 OrderSummaryCard(
+                  // The cart carries the kitchen it came from: an order belongs
+                  // to one restaurant, and the summary says which.
+                  title: cart.vendor == null
+                      ? 'Order summary'
+                      : 'From ${cart.vendor}',
                   subtotal: cart.subtotal,
                   deliveryFee: cart.deliveryTotal,
                   total: cart.total,

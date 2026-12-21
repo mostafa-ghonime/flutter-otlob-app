@@ -66,12 +66,10 @@ void main() {
     // The banner is built once the menu resolves and its slot has arrived, so
     // the clock starts later than the screen does.
     await tester.pump(const Duration(milliseconds: 1200));
-    // Home wears the strip rather than the card, so the slide is matched by the
-    // words inside that one line.
+    // Home wears the card, not the strip: the full banner with its kicker,
+    // its headline and the illustration inside it, above the categories rail.
     expect(find.textContaining('The brands you already know'), findsOneWidget);
-    // A strip, not a card: one line of words, and the whole banner stays inside
-    // the height of a single row.
-    expect(tester.getSize(find.byType(PromoBanner)).height, lessThan(60));
+    expect(tester.getSize(find.byType(PromoBanner)).height, greaterThan(150));
     await tester.pump(const Duration(seconds: 5, milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('Coffee, cake and donuts'), findsOneWidget);

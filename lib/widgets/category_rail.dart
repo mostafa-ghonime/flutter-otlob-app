@@ -236,7 +236,10 @@ class _CategoryRailState extends State<CategoryRail> {
               Color(0xFF000000),
               Color(0x00000000),
             ],
-            stops: <double>[0, 0.035, 0.965, 1],
+            // Wide enough that a tile crossing the edge is a shadow rather
+            // than a chopped icon with a stray letter under it: the row
+            // drifts, so there is always a tile half in view.
+            stops: <double>[0, 0.20, 0.80, 1],
           ).createShader(Rect.fromLTWH(0, 0, constraints.maxWidth, rect.height)),
           child: SingleChildScrollView(
           controller: _scroll,

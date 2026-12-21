@@ -8,6 +8,11 @@ library;
 
 const bool kStateHarness = bool.fromEnvironment('STATE_HARNESS');
 
+/// On only in a recording build (`--dart-define=CAPTURE_SESSION=true`): a
+/// signed-in session held in memory so the clips can open the screens behind
+/// the sign-in gate without an account existing anywhere.
+const bool kCaptureSession = bool.fromEnvironment('CAPTURE_SESSION');
+
 /// A state named directly, for a capture or a test. The query string a real
 /// build reads does not exist inside the test binding, so a harness that runs
 /// there names the state here instead. Null in every build that does not set
