@@ -57,7 +57,11 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
   int _filterIndex = 0;
   RestaurantSort _sort = RestaurantSort.recommended;
   String _query = '';
-  _LoadState _state = _LoadState.loading;
+  // The catalog is local, so the list is ready the moment the screen opens.
+  // The skeleton stays reachable through the forced state so the design's
+  // loading row can still be reviewed, but a person who taps a cuisine does
+  // not watch a list they could already be reading build itself from nothing.
+  _LoadState _state = _LoadState.ready;
 
   @override
   void initState() {
@@ -71,9 +75,9 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
       return;
     }
     if (forced == 'loading') {
+      _state = _LoadState.loading;
       return;
     }
-    _load();
   }
 
   void _load() {

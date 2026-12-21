@@ -110,6 +110,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  /// A pull to refresh is not a cold load. The reader is already looking at
+  /// the page, so nothing on it is taken away: the badge waits over the
+  /// content, the fetch runs, and the content is swapped when the answer is
+  /// in. Skeletons belong to the first load, which has nothing to keep.
+  Future<void> _refresh() async {
+    await Future<void>.delayed(
+      Duration(milliseconds: (650 * kMotionCaptureScale).round()),
+    );
+    if (!mounted) {
+      return;
+    }
+    // A refresh that fails leaves the page it already has. Replacing it with
+    // an error screen would punish a reader for asking for fresher data.
+    if (forcedState('home') == 'error') {
+      return;
+    }
+    setState(() {
+      _error = false;
+      _loading = false;
+    });
+  }
+
   /// The address on the header is the account's own, and a new account has
   /// none, so the header asks for one instead of borrowing the design's.
   /// Row 147.
@@ -363,7 +385,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return SafeArea(
       bottom: false,
       child: MgRefresh(
-        onRefresh: _load,
+        onRefresh: _refresh,
         child: ListView(
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),

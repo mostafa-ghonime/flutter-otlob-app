@@ -199,11 +199,16 @@ class _PromoBannerBody extends ConsumerWidget {
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                               colors: <Color>[
-                                AppColors.primary.withValues(alpha: 0.95),
-                                AppColors.primary.withValues(alpha: 0.72),
-                                AppColors.primary.withValues(alpha: 0.10),
+                                AppColors.primary.withValues(alpha: 0.92),
+                                AppColors.primary.withValues(alpha: 0.62),
+                                AppColors.primary.withValues(alpha: 0.0),
                               ],
-                              stops: const <double>[0, 0.52, 1],
+                              // The coral is a panel behind the words, gone by
+                              // the middle of the card: past that the dish is
+                              // the photograph it is, not a tinted rectangle.
+                              // A 0.95 wash over the whole card read as flat
+                              // orange mush.
+                              stops: const <double>[0, 0.40, 0.66],
                             ),
                           ),
                         ),
