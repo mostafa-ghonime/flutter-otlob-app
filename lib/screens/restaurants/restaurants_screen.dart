@@ -53,7 +53,6 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
     'Offers',
   ];
 
-
   int _filterIndex = 0;
   RestaurantSort _sort = RestaurantSort.recommended;
   String _query = '';
@@ -119,7 +118,8 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
         matches.sort((a, b) => b.rating.compareTo(a.rating));
       case RestaurantSort.fastest:
         matches.sort(
-          (a, b) => _minutes(a.deliveryTime).compareTo(_minutes(b.deliveryTime)),
+          (a, b) =>
+              _minutes(a.deliveryTime).compareTo(_minutes(b.deliveryTime)),
         );
       case RestaurantSort.nearest:
         matches.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));

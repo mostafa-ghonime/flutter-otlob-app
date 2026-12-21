@@ -114,8 +114,9 @@ class _LiveLogoState extends State<LiveLogo> {
       image: true,
       button: widget.onTap != null,
       child: FocusableActionDetector(
-        mouseCursor:
-            widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+        mouseCursor: widget.onTap == null
+            ? MouseCursor.defer
+            : SystemMouseCursors.click,
         onShowFocusHighlight: (bool focused) {
           if (focused) {
             _play();
@@ -137,36 +138,36 @@ class _LiveLogoState extends State<LiveLogo> {
           },
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          // The press belongs to a mark that does something. A decorative
-          // mark, such as the one beside a screen's title, keeps the hover
-          // lift and the arrival, and claims no tap: a press target that
-          // answers with nothing is the defect this distinction removes.
-          onTapDown: widget.onTap == null
-              ? null
-              : (_) => setState(() => _pressed = true),
-          onTapUp: widget.onTap == null
-              ? null
-              : (_) => setState(() => _pressed = false),
-          onTapCancel: widget.onTap == null
-              ? null
-              : () => setState(() => _pressed = false),
-          onTap: widget.onTap == null
-              ? null
-              : () {
-                  _play();
-                  widget.onTap!.call();
-                },
-          child: AnimatedScale(
-            // The arrival says what the mark is; the lift says that the pointer
-            // is on it, the same 1.06 the icon set uses, so the whole app
-            // answers a pointer with one distance rather than several.
-            scale: _pressed ? 0.94 : (_hovered ? 1.06 : 1),
-            duration: duration,
-            curve: AppMotion.press,
-            child: mark,
+            behavior: HitTestBehavior.opaque,
+            // The press belongs to a mark that does something. A decorative
+            // mark, such as the one beside a screen's title, keeps the hover
+            // lift and the arrival, and claims no tap: a press target that
+            // answers with nothing is the defect this distinction removes.
+            onTapDown: widget.onTap == null
+                ? null
+                : (_) => setState(() => _pressed = true),
+            onTapUp: widget.onTap == null
+                ? null
+                : (_) => setState(() => _pressed = false),
+            onTapCancel: widget.onTap == null
+                ? null
+                : () => setState(() => _pressed = false),
+            onTap: widget.onTap == null
+                ? null
+                : () {
+                    _play();
+                    widget.onTap!.call();
+                  },
+            child: AnimatedScale(
+              // The arrival says what the mark is; the lift says that the pointer
+              // is on it, the same 1.06 the icon set uses, so the whole app
+              // answers a pointer with one distance rather than several.
+              scale: _pressed ? 0.94 : (_hovered ? 1.06 : 1),
+              duration: duration,
+              curve: AppMotion.press,
+              child: mark,
+            ),
           ),
-        ),
         ),
       ),
     );

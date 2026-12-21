@@ -186,38 +186,38 @@ class HeroCircleButtonState extends State<HeroCircleButton> {
         shape: BoxShape.circle,
         onTap: widget.onTap,
         child: GestureDetector(
-        onTapDown: (_) => setState(() => _held = true),
-        onTapCancel: () => setState(() => _held = false),
-        onTapUp: (_) => setState(() => _held = false),
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _held && !AppMotion.reduced(context) ? 0.9 : 1,
-          duration: AppMotion.of(context, AppMotion.fast),
-          curve: AppMotion.press,
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.surface.withValues(alpha: 0.94),
-              shape: BoxShape.circle,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.ink.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: LiveIcon(
-              color: widget.color,
-              pressScale: 1,
-              hoverScale: 1.1,
-              builder: (Color? color) =>
-                  Icon(widget.icon, size: 18, color: color),
+          onTapDown: (_) => setState(() => _held = true),
+          onTapCancel: () => setState(() => _held = false),
+          onTapUp: (_) => setState(() => _held = false),
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: _held && !AppMotion.reduced(context) ? 0.9 : 1,
+            duration: AppMotion.of(context, AppMotion.fast),
+            curve: AppMotion.press,
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppColors.surface.withValues(alpha: 0.94),
+                shape: BoxShape.circle,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: AppColors.ink.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: LiveIcon(
+                color: widget.color,
+                pressScale: 1,
+                hoverScale: 1.1,
+                builder: (Color? color) =>
+                    Icon(widget.icon, size: 18, color: color),
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }

@@ -92,43 +92,43 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
         duration: OtlobMotion.of(context, OtlobMotion.snap.duration),
         curve: OtlobMotion.press,
         child: SizedBox(
-        width: width,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            AnimatedContainer(
-              duration: OtlobMotion.of(context, OtlobMotion.fast),
-              curve: OtlobMotion.press,
-              height: CategorySquareTile.minWidth,
-              width: width,
-              decoration: BoxDecoration(
-                color: filled ? AppColors.ink : AppColors.surface,
-                borderRadius: BorderRadius.circular(22),
-              ),
-              alignment: Alignment.center,
-              child: LiveIcon(
-                pulse: false,
-                builder: (Color? color) => CategoryGlyph(
-                  id: widget.category.id,
-                  size: 26,
-                  color: filled ? OtlobColors.cream : color,
+          width: width,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              AnimatedContainer(
+                duration: OtlobMotion.of(context, OtlobMotion.fast),
+                curve: OtlobMotion.press,
+                height: CategorySquareTile.minWidth,
+                width: width,
+                decoration: BoxDecoration(
+                  color: filled ? AppColors.ink : AppColors.surface,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                alignment: Alignment.center,
+                child: LiveIcon(
+                  pulse: false,
+                  builder: (Color? color) => CategoryGlyph(
+                    id: widget.category.id,
+                    size: 26,
+                    color: filled ? OtlobColors.cream : color,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 9),
-            // A label may scale less than body text, which is what keeps the
-            // rail the same height at 200% instead of clipping the word.
-            LabelType(
-              child: Text(
-                widget.category.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: style,
+              const SizedBox(height: 9),
+              // A label may scale less than body text, which is what keeps the
+              // rail the same height at 200% instead of clipping the word.
+              LabelType(
+                child: Text(
+                  widget.category.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: style,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );

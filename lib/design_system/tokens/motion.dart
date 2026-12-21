@@ -166,7 +166,8 @@ class SpringSpec {
 
   /// A curve that matches the spring closely enough for a fade or a scale:
   /// the overshoot is preserved, the settle is not.
-  Curve get curve => dampingRatio >= 1 ? OtlobMotion.emphasised : OtlobMotion.press;
+  Curve get curve =>
+      dampingRatio >= 1 ? OtlobMotion.emphasised : OtlobMotion.press;
 
   static double _root(double value) {
     var x = value;

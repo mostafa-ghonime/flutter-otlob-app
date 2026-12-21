@@ -79,32 +79,71 @@ class AppBottomNav extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius),
             child: BackdropFilter(
-              // One real blur, here, and only here. It is the surface that has
-              // to prove the page is moving under it; every other translucent
-              // surface in the app fakes the same look with a gradient so the
-              // software renderer we record on keeps its frame time.
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                height: height,
+              // Glass, in the order it is built: blur what is behind, then
+              // lift its colour so what shows through looks richer rather than
+              // washed out. The saturation pass is what separates a pane of
+              // glass from a frosted sticker.
+              filter: ImageFilter.compose(
+                outer: const ColorFilter.matrix(<double>[
+                  1.5, 0, 0, 0, -12, //
+                  0, 1.5, 0, 0, -10, //
+                  0, 0, 1.5, 0, -8, //
+                  0, 0, 0, 1, 0, //
+                ]),
+                inner: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              ),
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppColors.surface.withValues(alpha: 0.58),
+                  // A sheen rather than a fill: brighter at the top edge where
+                  // the light catches it, weaker at the bottom, and translucent
+                  // enough that a saturated photograph tints the whole capsule.
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      AppColors.surface.withValues(alpha: 0.52),
+                      AppColors.surface.withValues(alpha: 0.30),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(radius),
                   border: Border.all(
-                    color: AppColors.surface.withValues(alpha: 0.9),
+                    color: AppColors.surface.withValues(alpha: 0.70),
                   ),
                 ),
-                child: Row(
+                child: Stack(
                   children: <Widget>[
-                    for (int i = 0; i < _items.length; i++)
-                      Expanded(
-                        child: _NavItem(
-                          kind: _items[i].kind,
-                          label: _items[i].label,
-                          selected: i == currentIndex,
-                          badgeCount: i == 2 ? cartCount : 0,
-                          onTap: () => onSelected(i),
+                    // The inner highlight, a hair inside the rim, is most of
+                    // the illusion: it is the edge of a pane that has thickness.
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.all(1.4),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(radius - 1.4),
+                            border: Border.all(
+                              color: AppColors.surface.withValues(alpha: 0.22),
+                            ),
+                          ),
                         ),
                       ),
+                    ),
+                    SizedBox(
+                      height: height,
+                      child: Row(
+                        children: <Widget>[
+                          for (int i = 0; i < _items.length; i++)
+                            Expanded(
+                              child: _NavItem(
+                                kind: _items[i].kind,
+                                label: _items[i].label,
+                                selected: i == currentIndex,
+                                badgeCount: i == 2 ? cartCount : 0,
+                                onTap: () => onSelected(i),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -198,9 +237,14 @@ class _NavItemState extends State<_NavItem>
                       height: 40,
                       decoration: BoxDecoration(
                         color: selected
-                            ? AppColors.surface
+                            ? AppColors.surface.withValues(alpha: 0.92)
                             : AppColors.surface.withValues(alpha: 0),
                         shape: BoxShape.circle,
+                        border: selected
+                            ? Border.all(
+                                color: AppColors.surface.withValues(alpha: 0.9),
+                              )
+                            : null,
                         boxShadow: selected
                             ? <BoxShadow>[
                                 BoxShadow(

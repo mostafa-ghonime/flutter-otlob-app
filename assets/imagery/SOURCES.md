@@ -335,3 +335,62 @@ Originals: `products/13689962.jpg`, `restaurants/34386530.jpg`.
 | `products/treated/pepperoni-pizza.jpg` | Whole wood-fired pepperoni pizza on a plate | Pexels contributor 38671997 | https://www.pexels.com/photo/wood-fired-pepperoni-pizza-on-rustic-table-38671997/ | 2026-12-21 |
 | `products/treated/spaghetti-pomodoro.jpg` | Spaghetti with tomato sauce and basil | Willians Huerta | https://www.pexels.com/photo/delicious-spaghetti-with-tomato-sauce-on-plate-36430170/ | 2026-12-21 |
 | `products/treated/tiramisu.jpg` | Tiramisu dusted with cocoa | Tochukwu Ekeh | https://www.pexels.com/photo/delicious-tiramisu-dessert-on-plate-37934621/ | 2026-12-21 |
+
+## Rendered category objects, 2026-12-21
+
+The Explore tiles and the home category rail show a category as a rendered
+object rather than a line glyph. All of them come from one set, so the tiles
+read as siblings.
+
+**Set:** Microsoft Fluent Emoji, the 3D style (`assets/` in the repository).
+**Licence:** MIT, Copyright (c) Microsoft Corporation. The licence text is the
+one shipped with the set at
+https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE — reproduced in
+full below this table's list, and the only set used. Nothing here is mixed with
+another icon style.
+
+| File | Object | Category it stands for | Source URL | Downloaded |
+| --- | --- | --- | --- | --- |
+| `icons3d/cup_with_straw_3d.png` | Cup with straw | frappuccino | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Cup%20with%20straw/3D | 2026-12-21 |
+| `icons3d/teacup_without_handle_3d.png` | Teacup without handle | latte | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Teacup%20without%20handle/3D | 2026-12-21 |
+| `icons3d/hot_beverage_3d.png` | Hot beverage | mocha | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Hot%20beverage/3D | 2026-12-21 |
+| `icons3d/bubble_tea_3d.png` | Bubble tea | macchiato | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Bubble%20tea/3D | 2026-12-21 |
+| `icons3d/teapot_3d.png` | Teapot | matcha | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Teapot/3D | 2026-12-21 |
+| `icons3d/shortcake_3d.png` | Shortcake | cake | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Shortcake/3D | 2026-12-21 |
+| `icons3d/doughnut_3d.png` | Doughnut | donuts | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Doughnut/3D | 2026-12-21 |
+| `icons3d/green_salad_3d.png` | Green salad | salad, salads | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Green%20salad/3D | 2026-12-21 |
+| `icons3d/hamburger_3d.png` | Hamburger | burgers | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Hamburger/3D | 2026-12-21 |
+| `icons3d/pizza_3d.png` | Pizza | pizza | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Pizza/3D | 2026-12-21 |
+| `icons3d/sushi_3d.png` | Sushi | sushi | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Sushi/3D | 2026-12-21 |
+| `icons3d/ice_cream_3d.png` | Ice cream | desserts | https://github.com/microsoft/fluentui-emoji/tree/main/assets/Ice%20cream/3D | 2026-12-21 |
+
+Two more are in the folder and not yet used: `croissant_3d.png`,
+`baguette_bread_3d.png`, `ice_3d.png`, `tropical_drink_3d.png`,
+`sake_3d.png`. They stay in the set so a future category has an object from the
+same family rather than a different style.
+
+### Licence text (MIT)
+
+```
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

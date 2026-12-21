@@ -12,6 +12,7 @@ import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/browse_all_button.dart';
+import 'package:otlob_app/widgets/category_bento.dart';
 import 'package:otlob_app/widgets/category_tile.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/nearby_places_section.dart';
@@ -157,32 +158,17 @@ class _Browse extends StatelessWidget {
       children: <Widget>[
         const SectionHeader(title: 'Categories', eyebrow: true),
         const SizedBox(height: 12),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: categories.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 13,
-            crossAxisSpacing: 12,
-            childAspectRatio: 2.244,
+        // The categories are composed, not tiled: the bento gives the block a
+        // shape and lets size and colour carry the grouping.
+        CategoryBento(
+          categories: categories,
+          onTap: (category) => context.push(
+            AppRoutes.filterCategory,
+            extra: FilterArgs(
+              category.name,
+              Catalog.productsForCategory(category.id),
+            ),
           ),
-          itemBuilder: (context, index) {
-            final category = categories[index];
-            return FadeSlideIn(
-              delay: AppMotion.staggerAt(index),
-              child: CategoryTile(
-                category: category,
-                onTap: () => context.push(
-                  AppRoutes.filterCategory,
-                  extra: FilterArgs(
-                    category.name,
-                    Catalog.productsForCategory(category.id),
-                  ),
-                ),
-              ),
-            );
-          },
         ),
         const SizedBox(height: 24),
         const SectionHeader(title: 'Brands', eyebrow: true),

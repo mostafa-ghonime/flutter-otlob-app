@@ -238,8 +238,7 @@ List<RouteBase> buildRoutes() {
     ),
     GoRoute(
       path: AppRoutes.addresses,
-      pageBuilder: (context, state) =>
-          sharedAxisPage(const AddressesScreen()),
+      pageBuilder: (context, state) => sharedAxisPage(const AddressesScreen()),
     ),
     GoRoute(
       path: AppRoutes.settings,

@@ -75,8 +75,9 @@ class _SplashScreenState extends State<SplashScreen> {
           Duration(
             milliseconds:
                 (mode == SplashMode.full
-                    ? MarkArrivalLength.firstLaunch
-                    : MarkArrivalLength.returning).milliseconds +
+                        ? MarkArrivalLength.firstLaunch
+                        : MarkArrivalLength.returning)
+                    .milliseconds +
                 200,
           ),
       _open,
@@ -111,27 +112,27 @@ class _SplashScreenState extends State<SplashScreen> {
         // Nothing at all until the launch is known: a mark that jumps size
         // when the answer arrives is worse than a moment of paper.
         child: mode == null
-          ? const SizedBox.expand()
-          : Center(
-              child: Transform.translate(
-                // The mark's ink sits in the upper half of its square box, so
-                // the box is nudged down to put the ink a touch above centre.
-                offset: Offset(
-                  0,
-                  size * 0.234 - MediaQuery.sizeOf(context).height * 0.03,
-                ),
-                child: MgMarkArrival(
-                  size: size,
-                  loop: false,
-                  // A first launch gets the longer version; a launch after
-                  // that gets the short one, because the person is waiting.
-                  length: mode == SplashMode.compact
-                      ? MarkArrivalLength.returning
-                      : MarkArrivalLength.firstLaunch,
-                  onComplete: _open,
+            ? const SizedBox.expand()
+            : Center(
+                child: Transform.translate(
+                  // The mark's ink sits in the upper half of its square box, so
+                  // the box is nudged down to put the ink a touch above centre.
+                  offset: Offset(
+                    0,
+                    size * 0.234 - MediaQuery.sizeOf(context).height * 0.03,
+                  ),
+                  child: MgMarkArrival(
+                    size: size,
+                    loop: false,
+                    // A first launch gets the longer version; a launch after
+                    // that gets the short one, because the person is waiting.
+                    length: mode == SplashMode.compact
+                        ? MarkArrivalLength.returning
+                        : MarkArrivalLength.firstLaunch,
+                    onComplete: _open,
+                  ),
                 ),
               ),
-            ),
       ),
     );
   }
