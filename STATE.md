@@ -59,3 +59,15 @@ Parked at the parent's word ("do not work on it now, focus on the app first"): t
 Nav bar rebuilt (lib/widgets/app_bottom_nav.dart + lib/widgets/nav_marks.dart): five hand-drawn marks with real filled counterparts, one travelling disc on Curves.easeOutBack 460ms, marks that turn 2 deg and scale from 0.86 as they fill, a radial sheen and a brightened top rim that follow the disc, a cart badge that pops on count change, reduced motion still. Public API and clearance unchanged.
 
 NEXT, in the user's order: remaining screens at this level (product, cart, orders, profile, auth, onboarding, notifications), then transitions and shared elements, then app states (empty, loading, error, offline, skeletons). Each lands with a clip or stills from the running app. Objects come back only after the app is finished and signed off.
+
+## 2026-12-22 00:58 - glass restored, labels pass in, objects resumed
+
+HEAD a75c2af. Nothing pushed. Goldens 21/21.
+
+Labels pass (committed 249d386): a documented scale in type_scale.dart with tracking per level (display -0.4, screenTitle -0.3, section -0.2, label 0.6), tabular figures on price and a new metaTabular for counts/totals, and the written rule for a label inside a card (cardTitle/price) versus under it (meta) versus a chip (label).
+
+Glass regression in the rebuilt bar: the travelling light (0.34 white) and the rim highlight (0.95) covered the page over a 0.52 sheen. Restored to sheen 0.34->0.16, light 0.16, rim 0.75. Measured on Home over the iced coffee photo: interior samples 226-255 range but never 255,255,255 flat; content colour carries through. Crop: /downloads/glass3-crop.png.
+
+Objects resumed at the parent's word (objects first, then screens). Fixed: matcha is a wide shallow bowl with the tea as a filled disc (no whisk - too small to read), mocha is a tall glass with coffee/milk/cream layers (was a dark cylinder). Both rendered at 256.
+
+NEXT: render all 16 at 512 into assets/imagery/objects/, commit script + PNGs + SOURCES.md line, wire into the bento/rail/band at the agreed share with stage + contact shadow, delete the stock set from the tree, then send Explore + a 100px rail crop.
