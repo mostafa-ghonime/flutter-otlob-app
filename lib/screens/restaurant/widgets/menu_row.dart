@@ -51,8 +51,8 @@ class MenuRow extends StatelessWidget {
                     // to eat, so the food is shown there and not only on the
                     // dish's own page.
                     ProductThumb(
-            icon: product.icon,
-            tint: product.tint,
+                      icon: product.icon,
+                      tint: product.tint,
                       imageAsset: product.imageAsset,
                       size: 56,
                     ),
@@ -89,6 +89,10 @@ class MenuRow extends StatelessWidget {
               ),
             ),
           ),
+          // Air between the words and the add button: the description is one
+          // ellipsised line, and without this it stops dead against the coral
+          // circle and reads as text running under it.
+          const SizedBox(width: 12),
           Semantics(
             button: true,
             label: 'Add ${product.name}',

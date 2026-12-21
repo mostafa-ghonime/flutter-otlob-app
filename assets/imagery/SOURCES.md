@@ -332,6 +332,6 @@ and the second coffee shop was a wide, empty room with cold daylight.
 
 Originals: `products/13689962.jpg`, `restaurants/34386530.jpg`.
 | `products/treated/margherita-pizza.jpg` | Whole margherita pizza on a rustic table | Anhelina Vasylyk | https://www.pexels.com/photo/delicious-margherita-pizza-on-rustic-table-33593001/ | 2026-12-21 |
-| `products/treated/pepperoni-pizza.jpg` | Sliced pepperoni pizza, close up | Polina Tankilevitch | https://www.pexels.com/photo/sliced-pepperoni-pizza-in-close-up-view-4109083/ | 2026-12-21 |
+| `products/treated/pepperoni-pizza.jpg` | Whole wood-fired pepperoni pizza on a plate | Pexels contributor 38671997 | https://www.pexels.com/photo/wood-fired-pepperoni-pizza-on-rustic-table-38671997/ | 2026-12-21 |
 | `products/treated/spaghetti-pomodoro.jpg` | Spaghetti with tomato sauce and basil | Willians Huerta | https://www.pexels.com/photo/delicious-spaghetti-with-tomato-sauce-on-plate-36430170/ | 2026-12-21 |
 | `products/treated/tiramisu.jpg` | Tiramisu dusted with cocoa | Tochukwu Ekeh | https://www.pexels.com/photo/delicious-tiramisu-dessert-on-plate-37934621/ | 2026-12-21 |
