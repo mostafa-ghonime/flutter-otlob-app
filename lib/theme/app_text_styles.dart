@@ -14,6 +14,7 @@ abstract final class AppTextStyles {
   static const TextStyle body = OtlobType.body;
   static const TextStyle bodyMuted = OtlobType.bodyMuted;
   static const TextStyle meta = OtlobType.meta;
+  static const TextStyle metaTabular = OtlobType.metaTabular;
   static const TextStyle label = OtlobType.label;
   static const TextStyle button = OtlobType.button;
 }
