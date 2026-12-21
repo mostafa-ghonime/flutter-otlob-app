@@ -64,6 +64,8 @@ class _CategoryRailState extends State<CategoryRail> {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_watchEdges);
+    super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
   }
 
@@ -171,6 +173,26 @@ class _CategoryRailState extends State<CategoryRail> {
     }
   }
 
+  /// Whether the row has content off each edge. The mask is built from this,
+  /// because a fade on an edge with nothing beyond it only makes the first tile
+  /// look disabled.
+  bool _hasBefore = false;
+  bool _hasAfter = true;
+
+  void _watchEdges() {
+    if (!_scroll.hasClients) {
+      return;
+    }
+    final bool before = _scroll.offset > 1;
+    final bool after = _scroll.offset < _scroll.position.maxScrollExtent - 1;
+    if (before != _hasBefore || after != _hasAfter) {
+      setState(() {
+        _hasBefore = before;
+        _hasAfter = after;
+      });
+    }
+  }
+
   void _hold() {
     setState(() => _touching = true);
     _stop();
@@ -228,21 +250,34 @@ class _CategoryRailState extends State<CategoryRail> {
               // fade at the far ends of the row instead of at the edges a reader
               // sees, which left the label under the edge cut rather than faded.
               shaderCallback: (rect) =>
-                  const LinearGradient(
+                  LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: <Color>[
-                      Color(0x00000000),
-                      Color(0x00000000),
-                      Color(0xFF000000),
-                      Color(0xFF000000),
-                      Color(0x00000000),
-                      Color(0x00000000),
+                      // An edge only fades when there is something beyond it:
+                      // at the start of the row the first tile is whole, which
+                      // is what a reader expects of a list they have not moved.
+                      _hasBefore
+                          ? const Color(0x00000000)
+                          : const Color(0xFF000000),
+                      _hasBefore
+                          ? const Color(0x00000000)
+                          : const Color(0xFF000000),
+                      const Color(0xFF000000),
+                      const Color(0xFF000000),
+                      _hasAfter
+                          ? const Color(0x00000000)
+                          : const Color(0xFF000000),
+                      _hasAfter
+                          ? const Color(0x00000000)
+                          : const Color(0xFF000000),
                     ],
                     // Wide enough that a tile crossing the edge is a shadow rather
                     // than a chopped icon with a stray letter under it: the row
                     // drifts, so there is always a tile half in view.
-                    stops: <double>[0, 0.05, 0.26, 0.74, 0.95, 1],
+                    // A narrow edge: wide enough to soften a tile crossing out,
+                    // not wide enough to wash out the tile sitting there.
+                    stops: <double>[0, 0.04, 0.10, 0.90, 0.96, 1],
                   ).createShader(
                     Rect.fromLTWH(0, 0, constraints.maxWidth, rect.height),
                   ),

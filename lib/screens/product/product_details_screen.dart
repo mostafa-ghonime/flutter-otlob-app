@@ -116,7 +116,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     }
     if (failed) {
       return Scaffold(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.surfaceAlt,
         appBar: AppBar(
           leading: FocusHalo(
             shape: BoxShape.circle,
@@ -136,7 +136,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceAlt,
       body: ListView(
         // Room at the foot for the sticky cart bar, which is drawn over the
         // list: without it the last thing on the page, the allergy sentence,
@@ -401,7 +401,7 @@ class _ProductDetailsSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceAlt,
       body: ListView(
         // Room at the foot for the sticky cart bar, which is drawn over the
         // list: without it the last thing on the page, the allergy sentence,

@@ -28,6 +28,7 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/browse_all_button.dart';
 import 'package:otlob_app/widgets/category_chip.dart';
+import 'package:otlob_app/widgets/brands_band.dart';
 import 'package:otlob_app/widgets/category_rail.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/card_entrance.dart';
@@ -595,23 +596,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 30),
               _slot(
                 7,
-                SizedBox(
-                  // The frame's brand pills are 46 tall and 15 apart. Row 141.
-                  height: 46,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: Catalog.brands.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(width: 15),
-                    itemBuilder: (context, index) {
-                      final brand = Catalog.brands[index];
-                      return BrandChip(
-                        brand: brand,
-                        onTap: () => _openFilter(brand: brand),
-                      );
-                    },
-                  ),
-                ),
+                // The brands are the band: they drift on their own, which is a
+                // different behaviour from the categories rail above them.
+                BrandsBand(onTap: (brand) => _openFilter(brand: brand)),
               ),
               const SizedBox(height: 22),
               _slot(

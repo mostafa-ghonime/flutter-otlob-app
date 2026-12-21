@@ -10,10 +10,12 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/filter_pill_bar.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/product_card.dart';
 import 'package:otlob_app/widgets/search_field.dart';
 
@@ -148,7 +150,7 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 26),
+        padding: EdgeInsets.fromLTRB(10, 6, 10, AppBottomNav.clearance + 12),
         children: <Widget>[
           SearchField(
             // The filter frame crops do not reach this field, so it follows the
@@ -219,8 +221,63 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
                 );
               },
             ),
+          // A short result set used to stop in the middle of the page and
+          // leave the rest of the screen empty, which reads as a list that
+          // failed to finish loading. Two items is the worst case: the eye
+          // counts them and then waits for a third that never comes. So a
+          // short list closes on purpose, with a line that says it is the
+          // whole set and a way back into the menu.
+          if (results.length > 0 && results.length <= 4) ...<Widget>[
+            const SizedBox(height: 26),
+            _ListClose(title: widget.title),
+          ],
         ],
       ),
+    );
+  }
+}
+
+/// The end of a short list, said out loud instead of left blank.
+class _ListClose extends StatelessWidget {
+  const _ListClose({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        Container(
+          height: 1,
+          margin: const EdgeInsets.symmetric(horizontal: 10),
+          color: AppColors.line,
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'That is all of $title.',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.body.copyWith(
+            color: AppColors.inkSoft,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Everything here is in the menu right now.',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.meta.copyWith(color: AppColors.muted),
+        ),
+        const SizedBox(height: 18),
+        SizedBox(
+          width: 220,
+          child: PrimaryButton(
+            label: 'Browse the menu',
+            tone: ButtonTone.soft,
+            height: 46,
+            onPressed: () => context.popIfPossible(),
+          ),
+        ),
+      ],
     );
   }
 }

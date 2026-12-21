@@ -16,10 +16,9 @@ class CategoryObject {
   /// that does not exist is never faked.
   static const Map<String, String> _objects = <String, String>{
     'frappuccino': '$_dir/cup_with_straw_3d.png',
-    'latte': '$_dir/teacup_without_handle_3d.png',
-    'mocha': '$_dir/hot_beverage_3d.png',
-    'macchiato': '$_dir/bubble_tea_3d.png',
-    'matcha': '$_dir/teapot_3d.png',
+    'latte': '$_dir/hot_beverage_3d.png',
+    'mocha': '$_dir/teacup_without_handle_3d.png',
+    'macchiato': '$_dir/tumbler_glass_3d.png',
     'cake': '$_dir/shortcake_3d.png',
     'donuts': '$_dir/doughnut_3d.png',
     'salad': '$_dir/green_salad_3d.png',
