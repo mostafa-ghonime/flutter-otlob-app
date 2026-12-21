@@ -91,24 +91,31 @@ class _MarkPainter extends CustomPainter {
           canvas.drawPath(house, ink);
         }
       case NavMarkKind.explore:
+        // A compass is a needle, and a needle has to read as a direction at
+        // 22 points. An even diamond reads as a slit, so the north half is
+        // wide and the south half is narrow: the eye takes the asymmetry as
+        // "this way" even when the whole mark is only a few pixels across.
+        final Path north = Path()
+          ..moveTo(12, 5.6)
+          ..lineTo(15.4, 12.1)
+          ..lineTo(8.6, 12.1)
+          ..close();
+        final Path south = Path()
+          ..moveTo(12, 18.4)
+          ..lineTo(14.0, 12.1)
+          ..lineTo(10.0, 12.1)
+          ..close();
         if (filled) {
           canvas.drawCircle(const Offset(12, 12), 9, ink);
-          final Path needle = Path()
-            ..moveTo(12, 6.6)
-            ..lineTo(15, 12)
-            ..lineTo(12, 17.4)
-            ..lineTo(9, 12)
-            ..close();
-          canvas.drawPath(needle, Paint()..color = Colors.white);
+          canvas.drawPath(north, Paint()..color = Colors.white);
+          canvas.drawPath(
+            south,
+            Paint()..color = Colors.white.withValues(alpha: 0.55),
+          );
         } else {
           canvas.drawCircle(const Offset(12, 12), 9, ink);
-          final Path needle = Path()
-            ..moveTo(12, 7)
-            ..lineTo(14.6, 12)
-            ..lineTo(12, 17)
-            ..lineTo(9.4, 12)
-            ..close();
-          canvas.drawPath(needle, ink);
+          canvas.drawPath(north, ink..style = PaintingStyle.fill);
+          canvas.drawPath(south, ink..style = PaintingStyle.fill);
         }
       case NavMarkKind.cart:
         final RRect bag = RRect.fromRectAndRadius(

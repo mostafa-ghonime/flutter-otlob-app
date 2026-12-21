@@ -22,6 +22,7 @@ import 'package:otlob_app/widgets/hero_image.dart';
 import 'package:otlob_app/widgets/lift_fade_in.dart';
 import 'package:otlob_app/widgets/option_group_view.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
+import 'package:otlob_app/widgets/cart_flight.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/qty_stepper.dart';
 import 'package:otlob_app/widgets/rating_badge.dart';
@@ -73,7 +74,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
 
   num get _total => _unitPrice * _quantity;
 
+  /// Where the add button is, so the thing that flies to the cart leaves from
+  /// the control the reader actually pressed.
+  final GlobalKey _addKey = GlobalKey();
+
   Future<void> _addToCart() async {
+    final Offset? from = _addButtonCentre();
     final added = await addProductToCart(
       context,
       ref,
@@ -85,8 +91,13 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       return;
     }
     setState(() => _added = true);
+    if (from != null) {
+      unawaited(CartFlight.launch(context, from: from));
+    }
+    // Long enough for the disc to reach the bar before the page leaves: the
+    // flight is the proof the tap landed, and cutting it short wastes it.
     await Future<void>.delayed(
-      AppMotion.of(context, const Duration(milliseconds: 520)),
+      AppMotion.of(context, const Duration(milliseconds: 720)),
     );
     if (!mounted) {
       return;
@@ -100,6 +111,14 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         OtlobSnack.message('${widget.product.name} added to cart'),
       );
     context.popIfPossible();
+  }
+
+  Offset? _addButtonCentre() {
+    final RenderObject? box = _addKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return null;
+    }
+    return box.localToGlobal(box.size.center(Offset.zero));
   }
 
   @override
@@ -343,6 +362,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
+                  key: _addKey,
                   child: AnimatedSwitcher(
                     duration: AppMotion.of(context, AppMotion.base),
                     switchInCurve: AppMotion.enter,

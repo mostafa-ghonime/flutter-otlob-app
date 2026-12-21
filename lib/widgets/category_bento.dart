@@ -75,8 +75,8 @@ class CategoryBento extends StatelessWidget {
     }
 
     addRow(2, 132 * grow);
-    addRow(3, 116 * grow);
-    addRow(2, 116 * grow);
+    addRow(3, 120 * grow);
+    addRow(2, 120 * grow);
 
     return Column(children: rows);
   }
@@ -86,7 +86,9 @@ class CategoryBento extends StatelessWidget {
     required double height,
     bool lead = false,
   }) {
-    final Color wash = AppColors.tints[category.tint % AppColors.tints.length];
+    // The tint is the object's own colour over paper, so the block's colour
+    // logic comes from the food rather than from a palette of pastels.
+    final Color wash = CategoryObject.tintFor(category.id);
     final int count = Catalog.productsForCategory(category.id).length;
     return FocusRing(
       onTap: () => onTap(category),
@@ -97,7 +99,7 @@ class CategoryBento extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[wash, Color.lerp(wash, AppColors.surface, 0.55)!],
+            colors: <Color>[wash, Color.lerp(wash, AppColors.surface, 0.42)!],
           ),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: AppColors.surface.withValues(alpha: 0.75)),
@@ -109,48 +111,111 @@ class CategoryBento extends StatelessWidget {
             ),
           ],
         ),
-        child: lead
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(child: _words(category, count, lead: true)),
-                  const SizedBox(width: 12),
-                  _object(size: 104, category: category.id),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  _object(size: height > 115 ? 52 : 44, category: category.id),
-                  _words(category, count, lead: false),
-                ],
+        child: Stack(
+          children: <Widget>[
+            // The stage: a soft pool of light on the tile's floor, so the
+            // object stands in a place rather than floating on a colour.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: height * 0.62,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(lead ? 0.35 : 0, 0.72),
+                      radius: 0.85,
+                      colors: <Color>[
+                        Colors.white.withValues(alpha: 0.55),
+                        Colors.white.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
+                ),
               ),
+            ),
+            _content(category, count, lead, height),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _content(CategoryItem category, int count, bool lead, double height) {
+    if (lead) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Expanded(child: _words(category, count, lead: true)),
+          const SizedBox(width: 12),
+          _object(size: 124, category: category.id),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        _object(size: height > 115 ? 54 : 46, category: category.id),
+        _words(category, count, lead: false),
+      ],
     );
   }
 
   Widget _object({required double size, required String category}) {
     final String? asset = CategoryObject.assetFor(category);
     if (asset == null) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: Center(
-          child: CategoryGlyph(
-            id: category,
-            size: size * 0.6,
-            color: AppColors.ink,
-          ),
-        ),
-      );
+      return _glyph(size: size, category: category);
     }
-    return Image.asset(
-      asset,
+    return SizedBox(
       width: size,
       height: size,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          // A contact shadow, so the object sits on the tile's floor instead of
+          // being a sticker on its colour.
+          Positioned(
+            bottom: size * 0.04,
+            child: Container(
+              width: size * 0.52,
+              height: size * 0.10,
+              decoration: BoxDecoration(
+                color: AppColors.ink.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(size),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: AppColors.ink.withValues(alpha: 0.10),
+                    blurRadius: size * 0.14,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Image.asset(
+            asset,
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glyph({required double size, required String category}) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Center(
+        child: CategoryGlyph(
+          id: category,
+          size: size * 0.6,
+          color: AppColors.ink,
+        ),
+      ),
     );
   }
 

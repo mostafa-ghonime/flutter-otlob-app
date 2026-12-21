@@ -94,9 +94,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: <Widget>[
-          const PageTitle(
+          // An editorial header: what this screen holds, in numbers, rather
+          // than a line that only repeats the title.
+          PageTitle(
             title: 'Explore',
-            subtitle: 'Browse by category or brand, or search for a dish',
+            subtitle:
+                '${Catalog.categories.length} categories · '
+                '${Catalog.brands.length} brands · '
+                '${Catalog.products.length} dishes',
           ),
           const SizedBox(height: 18),
           OtlobField(
@@ -171,7 +176,14 @@ class _Browse extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const SectionHeader(title: 'Brands', eyebrow: true),
+        // The brands get a rule and a count: they are a different kind of
+        // thing from a category, and the rule is where the reader feels that.
+        const Divider(height: 28, color: OtlobColors.line),
+        SectionHeader(
+          title: 'Brands',
+          eyebrow: true,
+          subtitle: '${brands.length} brands in this build',
+        ),
         const SizedBox(height: 12),
         for (int i = 0; i < brands.length; i++)
           Padding(
