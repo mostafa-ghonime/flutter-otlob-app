@@ -24,3 +24,13 @@ NEXT, one piece of work, then one clip with both rows and the bar:
 2. Band tile: brand colour as material (derive a surface if too dark/loud), name inside the tile in the app's type, object with contact shadow, parallax (object slower than tile), centre tile scales and takes more light.
 3. Nav bar rebuild: five custom marks with filled active counterparts, disc travels on a spring with overshoot, icon morphs outline->filled with a small rotation, sheen and rim brighten toward the active item, animated cart badge, reduce-motion still.
 4. Clip: both rows on the house set, rail at rest and dragged, band drifting with edge fade, bar being used.
+
+## 2026-12-22 00:33 - house object set is in, both rows on it
+
+HEAD 2ac161c. Nothing pushed. Goldens 21/21, widget+layout 79 passing. Full suite not re-run end to end since the house set (the box cuts a run at 115s) - do that first next run.
+
+House set: lib/design_system/brand/house_object.dart, one CustomPainter, 15 objects (12 categories + brands), one camera/light/rim/ground-shadow/scale rule, app palette, true drink colours where the thing has its own. Wired into the Explore bento, the home categories rail tile (which is now a stage: a pool of light under the object) and the Brands band.
+
+Brands band tile rebuilt: brand colour as the material (12% over paper), name inside the tile in app type at brand ink, object with contact shadow, parallax (object lags the tile at 0.35 of the travel), centre tile scales +0.045 and takes more light, both edges dissolve into the page.
+
+NEXT: the nav bar rebuild, then ONE clip (both rows + rail dragged + band drifting + bar in use). Bar spec: five hand-drawn marks with real filled counterparts, disc travels on a spring with overshoot, icon morphs outline->filled with a small rotation, sheen and rim brighten toward the active item, cart badge pops on count change, reduce-motion still. Keep the public API (currentIndex, onSelected, cartCount) so the shell and tests keep working; app_bottom_nav.dart is the file.
