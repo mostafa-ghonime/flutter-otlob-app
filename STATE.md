@@ -34,3 +34,18 @@ House set: lib/design_system/brand/house_object.dart, one CustomPainter, 15 obje
 Brands band tile rebuilt: brand colour as the material (12% over paper), name inside the tile in app type at brand ink, object with contact shadow, parallax (object lags the tile at 0.35 of the travel), centre tile scales +0.045 and takes more light, both edges dissolve into the page.
 
 NEXT: the nav bar rebuild, then ONE clip (both rows + rail dragged + band drifting + bar in use). Bar spec: five hand-drawn marks with real filled counterparts, disc travels on a spring with overshoot, icon morphs outline->filled with a small rotation, sheen and rim brighten toward the active item, cart badge pops on count change, reduce-motion still. Keep the public API (currentIndex, onSelected, cartCount) so the shell and tests keep working; app_bottom_nav.dart is the file.
+
+## 2026-12-22 00:36 - the drawn object set is rejected; a renderer replaces it
+
+HEAD 9e4d2a5. The CustomPainter set (house_object.dart) reads flat at tile size and the parent rejected it before it reached the user. Direction: render the objects, do not draw them.
+
+tool/render_objects.py: numpy SDF raymarcher. One camera (22 deg elevation, 20 deg lens), key light upper-left warm, rim upper-right cool, fresnel edge, 5-tap AO, 26-power specular at 0.22, a real ground plane with a marched soft shadow plus contact darkening baked into alpha, 2x supersample in premultiplied alpha. ~11s per object at 256/SS2 on this one core; ~4x at 512.
+
+Working: burger, costa, latte. Needs work: matcha whisk (reads as floating dashes) and the bowl surface (a ring, not a filled disc). Untested shapes: pizza, sushi, cake, donut, croissant, salad, dessert, frappuccino, mocha, macchiato, starbucks, cilantro.
+
+NEXT, in order:
+1. Fix matcha whisk + bowl surface; render every shape and look at it.
+2. Render all 16 at 512 into assets/imagery/objects/, commit script + PNGs, add a SOURCES.md line (generated here, how to regenerate).
+3. Wire in: rendered object at 58% of the tile width, tile keeps its stage and contact shadow, delete the drawn painter.
+4. Nav bar rebuild (nav_marks.dart is written with five hand-drawn marks, outline + filled; app_bottom_nav.dart still needs the travelling disc, the morph, the sheen following the active item, the badge pop).
+5. One clip: both rows + rail dragged + band drifting + bar in use.
