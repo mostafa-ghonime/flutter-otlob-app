@@ -49,3 +49,13 @@ NEXT, in order:
 3. Wire in: rendered object at 58% of the tile width, tile keeps its stage and contact shadow, delete the drawn painter.
 4. Nav bar rebuild (nav_marks.dart is written with five hand-drawn marks, outline + filled; app_bottom_nav.dart still needs the travelling disc, the morph, the sheen following the active item, the badge pop).
 5. One clip: both rows + rail dragged + band drifting + bar in use.
+
+## 2026-12-22 00:40 - bar rebuilt, objects parked, app-first from here
+
+HEAD c1f3f15. Nothing pushed. Goldens 21/21, widget suite 49/49.
+
+Parked at the parent's word ("do not work on it now, focus on the app first"): the rendered object set. tool/render_objects.py stays in the repo with four preview renders in assets/imagery/objects/. The drawn painter (house_object.dart) is deleted; the rows are back on the rendered stock set (CategoryObject PNGs), which stays unshipped until the user has seen the finished app.
+
+Nav bar rebuilt (lib/widgets/app_bottom_nav.dart + lib/widgets/nav_marks.dart): five hand-drawn marks with real filled counterparts, one travelling disc on Curves.easeOutBack 460ms, marks that turn 2 deg and scale from 0.86 as they fill, a radial sheen and a brightened top rim that follow the disc, a cart badge that pops on count change, reduced motion still. Public API and clearance unchanged.
+
+NEXT, in the user's order: remaining screens at this level (product, cart, orders, profile, auth, onboarding, notifications), then transitions and shared elements, then app states (empty, loading, error, offline, skeletons). Each lands with a clip or stills from the running app. Objects come back only after the app is finished and signed off.
