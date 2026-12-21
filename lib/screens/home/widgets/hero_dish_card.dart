@@ -59,7 +59,7 @@ class HeroDishCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: <Widget>[
                   if (product.imageAsset == null)
-                    const AbsentPhoto()
+                    NoPhotoSurface(category: product.category)
                   else
                     ClipRect(
                       child: Transform.translate(
@@ -69,6 +69,11 @@ class HeroDishCard extends StatelessWidget {
                           child: Image.asset(
                             product.imageAsset!,
                             fit: BoxFit.cover,
+                            // A picture that fails to arrive is the same state
+                            // as one the catalogue never had: the dish keeps
+                            // its wash and its drawing rather than a hole.
+                            errorBuilder: (_, _, _) =>
+                                NoPhotoSurface(category: product.category),
                           ),
                         ),
                       ),

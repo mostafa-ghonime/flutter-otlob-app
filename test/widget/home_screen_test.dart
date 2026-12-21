@@ -5,6 +5,8 @@ import 'package:otlob_app/screens/home/home_screen.dart';
 import 'package:otlob_app/screens/home/widgets/hero_dish_card.dart';
 import 'package:otlob_app/screens/home/widgets/home_opening_card.dart';
 import 'package:otlob_app/design_system/brand/absent_photo.dart';
+import 'package:otlob_app/design_system/brand/no_photo_surface.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/widgets/product_card.dart';
 import 'package:otlob_app/models/product.dart';
 
@@ -144,9 +146,10 @@ void main() {
   testWidgets('a dish with no photograph draws the absent state', (
     tester,
   ) async {
-    // The home grid and the detail page both fall back to this rather than
-    // dropping the dish, so a catalogue without photographs still reads as a
-    // menu rather than as a wall of gaps.
+    // A dish the catalogue never photographed keeps its card: the brand's
+    // wash, the category's drawing and the same price line and control, so a
+    // menu without pictures still reads as a menu rather than a wall of gaps.
+    // The assertion follows the drawing, not the old grey placeholder.
     // Every dish in the catalogue now has a photograph, so the state is
     // reached here with a dish the design never photographed.
     const product = Product(
@@ -167,6 +170,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(AbsentPhoto), findsOneWidget);
+    expect(find.byType(NoPhotoSurface), findsOneWidget);
+    // The category's own drawing is what the surface puts in the picture's
+    // place, so a latte card shows a latte.
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) => widget is CategoryGlyph && widget.id == 'latte',
+      ),
+      findsOneWidget,
+    );
+    // And the words are the card's ink, not white type waiting for a picture.
+    expect(find.byType(AbsentPhoto), findsNothing);
   });
 }

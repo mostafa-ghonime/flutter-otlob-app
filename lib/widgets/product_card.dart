@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -57,6 +58,15 @@ class _ProductCardState extends State<ProductCard> {
   /// in one movement instead of the button alone acknowledging it.
   bool _bumped = false;
 
+  /// Whether the dish's photograph failed to arrive.
+  ///
+  /// A picture that will not load leaves the card in the same state as a dish
+  /// the catalogue never photographed: the wash and the drawing, with the type
+  /// in ink. Without this the card would keep the ink floor that exists to
+  /// carry white type over a picture, and the two kinds of "no picture" would
+  /// look like two different designs.
+  bool _photoFailed = false;
+
   void _add() {
     widget.onAdd();
     setState(() => _bumped = true);
@@ -70,6 +80,12 @@ class _ProductCardState extends State<ProductCard> {
   @override
   Widget build(BuildContext context) {
     final Product product = widget.product;
+    // A dish with no photograph is a card of its own, not a card with a hole in
+    // it. It keeps the radius, the shadows and the controls, and the picture's
+    // place is taken by the brand's own wash and the category's drawing, so it
+    // reads as the same family rather than a lesser version.
+    final bool hasPhoto = product.imageAsset != null && !_photoFailed;
+    final Color typeColor = hasPhoto ? Colors.white : AppColors.ink;
     return PressScale(
       onTap: widget.onTap,
       scale: 0.965,
@@ -111,7 +127,7 @@ class _ProductCardState extends State<ProductCard> {
             // the whole surface and the type sits on it. That is the strongest
             // thing a food card can do, because the dish is the thing being
             // chosen.
-            if (product.imageAsset != null)
+            if (hasPhoto)
               Hero(
                 tag: 'product-image-${product.id}',
                 child: Image.asset(
@@ -130,30 +146,42 @@ class _ProductCardState extends State<ProductCard> {
                           child: child,
                         );
                       },
-                  errorBuilder: (_, _, _) => const AbsentPhoto(),
+                  errorBuilder: (_, _, _) {
+                    if (!_photoFailed) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) {
+                          setState(() => _photoFailed = true);
+                        }
+                      });
+                    }
+                    return const SizedBox.shrink();
+                  },
                 ),
               )
             else
-              const AbsentPhoto(),
+              NoPhotoSurface(category: product.category),
             // Ink rising from the bottom edge, so the words hold on a bright
             // plate as well as a dark one without dimming the whole picture.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  // A floor, not a hint: white plates on white tables are
-                  // ordinary food photography, so the words get ink they can
-                  // stand on rather than a wash that depends on the picture.
-                  colors: <Color>[
-                    Color(0xF70A192F),
-                    Color(0xE00A192F),
-                    Color(0x000A192F),
-                  ],
-                  stops: <double>[0, 0.30, 0.64],
+            // The wash card has no photograph to sit on, so it has no floor:
+            // ink on cream needs nothing under it.
+            if (hasPhoto)
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    // A floor, not a hint: white plates on white tables are
+                    // ordinary food photography, so the words get ink they can
+                    // stand on rather than a wash that depends on the picture.
+                    colors: <Color>[
+                      Color(0xF70A192F),
+                      Color(0xE00A192F),
+                      Color(0x000A192F),
+                    ],
+                    stops: <double>[0, 0.30, 0.64],
+                  ),
                 ),
               ),
-            ),
             Positioned(
               top: 8,
               left: 8,
@@ -175,7 +203,9 @@ class _ProductCardState extends State<ProductCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.meta.copyWith(
-                          color: Colors.white.withValues(alpha: 0.82),
+                          color: hasPhoto
+                              ? Colors.white.withValues(alpha: 0.82)
+                              : AppColors.muted,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.6,
@@ -189,7 +219,7 @@ class _ProductCardState extends State<ProductCard> {
                     style: AppTextStyles.cardTitle.copyWith(
                       fontSize: 15.5,
                       height: 1.22,
-                      color: Colors.white,
+                      color: typeColor,
                     ),
                   ),
                   const SizedBox(height: 7),
@@ -202,10 +232,7 @@ class _ProductCardState extends State<ProductCard> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: <Widget>[
                         Expanded(
-                          child: PriceLine(
-                            product: product,
-                            color: Colors.white,
-                          ),
+                          child: PriceLine(product: product, color: typeColor),
                         ),
                         Semantics(
                           button: true,
