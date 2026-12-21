@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:shimmer/shimmer.dart';
 
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
@@ -390,16 +389,67 @@ class _ParallaxPhotoState extends State<_ParallaxPhoto> {
 }
 
 /// The sweep the card shows while its photograph is on its way.
-class _PhotoSweep extends StatelessWidget {
+///
+/// It runs three passes and then holds a flat tone. A shimmer that repeats
+/// for ever is a card that never admits the picture is not coming, and it also
+/// never lets a frame loop settle, so a test that renders a card waits on a
+/// sweep that has no end.
+class _PhotoSweep extends StatefulWidget {
   const _PhotoSweep();
 
   @override
+  State<_PhotoSweep> createState() => _PhotoSweepState();
+}
+
+class _PhotoSweepState extends State<_PhotoSweep>
+    with SingleTickerProviderStateMixin {
+  static const int _passes = 3;
+
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400 * _passes),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduced(context)) {
+      return;
+    }
+    if (!_sweep.isAnimating && !_sweep.isCompleted) {
+      _sweep.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: AppColors.surfaceAlt,
-      highlightColor: AppColors.surface,
-      period: const Duration(milliseconds: 1400),
-      child: const ColoredBox(color: AppColors.surfaceAlt),
+    return AnimatedBuilder(
+      animation: _sweep,
+      builder: (BuildContext context, Widget? child) {
+        final double phase = (_sweep.value * _passes) % 1;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(-1 + 2 * phase - 0.6, -0.4),
+              end: Alignment(-1 + 2 * phase + 0.6, 0.4),
+              colors: const <Color>[
+                AppColors.surfaceAlt,
+                AppColors.surface,
+                AppColors.surfaceAlt,
+              ],
+              stops: const <double>[0, 0.5, 1],
+            ),
+          ),
+          child: child,
+        );
+      },
+      child: const SizedBox.expand(),
     );
   }
 }

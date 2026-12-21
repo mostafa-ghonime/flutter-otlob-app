@@ -240,25 +240,32 @@ class _NavItemState extends State<_NavItem>
                             ? AppColors.surface.withValues(alpha: 0.92)
                             : AppColors.surface.withValues(alpha: 0),
                         shape: BoxShape.circle,
-                        border: selected
-                            ? Border.all(
-                                color: AppColors.surface.withValues(alpha: 0.9),
-                              )
-                            : null,
-                        boxShadow: selected
-                            ? <BoxShadow>[
-                                BoxShadow(
-                                  color: AppColors.ink.withValues(alpha: 0.14),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                                BoxShadow(
-                                  color: AppColors.ink.withValues(alpha: 0.05),
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ]
-                            : const <BoxShadow>[],
+                        // The border and both shadows stay in the list at
+                        // every state and only their colour moves. Tweening
+                        // between a list of two shadows and an empty one is
+                        // what threw "text shadow blur radius should be
+                        // non-negative" while the bar animated.
+                        border: Border.all(
+                          color: AppColors.surface.withValues(
+                            alpha: selected ? 0.9 : 0,
+                          ),
+                        ),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: AppColors.ink.withValues(
+                              alpha: selected ? 0.14 : 0,
+                            ),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                          BoxShadow(
+                            color: AppColors.ink.withValues(
+                              alpha: selected ? 0.05 : 0,
+                            ),
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
                       ),
                       child: Center(
                         child: LiveIcon(

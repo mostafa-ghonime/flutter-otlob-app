@@ -38,8 +38,15 @@ class CategoryBento extends StatelessWidget {
     final List<Widget> rows = <Widget>[];
     int index = 0;
 
+    // The tiles are fixed heights, so they have to grow when the reader asks
+    // for larger text. Without this the words overflow the tile by a few
+    // pixels at 1.0x on a 320 point screen and by 26 at 2.0x, which is the one
+    // size a small phone actually is.
+    final double textScale = MediaQuery.textScalerOf(context).scale(1);
+    final double grow = (1 + (textScale - 1) * 0.7).clamp(1.0, 1.9);
+
     // The lead tile: the category the block is built around.
-    rows.add(_tile(items[index++], height: 168, lead: true));
+    rows.add(_tile(items[index++], height: 176 * grow, lead: true));
 
     void addRow(int count, double height) {
       if (index >= items.length) {
@@ -66,9 +73,9 @@ class CategoryBento extends StatelessWidget {
       );
     }
 
-    addRow(2, 124);
-    addRow(3, 108);
-    addRow(2, 108);
+    addRow(2, 132 * grow);
+    addRow(3, 116 * grow);
+    addRow(2, 116 * grow);
 
     return Column(children: rows);
   }
@@ -167,6 +174,11 @@ class CategoryBento extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           count == 1 ? '1 dish' : '$count dishes',
+          // On a 320 point screen a narrow tile leaves about sixty points of
+          // line, and "12 dishes" wraps to two lines there and pushes the tile
+          // over its own height. One line, cut, is the honest fit.
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppTextStyles.meta.copyWith(
             fontSize: lead ? 12 : 10.5,
             color: AppColors.ink.withValues(alpha: 0.55),

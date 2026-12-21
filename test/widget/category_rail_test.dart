@@ -16,9 +16,14 @@ Widget _rail({bool reduce = false, ValueChanged<CategoryItem>? onTap}) {
       data: MediaQueryData(disableAnimations: reduce),
       child: Scaffold(
         body: Center(
-          child: CategoryRail(
-            categories: Catalog.categories,
-            onTap: onTap ?? (_) {},
+          // A phone's width: without it the row is as wide as its own content
+          // and there is nothing to scroll.
+          child: SizedBox(
+            width: 360,
+            child: CategoryRail(
+              categories: Catalog.categories,
+              onTap: onTap ?? (_) {},
+            ),
           ),
         ),
       ),
@@ -26,40 +31,45 @@ Widget _rail({bool reduce = false, ValueChanged<CategoryItem>? onTap}) {
   );
 }
 
-double _offset(WidgetTester tester) =>
-    tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+double _offset(WidgetTester tester) => tester
+    .state<ScrollableState>(find.byType(Scrollable).first)
+    .position
+    .pixels;
 
 void main() {
-  testWidgets('the row drifts on its own, slowly', (tester) async {
+  testWidgets('the row stays where it is put', (tester) async {
     await tester.pumpWidget(_rail());
     await tester.pump(const Duration(milliseconds: 100));
     final start = _offset(tester);
-    await tester.pump(const Duration(seconds: 2));
-    final moved = _offset(tester) - start;
-    // Two seconds at the drift's 14 points per second. The window is wide
-    // because the speed eases up from a standing start, and narrow enough that
-    // a row that has stalled or bolted fails here.
-    expect(moved, greaterThan(10));
-    expect(moved, lessThan(30));
+    await tester.pump(const Duration(seconds: 3));
+    // The drift belongs to the Brands band now. A rail that moves on its own
+    // hands the reader a tile that slides out from under a finger, and it is
+    // what made the first tile read as disabled at the edge.
+    expect(_offset(tester), start);
   });
 
-  testWidgets('a finger on the row stops it, and it eases back after', (
+  testWidgets('a drag moves the row and it comes to rest on a tile', (
     tester,
   ) async {
     await tester.pumpWidget(_rail());
     await tester.pump(const Duration(seconds: 1));
-    final before = _offset(tester);
-    final finger = await tester.startGesture(
-      tester.getCenter(find.byType(CategoryRail)),
+    await tester.drag(find.byType(CategoryRail), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    final resting = _offset(tester);
+    expect(resting, greaterThan(0));
+
+    // The row rests on a tile's left edge rather than wherever the momentum
+    // ran out, so no tile is left cut in half at the edge.
+    final tiles = find.byType(CategorySquareTile);
+    final rail = tester.getTopLeft(find.byType(CategoryRail)).dx;
+    final edges = <double>[
+      for (var i = 0; i < 4; i++) tester.getTopLeft(tiles.at(i)).dx - rail,
+    ];
+    expect(
+      edges.any((edge) => (edge + resting).abs() < 1.5),
+      isTrue,
+      reason: 'resting at $resting is not a tile edge ($edges)',
     );
-    await tester.pump(const Duration(milliseconds: 200));
-    final held = _offset(tester);
-    await tester.pump(const Duration(seconds: 1));
-    expect(_offset(tester), closeTo(held, 0.5));
-    await finger.up();
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(seconds: 1));
-    expect(_offset(tester), greaterThan(before));
   });
 
   testWidgets('reduced motion keeps the row still', (tester) async {

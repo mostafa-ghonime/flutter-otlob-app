@@ -27,7 +27,21 @@ class _ShimmerBoxState extends State<ShimmerBox>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1300),
-  )..repeat();
+  );
+
+  /// The sweep only runs when motion is allowed. Started here rather than in
+  /// the field so that a reduced-motion build has no ticking controller at all:
+  /// a loop that cannot be turned off keeps a frame loop awake for ever, which
+  /// is the thing the setting exists to prevent.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduced(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
 
   @override
   void dispose() {

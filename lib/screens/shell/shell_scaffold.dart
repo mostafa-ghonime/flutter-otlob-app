@@ -105,6 +105,10 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
         },
         child: IndexedStack(
           index: _index,
+          // Every tab is exactly the viewport. Left loose, the stack takes the
+          // height of its tallest child, and a long screen pushes the cart's
+          // pinned action bar below the fold on a phone that never scrolled.
+          sizing: StackFit.expand,
           children: const <Widget>[
             HomeScreen(),
             ExploreScreen(),

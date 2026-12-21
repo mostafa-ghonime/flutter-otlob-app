@@ -3,12 +3,20 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/models/category_item.dart';
+import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/category_chip.dart';
 
-/// The categories, drifting.
+/// The categories, as a row the reader moves.
 ///
-/// The row moves on its own, slowly, in one direction, forever. Three things
+/// It used to drift on its own. It does not any more: the drift belongs to the
+/// Brands band alone, so the two sections read as two different behaviours at a
+/// glance rather than the same one twice, and a rail that stands still cannot
+/// hand the reader a tile that slides out from under a finger or looks disabled
+/// at the edge. What it keeps is the entrance, the press and the expansion, and
+/// it comes to rest on a tile boundary after a drag.
+///
+/// Three things
 /// make that safe rather than annoying:
 ///
 /// It yields. A finger on the row stops it at once, and it eases back to speed
@@ -75,11 +83,6 @@ class _CategoryRailState extends State<CategoryRail> {
     // Reduced motion: the row stands still. Read on every dependency change
     // because the setting can be switched while the app is running.
     _allowed = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (!_allowed) {
-      _stop();
-    } else {
-      _start();
-    }
   }
 
   @override
@@ -95,9 +98,22 @@ class _CategoryRailState extends State<CategoryRail> {
     final box = _firstCopy.currentContext?.findRenderObject();
     final width = box is RenderBox && box.hasSize ? box.size.width : 0.0;
     final wrapAt = width + CategoryRail.gap;
+    if (box is RenderBox && box.hasSize) {
+      final List<double> stops = <double>[];
+      for (final GlobalKey key in _tileKeys) {
+        final RenderObject? tile = key.currentContext?.findRenderObject();
+        if (tile is! RenderBox || !tile.hasSize) {
+          continue;
+        }
+        final Offset at = tile.localToGlobal(Offset.zero, ancestor: box);
+        stops.add(at.dx);
+      }
+      if (stops.isNotEmpty) {
+        _stops = stops;
+      }
+    }
     if (wrapAt != _wrapAt) {
       setState(() => _wrapAt = wrapAt);
-      _start();
     }
   }
 
@@ -111,67 +127,46 @@ class _CategoryRailState extends State<CategoryRail> {
     }
   }
 
-  void _start() {
-    if (_driving || _touching || !_allowed || _wrapAt <= 0) {
+  /// Snap to the nearest tile once the finger leaves.
+  ///
+  /// The rail is a row the reader moves now; the continuous drift belongs to
+  /// the Brands band alone, which is what makes the two sections different at a
+  /// glance. What a moved row still owes the reader is a resting place: it
+  /// comes to rest on a tile boundary rather than wherever momentum ran out, so
+  /// a tile is never left cut in half at the edge.
+  void _snap() {
+    if (!_scroll.hasClients || _stops.isEmpty || !_allowed) {
       return;
     }
-    if (!_scroll.hasClients) {
-      // Nothing to drive yet: the first frame has not been laid out. The
-      // measurement that follows it calls this again.
+    final double at = _scroll.offset;
+    double best = _stops.first;
+    for (final double stop in _stops) {
+      if ((stop - at).abs() < (best - at).abs()) {
+        best = stop;
+      }
+    }
+    if ((best - at).abs() < 0.5) {
       return;
     }
-    _driving = true;
-    unawaited(_drift());
-  }
-
-  /// One pass to the end of the first copy, then a jump back of exactly one
-  /// copy. Because the second copy is the first copy, the jump shows the same
-  /// pixels: that is what makes the wrap invisible.
-  Future<void> _drift() async {
-    while (mounted && _driving && _allowed && !_touching) {
-      if (!_scroll.hasClients) {
-        break;
-      }
-      if (!mounted) {
-        return;
-      }
-      final from = _scroll.offset;
-      final to = _wrapAt;
-      if (to <= from) {
-        _scroll.jumpTo(0);
-        continue;
-      }
-      final milliseconds = ((to - from) / CategoryRail.speed * 1000).round();
-      await _scroll.animateTo(
-        to,
-        duration: Duration(milliseconds: milliseconds),
-        curve: Curves.linear,
-      );
-      if (!mounted || !_driving) {
-        return;
-      }
-      _scroll.jumpTo(from);
-    }
-  }
-
-  /// Back up to speed rather than straight to it: after a finger leaves, the
-  /// row eases in over half a second.
-  Future<void> _easeIn() async {
-    if (!_scroll.hasClients) {
-      _start();
-      return;
-    }
-    final from = _scroll.offset;
-    final distance = CategoryRail.speed * 0.5;
-    await _scroll.animateTo(
-      (from + distance).clamp(0.0, _wrapAt),
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeIn,
+    _scroll.animateTo(
+      best.clamp(0.0, _scroll.position.maxScrollExtent),
+      duration: const Duration(milliseconds: 260),
+      curve: AppMotion.settle.curve,
     );
-    if (mounted && !_touching) {
-      _start();
-    }
   }
+
+  GlobalKey _keyFor(int index) {
+    while (_tileKeys.length <= index) {
+      _tileKeys.add(GlobalKey(debugLabel: 'rail-tile-${_tileKeys.length}'));
+    }
+    return _tileKeys[index];
+  }
+
+  /// The left edge of every tile in the first copy, in scroll content
+  /// coordinates. Measured from the render objects rather than assumed, because
+  /// a tile is as wide as its own name.
+  final List<GlobalKey> _tileKeys = <GlobalKey>[];
+  List<double> _stops = <double>[];
 
   /// Whether the row has content off each edge. The mask is built from this,
   /// because a fade on an edge with nothing beyond it only makes the first tile
@@ -203,10 +198,7 @@ class _CategoryRailState extends State<CategoryRail> {
       return;
     }
     setState(() => _touching = false);
-    if (!_allowed) {
-      return;
-    }
-    unawaited(_easeIn());
+    _snap();
   }
 
   @override
@@ -281,42 +273,49 @@ class _CategoryRailState extends State<CategoryRail> {
                   ).createShader(
                     Rect.fromLTWH(0, 0, constraints.maxWidth, rect.height),
                   ),
-              child: SingleChildScrollView(
-                controller: _scroll,
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      key: _firstCopy,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        for (final category in tiles) ...<Widget>[
-                          CategorySquareTile(
-                            category: category,
-                            selected: category.id == widget.selectedId,
-                            onTap: () => widget.onTap(category),
-                          ),
-                          const SizedBox(width: CategoryRail.gap),
+              child: NotificationListener<ScrollEndNotification>(
+                onNotification: (ScrollEndNotification note) {
+                  _snap();
+                  return false;
+                },
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        key: _firstCopy,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          for (int i = 0; i < tiles.length; i++) ...<Widget>[
+                            CategorySquareTile(
+                              key: _keyFor(i),
+                              category: tiles[i],
+                              selected: tiles[i].id == widget.selectedId,
+                              onTap: () => widget.onTap(tiles[i]),
+                            ),
+                            const SizedBox(width: CategoryRail.gap),
+                          ],
                         ],
-                      ],
-                    ),
-                    // The second copy is what makes the wrap invisible.
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        for (final category in tiles) ...<Widget>[
-                          CategorySquareTile(
-                            category: category,
-                            selected: category.id == widget.selectedId,
-                            onTap: () => widget.onTap(category),
-                          ),
-                          const SizedBox(width: CategoryRail.gap),
+                      ),
+                      // The second copy is what makes the wrap invisible.
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          for (final category in tiles) ...<Widget>[
+                            CategorySquareTile(
+                              category: category,
+                              selected: category.id == widget.selectedId,
+                              onTap: () => widget.onTap(category),
+                            ),
+                            const SizedBox(width: CategoryRail.gap),
+                          ],
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

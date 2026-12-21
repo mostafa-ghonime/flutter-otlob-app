@@ -110,88 +110,71 @@ class _BrandsBandState extends State<BrandsBand>
           onPointerUp: (_) => _release(),
           onPointerCancel: (_) => _release(),
           child: ClipRect(
-            // The band never has an end on screen, so both edges fade: a tile
-            // leaving the band is softened the way the categories rail softens
-            // one, and a pastel wash never shows a torn edge.
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (Rect rect) => const LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: <Color>[
-                  Color(0x00000000),
-                  Color(0xFF000000),
-                  Color(0xFF000000),
-                  Color(0x00000000),
-                ],
-                stops: <double>[0, 0.06, 0.94, 1],
-              ).createShader(rect),
-              child: Stack(
-                children: <Widget>[
-                  AnimatedBuilder(
-                    animation: _drift,
-                    builder: (BuildContext context, Widget? child) {
-                      final double travelled = still
-                          ? 0
-                          : (_drift.value * span) % span;
-                      return Transform.translate(
-                        offset: Offset(-travelled, 0),
-                        child: child,
-                      );
-                    },
-                    // The strip is wider than the screen by design, so it
-                    // gets the width it asks for rather than being squeezed
-                    // into the frame's.
-                    child: OverflowBox(
-                      alignment: Alignment.centerLeft,
-                      maxWidth: double.infinity,
-                      child: Row(
-                        children: <Widget>[
-                          for (final Brand brand in strip)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                right: BrandsBand.gap,
-                              ),
-                              child: _BrandTile(
-                                brand: brand,
-                                onTap: () => widget.onTap(brand),
-                              ),
+            child: Stack(
+              children: <Widget>[
+                AnimatedBuilder(
+                  animation: _drift,
+                  builder: (BuildContext context, Widget? child) {
+                    final double travelled = still
+                        ? 0
+                        : (_drift.value * span) % span;
+                    return Transform.translate(
+                      offset: Offset(-travelled, 0),
+                      child: child,
+                    );
+                  },
+                  // The strip is wider than the screen by design, so it gets
+                  // the width it asks for rather than being squeezed into the
+                  // frame's.
+                  child: OverflowBox(
+                    alignment: Alignment.centerLeft,
+                    maxWidth: double.infinity,
+                    child: Row(
+                      children: <Widget>[
+                        for (final Brand brand in strip)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: BrandsBand.gap,
                             ),
-                        ],
-                      ),
+                            child: _BrandTile(
+                              brand: brand,
+                              onTap: () => widget.onTap(brand),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  // The light that crosses the band: slow, wide, and gone before
-                  // it reaches the edge, so it reads as a reflection travelling
-                  // over glass rather than a stripe.
-                  if (!still)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: AnimatedBuilder(
-                          animation: _drift,
-                          builder: (BuildContext context, Widget? child) {
-                            return FractionalTranslation(
-                              translation: Offset(
-                                -1 + 2 * ((_drift.value * 1.6) % 1),
-                                0,
-                              ),
-                              child: child,
-                            );
-                          },
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: SizedBox(
-                              width: 120,
-                              height: BrandsBand.tileHeight,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: <Color>[
-                                      Colors.white.withValues(alpha: 0),
-                                      Colors.white.withValues(alpha: 0.22),
-                                      Colors.white.withValues(alpha: 0),
-                                    ],
-                                  ),
+                ),
+                // The light that crosses the band: slow, wide, and gone before
+                // it reaches the edge, so it reads as a reflection travelling
+                // over glass rather than a stripe.
+                if (!still)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedBuilder(
+                        animation: _drift,
+                        builder: (BuildContext context, Widget? child) {
+                          return FractionalTranslation(
+                            translation: Offset(
+                              -1 + 2 * ((_drift.value * 1.6) % 1),
+                              0,
+                            ),
+                            child: child,
+                          );
+                        },
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: SizedBox(
+                            width: 120,
+                            height: BrandsBand.tileHeight,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: <Color>[
+                                    Colors.white.withValues(alpha: 0),
+                                    Colors.white.withValues(alpha: 0.22),
+                                    Colors.white.withValues(alpha: 0),
+                                  ],
                                 ),
                               ),
                             ),
@@ -199,8 +182,46 @@ class _BrandsBandState extends State<BrandsBand>
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+                // The band never has an end on screen, so both edges dissolve
+                // into the page: a tile leaving the band is a wash rather than
+                // a word cut in half at the glass.
+                const _BandEdge(alignment: Alignment.centerLeft),
+                const _BandEdge(alignment: Alignment.centerRight),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One end of the band, fading into the page it sits on.
+class _BandEdge extends StatelessWidget {
+  const _BandEdge({required this.alignment});
+
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool left = alignment == Alignment.centerLeft;
+    return Positioned(
+      top: 0,
+      bottom: 0,
+      left: left ? 0 : null,
+      right: left ? null : 0,
+      width: 52,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: left ? Alignment.centerLeft : Alignment.centerRight,
+              end: left ? Alignment.centerRight : Alignment.centerLeft,
+              colors: <Color>[
+                AppColors.surfaceAlt,
+                AppColors.surfaceAlt.withValues(alpha: 0),
+              ],
             ),
           ),
         ),

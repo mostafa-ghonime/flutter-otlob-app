@@ -11,6 +11,7 @@ import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/cart_item_card.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
@@ -141,7 +142,15 @@ class CartScreen extends ConsumerWidget {
           ),
           LiftFadeIn(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              // The capsule floats over the page, so the action has to clear
+              // it: without this the button sat behind the glass and a tap on
+              // it landed on the bar instead.
+              padding: EdgeInsets.fromLTRB(
+                20,
+                8,
+                20,
+                12 + AppBottomNav.clearance,
+              ),
               child: PrimaryButton(
                 label: 'Place order',
                 trailingLabel: formatEgp(cart.total),

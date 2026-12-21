@@ -110,5 +110,14 @@ void main() {
       barTotal,
       reason: 'the bar said $barTotal and the cart says the same',
     );
+
+    // The rows below the total arrive on their own delays. The assertion above
+    // is already made, but the frame loop is still holding those timers, and a
+    // test that ends with a timer pending fails on the timer rather than on
+    // what it checked. Two seconds of clock drains every delay on this screen;
+    // settling is not used because the cart also holds a blinking caret, which
+    // never settles.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
   });
 }
