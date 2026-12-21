@@ -133,8 +133,6 @@ class _RestaurantDetailsScreenState
     super.dispose();
   }
 
-
-
   /// This restaurant's own menu. A page never lists another kitchen's dishes.
   List<Product> get _menu => Catalog.menuFor(widget.restaurant.id);
 
@@ -174,9 +172,7 @@ class _RestaurantDetailsScreenState
     // View Cart button under it stays reachable while the snack is up.
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        OtlobSnack.message('${product.name} added to your order'),
-      );
+      ..showSnackBar(OtlobSnack.message('${product.name} added to your order'));
   }
 
   /// The row opens the dish's page, where its options live.
@@ -208,17 +204,19 @@ class _RestaurantDetailsScreenState
           ),
           actions: <Widget>[
             FocusHalo(
- radius: 10,
- child: TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Keep my cart'),
-            )),
+              radius: 10,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Keep my cart'),
+              ),
+            ),
             FocusHalo(
- radius: 10,
- child: TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Start new cart'),
-            )),
+              radius: 10,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Start new cart'),
+              ),
+            ),
           ],
         ),
       );
@@ -285,11 +283,14 @@ class _RestaurantDetailsScreenState
       return Scaffold(
         backgroundColor: AppColors.surface,
         appBar: AppBar(
-          leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            tooltip: 'Back',
-            onPressed: () => context.popIfPossible(),
-          )),
+          leading: FocusHalo(
+            shape: BoxShape.circle,
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              tooltip: 'Back',
+              onPressed: () => context.popIfPossible(),
+            ),
+          ),
         ),
         body: ErrorRetry(
           subject: restaurant.name,
@@ -323,80 +324,150 @@ class _RestaurantDetailsScreenState
                   onShare: _share,
                 )
               else
-                HeroImage(
-                  icon: restaurant.icon,
-                  tint: restaurant.tint,
-                  imageAsset: restaurant.imageAsset,
-                  height: 210,
-                  isFavourite: ref
-                      .watch(favouritesProvider)
-                      .isFavouriteRestaurant(restaurant.id),
-                  onBack: () => context.popIfPossible(),
-                  onFavourite: () => ref
-                      .read(favouritesProvider)
-                      .toggleRestaurant(restaurant.id),
-                  onShare: _share,
+                // The photograph is the page's header, not a band above one:
+                // the name, the rating and the two facts a reader decides on
+                // sit on it, so the page opens on the kitchen instead of on a
+                // title block that every other screen also has. The picture
+                // grows a little as it leaves, so it reads as a window rather
+                // than a strip that scrolls with the words.
+                AnimatedBuilder(
+                  animation: _scroll,
+                  builder: (BuildContext context, Widget? child) {
+                    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+                    final t = (offset / 210).clamp(0.0, 1.0);
+                    return ClipRect(
+                      child: Transform.scale(
+                        scale: 1 + t * 0.10,
+                        alignment: Alignment.bottomCenter,
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    children: <Widget>[
+                      HeroImage(
+                        icon: restaurant.icon,
+                        tint: restaurant.tint,
+                        imageAsset: restaurant.imageAsset,
+                        height: 210,
+                        isFavourite: ref
+                            .watch(favouritesProvider)
+                            .isFavouriteRestaurant(restaurant.id),
+                        onBack: () => context.popIfPossible(),
+                        onFavourite: () => ref
+                            .read(favouritesProvider)
+                            .toggleRestaurant(restaurant.id),
+                        onShare: _share,
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: <Color>[
+                                  AppColors.ink.withValues(alpha: 0.86),
+                                  AppColors.ink.withValues(alpha: 0.52),
+                                  AppColors.ink.withValues(alpha: 0.0),
+                                ],
+                                stops: const <double>[0, 0.55, 1],
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                34,
+                                20,
+                                14,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: Text(
+                                          restaurant.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.screenTitle
+                                              .copyWith(
+                                                fontSize: 24,
+                                                color: Colors.white,
+                                              ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      RatingBadge(rating: restaurant.rating),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '(${formatReviews(restaurant.reviews)})',
+                                        style: AppTextStyles.meta.copyWith(
+                                          fontSize: 12,
+                                          color: Colors.white.withValues(
+                                            alpha: 0.85,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    restaurant.tags.join(' • '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.meta.copyWith(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.85,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 12,
+                                    runSpacing: 2,
+                                    children: <Widget>[
+                                      Text(
+                                        restaurant.deliveryTime,
+                                        style: AppTextStyles.meta.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        _deliveryFee == 0
+                                            ? 'Free delivery'
+                                            : '${formatEgp(_deliveryFee)} delivery',
+                                        style: AppTextStyles.meta.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    // The drawn cover names the restaurant and states its
-                    // rating, so the page does not say either twice.
-                    if (restaurant.imageAsset != null) ...<Widget>[
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              restaurant.name,
-                              style: AppTextStyles.screenTitle.copyWith(
-                                fontSize: 22,
-                              ),
-                            ),
-                          ),
-                          RatingBadge(rating: restaurant.rating),
-                          const SizedBox(width: 6),
-                          Text(
-                            '(${formatReviews(restaurant.reviews)})',
-                            style: AppTextStyles.meta.copyWith(fontSize: 12),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        restaurant.tags.join(' • '),
-                        style: AppTextStyles.meta,
-                      ),
-                      const SizedBox(height: 8),
-                      // The photograph carries the kitchen; the delivery
-                      // window and the fee still have to be stated, because
-                      // they are what a reader decides on before scrolling.
-                      // A Wrap, not a Row: at 320 points or 2x text the two
-                      // facts are wider than the column and wrap instead of
-                      // overflowing.
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 2,
-                        children: <Widget>[
-                          Text(
-                            restaurant.deliveryTime,
-                            style: AppTextStyles.meta.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            _deliveryFee == 0
-                                ? 'Free delivery'
-                                : '${formatEgp(_deliveryFee)} delivery',
-                            style: AppTextStyles.meta.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                    ],
+                    // The drawn cover names the restaurant itself, and a
+                    // photographed one carries the name on the picture; either
+                    // way the page states it once, not twice.
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -540,36 +611,36 @@ class _RestaurantDetailsScreenState
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Row(
-                        children: <Widget>[
-                          Text(
-                            'Your cart',
-                            maxLines: 1,
-                            style: AppTextStyles.cardTitle.copyWith(
-                              color: Colors.white,
-                              fontSize: 14,
+                          children: <Widget>[
+                            Text(
+                              'Your cart',
+                              maxLines: 1,
+                              style: AppTextStyles.cardTitle.copyWith(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '$_itemCount ${_itemCount == 1 ? 'item' : 'items'}',
-                            maxLines: 1,
-                            style: AppTextStyles.meta.copyWith(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 11.5,
+                            const SizedBox(width: 8),
+                            Text(
+                              '$_itemCount ${_itemCount == 1 ? 'item' : 'items'}',
+                              maxLines: 1,
+                              style: AppTextStyles.meta.copyWith(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 11.5,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Text(
-                            formatEgp(_subtotal),
-                            maxLines: 1,
-                            style: AppTextStyles.price.copyWith(
-                              color: Colors.white,
-                              fontSize: 15,
+                            const SizedBox(width: 16),
+                            Text(
+                              formatEgp(_subtotal),
+                              maxLines: 1,
+                              style: AppTextStyles.price.copyWith(
+                                color: Colors.white,
+                                fontSize: 15,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     ),
                     const SizedBox(height: 10),
                     Row(
