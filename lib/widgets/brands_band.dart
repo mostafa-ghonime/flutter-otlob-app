@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/house_object.dart';
+import 'package:otlob_app/design_system/brand/category_object.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/category_item.dart';
@@ -306,7 +306,7 @@ class _BrandTile extends StatelessWidget {
                 top: 14,
                 child: Transform.translate(
                   offset: Offset(-parallax * 0.35, 0),
-                  child: Center(child: HouseObject(id: brand.id, size: 72)),
+                  child: Center(child: _BrandObject(brand: brand)),
                 ),
               ),
               // The name lives inside the tile, in the app's own type.
@@ -330,6 +330,40 @@ class _BrandTile extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The brand's object, from the app's rendered set. A brand with no object of
+/// its own borrows the one that matches what it sells rather than showing a
+/// logo we have no right to draw.
+class _BrandObject extends StatelessWidget {
+  const _BrandObject({required this.brand});
+
+  final Brand brand;
+
+  @override
+  Widget build(BuildContext context) {
+    final String asset = _assetFor(brand);
+    return Image.asset(
+      asset,
+      width: 72,
+      height: 72,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+    );
+  }
+
+  static String _assetFor(Brand brand) {
+    final String? own = CategoryObject.assetFor(brand.id);
+    if (own != null) {
+      return own;
+    }
+    return switch (brand.id) {
+      'starbucks' => CategoryObject.assetFor('latte')!,
+      'costa' => CategoryObject.assetFor('frappuccino')!,
+      'cilantro' => 'assets/imagery/icons3d/croissant_3d.png',
+      _ => CategoryObject.assetFor('mocha')!,
+    };
   }
 }
 

@@ -8,7 +8,7 @@ import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/design_system/components/label_type.dart';
-import 'package:otlob_app/design_system/brand/house_object.dart';
+import 'package:otlob_app/design_system/brand/category_object.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 
 /// One category, as a tile whose width is its own name's.
@@ -122,8 +122,14 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
                 // The tile is a stage for the app's own object, the same set
                 // the Explore bento and the Brands band draw from. A category
                 // the set does not know keeps its drawn glyph.
-                child: HouseObject.has(widget.category.id)
-                    ? HouseObject(id: widget.category.id, size: 46)
+                child: CategoryObject.assetFor(widget.category.id) != null
+                    ? Image.asset(
+                        CategoryObject.assetFor(widget.category.id)!,
+                        width: 46,
+                        height: 46,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                      )
                     : LiveIcon(
                         pulse: false,
                         builder: (Color? color) => CategoryGlyph(

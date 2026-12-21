@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
-import 'package:otlob_app/design_system/brand/house_object.dart';
+import 'package:otlob_app/design_system/brand/category_object.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/category_item.dart';
@@ -131,19 +131,26 @@ class CategoryBento extends StatelessWidget {
   }
 
   Widget _object({required double size, required String category}) {
-    if (HouseObject.has(category)) {
-      return HouseObject(id: category, size: size);
+    final String? asset = CategoryObject.assetFor(category);
+    if (asset == null) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Center(
+          child: CategoryGlyph(
+            id: category,
+            size: size * 0.6,
+            color: AppColors.ink,
+          ),
+        ),
+      );
     }
-    return SizedBox(
+    return Image.asset(
+      asset,
       width: size,
       height: size,
-      child: Center(
-        child: CategoryGlyph(
-          id: category,
-          size: size * 0.6,
-          color: AppColors.ink,
-        ),
-      ),
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
     );
   }
 

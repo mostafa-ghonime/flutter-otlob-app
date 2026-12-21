@@ -3,26 +3,29 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
-import 'package:otlob_app/design_system/components/live_icon.dart';
-import 'package:otlob_app/design_system/icons/otlob_icon.dart';
-import 'package:otlob_app/design_system/tokens/motion.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/press_scale.dart';
 
 /// The five destinations, on a capsule that floats over the page.
 ///
-/// The bar is not a strip pinned to the edge of the screen: it is a rounded
-/// pane inset from both sides with air under it, so the page can be seen
-/// continuing behind and beneath it. It is translucent and blurred, which is
-/// what makes it belong to the content rather than sit on top of it: a
-/// photograph scrolling under the bar changes the colour of the bar.
+/// It is not a Material bottom bar wearing glass. The bar is one control with a
+/// position rather than five buttons with states:
 ///
-/// The current destination sits in a raised white circle with its own shadow,
-/// its icon in the brand colour and its label heavier. The other four are quiet
-/// line icons with quiet labels. One raised thing, and it is the one you are on.
-class AppBottomNav extends StatelessWidget {
+/// * one raised disc travels between destinations on a spring that overshoots
+///   and settles, so the bar has mass;
+/// * the mark it arrives at turns a few degrees as it fills, because a change
+///   of state should be a movement and not a colour swap;
+/// * the light inside the capsule and the rim along its top edge follow the
+///   disc, so the bar answers to where the reader is;
+/// * the five marks are drawn for this app (see nav_marks.dart), each with a
+///   real filled counterpart rather than the same outline in another colour.
+///
+/// Under reduced motion the disc is simply at its destination and the marks do
+/// not turn: the bar still says where you are, it just does not travel.
+class AppBottomNav extends StatefulWidget {
   const AppBottomNav({
     required this.currentIndex,
     required this.onSelected,
@@ -45,24 +48,67 @@ class AppBottomNav extends StatelessWidget {
   /// the capsule rather than coming to rest behind it.
   static const double clearance = height + air + 22;
 
-  static const List<({IconKind kind, String label})> _items =
-      <({IconKind kind, String label})>[
-        (kind: IconKind.home, label: 'Home'),
-        (kind: IconKind.search, label: 'Explore'),
-        (kind: IconKind.bag, label: 'Cart'),
-        (kind: IconKind.receipt, label: 'Orders'),
-        (kind: IconKind.profile, label: 'Profile'),
+  static const List<({NavMarkKind kind, String label})> _items =
+      <({NavMarkKind kind, String label})>[
+        (kind: NavMarkKind.home, label: 'Home'),
+        (kind: NavMarkKind.explore, label: 'Explore'),
+        (kind: NavMarkKind.cart, label: 'Cart'),
+        (kind: NavMarkKind.orders, label: 'Orders'),
+        (kind: NavMarkKind.profile, label: 'Profile'),
       ];
+
+  @override
+  State<AppBottomNav> createState() => _AppBottomNavState();
+}
+
+class _AppBottomNavState extends State<AppBottomNav>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _travel = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 460),
+  );
+  late double _from = widget.currentIndex.toDouble();
+  late double _to = widget.currentIndex.toDouble();
+
+  @override
+  void didUpdateWidget(AppBottomNav old) {
+    super.didUpdateWidget(old);
+    if (widget.currentIndex != old.currentIndex) {
+      _from = _position;
+      _to = widget.currentIndex.toDouble();
+      _travel.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _travel.dispose();
+    super.dispose();
+  }
+
+  /// A spring, not an ease: the disc overshoots by a hair and settles back.
+  double get _position {
+    if (AppMotion.reduced(context)) {
+      return _to;
+    }
+    final double t = Curves.easeOutBack.transform(_travel.value.clamp(0, 1));
+    return _from + (_to - _from) * t;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(inset, 0, inset, air),
+      padding: const EdgeInsets.fromLTRB(
+        AppBottomNav.inset,
+        0,
+        AppBottomNav.inset,
+        AppBottomNav.air,
+      ),
       child: SafeArea(
         top: false,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
+            borderRadius: BorderRadius.circular(AppBottomNav.radius),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: AppColors.ink.withValues(alpha: 0.10),
@@ -77,7 +123,7 @@ class AppBottomNav extends StatelessWidget {
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
+            borderRadius: BorderRadius.circular(AppBottomNav.radius),
             child: BackdropFilter(
               // Glass, in the order it is built: blur what is behind, then
               // lift its colour so what shows through looks richer rather than
@@ -105,46 +151,130 @@ class AppBottomNav extends StatelessWidget {
                       AppColors.surface.withValues(alpha: 0.30),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(radius),
+                  borderRadius: BorderRadius.circular(AppBottomNav.radius),
                   border: Border.all(
                     color: AppColors.surface.withValues(alpha: 0.70),
                   ),
                 ),
-                child: Stack(
-                  children: <Widget>[
-                    // The inner highlight, a hair inside the rim, is most of
-                    // the illusion: it is the edge of a pane that has thickness.
-                    Positioned.fill(
-                      child: Padding(
-                        padding: const EdgeInsets.all(1.4),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(radius - 1.4),
-                            border: Border.all(
-                              color: AppColors.surface.withValues(alpha: 0.22),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      height: height,
-                      child: Row(
-                        children: <Widget>[
-                          for (int i = 0; i < _items.length; i++)
-                            Expanded(
-                              child: _NavItem(
-                                kind: _items[i].kind,
-                                label: _items[i].label,
-                                selected: i == currentIndex,
-                                badgeCount: i == 2 ? cartCount : 0,
-                                onTap: () => onSelected(i),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints box) {
+                    return AnimatedBuilder(
+                      animation: _travel,
+                      builder: (BuildContext context, Widget? child) {
+                        final double itemWidth =
+                            box.maxWidth / AppBottomNav._items.length;
+                        final double centre = (_position + 0.5) * itemWidth;
+                        final double glowLeft = (centre - 70).clamp(
+                          0.0,
+                          math_max(0, box.maxWidth - 140),
+                        );
+                        return Stack(
+                          children: <Widget>[
+                            Positioned(
+                              left: glowLeft,
+                              top: 0,
+                              width: 140,
+                              height: AppBottomNav.height,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: RadialGradient(
+                                      colors: <Color>[
+                                        Colors.white.withValues(alpha: 0.34),
+                                        Colors.white.withValues(alpha: 0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                  ],
+                            // The top rim brightens where the light lands.
+                            Positioned(
+                              left: glowLeft,
+                              top: 0.6,
+                              width: 140,
+                              height: 1.6,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(2),
+                                    gradient: LinearGradient(
+                                      colors: <Color>[
+                                        Colors.white.withValues(alpha: 0),
+                                        Colors.white.withValues(alpha: 0.95),
+                                        Colors.white.withValues(alpha: 0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // The disc, on its way between destinations.
+                            Positioned(
+                              left: centre - 21,
+                              top: 3,
+                              width: 42,
+                              height: 42,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface.withValues(
+                                      alpha: 0.94,
+                                    ),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.surface.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                    ),
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: AppColors.ink.withValues(
+                                          alpha: 0.14,
+                                        ),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                      BoxShadow(
+                                        color: AppColors.ink.withValues(
+                                          alpha: 0.05,
+                                        ),
+                                        blurRadius: 2,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: AppBottomNav.height,
+                              child: Row(
+                                children: <Widget>[
+                                  for (
+                                    int i = 0;
+                                    i < AppBottomNav._items.length;
+                                    i++
+                                  )
+                                    Expanded(
+                                      child: _NavItem(
+                                        kind: AppBottomNav._items[i].kind,
+                                        label: AppBottomNav._items[i].label,
+                                        selected: i == widget.currentIndex,
+                                        onTap: () => widget.onSelected(i),
+                                        badgeCount: i == 2
+                                            ? widget.cartCount
+                                            : 0,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
                 ),
               ),
             ),
@@ -155,6 +285,9 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
+/// A clamp whose bounds cannot cross, so a narrow bar cannot throw.
+double math_max(double a, double b) => a > b ? a : b;
+
 class _NavItem extends StatefulWidget {
   const _NavItem({
     required this.kind,
@@ -164,7 +297,7 @@ class _NavItem extends StatefulWidget {
     this.badgeCount = 0,
   });
 
-  final IconKind kind;
+  final NavMarkKind kind;
   final String label;
   final bool selected;
   final int badgeCount;
@@ -176,8 +309,7 @@ class _NavItem extends StatefulWidget {
 
 class _NavItemState extends State<_NavItem>
     with SingleTickerProviderStateMixin {
-  /// The badge's own pop. It runs when the count changes, never on first build,
-  /// so a number that arrives with the screen does not jump at the reader.
+  /// The badge's own pop, on a count change and never on first build.
   late final AnimationController _pop = AnimationController(
     vsync: this,
     duration: AppMotion.base,
@@ -204,12 +336,12 @@ class _NavItemState extends State<_NavItem>
   @override
   Widget build(BuildContext context) {
     final bool selected = widget.selected;
-    final int badgeCount = widget.badgeCount;
-    final Color color = selected ? AppColors.primary : AppColors.muted;
+    final Color color = selected ? AppColors.primaryStrong : AppColors.muted;
     final Animation<double> pop = Tween<double>(
       begin: 1,
       end: 1.18,
     ).animate(CurvedAnimation(parent: _pop, curve: AppMotion.press));
+    final Duration morph = AppMotion.of(context, AppMotion.fast);
 
     return Semantics(
       button: true,
@@ -224,97 +356,70 @@ class _NavItemState extends State<_NavItem>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    // The raised circle. It grows under the destination you are
-                    // on and shrinks away from the one you left, so the tap has
-                    // an answer in the bar itself before the screen changes.
-                    AnimatedContainer(
-                      duration: OtlobMotion.settle.duration,
-                      curve: OtlobMotion.settle.curve,
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.surface.withValues(alpha: 0.92)
-                            : AppColors.surface.withValues(alpha: 0),
-                        shape: BoxShape.circle,
-                        // The border and both shadows stay in the list at
-                        // every state and only their colour moves. Tweening
-                        // between a list of two shadows and an empty one is
-                        // what threw "text shadow blur radius should be
-                        // non-negative" while the bar animated.
-                        border: Border.all(
-                          color: AppColors.surface.withValues(
-                            alpha: selected ? 0.9 : 0,
-                          ),
-                        ),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: AppColors.ink.withValues(
-                              alpha: selected ? 0.14 : 0,
+                SizedBox(
+                  height: 42,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      // The mark arrives: it turns a few degrees as it fills.
+                      AnimatedSwitcher(
+                        duration: morph,
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeIn,
+                        transitionBuilder: (Widget child, Animation<double> a) {
+                          return FadeTransition(
+                            opacity: a,
+                            child: RotationTransition(
+                              turns: Tween<double>(
+                                begin: 0.035,
+                                end: 0,
+                              ).animate(a),
+                              child: ScaleTransition(
+                                scale: Tween<double>(
+                                  begin: 0.86,
+                                  end: 1,
+                                ).animate(a),
+                                child: child,
+                              ),
                             ),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                          BoxShadow(
-                            color: AppColors.ink.withValues(
-                              alpha: selected ? 0.05 : 0,
-                            ),
-                            blurRadius: 2,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: LiveIcon(
-                          selected: selected,
-                          selectedMark: false,
+                          );
+                        },
+                        child: NavMark(
+                          key: ValueKey<bool>(selected),
+                          kind: widget.kind,
+                          filled: selected,
                           color: color,
-                          pulse: true,
-                          builder: (Color? iconColor) => OtlobIcon(
-                            kind: widget.kind,
-                            size: 21,
-                            color: iconColor ?? color,
-                            weight: selected ? 1.35 : 1,
-                          ),
+                          size: 22,
                         ),
                       ),
-                    ),
-                    Positioned(
-                      right: -4,
-                      top: -3,
-                      child: IgnorePointer(
-                        child: ScaleTransition(
-                          scale: pop,
-                          child: AnimatedScale(
-                            scale: badgeCount > 0 ? 1 : 0.6,
-                            duration: AppMotion.of(context, AppMotion.fast),
-                            curve: AppMotion.press,
-                            child: AnimatedOpacity(
-                              opacity: badgeCount > 0 ? 1 : 0,
-                              duration: AppMotion.of(context, AppMotion.fast),
+                      if (widget.badgeCount > 0)
+                        Positioned(
+                          right: 12,
+                          top: 2,
+                          child: IgnorePointer(
+                            child: ScaleTransition(
+                              scale: pop,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 4,
                                 ),
-                                height: 16,
-                                constraints: const BoxConstraints(minWidth: 16),
+                                height: 15,
+                                constraints: const BoxConstraints(minWidth: 15),
                                 decoration: BoxDecoration(
                                   color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(9),
+                                  borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: AppColors.surface,
-                                    width: 1.5,
+                                    width: 1.4,
                                   ),
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
-                                  '$badgeCount',
+                                  '${widget.badgeCount}',
                                   style: AppTextStyles.label.copyWith(
-                                    color: AppColors.surface,
-                                    fontSize: 9,
+                                    color: AppColors.onPrimary,
+                                    fontSize: 8.5,
                                     letterSpacing: 0,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -323,9 +428,8 @@ class _NavItemState extends State<_NavItem>
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 Text(
                   widget.label,
