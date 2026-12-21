@@ -14,7 +14,10 @@ import 'package:material_ui/material_ui.dart';
 /// same as no undo.
 abstract final class OtlobSnack {
   /// The lift that clears a bottom bar or a pinned action.
-  static const EdgeInsets _clearance = EdgeInsets.fromLTRB(16, 0, 16, 96);
+  /// The lift that clears a bottom bar. The bar is about 110 tall with its
+  /// margin, so the message floats in its own band above it instead of
+  /// landing across the row the reader was on.
+  static const EdgeInsets _clearance = EdgeInsets.fromLTRB(16, 0, 16, 132);
 
   /// A message with nothing to act on.
   static SnackBar message(String text) {
