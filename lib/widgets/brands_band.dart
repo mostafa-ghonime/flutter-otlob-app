@@ -44,9 +44,23 @@ class _BrandsBandState extends State<BrandsBand>
   late final AnimationController _drift = AnimationController(
     vsync: this,
     duration: kBrandsBandPeriod,
-  )..repeat();
+  );
 
   bool _held = false;
+
+  /// The band only runs when motion is allowed. Under reduced motion it is a
+  /// row of tiles at rest, which is also what lets a test settle: a controller
+  /// repeating in initState never stops ticking, so pumpAndSettle would wait
+  /// for a frame that never comes.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduced(context)) {
+      _drift.stop();
+    } else if (!_drift.isAnimating && !_held) {
+      _drift.repeat();
+    }
+  }
 
   @override
   void dispose() {
@@ -125,19 +139,26 @@ class _BrandsBandState extends State<BrandsBand>
                         child: child,
                       );
                     },
-                    child: Row(
-                      children: <Widget>[
-                        for (final Brand brand in strip)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: BrandsBand.gap,
+                    // The strip is wider than the screen by design, so it
+                    // gets the width it asks for rather than being squeezed
+                    // into the frame's.
+                    child: OverflowBox(
+                      alignment: Alignment.centerLeft,
+                      maxWidth: double.infinity,
+                      child: Row(
+                        children: <Widget>[
+                          for (final Brand brand in strip)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                right: BrandsBand.gap,
+                              ),
+                              child: _BrandTile(
+                                brand: brand,
+                                onTap: () => widget.onTap(brand),
+                              ),
                             ),
-                            child: _BrandTile(
-                              brand: brand,
-                              onTap: () => widget.onTap(brand),
-                            ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   // The light that crosses the band: slow, wide, and gone before
