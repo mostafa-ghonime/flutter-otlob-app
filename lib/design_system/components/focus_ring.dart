@@ -191,13 +191,13 @@ class _Ring extends StatelessWidget {
   final double gap;
 
   BoxDecoration _decoration(Color colour) => BoxDecoration(
-        shape: shape ?? BoxShape.rectangle,
-        borderRadius: shape == null ? BorderRadius.circular(radius) : null,
-        border: Border.all(
-          color: focused ? colour : const Color(0x00000000),
-          width: OtlobFocus.ringWidth,
-        ),
-      );
+    shape: shape ?? BoxShape.rectangle,
+    borderRadius: shape == null ? BorderRadius.circular(radius) : null,
+    border: Border.all(
+      color: focused ? colour : const Color(0x00000000),
+      width: OtlobFocus.ringWidth,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +207,10 @@ class _Ring extends StatelessWidget {
       decoration: _decoration(OtlobFocus.ring).copyWith(
         boxShadow: focused
             ? const <BoxShadow>[
-                BoxShadow(color: OtlobFocus.halo, spreadRadius: OtlobFocus.haloWidth),
+                BoxShadow(
+                  color: OtlobFocus.halo,
+                  spreadRadius: OtlobFocus.haloWidth,
+                ),
               ]
             : const <BoxShadow>[],
       ),

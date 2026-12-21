@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
 import 'package:otlob_app/design_system/icons/otlob_icon.dart';
+import 'package:otlob_app/design_system/tokens/motion.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -50,19 +51,50 @@ class AppBottomNav extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 64,
-          child: Row(
-            children: <Widget>[
-              for (int i = 0; i < _items.length; i++)
-                Expanded(
-                  child: _NavItem(
-                    kind: _items[i].kind,
-                    label: _items[i].label,
-                    selected: i == currentIndex,
-                    badgeCount: i == 2 ? cartCount : 0,
-                    onTap: () => onSelected(i),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double itemWidth = constraints.maxWidth / _items.length;
+              return Stack(
+                children: <Widget>[
+                  // The selection travels. A tint that switches on under the
+                  // new destination and off under the old one tells you where
+                  // you are but not that you moved; a marker that slides tells
+                  // you both, and it is the one piece of motion on this bar
+                  // that a person will actually watch.
+                  AnimatedPositioned(
+                    duration: OtlobMotion.settle.duration,
+                    curve: OtlobMotion.settle.curve,
+                    left: itemWidth * currentIndex + (itemWidth - 48) / 2,
+                    top: 8,
+                    width: 48,
+                    height: 30,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.22),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-            ],
+                  Row(
+                    children: <Widget>[
+                      for (int i = 0; i < _items.length; i++)
+                        Expanded(
+                          child: _NavItem(
+                            kind: _items[i].kind,
+                            label: _items[i].label,
+                            selected: i == currentIndex,
+                            badgeCount: i == 2 ? cartCount : 0,
+                            onTap: () => onSelected(i),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -138,75 +170,78 @@ class _NavItemState extends State<_NavItem>
       child: PressScale(
         scale: 0.94,
         child: FocusHalo(
- radius: 16,
- child: InkWell(
-          onTap: widget.onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Stack(
-                clipBehavior: Clip.none,
-                children: <Widget>[
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 1, end: selected ? 1.08 : 1),
-                    duration: AppMotion.of(context, AppMotion.base),
-                    curve: AppMotion.press,
-                    builder: (context, scale, child) {
-                      return Transform.scale(scale: scale, child: child);
-                    },
-                    // The frame keeps one outline glyph per destination and
-                    // marks the selection with the coral alone, so the icon
-                    // does not swap shape when it becomes current.
-                    child: AnimatedContainer(
-                      duration: AppMotion.of(context, AppMotion.fast),
-                      child: LiveIcon(
-                        selected: selected,
-                        selectedMark: true,
-                        color: color,
-                        pulse: true,
-                        builder: (Color? iconColor) => OtlobIcon(
-                          kind: widget.kind,
-                          size: 23,
-                          color: iconColor ?? color,
+          radius: 16,
+          child: InkWell(
+            onTap: widget.onTap,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 1, end: selected ? 1.08 : 1),
+                      duration: AppMotion.of(context, AppMotion.base),
+                      curve: AppMotion.press,
+                      builder: (context, scale, child) {
+                        return Transform.scale(scale: scale, child: child);
+                      },
+                      // The glyph itself carries the state: the current
+                      // destination is the same drawing at a heavier weight.
+                      // The dot that used to sit under it is gone, so the
+                      // travelling marker is the bar's only selection mark.
+                      child: AnimatedContainer(
+                        duration: AppMotion.of(context, AppMotion.fast),
+                        child: LiveIcon(
+                          selected: selected,
+                          selectedMark: false,
+                          color: color,
+                          pulse: true,
+                          builder: (Color? iconColor) => OtlobIcon(
+                            kind: widget.kind,
+                            size: 23,
+                            color: iconColor ?? color,
+                            weight: selected ? 1.45 : 1,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    right: -7,
-                    top: -5,
-                    child: IgnorePointer(
-                      child: ScaleTransition(
-                        scale: pop,
-                        child: AnimatedScale(
-                          scale: badgeCount > 0 ? 1 : 0.6,
-                          duration: AppMotion.of(context, AppMotion.fast),
-                          curve: AppMotion.press,
-                          child: AnimatedOpacity(
-                            opacity: badgeCount > 0 ? 1 : 0,
+                    Positioned(
+                      right: -7,
+                      top: -5,
+                      child: IgnorePointer(
+                        child: ScaleTransition(
+                          scale: pop,
+                          child: AnimatedScale(
+                            scale: badgeCount > 0 ? 1 : 0.6,
                             duration: AppMotion.of(context, AppMotion.fast),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              height: 16,
-                              constraints: const BoxConstraints(minWidth: 16),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(9),
-                                border: Border.all(
-                                  color: AppColors.surface,
-                                  width: 1.5,
+                            curve: AppMotion.press,
+                            child: AnimatedOpacity(
+                              opacity: badgeCount > 0 ? 1 : 0,
+                              duration: AppMotion.of(context, AppMotion.fast),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
                                 ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                '$badgeCount',
-                                style: AppTextStyles.label.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 9,
-                                  letterSpacing: 0,
-                                  fontWeight: FontWeight.w700,
+                                height: 16,
+                                constraints: const BoxConstraints(minWidth: 16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(9),
+                                  border: Border.all(
+                                    color: AppColors.surface,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  '$badgeCount',
+                                  style: AppTextStyles.label.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    letterSpacing: 0,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),
@@ -214,22 +249,22 @@ class _NavItemState extends State<_NavItem>
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                widget.label,
-                style: AppTextStyles.label.copyWith(
-                  fontSize: 9.5,
-                  letterSpacing: 0,
-                  color: color,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  widget.label,
+                  style: AppTextStyles.label.copyWith(
+                    fontSize: 9.5,
+                    letterSpacing: 0,
+                    color: color,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
-        )),
+        ),
       ),
     );
   }

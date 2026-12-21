@@ -44,7 +44,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   final Map<String, String> _selected = <String, String>{};
   int _quantity = 1;
 
-
   @override
   void initState() {
     super.initState();
@@ -119,11 +118,14 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       return Scaffold(
         backgroundColor: AppColors.surface,
         appBar: AppBar(
-          leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            tooltip: 'Back',
-            onPressed: () => context.popIfPossible(),
-          )),
+          leading: FocusHalo(
+            shape: BoxShape.circle,
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              tooltip: 'Back',
+              onPressed: () => context.popIfPossible(),
+            ),
+          ),
         ),
         body: ErrorRetry(
           subject: product.name,
@@ -152,9 +154,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                 .watch(favouritesProvider)
                 .isFavouriteProduct(product.id),
             onBack: () => context.popIfPossible(),
-            onFavourite: () => ref
-                    .read(favouritesProvider)
-                    .toggleProduct(product.id),
+            onFavourite: () =>
+                ref.read(favouritesProvider).toggleProduct(product.id),
             onShare: () => ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(

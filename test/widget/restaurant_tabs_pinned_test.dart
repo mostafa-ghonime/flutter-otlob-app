@@ -27,9 +27,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          cartProvider.overrideWith((ref) => CartModel()),
-        ],
+        overrides: [cartProvider.overrideWith((ref) => CartModel())],
         child: MaterialApp.router(
           theme: AppTheme.light,
           debugShowCheckedModeBanner: false,
@@ -56,9 +54,7 @@ void main() {
     expect(tab, findsOneWidget, reason: 'every menu carries the Popular tab');
 
     final before = tester.getTopLeft(tab).dy;
-    final headerBefore = tester
-        .getTopLeft(find.text('Popular Items'))
-        .dy;
+    final headerBefore = tester.getTopLeft(find.text('Popular Items')).dy;
 
     // Scroll the page the way a person would, by dragging the list.
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));

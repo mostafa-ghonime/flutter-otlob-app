@@ -41,7 +41,9 @@ List<Product> rankForDayPart(
   // A dish with a photograph comes before one without, then the dishes this
   // part of the day actually carries, then the menu's own order.
   final ranked = products.toList(growable: false);
-  final indexed = <int, Product>{for (var i = 0; i < ranked.length; i++) i: ranked[i]};
+  final indexed = <int, Product>{
+    for (var i = 0; i < ranked.length; i++) i: ranked[i],
+  };
   final order = indexed.keys.toList()
     ..sort((a, b) {
       final pa = indexed[a]!, pb = indexed[b]!;

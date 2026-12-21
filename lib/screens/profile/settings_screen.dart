@@ -76,11 +76,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(
         actions: const <Widget>[OtlobMarkAction()],
         title: Text('Settings'),
-        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => context.popIfPossible(),
-        )),
+        leading: FocusHalo(
+          shape: BoxShape.circle,
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => context.popIfPossible(),
+          ),
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -190,13 +193,13 @@ class _Switch extends StatelessWidget {
     return FocusHalo(
       radius: OtlobRadius.xl,
       child: SwitchListTile.adaptive(
-      value: value,
-      onChanged: onChanged,
-      contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
-      title: Text(title, style: AppTextStyles.cardTitle),
-      subtitle: Text(subtitle, style: AppTextStyles.meta),
-      activeThumbColor: Colors.white,
-      activeTrackColor: AppColors.primary,
+        value: value,
+        onChanged: onChanged,
+        contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+        title: Text(title, style: AppTextStyles.cardTitle),
+        subtitle: Text(subtitle, style: AppTextStyles.meta),
+        activeThumbColor: Colors.white,
+        activeTrackColor: AppColors.primary,
       ),
     );
   }

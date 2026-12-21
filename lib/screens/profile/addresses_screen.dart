@@ -117,11 +117,14 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
       appBar: AppBar(
         actions: const <Widget>[OtlobMarkAction()],
         title: Text('My Address'),
-        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => context.popIfPossible(),
-        )),
+        leading: FocusHalo(
+          shape: BoxShape.circle,
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => context.popIfPossible(),
+          ),
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -213,16 +216,22 @@ class _AddressCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              FocusHalo(shape: BoxShape.circle, child: IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                tooltip: 'Edit address',
-                onPressed: onEdit,
-              )),
-              FocusHalo(shape: BoxShape.circle, child: IconButton(
-                icon: const Icon(Icons.delete_outline, size: 20),
-                tooltip: 'Remove address',
-                onPressed: onDelete,
-              )),
+              FocusHalo(
+                shape: BoxShape.circle,
+                child: IconButton(
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  tooltip: 'Edit address',
+                  onPressed: onEdit,
+                ),
+              ),
+              FocusHalo(
+                shape: BoxShape.circle,
+                child: IconButton(
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  tooltip: 'Remove address',
+                  onPressed: onDelete,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),

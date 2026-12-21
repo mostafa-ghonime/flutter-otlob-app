@@ -23,7 +23,6 @@ class FactChip extends StatelessWidget {
       icon: icon,
       fontSize: small ? 10 : 11.5,
       iconColor: small ? AppColors.success : AppColors.muted,
-      expand: true,
     );
   }
 }

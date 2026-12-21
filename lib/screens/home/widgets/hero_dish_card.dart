@@ -77,10 +77,7 @@ class HeroDishCard extends StatelessWidget {
                     Positioned(
                       top: 12,
                       left: 12,
-                      child: PhotoBrandTag(
-                        brand: product.brand,
-                        fontSize: 11,
-                      ),
+                      child: PhotoBrandTag(brand: product.brand, fontSize: 11),
                     ),
                 ],
               ),
@@ -102,7 +99,11 @@ class HeroDishCard extends StatelessWidget {
                           style: AppTextStyles.cardTitle.copyWith(fontSize: 17),
                         ),
                         const SizedBox(height: 5),
-                        PriceLine(product: product, figureSize: 19, unitSize: 10.5),
+                        PriceLine(
+                          product: product,
+                          figureSize: 19,
+                          unitSize: 10.5,
+                        ),
                       ],
                     ),
                   ),

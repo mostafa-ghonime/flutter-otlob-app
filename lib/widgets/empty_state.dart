@@ -55,15 +55,16 @@ class EmptyState extends StatelessWidget {
               if (actionLabel != null && onAction != null) ...<Widget>[
                 const SizedBox(height: 18),
                 FocusHalo(
- radius: 10,
- child: TextButton(
-                  onPressed: onAction,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    textStyle: AppTextStyles.cardTitle,
+                  radius: 10,
+                  child: TextButton(
+                    onPressed: onAction,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      textStyle: AppTextStyles.cardTitle,
+                    ),
+                    child: Text(actionLabel!),
                   ),
-                  child: Text(actionLabel!),
-                )),
+                ),
               ],
             ],
           ),

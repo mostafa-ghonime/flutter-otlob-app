@@ -112,11 +112,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
         title: Text('Notifications'),
-        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => context.popIfPossible(),
-        )),
+        leading: FocusHalo(
+          shape: BoxShape.circle,
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => context.popIfPossible(),
+          ),
+        ),
         actions: <Widget>[
           const OtlobMarkAction(),
           // The title and this action share one bar: at 200% text the action
@@ -127,18 +130,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           // sentence as its tooltip. Nothing is shrunk and nothing is clipped.
           if (anyUnread)
             if (MediaQuery.textScalerOf(context).scale(14) > 20)
-              FocusHalo(shape: BoxShape.circle, child: IconButton(
-                onPressed: _markAll,
-                tooltip: 'Mark all read',
-                icon: const Icon(Icons.done_all_rounded),
-              ))
+              FocusHalo(
+                shape: BoxShape.circle,
+                child: IconButton(
+                  onPressed: _markAll,
+                  tooltip: 'Mark all read',
+                  icon: const Icon(Icons.done_all_rounded),
+                ),
+              )
             else
               FocusHalo(
- radius: 10,
- child: TextButton(
-                onPressed: _markAll,
-                child: const Text('Mark all read'),
-              )),
+                radius: 10,
+                child: TextButton(
+                  onPressed: _markAll,
+                  child: const Text('Mark all read'),
+                ),
+              ),
         ],
       ),
       body: _failed

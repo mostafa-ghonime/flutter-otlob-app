@@ -41,6 +41,7 @@ class LiveIcon extends StatefulWidget {
 
   /// The resting colour. Null leaves the drawing's own colour alone.
   final Color? color;
+
   /// The colour a pointer and a finger ask for. The darker coral, because a
   /// thin stroke in the light coral on paper is 2.7:1 and the darker one is
   /// 6.4:1: hover is a state, and a state has to be legible.
@@ -82,25 +83,30 @@ class _LiveIconState extends State<LiveIcon>
     vsync: this,
     duration: const Duration(milliseconds: 420),
   );
-  late final Animation<double> _bounce = TweenSequence<double>(
-    <TweenSequenceItem<double>>[
-      TweenSequenceItem<double>(
-        tween: Tween<double>(begin: 1, end: 1.16)
-            .chain(CurveTween(curve: Curves.easeOut)),
-        weight: 35,
-      ),
-      TweenSequenceItem<double>(
-        tween: Tween<double>(begin: 1.16, end: 0.97)
-            .chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 30,
-      ),
-      TweenSequenceItem<double>(
-        tween: Tween<double>(begin: 0.97, end: 1)
-            .chain(CurveTween(curve: Curves.easeOut)),
-        weight: 35,
-      ),
-    ],
-  ).animate(_spring);
+  late final Animation<double> _bounce =
+      TweenSequence<double>(<TweenSequenceItem<double>>[
+        TweenSequenceItem<double>(
+          tween: Tween<double>(
+            begin: 1,
+            end: 1.16,
+          ).chain(CurveTween(curve: Curves.easeOut)),
+          weight: 35,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(
+            begin: 1.16,
+            end: 0.97,
+          ).chain(CurveTween(curve: Curves.easeInOut)),
+          weight: 30,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(
+            begin: 0.97,
+            end: 1,
+          ).chain(CurveTween(curve: Curves.easeOut)),
+          weight: 35,
+        ),
+      ]).animate(_spring);
 
   bool _hovered = false;
   bool _pressed = false;
@@ -147,9 +153,7 @@ class _LiveIconState extends State<LiveIcon>
         : AppMotion.of(context, AppMotion.fast);
 
     return MouseRegion(
-      cursor: widget.enabled
-          ? SystemMouseCursors.click
-          : MouseCursor.defer,
+      cursor: widget.enabled ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => _set(hovered: true),
       onExit: (_) => _set(hovered: false, pressed: false),
       child: Listener(
@@ -184,9 +188,7 @@ class _LiveIconState extends State<LiveIcon>
             if (scale != 1) {
               drawing = AnimatedScale(
                 scale: scale,
-                duration: _spring.isAnimating
-                    ? Duration.zero
-                    : duration,
+                duration: _spring.isAnimating ? Duration.zero : duration,
                 curve: AppMotion.press,
                 child: colour,
               );

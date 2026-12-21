@@ -213,74 +213,77 @@ class _CategoryRailState extends State<CategoryRail> {
         onEnter: (_) => _hold(),
         onExit: (_) => _release(),
         child: Listener(
-        onPointerDown: (_) => _hold(),
-        onPointerUp: (_) => _release(),
-        onPointerCancel: (_) => _release(),
-        // A drifting row always has a tile crossing the edge, and a tile cut
-        // with a straight edge reads as a mistake on every frame. The mask
-        // dissolves the first and last twelve points into the page, so the
-        // boundary is an edge rather than a cut.
-        child: LayoutBuilder(
-          builder: (context, constraints) => ShaderMask(
-          blendMode: BlendMode.dstIn,
-          // The rect is the viewport's, not the scrolling child's: the child is
-          // wider than the screen, so a shader built from its own rect put the
-          // fade at the far ends of the row instead of at the edges a reader
-          // sees, which left the label under the edge cut rather than faded.
-          shaderCallback: (rect) => const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: <Color>[
-              Color(0x00000000),
-              Color(0xFF000000),
-              Color(0xFF000000),
-              Color(0x00000000),
-            ],
-            // Wide enough that a tile crossing the edge is a shadow rather
-            // than a chopped icon with a stray letter under it: the row
-            // drifts, so there is always a tile half in view.
-            stops: <double>[0, 0.20, 0.80, 1],
-          ).createShader(Rect.fromLTWH(0, 0, constraints.maxWidth, rect.height)),
-          child: SingleChildScrollView(
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                key: _firstCopy,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (final category in tiles) ...<Widget>[
-                    CategorySquareTile(
-                      category: category,
-                      selected: category.id == widget.selectedId,
-                      onTap: () => widget.onTap(category),
+          onPointerDown: (_) => _hold(),
+          onPointerUp: (_) => _release(),
+          onPointerCancel: (_) => _release(),
+          // A drifting row always has a tile crossing the edge, and a tile cut
+          // with a straight edge reads as a mistake on every frame. The mask
+          // dissolves the first and last twelve points into the page, so the
+          // boundary is an edge rather than a cut.
+          child: LayoutBuilder(
+            builder: (context, constraints) => ShaderMask(
+              blendMode: BlendMode.dstIn,
+              // The rect is the viewport's, not the scrolling child's: the child is
+              // wider than the screen, so a shader built from its own rect put the
+              // fade at the far ends of the row instead of at the edges a reader
+              // sees, which left the label under the edge cut rather than faded.
+              shaderCallback: (rect) =>
+                  const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: <Color>[
+                      Color(0x00000000),
+                      Color(0xFF000000),
+                      Color(0xFF000000),
+                      Color(0x00000000),
+                    ],
+                    // Wide enough that a tile crossing the edge is a shadow rather
+                    // than a chopped icon with a stray letter under it: the row
+                    // drifts, so there is always a tile half in view.
+                    stops: <double>[0, 0.20, 0.80, 1],
+                  ).createShader(
+                    Rect.fromLTWH(0, 0, constraints.maxWidth, rect.height),
+                  ),
+              child: SingleChildScrollView(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      key: _firstCopy,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        for (final category in tiles) ...<Widget>[
+                          CategorySquareTile(
+                            category: category,
+                            selected: category.id == widget.selectedId,
+                            onTap: () => widget.onTap(category),
+                          ),
+                          const SizedBox(width: CategoryRail.gap),
+                        ],
+                      ],
                     ),
-                    const SizedBox(width: CategoryRail.gap),
-                  ],
-                ],
-              ),
-              // The second copy is what makes the wrap invisible.
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (final category in tiles) ...<Widget>[
-                    CategorySquareTile(
-                      category: category,
-                      selected: category.id == widget.selectedId,
-                      onTap: () => widget.onTap(category),
+                    // The second copy is what makes the wrap invisible.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        for (final category in tiles) ...<Widget>[
+                          CategorySquareTile(
+                            category: category,
+                            selected: category.id == widget.selectedId,
+                            onTap: () => widget.onTap(category),
+                          ),
+                          const SizedBox(width: CategoryRail.gap),
+                        ],
+                      ],
                     ),
-                    const SizedBox(width: CategoryRail.gap),
                   ],
-                ],
+                ),
               ),
-            ],
+            ),
           ),
-          ),
-        ),
-        ),
         ),
       ),
     );

@@ -343,8 +343,7 @@ class _MgMarkArrivalState extends State<MgMarkArrival>
         _controller.animateTo(
           widget.stopAt!,
           duration: Duration(
-            milliseconds:
-                (widget.length.milliseconds * widget.stopAt!).round(),
+            milliseconds: (widget.length.milliseconds * widget.stopAt!).round(),
           ),
         );
       } else {
@@ -404,7 +403,9 @@ class _MgMarkArrivalState extends State<MgMarkArrival>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final p = _MgPainter._easeOut(_MgPainter._window(_controller.value, 0, 0.6));
+        final p = _MgPainter._easeOut(
+          _MgPainter._window(_controller.value, 0, 0.6),
+        );
         return Transform.scale(scale: 0.94 + 0.06 * p, child: child);
       },
       child: sized,
@@ -462,9 +463,7 @@ class _MgPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // The ink is fitted into the box, centred, with air on every side, so the
     // mark is whole at every size and in whatever it is given.
-    final ink = showRoute
-        ? MgGeometry.inkWithRoute
-        : MgGeometry.inkLetters;
+    final ink = showRoute ? MgGeometry.inkWithRoute : MgGeometry.inkLetters;
     final room = size.shortestSide * (1 - 2 * MgGeometry.safeInset);
     final scale = room / math.max(ink.width, ink.height);
     canvas

@@ -29,12 +29,37 @@ class MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The same family as the grid card, laid on its side: the same paper to
+    // white surface, the same three shadows, the same corner and the same
+    // coral add button. A dish cannot be one object on the menu and another in
+    // the grid a screen away.
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.line),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[AppColors.surface, AppColors.surfaceAlt],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.line.withValues(alpha: 0.85)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: 0.05),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: 0.03),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Row(
         children: <Widget>[
@@ -99,8 +124,8 @@ class MenuRow extends StatelessWidget {
             child: FocusRing(
               onTap: onAdd,
               child: Container(
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
                 decoration: const BoxDecoration(
                   color: AppColors.primary,
                   shape: BoxShape.circle,

@@ -75,11 +75,14 @@ class OrderTrackingScreen extends StatelessWidget {
       appBar: AppBar(
         actions: const <Widget>[OtlobMarkAction()],
         title: Text('Order ${order.number}'),
-        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => context.popIfPossible(),
-        )),
+        leading: FocusHalo(
+          shape: BoxShape.circle,
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => context.popIfPossible(),
+          ),
+        ),
       ),
       // The blocks arrive on the app's 55ms step with the 12px lift, the same
       // rhythm as every other screen. Row 169.

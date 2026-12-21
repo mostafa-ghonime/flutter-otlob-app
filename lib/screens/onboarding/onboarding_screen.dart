@@ -9,7 +9,6 @@ import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/staggered_column.dart';
 import 'package:material_ui/material_ui.dart';
 
-
 /// Three page introduction. Skip and Get Started both land on the login
 /// screen, which is the only way into the app.
 class OnboardingScreen extends StatefulWidget {
@@ -88,19 +87,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const Spacer(),
                   FocusHalo(
- radius: 10,
- child: TextButton(
-                    onPressed: _finish,
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.muted,
-                    ),
-                    child: Text(
-                      'Skip',
-                      style: AppTextStyles.meta.copyWith(
-                        fontWeight: FontWeight.w600,
+                    radius: 10,
+                    child: TextButton(
+                      onPressed: _finish,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.muted,
+                      ),
+                      child: Text(
+                        'Skip',
+                        style: AppTextStyles.meta.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  )),
+                  ),
                 ],
               ),
             ),

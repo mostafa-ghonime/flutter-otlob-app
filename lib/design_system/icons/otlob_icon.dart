@@ -39,6 +39,7 @@ class OtlobIcon extends StatelessWidget {
     required this.kind,
     this.size = 24,
     this.color = OtlobColors.ink,
+    this.weight = 1,
     super.key,
   });
 
@@ -46,27 +47,34 @@ class OtlobIcon extends StatelessWidget {
   final double size;
   final Color color;
 
+  /// How much heavier than the set's one stroke the drawing is. The set is
+  /// drawn at a single weight; a destination that is current asks for the same
+  /// glyph drawn heavier, so the state lives in the icon itself and not only in
+  /// the container behind it.
+  final double weight;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _IconPainter(kind: kind, color: color),
+        painter: _IconPainter(kind: kind, color: color, weight: weight),
       ),
     );
   }
 }
 
 class _IconPainter extends CustomPainter {
-  _IconPainter({required this.kind, required this.color});
+  _IconPainter({required this.kind, required this.color, this.weight = 1});
 
   final IconKind kind;
   final Color color;
+  final double weight;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
-    final stroke = s * 0.075; // one weight for the whole set
+    final stroke = s * 0.075 * weight; // one weight for the whole set
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -220,5 +228,5 @@ class _IconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_IconPainter old) =>
-      old.kind != kind || old.color != color;
+      old.kind != kind || old.color != color || old.weight != weight;
 }

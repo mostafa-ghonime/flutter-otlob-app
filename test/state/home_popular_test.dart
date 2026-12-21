@@ -52,8 +52,10 @@ void main() {
   test('with no history the menu keeps its own order', () {
     final ranked = rankForDayPart(const <Order>[], now: morning);
     final photographed = Catalog.products.where((p) => p.imageAsset != null);
-    expect(ranked.take(photographed.length).map((p) => p.id),
-        equals(photographed.map((p) => p.id)));
+    expect(
+      ranked.take(photographed.length).map((p) => p.id),
+      equals(photographed.map((p) => p.id)),
+    );
   });
 
   test('a dish with a photograph still comes before one without', () {

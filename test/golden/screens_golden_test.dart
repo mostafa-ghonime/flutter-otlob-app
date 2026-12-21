@@ -110,7 +110,10 @@ void main() {
           .listSync(recursive: true)
           .whereType<File>()
           .map((File file) => file.path)
-          .where((String path) => path.endsWith('.jpg') && path.contains('/treated/'));
+          .where(
+            (String path) =>
+                path.endsWith('.jpg') && path.contains('/treated/'),
+          );
       for (final path in photographs) {
         await precacheImage(AssetImage(path), context);
       }

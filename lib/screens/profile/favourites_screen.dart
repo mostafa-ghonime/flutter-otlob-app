@@ -96,9 +96,8 @@ class FavouritesScreen extends ConsumerWidget {
                         delay: AppMotion.staggerAt(i),
                         child: _DishRow(
                           product: dishes[i],
-                          onTap: () => context.push(
-                            AppRoutes.productPath(dishes[i].id),
-                          ),
+                          onTap: () =>
+                              context.push(AppRoutes.productPath(dishes[i].id)),
                           onRemove: () => ref
                               .read(favouritesProvider)
                               .toggleProduct(dishes[i].id),

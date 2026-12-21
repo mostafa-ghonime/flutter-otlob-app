@@ -7,24 +7,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:otlob_app/data/catalog.dart';
 
 void main() {
-  test('every restaurant has a menu of its own, and every dish has a photo', () {
-    for (final restaurant in Catalog.restaurants) {
-      final menu = Catalog.menuFor(restaurant.id);
-      expect(menu, isNotEmpty, reason: '${restaurant.name} has no dishes');
-      for (final dish in menu) {
-        expect(
-          dish.imageAsset,
-          isNotNull,
-          reason: '${dish.name} is listed without a photograph',
-        );
-        expect(
-          dish.brand,
-          restaurant.name,
-          reason: '${dish.name} is on ${restaurant.name} but belongs elsewhere',
-        );
+  test(
+    'every restaurant has a menu of its own, and every dish has a photo',
+    () {
+      for (final restaurant in Catalog.restaurants) {
+        final menu = Catalog.menuFor(restaurant.id);
+        expect(menu, isNotEmpty, reason: '${restaurant.name} has no dishes');
+        for (final dish in menu) {
+          expect(
+            dish.imageAsset,
+            isNotNull,
+            reason: '${dish.name} is listed without a photograph',
+          );
+          expect(
+            dish.brand,
+            restaurant.name,
+            reason:
+                '${dish.name} is on ${restaurant.name} but belongs elsewhere',
+          );
+        }
       }
-    }
-  });
+    },
+  );
 
   test('the menus do not borrow each other\'s dishes', () {
     final seen = <String, String>{};

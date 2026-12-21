@@ -40,12 +40,16 @@ class PriceLine extends StatelessWidget {
     required this.product,
     this.figureSize = 17,
     this.unitSize = 10,
+    this.color,
     super.key,
   });
 
   final Product product;
   final double figureSize;
   final double unitSize;
+
+  /// Set when the line sits on a photograph rather than on paper.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +65,10 @@ class PriceLine extends StatelessWidget {
             '${product.price}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.price.copyWith(fontSize: figureSize),
+            style: AppTextStyles.price.copyWith(
+              fontSize: figureSize,
+              color: color,
+            ),
           ),
         ),
         const SizedBox(width: 3),
@@ -70,7 +77,10 @@ class PriceLine extends StatelessWidget {
             'EGP',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.meta.copyWith(fontSize: unitSize),
+            style: AppTextStyles.meta.copyWith(
+              fontSize: unitSize,
+              color: color?.withValues(alpha: 0.8),
+            ),
           ),
         ),
         if (product.isDiscounted)

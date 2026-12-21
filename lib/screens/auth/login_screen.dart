@@ -271,31 +271,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                               ),
                               FocusHalo(
- radius: 10,
- child: TextButton(
-                                onPressed: _sendReset,
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppColors.primary,
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: const Size(0, 32),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text(
-                                  'Forgot password',
-                                  // Two lines rather than a truncated word: at
-                                  // 200% "Forgot password" is wider than the
-                                  // screen, and its longest word still fits.
-                                  maxLines: 2,
-                                  textAlign: TextAlign.right,
-                                  style: AppTextStyles.meta.copyWith(
-                                    // The quietest thing on the row: nobody
-                                    // arrives wanting to reset.
-                                    color: AppColors.muted,
-                                    fontWeight: FontWeight.w400,
+                                radius: 10,
+                                child: TextButton(
+                                  onPressed: _sendReset,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.primary,
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(0, 32),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    'Forgot password',
+                                    // Two lines rather than a truncated word: at
+                                    // 200% "Forgot password" is wider than the
+                                    // screen, and its longest word still fits.
+                                    maxLines: 2,
+                                    textAlign: TextAlign.right,
+                                    style: AppTextStyles.meta.copyWith(
+                                      // The quietest thing on the row: nobody
+                                      // arrives wanting to reset.
+                                      color: AppColors.muted,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
                                 ),
-                              )),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 29),

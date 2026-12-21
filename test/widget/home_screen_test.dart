@@ -141,7 +141,9 @@ void main() {
     expect(find.text('Good afternoon, Mostafa'), findsOneWidget);
   });
 
-  testWidgets('a dish with no photograph draws the absent state', (tester) async {
+  testWidgets('a dish with no photograph draws the absent state', (
+    tester,
+  ) async {
     // The home grid and the detail page both fall back to this rather than
     // dropping the dish, so a catalogue without photographs still reads as a
     // menu rather than as a wall of gaps.

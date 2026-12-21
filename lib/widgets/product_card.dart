@@ -104,127 +104,138 @@ class _ProductCardState extends State<ProductCard> {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
+          fit: StackFit.expand,
           children: <Widget>[
-            // The photograph runs edge to edge and takes the card's own top
-            // corners with it. One treatment for every grid in the app: a card
-            // that insets its picture on one screen and not on another reads
-            // as two designs, and an unclipped picture squares off a corner
-            // that the card rounds.
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(18),
-              ),
-              child: SizedBox(
-                height: 121,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    if (product.imageAsset != null)
-                      Hero(
-                        tag: 'product-image-${product.id}',
-                        child: Image.asset(
-                          product.imageAsset!,
-                          fit: BoxFit.cover,
-                          frameBuilder:
-                              (context, child, frame, wasSynchronouslyLoaded) {
-                                if (wasSynchronouslyLoaded ||
-                                    AppMotion.reduced(context)) {
-                                  return child;
-                                }
-                                return AnimatedOpacity(
-                                  opacity: frame == null ? 0 : 1,
-                                  duration: AppMotion.base,
-                                  curve: AppMotion.enter,
-                                  child: child,
-                                );
-                              },
-                          errorBuilder: (_, _, _) => const AbsentPhoto(),
-                        ),
-                      )
-                    else
-                      const AbsentPhoto(),
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: PhotoBrandTag(brand: product.brand),
-                    ),
+            // The photograph is the card, not a banner on top of one: it fills
+            // the whole surface and the type sits on it. That is the strongest
+            // thing a food card can do, because the dish is the thing being
+            // chosen.
+            if (product.imageAsset != null)
+              Hero(
+                tag: 'product-image-${product.id}',
+                child: Image.asset(
+                  product.imageAsset!,
+                  fit: BoxFit.cover,
+                  frameBuilder:
+                      (context, child, frame, wasSynchronouslyLoaded) {
+                        if (wasSynchronouslyLoaded ||
+                            AppMotion.reduced(context)) {
+                          return child;
+                        }
+                        return AnimatedOpacity(
+                          opacity: frame == null ? 0 : 1,
+                          duration: AppMotion.base,
+                          curve: AppMotion.enter,
+                          child: child,
+                        );
+                      },
+                  errorBuilder: (_, _, _) => const AbsentPhoto(),
+                ),
+              )
+            else
+              const AbsentPhoto(),
+            // Ink rising from the bottom edge, so the words hold on a bright
+            // plate as well as a dark one without dimming the whole picture.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  // A floor, not a hint: white plates on white tables are
+                  // ordinary food photography, so the words get ink they can
+                  // stand on rather than a wash that depends on the picture.
+                  colors: <Color>[
+                    Color(0xF70A192F),
+                    Color(0xE00A192F),
+                    Color(0x000A192F),
                   ],
+                  stops: <double>[0, 0.30, 0.64],
                 ),
               ),
             ),
-            // Flexible bounds the inner column, which needs a finite height
-            // because it pushes the price row to the bottom. Row 146.
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 14, 10, 11),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (widget.showBrandLine)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Text(
-                          product.brand.toUpperCase(),
-                          style: AppTextStyles.meta.copyWith(
-                            color: AppColors.primaryStrong,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
-                          ),
+            Positioned(
+              top: 8,
+              left: 8,
+              child: PhotoBrandTag(brand: product.brand),
+            ),
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 11,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (widget.showBrandLine)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        product.brand.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.meta.copyWith(
+                          color: Colors.white.withValues(alpha: 0.82),
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
                         ),
                       ),
-                    Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.cardTitle.copyWith(
-                        fontSize: 15.5,
-                        height: 1.25,
-                      ),
                     ),
-                    const Spacer(),
-                    AnimatedScale(
-                      scale: _bumped ? 1.05 : 1,
-                      duration: AppMotion.fast,
-                      curve: AppMotion.press,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          Expanded(child: PriceLine(product: product)),
-                          Semantics(
-                            button: true,
-                            label: 'Add ${product.name} to cart',
-                            child: PressScale(
-                              onTap: _add,
-                              scale: 0.88,
-                              child: Container(
-                                width: 29,
-                                height: 29,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primary,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  // Ink on coral is 6.38:1; white on coral is
-                                  // 2.76:1 and was the only place in the app
-                                  // still drawing a white control on the brand
-                                  // colour.
-                                  Icons.add_rounded,
-                                  size: 17,
-                                  color: AppColors.ink,
-                                ),
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.cardTitle.copyWith(
+                      fontSize: 15.5,
+                      height: 1.22,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  AnimatedScale(
+                    scale: _bumped ? 1.05 : 1,
+                    duration: AppMotion.fast,
+                    curve: AppMotion.press,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        Expanded(
+                          child: PriceLine(
+                            product: product,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Semantics(
+                          button: true,
+                          label: 'Add ${product.name} to cart',
+                          child: PressScale(
+                            onTap: _add,
+                            scale: 0.88,
+                            child: Container(
+                              width: 29,
+                              height: 29,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                // Ink on coral is 6.38:1; white on coral is
+                                // 2.76:1 and was the only place in the app
+                                // still drawing a white control on the brand
+                                // colour.
+                                Icons.add_rounded,
+                                size: 17,
+                                color: AppColors.ink,
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

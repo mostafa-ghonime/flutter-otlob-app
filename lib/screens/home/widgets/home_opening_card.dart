@@ -57,24 +57,21 @@ class HomeOpeningCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: OtlobColors.brand,
-                    borderRadius: BorderRadius.circular(OtlobRadius.pill),
-                  ),
-                  child: Text(
-                    _label,
-                    maxLines: 1,
-                    style: AppTextStyles.meta.copyWith(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: OtlobColors.ink,
-                    ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: OtlobColors.brand,
+                  borderRadius: BorderRadius.circular(OtlobRadius.pill),
+                ),
+                child: Text(
+                  _label,
+                  maxLines: 1,
+                  style: AppTextStyles.meta.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: OtlobColors.ink,
                   ),
                 ),
+              ),
               Text(
                 _reason,
                 maxLines: 2,
@@ -110,25 +107,25 @@ class HomeOpeningCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               FocusRing(
-                  onTap: onOrder,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 11,
-                    ),
-                    decoration: BoxDecoration(
-                      color: OtlobColors.brand,
-                      borderRadius: BorderRadius.circular(OtlobRadius.pill),
-                    ),
-                    child: Text(
-                      'Order it again',
-                      maxLines: 1,
-                      style: AppTextStyles.meta.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: OtlobColors.ink,
-                      ),
+                onTap: onOrder,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: OtlobColors.brand,
+                    borderRadius: BorderRadius.circular(OtlobRadius.pill),
+                  ),
+                  child: Text(
+                    'Order it again',
+                    maxLines: 1,
+                    style: AppTextStyles.meta.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: OtlobColors.ink,
                     ),
                   ),
+                ),
               ),
               GestureDetector(
                 onTap: onChange,

@@ -5,7 +5,6 @@ import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/models/restaurant.dart';
 
-
 /// The two dishes another restaurant's menu shares with the storefront.
 const Product makiRolls = Product(
   id: 'maki-rolls',
@@ -454,10 +453,10 @@ abstract final class Catalog {
       description: 'Thick vanilla shake with salted caramel.',
       icon: Icons.icecream_rounded,
       tint: 2,
-      imageAsset: 'assets/imagery/products/treated/salted-caramel-milkshake.jpg',
+      imageAsset:
+          'assets/imagery/products/treated/salted-caramel-milkshake.jpg',
     ),
   ];
-
 
   /// Luigi's Oven's four dishes. The menu is per restaurant, so a restaurant
   /// page lists its own kitchen and never another one's.
@@ -589,8 +588,18 @@ abstract final class Catalog {
       icon: Icons.local_pizza_rounded,
       tint: 6,
     ),
-    CategoryItem(id: 'sushi', name: 'Sushi', icon: Icons.set_meal_rounded, tint: 3),
-    CategoryItem(id: 'salads', name: 'Salads', icon: Icons.eco_rounded, tint: 7),
+    CategoryItem(
+      id: 'sushi',
+      name: 'Sushi',
+      icon: Icons.set_meal_rounded,
+      tint: 3,
+    ),
+    CategoryItem(
+      id: 'salads',
+      name: 'Salads',
+      icon: Icons.eco_rounded,
+      tint: 7,
+    ),
     CategoryItem(
       id: 'desserts',
       name: 'Desserts',

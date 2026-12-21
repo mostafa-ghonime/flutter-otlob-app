@@ -82,23 +82,24 @@ class SectionHeader extends StatelessWidget {
   Widget _action() {
     return Builder(
       builder: (context) => FocusHalo(
- radius: 10,
- child: TextButton(
-        onPressed: onAction,
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          minimumSize: const Size(0, 32),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        child: Text(
-          actionLabel!,
-          style: AppTextStyles.meta.copyWith(
-            color: AppColors.primaryStrong,
-            fontWeight: FontWeight.w600,
+        radius: 10,
+        child: TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            minimumSize: const Size(0, 32),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(
+            actionLabel!,
+            style: AppTextStyles.meta.copyWith(
+              color: AppColors.primaryStrong,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-      )),
+      ),
     );
   }
 }

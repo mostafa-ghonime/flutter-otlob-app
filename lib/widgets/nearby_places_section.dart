@@ -257,23 +257,24 @@ class _NearbyProblem extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: FocusHalo(
- radius: 10,
- child: TextButton(
-              onPressed: onRetry,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primaryStrong,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                minimumSize: const Size(0, 36),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                'Try again',
-                style: AppTextStyles.button.copyWith(
-                  fontSize: 13,
-                  color: AppColors.primaryStrong,
+              radius: 10,
+              child: TextButton(
+                onPressed: onRetry,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primaryStrong,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  minimumSize: const Size(0, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'Try again',
+                  style: AppTextStyles.button.copyWith(
+                    fontSize: 13,
+                    color: AppColors.primaryStrong,
+                  ),
                 ),
               ),
-            )),
+            ),
           ),
         ],
       ),

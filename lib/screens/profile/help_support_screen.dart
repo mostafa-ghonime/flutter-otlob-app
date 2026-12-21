@@ -97,11 +97,14 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       appBar: AppBar(
         actions: const <Widget>[OtlobMarkAction()],
         title: Text('Help & Support'),
-        leading: FocusHalo(shape: BoxShape.circle, child: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => context.popIfPossible(),
-        )),
+        leading: FocusHalo(
+          shape: BoxShape.circle,
+          child: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            tooltip: 'Back',
+            onPressed: () => context.popIfPossible(),
+          ),
+        ),
       ),
       body: StaggeredListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
@@ -133,18 +136,24 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                     child: FocusHalo(
                       radius: 12,
                       child: ExpansionTile(
-                      tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                      title: Text(_faq[i][0], style: AppTextStyles.cardTitle),
-                      iconColor: AppColors.primary,
-                      collapsedIconColor: AppColors.muted,
-                      children: <Widget>[
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(_faq[i][1], style: AppTextStyles.body),
+                        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                        childrenPadding: const EdgeInsets.fromLTRB(
+                          16,
+                          0,
+                          16,
+                          14,
                         ),
-                      ],
-                    )),
+                        title: Text(_faq[i][0], style: AppTextStyles.cardTitle),
+                        iconColor: AppColors.primary,
+                        collapsedIconColor: AppColors.muted,
+                        children: <Widget>[
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(_faq[i][1], style: AppTextStyles.body),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
               ],
             ),
