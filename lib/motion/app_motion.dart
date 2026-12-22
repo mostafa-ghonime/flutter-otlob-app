@@ -2,6 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/design_system.dart';
 
+/// Slows every entrance for motion recordings only: built with
+/// `--dart-define=MOTION_SCALE=4`, every entrance and every page crossfade
+/// takes four times as long, so a recording at six frames a second still shows
+/// the order things arrive in. One in every shipped build.
+const int _captureScale = int.fromEnvironment('MOTION_SCALE', defaultValue: 1);
+const double kMotionCaptureScale =
+    _captureScale < 1 ? 1 : _captureScale * 1.0;
+
 /// The motion names the screens already use, pointed at [OtlobMotion].
 ///
 /// Screens never invent a duration. They ask for one of these, so a press, a

@@ -10,9 +10,6 @@ import 'package:otlob_app/motion/page_arrival.dart';
 /// Used for the staggered entrance of a screen's sections and cards: the eye
 /// follows the order the design reads in, instead of everything appearing at
 /// once. Returns the child untouched when motion is reduced.
-/// Slows every entrance for motion recordings only. 1 in every shipped build.
-const int _captureScale = int.fromEnvironment('MOTION_SCALE', defaultValue: 1);
-const double kMotionCaptureScale = _captureScale < 1 ? 1 : _captureScale * 1.0;
 
 class FadeSlideIn extends StatefulWidget {
   const FadeSlideIn({

@@ -42,7 +42,9 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
   );
   late final AnimationController _in = AnimationController(
     vsync: this,
-    duration: AppMotion.base,
+    // The crossfade slows with the rest of the motion in a recording build, so
+    // the overlap between the two pages can be seen frame by frame.
+    duration: AppMotion.base * kMotionCaptureScale,
     value: 1,
   );
   int? _pendingIndex;
