@@ -90,17 +90,27 @@ class CategoryBento extends StatelessWidget {
     // logic comes from the food rather than from a palette of pastels.
     final Color wash = CategoryTint.of(category.id);
     final int count = Catalog.productsForCategory(category.id).length;
+    // A mark is drawn for 24 to 50 points. The lead tile is 176 tall and its
+    // mark was 118, which is a drawing blown up past what its linework can
+    // carry: the lid stops meeting the body, the straw becomes a capsule. So
+    // the large stage carries the catalogue's own photograph where the
+    // catalogue has one, and the mark stays at mark size.
+    final String? photo = lead ? StagePhoto.forCategory(category.id) : null;
     return FocusRing(
       onTap: () => onTap(category),
       child: Container(
         height: height,
-        padding: EdgeInsets.all(lead ? 18 : 12),
+        padding: photo == null ? EdgeInsets.all(lead ? 18 : 12) : EdgeInsets.zero,
+        clipBehavior: photo == null ? Clip.none : Clip.antiAlias,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: <Color>[wash, Color.lerp(wash, AppColors.surface, 0.42)!],
-          ),
+          gradient: photo == null
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[wash, Color.lerp(wash, AppColors.surface, 0.42)!],
+                )
+              : null,
+          color: photo == null ? null : AppColors.ink,
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: AppColors.surface.withValues(alpha: 0.75)),
           boxShadow: <BoxShadow>[
@@ -111,7 +121,9 @@ class CategoryBento extends StatelessWidget {
             ),
           ],
         ),
-        child: Stack(
+        child: photo != null
+            ? _photoStage(photo, category, count)
+            : Stack(
           children: <Widget>[
             // The stage: a soft pool of light on the tile's floor, so the
             // object stands in a place rather than floating on a colour.
@@ -139,6 +151,75 @@ class CategoryBento extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// The lead tile as a photograph, with the words on an ink floor.
+  ///
+  /// The floor is strong under the words and clear by the top right, so the
+  /// picture is still a picture and the words sit on something solid rather
+  /// than on whatever part of the photograph happens to be behind them.
+  Widget _photoStage(String photo, CategoryItem category, int count) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        // The lead tile is the page width. Decoding the source at 1200 when
+        // the tile draws at 358 is five times the bitmap for no visible
+        // difference, and this is the largest picture on the screen.
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) =>
+              Image.asset(
+            photo,
+            fit: BoxFit.cover,
+            cacheWidth: (constraints.maxWidth *
+                    MediaQuery.devicePixelRatioOf(context))
+                .round(),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.bottomLeft,
+              end: Alignment.topRight,
+              colors: <Color>[
+                AppColors.ink.withValues(alpha: 0.90),
+                AppColors.ink.withValues(alpha: 0.52),
+                AppColors.ink.withValues(alpha: 0),
+              ],
+              stops: const <double>[0, 0.44, 0.80],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.cardTitle.copyWith(
+                  fontSize: 22,
+                  height: 1.15,
+                  color: OtlobColors.cream,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                count == 1 ? '1 dish' : '$count dishes',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.meta.copyWith(
+                  fontSize: 12,
+                  color: OtlobColors.cream.withValues(alpha: 0.82),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

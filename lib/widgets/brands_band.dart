@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/brand/stage_photo.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// The brands, as a band that never stands still.
@@ -247,6 +249,11 @@ class _BrandTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color ink = _brandInk[brand.id] ?? _brandInk['default']!;
+    // A mark is a mark at 40 to 50 points; at 81 the drawing shows its
+    // shortcuts and the bread reads as a covered dish. A tile this size
+    // carries the brand's own photograph, and a brand with no photographed
+    // dish keeps its mark.
+    final String? photo = StagePhoto.forBrand(brand.name);
     final Color surface = Color.lerp(AppColors.surfaceAlt, ink, 0.12)!;
     final Color deep = Color.lerp(AppColors.surfaceAlt, ink, 0.24)!;
     final double lift = 1 + 0.045 * focus;
@@ -279,6 +286,42 @@ class _BrandTile extends StatelessWidget {
           ),
           child: Stack(
             children: <Widget>[
+              if (photo != null) ...<Widget>[
+                Positioned.fill(
+                  child: Image.asset(
+                    photo,
+                    fit: BoxFit.cover,
+                    // The tile is 116 wide. Decoding the source at 1200 for
+                    // that is 5.76MB of bitmap where 0.5MB does the same job,
+                    // and a band of tiles is three of them at once.
+                    cacheWidth: (BrandsBand.tileWidth *
+                            MediaQuery.devicePixelRatioOf(context))
+                        .round(),
+                  ),
+                ),
+                // The ink floor: strong under the name, clear by the top so
+                // the photograph is still a photograph.
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        // The floor is the app's ink, not the brand's: a
+                        // brand ink can be light enough that white type on
+                        // it lands at 3.6 to 1 over a pale photograph.
+                        colors: <Color>[
+                          AppColors.ink.withValues(alpha: 0.94),
+                          AppColors.ink.withValues(alpha: 0.46),
+                          AppColors.ink.withValues(alpha: 0),
+                        ],
+                        stops: const <double>[0, 0.42, 0.80],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (photo == null) ...<Widget>[
               // The tile is a stage: a soft pool of light where the object
               // stands, brightest under the eye.
               Positioned(
@@ -342,6 +385,7 @@ class _BrandTile extends StatelessWidget {
                   ),
                 ),
               ),
+              ],
               // The name lives inside the tile, in the app's own type.
               Positioned(
                 left: 12,
@@ -358,7 +402,7 @@ class _BrandTile extends StatelessWidget {
                     fontSize: 13,
                     height: 1.1,
                     letterSpacing: -0.1,
-                    color: ink,
+                    color: photo == null ? ink : OtlobColors.cream,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
