@@ -47,6 +47,18 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
   );
   int? _pendingIndex;
 
+  /// The tab being left. It keeps painting under the arriving one until the
+  /// crossfade is done, so there is never a frame with neither page in it.
+  int? _outgoing;
+
+  static const List<Widget> _pages = <Widget>[
+    HomeScreen(),
+    ExploreScreen(),
+    CartScreen(),
+    OrdersScreen(),
+    ProfileScreen(),
+  ];
+
   NotificationWriter? _writer;
 
   @override
@@ -93,12 +105,15 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
     // the way out first left a cream rectangle with only the nav bar on it for
     // about three hundred milliseconds, which reads as the app blinking rather
     // than as a page arriving.
-    _pendingIndex = index;
     setState(() {
+      _outgoing = _index;
       _index = index;
       _pendingIndex = null;
     });
-    _in.forward(from: 0);
+    await _in.forward(from: 0);
+    if (mounted && _outgoing != null) {
+      setState(() => _outgoing = null);
+    }
   }
 
   @override
@@ -121,43 +136,38 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
       body: AnimatedBuilder(
         animation: _in,
         builder: (context, child) {
-          // The arriving page is on screen from its first frame: it starts at a
-          // third of the way in and rises the last few points as it lands. The
-          // floor is what keeps the change of tab from ever showing an empty
-          // page, and the rise is what keeps it a change of place rather than a
-          // crossfade between two pages.
+          // A real crossfade: the tab being left stays painted at full opacity
+          // underneath while the arriving one fades in on top of it. Fading the
+          // old page out first, or starting the new one below full, leaves a
+          // frame with neither page in it, which is the app blinking.
           final double arriving = arrive.value;
-          final double opacity = 0.34 + 0.66 * arriving;
-          return Opacity(
-            opacity: opacity,
-            child: Transform.translate(
-              offset: Offset(0, 6 * (1 - arriving)),
-              child: Transform.scale(
-                scale: 0.99 + 0.01 * arriving,
-                child: child,
-              ),
-            ),
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              for (final (int i, Widget page) in _pages.indexed)
+                IgnorePointer(
+                  ignoring: i != _index,
+                  child: Opacity(
+                    opacity: i == _index
+                        ? arriving
+                        : (i == _outgoing ? 1 : 0),
+                    child: Transform.translate(
+                      offset: Offset(0, 6 * (1 - (i == _index ? arriving : 1))),
+                      child: PageArrivalScope(
+                        // The page being left stays "visible" for as long as it
+                        // is painting under the arrival. Without this its
+                        // sections reset to nothing the moment it stops being
+                        // current, and the held page is an empty sheet: the
+                        // blank frame comes back with the page still mounted.
+                        visible: i == _index || i == _outgoing,
+                        child: page,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           );
         },
-        child: IndexedStack(
-          index: _index,
-          // Every tab is exactly the viewport. Left loose, the stack takes the
-          // height of its tallest child, and a long screen pushes the cart's
-          // pinned action bar below the fold on a phone that never scrolled.
-          sizing: StackFit.expand,
-          children: <Widget>[
-            // Each tab is told when it is the page on screen, so its sections
-            // arrive when the reader opens it rather than at app start.
-            for (final (int i, Widget page) in <Widget>[
-              const HomeScreen(),
-              const ExploreScreen(),
-              const CartScreen(),
-              const OrdersScreen(),
-              const ProfileScreen(),
-            ].indexed)
-              PageArrivalScope(visible: i == _index, child: page),
-          ],
-        ),
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,

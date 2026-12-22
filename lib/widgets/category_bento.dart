@@ -163,6 +163,26 @@ class CategoryBento extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
+        // The picture's own colour under the picture. Until the decode lands
+        // the tile shows the category's wash rather than the grey of an empty
+        // frame, so the moment before the photograph reads as the dish
+        // arriving and not as a placeholder.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[
+                CategoryTint.of(category.id),
+                Color.lerp(
+                  CategoryTint.of(category.id),
+                  AppColors.ink,
+                  0.35,
+                )!,
+              ],
+            ),
+          ),
+        ),
         // The lead tile is the page width. Decoding the source at 1200 when
         // the tile draws at 358 is five times the bitmap for no visible
         // difference, and this is the largest picture on the screen.
