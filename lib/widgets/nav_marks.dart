@@ -11,7 +11,17 @@ import 'package:material_ui/material_ui.dart';
 /// Each mark has a real filled counterpart rather than the same outline in a
 /// different colour: the active destination is a solid object, which is what
 /// lets the bar answer a tap without a second colour doing all the work.
-enum NavMarkKind { home, explore, cart, orders, profile }
+enum NavMarkKind {
+  home,
+  explore,
+  cart,
+  orders,
+  profile,
+  bell,
+  heart,
+  search,
+  offline,
+}
 
 class NavMark extends StatelessWidget {
   const NavMark({
@@ -19,6 +29,7 @@ class NavMark extends StatelessWidget {
     required this.filled,
     required this.color,
     this.size = 22,
+    this.weight = 1.7,
     super.key,
   });
 
@@ -27,13 +38,21 @@ class NavMark extends StatelessWidget {
   final Color color;
   final double size;
 
+  /// The line weight in grid units; 1.7 is the bar's own, for a 22 point mark.
+  final double weight;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _MarkPainter(kind: kind, filled: filled, color: color),
+        painter: _MarkPainter(
+          kind: kind,
+          filled: filled,
+          color: color,
+          weight: weight,
+        ),
       ),
     );
   }
@@ -44,11 +63,18 @@ class _MarkPainter extends CustomPainter {
     required this.kind,
     required this.filled,
     required this.color,
+    required this.weight,
   });
 
   final NavMarkKind kind;
   final bool filled;
   final Color color;
+
+  /// The line weight in grid units. The bar draws at 1.7 because a bar mark is
+  /// 22 points; the same mark on a tile-sized stage needs the heavier weight the
+  /// rest of the house drawings use at that size, or it reads as a thin sketch
+  /// beside them.
+  final double weight;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -60,7 +86,7 @@ class _MarkPainter extends CustomPainter {
       ..color = color
       ..isAntiAlias = true
       ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
-      ..strokeWidth = 1.7
+      ..strokeWidth = weight
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -131,7 +157,7 @@ class _MarkPainter extends CustomPainter {
           Paint()
             ..color = color
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.7
+            ..strokeWidth = weight
             ..strokeCap = StrokeCap.round,
         );
       case NavMarkKind.orders:
@@ -167,7 +193,7 @@ class _MarkPainter extends CustomPainter {
             Paint()
               ..color = color
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.7,
+              ..strokeWidth = weight,
           );
           canvas.drawPath(
             Path()
@@ -176,15 +202,88 @@ class _MarkPainter extends CustomPainter {
             Paint()
               ..color = color
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.7
+              ..strokeWidth = weight
               ..strokeCap = StrokeCap.round,
           );
         }
+      case NavMarkKind.bell:
+        // A bell: a body that swells at the shoulder and a line for the clapper.
+        // The notifications page needs a subject of its own, and a bell is the
+        // one mark that says "something will arrive here".
+        final Path bell = Path()
+          ..moveTo(6.2, 16.4)
+          ..quadraticBezierTo(7.8, 15.2, 7.8, 11.2)
+          ..quadraticBezierTo(7.8, 6.6, 12, 6.6)
+          ..quadraticBezierTo(16.2, 6.6, 16.2, 11.2)
+          ..quadraticBezierTo(16.2, 15.2, 17.8, 16.4)
+          ..close();
+        canvas.drawPath(bell, ink);
+        canvas.drawLine(
+          const Offset(10.6, 18.9),
+          const Offset(13.4, 18.9),
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = weight
+            ..strokeCap = StrokeCap.round,
+        );
+      case NavMarkKind.heart:
+        // A heart with shoulders wide enough to read at 22 points: a narrow
+        // one closes into a diamond, and the point at the bottom has to be the
+        // only sharp corner on the mark.
+        final Path heart = Path()
+          ..moveTo(12, 19.6)
+          ..cubicTo(4.4, 14.4, 3.6, 10.2, 5.6, 7.6)
+          ..cubicTo(7.4, 5.2, 10.6, 5.4, 12, 8.0)
+          ..cubicTo(13.4, 5.4, 16.6, 5.2, 18.4, 7.6)
+          ..cubicTo(20.4, 10.2, 19.6, 14.4, 12, 19.6)
+          ..close();
+        canvas.drawPath(heart, ink);
+      case NavMarkKind.offline:
+        // A cloud with a line struck through it: the page asked for something
+        // and the answer never came. The slash is what makes it a failure
+        // rather than weather, so it crosses the whole mark and runs past the
+        // cloud on both sides.
+        final Path cloud = Path()
+          ..moveTo(7.0, 17.6)
+          ..quadraticBezierTo(3.4, 17.6, 3.4, 14.2)
+          ..quadraticBezierTo(3.4, 11.3, 6.2, 10.8)
+          ..quadraticBezierTo(7.0, 6.8, 11.2, 6.8)
+          ..quadraticBezierTo(14.7, 6.8, 16.0, 9.4)
+          ..quadraticBezierTo(19.8, 9.4, 19.8, 13.2)
+          ..quadraticBezierTo(19.8, 17.6, 16.4, 17.6)
+          ..close();
+        canvas.drawPath(cloud, ink);
+        canvas.drawLine(
+          const Offset(5.0, 4.6),
+          const Offset(19.0, 19.4),
+          Paint()
+            ..color = filled ? Colors.white : color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = weight
+            ..strokeCap = StrokeCap.round,
+        );
+      case NavMarkKind.search:
+        // A magnifier: the glass is the mark, the handle is what makes it a
+        // search rather than a circle with a tick beside it.
+        canvas.drawCircle(const Offset(10.6, 10.6), 6.4, ink);
+        canvas.drawLine(
+          const Offset(15.4, 15.4),
+          const Offset(20.0, 20.0),
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = weight
+            ..strokeCap = StrokeCap.round,
+        );
     }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_MarkPainter old) =>
-      old.kind != kind || old.filled != filled || old.color != color;
+      old.kind != kind ||
+      old.filled != filled ||
+      old.color != color ||
+      old.weight != weight;
 }

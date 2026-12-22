@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -10,6 +12,8 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/card_meta.dart';
+import 'package:otlob_app/motion/photo_hero.dart';
+import 'package:otlob_app/widgets/cart_flight.dart';
 import 'package:otlob_app/widgets/press_scale.dart';
 
 /// The two column grid card, drawn the way the frames draw it: the photograph
@@ -39,16 +43,15 @@ class ProductCard extends StatefulWidget {
     required this.product,
     required this.onTap,
     required this.onAdd,
-    this.showBrandLine = true,
     super.key,
   });
 
   final Product product;
   final VoidCallback onTap;
-  final VoidCallback onAdd;
 
-  /// The filter frames print the brand in orange above the name.
-  final bool showBrandLine;
+  /// Returns whether the dish actually reached the cart, so the card only
+  /// throws something to the bar when there is something to land.
+  final Future<bool> Function() onAdd;
 
   @override
   State<ProductCard> createState() => _ProductCardState();
@@ -75,14 +78,35 @@ class _ProductCardState extends State<ProductCard> {
     widget.onTap();
   }
 
-  void _add() {
-    widget.onAdd();
+  /// Where the add control is, so the thing that flies to the cart leaves from
+  /// the button the reader actually pressed.
+  final GlobalKey _addKey = GlobalKey();
+
+  Future<void> _add() async {
+    final bool added = await widget.onAdd();
+    if (!mounted) {
+      return;
+    }
     setState(() => _bumped = true);
     Future<void>.delayed(const Duration(milliseconds: 140), () {
       if (mounted) {
         setState(() => _bumped = false);
       }
     });
+    if (!added) {
+      return;
+    }
+    final RenderBox? box =
+        _addKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) {
+      return;
+    }
+    unawaited(
+      CartFlight.launch(
+        context,
+        from: box.localToGlobal(box.size.center(Offset.zero)),
+      ),
+    );
   }
 
   @override
@@ -136,7 +160,7 @@ class _ProductCardState extends State<ProductCard> {
             // thing a food card can do, because the dish is the thing being
             // chosen.
             if (hasPhoto)
-              Hero(
+              PhotoHero(
                 tag: 'product-image-${product.id}',
                 child: _ParallaxPhoto(
                   child: Image.asset(
@@ -186,24 +210,41 @@ class _ProductCardState extends State<ProductCard> {
             // plate as well as a dark one without dimming the whole picture.
             // The wash card has no photograph to sit on, so it has no floor:
             // ink on cream needs nothing under it.
-            if (hasPhoto)
+            if (hasPhoto) ...<Widget>[
+              // A wash over the whole picture, so the card's colour belongs to
+              // the ink whatever the photograph is doing.
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    // A floor, not a hint: white plates on white tables are
-                    // ordinary food photography, so the words get ink they can
-                    // stand on rather than a wash that depends on the picture.
                     colors: <Color>[
-                      Color(0xF70A192F),
-                      Color(0xE00A192F),
+                      Color(0x8C0A192F),
                       Color(0x000A192F),
                     ],
-                    stops: <double>[0, 0.30, 0.64],
+                    stops: <double>[0, 0.55],
                   ),
                 ),
               ),
+              // And a shelf under the words: deep where the type stands, gone
+              // by the middle of the card. Two layers instead of one long
+              // fade, because a single gradient dark enough for the type
+              // greys out half the photograph.
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: <Color>[
+                      Color(0xF20A192F),
+                      Color(0xC40A192F),
+                      Color(0x000A192F),
+                    ],
+                    stops: <double>[0, 0.34, 0.62],
+                  ),
+                ),
+              ),
+            ],
             // The top rim catches the light: a hair of white inside the corner,
             // fading out by a third of the way down. It is what makes the card
             // read as an object with a thickness rather than a printed panel.
@@ -245,47 +286,50 @@ class _ProductCardState extends State<ProductCard> {
                 ),
               ),
             ),
+            // A hairline inside the corner: on a bright plate the photograph
+            // ran straight into the paper behind the card and the corner
+            // dissolved. This is the card's own edge, drawn on the picture.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: hasPhoto ? 0.10 : 0),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             Positioned(
               top: 8,
               left: 8,
               child: PhotoBrandTag(brand: product.brand),
             ),
             Positioned(
-              left: 12,
-              right: 12,
-              bottom: 11,
+              left: 13,
+              right: 13,
+              bottom: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  if (widget.showBrandLine)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: Text(
-                        product.brand.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.meta.copyWith(
-                          color: hasPhoto
-                              ? Colors.white.withValues(alpha: 0.82)
-                              : AppColors.muted,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ),
+                  // The brand is the tag on the photograph, once. A second
+                  // line of small caps under it said the same word twice on
+                  // the same card, which is a label with no job.
                   Text(
                     product.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.cardTitle.copyWith(
-                      fontSize: 15.5,
-                      height: 1.22,
+                      fontSize: 16.5,
+                      height: 1.16,
+                      letterSpacing: -0.2,
+                      fontWeight: FontWeight.w700,
                       color: typeColor,
                     ),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 8),
                   AnimatedScale(
                     scale: _bumped ? 1.05 : 1,
                     duration: AppMotion.fast,
@@ -295,7 +339,12 @@ class _ProductCardState extends State<ProductCard> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: <Widget>[
                         Expanded(
-                          child: PriceLine(product: product, color: typeColor),
+                          child: PriceLine(
+                            product: product,
+                            figureSize: 18,
+                            unitSize: 10,
+                            color: typeColor,
+                          ),
                         ),
                         Semantics(
                           button: true,
@@ -304,11 +353,33 @@ class _ProductCardState extends State<ProductCard> {
                             onTap: _add,
                             scale: 0.88,
                             child: Container(
-                              width: 29,
-                              height: 29,
-                              decoration: const BoxDecoration(
+                              key: _addKey,
+                              width: 31,
+                              height: 31,
+                              decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
+                                // A hair of light on the rim and a coral shadow
+                                // under it: the control is a pressed button on
+                                // the card, not a dot printed on it.
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.22),
+                                  width: 1,
+                                ),
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.30,
+                                    ),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                  BoxShadow(
+                                    color: AppColors.ink.withValues(alpha: 0.16),
+                                    blurRadius: 3,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
                               ),
                               child: const Icon(
                                 // Ink on coral is 6.38:1; white on coral is
@@ -316,7 +387,7 @@ class _ProductCardState extends State<ProductCard> {
                                 // still drawing a white control on the brand
                                 // colour.
                                 Icons.add_rounded,
-                                size: 17,
+                                size: 18,
                                 color: AppColors.ink,
                               ),
                             ),

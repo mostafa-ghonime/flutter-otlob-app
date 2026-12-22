@@ -28,13 +28,23 @@ class ShellScaffold extends ConsumerStatefulWidget {
 }
 
 class _ShellScaffoldState extends ConsumerState<ShellScaffold>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late int _index = widget.initialIndex;
-  late final AnimationController _settle = AnimationController(
+
+  /// The tab that is leaving. A destination change is a fade through: the old
+  /// page goes out first and the new one arrives into an empty frame, which is
+  /// what tells the eye the place changed rather than the content.
+  late final AnimationController _out = AnimationController(
+    vsync: this,
+    duration: AppMotion.instant,
+    value: 1,
+  );
+  late final AnimationController _in = AnimationController(
     vsync: this,
     duration: AppMotion.base,
     value: 1,
   );
+  int? _pendingIndex;
 
   NotificationWriter? _writer;
 
@@ -65,25 +75,40 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
   @override
   void dispose() {
     _writer?.stop();
-    _settle.dispose();
+    _out.dispose();
+    _in.dispose();
     super.dispose();
   }
 
-  void _select(int index) {
-    if (index == _index) {
+  Future<void> _select(int index) async {
+    if (index == _index || _pendingIndex != null) {
       return;
     }
-    setState(() => _index = index);
-    if (!AppMotion.reduced(context)) {
-      _settle.forward(from: 0);
+    if (AppMotion.reduced(context)) {
+      setState(() => _index = index);
+      return;
     }
+    _pendingIndex = index;
+    await _out.reverse();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _index = _pendingIndex!;
+      _pendingIndex = null;
+    });
+    _in.forward(from: 0);
   }
 
   @override
   Widget build(BuildContext context) {
     final cartCount = ref.watch(cartProvider).itemCount;
-    final Animation<double> eased = CurvedAnimation(
-      parent: _settle,
+    final Animation<double> out = CurvedAnimation(
+      parent: _out,
+      curve: AppMotion.exit,
+    );
+    final Animation<double> arrive = CurvedAnimation(
+      parent: _in,
       curve: AppMotion.enter,
     );
 
@@ -93,13 +118,27 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
       // what the blur needs in order to show that the page is moving.
       extendBody: true,
       body: AnimatedBuilder(
-        animation: eased,
+        animation: Listenable.merge(<Listenable>[_out, _in]),
         builder: (context, child) {
+          // Out first, in second: while the old page is leaving it fades and
+          // settles back a touch; the new one rises the last few points as it
+          // arrives. Never both at once, which is what makes it a change of
+          // place instead of a crossfade between two pages.
+          // While the old tab is going out it is the one on screen, so it
+          // carries the fade; once the swap has happened the new one fades in
+          // from nothing. Multiplying the two would leave the arriving page
+          // invisible, because the outgoing value is zero by then.
+          final bool leavingNow = _pendingIndex != null;
+          final double arriving = arrive.value;
+          final double opacity = leavingNow ? out.value : arriving;
           return Opacity(
-            opacity: 0.35 + 0.65 * eased.value,
+            opacity: opacity,
             child: Transform.translate(
-              offset: Offset(0, 8 * (1 - eased.value)),
-              child: child,
+              offset: Offset(0, 6 * (1 - arriving)),
+              child: Transform.scale(
+                scale: 0.99 + 0.01 * arriving,
+                child: child,
+              ),
             ),
           );
         },

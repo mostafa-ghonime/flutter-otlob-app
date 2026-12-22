@@ -5,6 +5,7 @@ import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/motion/photo_hero.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 
@@ -83,7 +84,7 @@ class HeroImage extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: heroTag == null
                 ? picture
-                : Hero(tag: heroTag!, child: picture),
+                : PhotoHero(tag: heroTag!, radius: 18, child: picture),
           ),
           Positioned(
             top: 14,

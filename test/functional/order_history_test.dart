@@ -72,7 +72,7 @@ void main() {
 
     await tester.pumpWidget(_screen(auth, orders));
     await tester.pumpAndSettle();
-    expect(find.text('No orders yet'), findsOneWidget);
+    expect(find.text('Your orders will live here'), findsOneWidget);
 
     // Firebase answers: the store is there, and the saved session comes back.
     AppServices.ready.value = true;
@@ -81,7 +81,7 @@ void main() {
 
     // The order placed yesterday is on the account, so the screen has to show
     // it instead of the nothing it drew before the store existed.
-    expect(find.text('No orders yet'), findsNothing);
+    expect(find.text('Your orders will live here'), findsNothing);
     expect(find.textContaining('#10247'), findsOneWidget);
   });
 }

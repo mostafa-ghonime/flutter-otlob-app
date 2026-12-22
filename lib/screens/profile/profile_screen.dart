@@ -9,6 +9,7 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
@@ -41,7 +42,15 @@ class ProfileScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
+        // The capsule floats over the page, so the foot needs its clearance or
+        // the last control - Log out - comes to rest behind the bar. Caught in
+        // a capture of the screen: the row was half hidden under the capsule.
+        padding: const EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          26 + AppBottomNav.clearance,
+        ),
         children: <Widget>[
           FadeSlideIn(
             delay: AppMotion.staggerAt(0),

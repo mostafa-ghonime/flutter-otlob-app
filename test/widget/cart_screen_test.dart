@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otlob_app/screens/cart/cart_screen.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/qty_stepper.dart';
 
 import '../support/harness.dart';
@@ -17,11 +18,16 @@ void main() {
     expect(find.text('905 EGP'), findsWidgets);
   });
 
-  testWidgets('an empty cart shows the empty state', (tester) async {
+  testWidgets('an empty cart is the stage, not a paragraph', (tester) async {
     await pumpScreen(tester, const CartScreen());
 
-    expect(find.text('Your cart is empty'), findsOneWidget);
-    expect(find.text('Start an order'), findsOneWidget);
+    // The empty state is the tile language applied to a screen: the cart's own
+    // mark on a tint, a headline, and one action. It used to be a centred line
+    // of text with a text button, so the test now holds the mark as well as
+    // the words.
+    expect(find.byType(NavMark), findsOneWidget);
+    expect(find.text('Nothing in it yet'), findsOneWidget);
+    expect(find.text('Browse the menu'), findsOneWidget);
   });
 
   testWidgets('the stepper changes the quantity and the totals follow', (

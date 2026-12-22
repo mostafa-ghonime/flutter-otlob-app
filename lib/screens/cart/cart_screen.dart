@@ -14,7 +14,7 @@ import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/cart_item_card.dart';
-import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/cart_empty_scene.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/lift_fade_in.dart';
 import 'package:otlob_app/widgets/order_summary_card.dart';
@@ -88,12 +88,8 @@ class CartScreen extends ConsumerWidget {
     if (cart.isEmpty) {
       return SafeArea(
         bottom: false,
-        child: EmptyState(
-          title: 'Your cart is empty',
-          message:
-              'Add something from a brand or a restaurant and it will show up here.',
-          actionLabel: 'Start an order',
-          onAction: () => context.go(AppRoutes.explore),
+        child: CartEmptyScene(
+          onBrowse: () => context.go(AppRoutes.explore),
         ),
       );
     }

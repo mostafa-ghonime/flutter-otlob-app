@@ -32,7 +32,10 @@ Future<void> main() async {
     );
     AppServices.ready.value = true;
   }
-  if (kStateHarness) {
+  // A recording build already holds its session in memory, so it does not go
+  // looking for the capture account's credentials; a state build without that
+  // session still signs in with them.
+  if (kStateHarness && !kCaptureSession) {
     await AppServices.initialize().timeout(
       const Duration(seconds: 5),
       onTimeout: () {},

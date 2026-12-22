@@ -8,7 +8,9 @@ import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/order_card.dart';
 import 'package:otlob_app/widgets/page_title.dart';
@@ -157,6 +159,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final Widget body;
     if (_error != null) {
       body = ErrorRetry(
+        subject: 'Your orders',
         message: _error!,
         onRetry: () {
           setState(() => _error = null);
@@ -175,15 +178,22 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       );
     } else if (orders.isEmpty) {
       body = EmptyState(
-        title: 'No orders yet',
+        eyebrow: 'Your orders',
+        mark: NavMarkKind.orders,
+        tint: OtlobColors.tintPeach,
+        title: 'Your orders will live here',
         // Two different nothings: signed out, and signed in with no history.
         // The old branch tested whether Firebase was reachable, so a signed
         // out person on a working connection got the signed-in line.
         message: auth?.isSignedIn ?? false
-            ? 'No orders yet. Your first one will show up here with its live '
-                  'status.'
+            ? 'Place one and it waits here, with its status as the kitchen '
+                  'moves on it.'
             : 'Sign in with GitHub and your orders will live here, on your '
                   'account.',
+        // An empty state without an exit is a dead end: all three carry the
+        // same action and the same words.
+        actionLabel: 'Browse the menu',
+        onAction: () => context.go(AppRoutes.explore),
       );
     } else {
       body = StaggeredListView(
@@ -203,23 +213,38 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       );
     }
 
+    final Widget title = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+      child: PageTitle(
+        title: 'My Orders',
+        subtitle: orders.isEmpty
+            ? null
+            : '${orders.length} '
+                  '${orders.length == 1 ? 'order' : 'orders'}',
+      ),
+    );
+
+    // The empty state centres on the whole screen, with the title floating over
+    // it, so it sits on the same baseline as the cart's and the notifications'
+    // one. Centring it in the space left under the title put it a title's half
+    // height lower than the other two.
+    if (body is EmptyState) {
+      return SafeArea(
+        bottom: false,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(child: body),
+            Align(alignment: Alignment.topCenter, child: title),
+          ],
+        ),
+      );
+    }
+
     return SafeArea(
       bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-            child: PageTitle(
-              title: 'My Orders',
-              subtitle: orders.isEmpty
-                  ? null
-                  : '${orders.length} '
-                        '${orders.length == 1 ? 'order' : 'orders'}',
-            ),
-          ),
-          Expanded(child: body),
-        ],
+        children: <Widget>[title, Expanded(child: body)],
       ),
     );
   }

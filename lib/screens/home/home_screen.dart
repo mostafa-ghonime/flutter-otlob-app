@@ -288,14 +288,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// Home's cards carry the category chip, the way the frame labels them.
-  Future<void> _addToCart(Product product) async {
+  Future<bool> _addToCart(Product product) async {
     final added = await addProductToCart(context, ref, product);
     if (!added || !mounted) {
-      return;
+      return false;
     }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('${product.name} added to cart')));
+    return true;
   }
 
   /// A cuisine chip opens the kitchens that serve it; a card in that list
@@ -554,6 +555,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 46),
                 child: ErrorRetry(
+                  subject: 'The menu',
                   message: 'The menu could not be loaded just now.',
                   onRetry: _load,
                 ),
@@ -695,7 +697,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       index: index + 9,
                       child: ProductCard(
                         product: product,
-                        showBrandLine: false,
                         onTap: () => _openProduct(product),
                         onAdd: () => _addToCart(product),
                       ),

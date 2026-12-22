@@ -21,10 +21,38 @@ import 'package:otlob_app/widgets/app_bottom_nav.dart';
 class CartFlight {
   const CartFlight._();
 
-  static const Duration _duration = Duration(milliseconds: 620);
+  // The app's own page duration: long enough to read as thrown, short
+  // enough that the number in the bar is still the answer to the tap.
+  static const Duration _duration = AppMotion.page;
+
+  /// Ticks once each time a disc lands, so the cart in the bar can answer.
+  static final ValueNotifier<int> landings = ValueNotifier<int>(0);
+
+  /// How many discs are in the air right now.
+  ///
+  /// The cart itself takes the dish the moment the button is pressed - it has
+  /// to, because the same tap may have to ask a question first - but the
+  /// number in the bar is not the cart's number, it is the count of what has
+  /// arrived. While a disc is flying the badge shows the count before it, so
+  /// the number goes up when the thing lands and not before. A count that
+  /// answers ahead of the arrival is the one detail that gives the whole
+  /// movement away.
+  static final ValueNotifier<int> inFlight = ValueNotifier<int>(0);
 
   /// Where the cart sits in the bar, in the coordinates of [context]'s screen.
+  ///
+  /// Measured from the bar itself when it is on screen. The arithmetic below
+  /// is only the fallback for a context that has no bar above it, because a
+  /// landing point derived from constants is a landing point that drifts the
+  /// day the bar changes.
   static Offset cartTarget(BuildContext context) {
+    final BuildContext? anchor = AppBottomNav.cartAnchorKey.currentContext;
+    if (anchor != null) {
+      final RenderBox? box = anchor.findRenderObject() as RenderBox?;
+      if (box != null && box.hasSize) {
+        return box.localToGlobal(box.size.center(Offset.zero));
+      }
+    }
     final Size screen = MediaQuery.sizeOf(context);
     final double width = screen.width - AppBottomNav.inset * 2;
     final double item = width / 5;
@@ -41,7 +69,12 @@ class CartFlight {
     required Offset from,
     VoidCallback? onArrive,
   }) async {
-    if (AppMotion.reduced(context)) {
+    // Nothing to land on: the page that was pressed is over the shell, so the
+    // bar - and the cart in it - is not on screen. A disc thrown at empty
+    // space is a lie about where the dish went, so this page confirms with its
+    // own button and its own message instead.
+    final bool cartOnScreen = AppBottomNav.cartAnchorKey.currentContext != null;
+    if (AppMotion.reduced(context) || !cartOnScreen) {
       onArrive?.call();
       return;
     }
@@ -58,8 +91,11 @@ class CartFlight {
       },
     );
     overlay.insert(entry);
+    inFlight.value++;
     await Future<void>.delayed(_duration);
     entry.remove();
+    inFlight.value = math.max(0, inFlight.value - 1);
+    landings.value++;
     onArrive?.call();
     if (!done.isCompleted) {
       done.complete();

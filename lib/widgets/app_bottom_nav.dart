@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/motion/overlay_depth.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/cart_flight.dart';
 import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/press_scale.dart';
 
@@ -26,6 +28,11 @@ import 'package:otlob_app/widgets/press_scale.dart';
 /// Under reduced motion the disc is simply at its destination and the marks do
 /// not turn: the bar still says where you are, it just does not travel.
 class AppBottomNav extends StatefulWidget {
+  /// Where the cart sits in the bar, measured rather than assumed: the disc
+  /// that flies from an add button lands on the real mark, so moving the bar
+  /// cannot leave it landing in the air beside it.
+  static final GlobalKey cartAnchorKey = GlobalKey(debugLabel: 'cart-anchor');
+
   const AppBottomNav({
     required this.currentIndex,
     required this.onSelected,
@@ -62,11 +69,31 @@ class AppBottomNav extends StatefulWidget {
 }
 
 class _AppBottomNavState extends State<AppBottomNav>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _travel = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 460),
   );
+
+  /// The frame stepping back while a sheet or a dialog is in front of it.
+  late final AnimationController _back = AnimationController(
+    vsync: this,
+    duration: AppMotion.base,
+    value: 1,
+  );
+
+  void _onDepth() {
+    if (AppMotion.reduced(context)) {
+      _back.value = OverlayDepth.depth.value > 0 ? 0 : 1;
+      return;
+    }
+    if (OverlayDepth.depth.value > 0) {
+      _back.reverse();
+    } else {
+      _back.forward();
+    }
+  }
+
   late double _from = widget.currentIndex.toDouble();
   late double _to = widget.currentIndex.toDouble();
 
@@ -81,7 +108,15 @@ class _AppBottomNavState extends State<AppBottomNav>
   }
 
   @override
+  void initState() {
+    super.initState();
+    OverlayDepth.depth.addListener(_onDepth);
+  }
+
+  @override
   void dispose() {
+    OverlayDepth.depth.removeListener(_onDepth);
+    _back.dispose();
     _travel.dispose();
     super.dispose();
   }
@@ -97,184 +132,213 @@ class _AppBottomNavState extends State<AppBottomNav>
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppBottomNav.inset,
-        0,
-        AppBottomNav.inset,
-        AppBottomNav.air,
-      ),
-      child: SafeArea(
-        top: false,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppBottomNav.radius),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.10),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-              BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.06),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+    return AnimatedBuilder(
+      animation: _back,
+      builder: (BuildContext context, Widget? child) {
+        // Behind a sheet the bar sinks and dims a little: it is still there,
+        // it is just no longer the surface being used. It comes back with the
+        // same curve it left on.
+        final double back = CurvedAnimation(
+          parent: _back,
+          curve: AppMotion.enter,
+          reverseCurve: AppMotion.exit,
+        ).value;
+        return Opacity(
+          opacity: 0.75 + 0.25 * back,
+          child: Transform.translate(
+            offset: Offset(0, 10 * (1 - back)),
+            child: child,
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppBottomNav.radius),
-            child: BackdropFilter(
-              // Glass, in the order it is built: blur what is behind, then
-              // lift its colour so what shows through looks richer rather than
-              // washed out. The saturation pass is what separates a pane of
-              // glass from a frosted sticker.
-              filter: ImageFilter.compose(
-                outer: const ColorFilter.matrix(<double>[
-                  1.5, 0, 0, 0, -12, //
-                  0, 1.5, 0, 0, -10, //
-                  0, 0, 1.5, 0, -8, //
-                  0, 0, 0, 1, 0, //
-                ]),
-                inner: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  // A sheen rather than a fill: brighter at the top edge where
-                  // the light catches it, weaker at the bottom, and translucent
-                  // enough that a saturated photograph tints the whole capsule.
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      AppColors.surface.withValues(alpha: 0.34),
-                      AppColors.surface.withValues(alpha: 0.16),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(AppBottomNav.radius),
-                  border: Border.all(
-                    color: AppColors.surface.withValues(alpha: 0.70),
-                  ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppBottomNav.inset,
+          0,
+          AppBottomNav.inset,
+          AppBottomNav.air,
+        ),
+        child: SafeArea(
+          top: false,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppBottomNav.radius),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.10),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
                 ),
-                child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints box) {
-                    return AnimatedBuilder(
-                      animation: _travel,
-                      builder: (BuildContext context, Widget? child) {
-                        final double itemWidth =
-                            box.maxWidth / AppBottomNav._items.length;
-                        final double centre = (_position + 0.5) * itemWidth;
-                        final double glowLeft = (centre - 70).clamp(
-                          0.0,
-                          math_max(0, box.maxWidth - 140),
-                        );
-                        return Stack(
-                          children: <Widget>[
-                            Positioned(
-                              left: glowLeft,
-                              top: 0,
-                              width: 140,
-                              height: AppBottomNav.height,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: RadialGradient(
-                                      colors: <Color>[
-                                        Colors.white.withValues(alpha: 0.16),
-                                        Colors.white.withValues(alpha: 0),
-                                      ],
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppBottomNav.radius),
+              child: BackdropFilter(
+                // Glass, in the order it is built: blur what is behind, then
+                // lift its colour so what shows through looks richer rather than
+                // washed out. The saturation pass is what separates a pane of
+                // glass from a frosted sticker.
+                filter: ImageFilter.compose(
+                  outer: const ColorFilter.matrix(<double>[
+                    1.5, 0, 0, 0, -12, //
+                    0, 1.5, 0, 0, -10, //
+                    0, 0, 1.5, 0, -8, //
+                    0, 0, 0, 1, 0, //
+                  ]),
+                  inner: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    // A sheen rather than a fill: brighter at the top edge where
+                    // the light catches it, weaker at the bottom, and translucent
+                    // enough that a saturated photograph tints the whole capsule.
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        AppColors.surface.withValues(alpha: 0.34),
+                        AppColors.surface.withValues(alpha: 0.16),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(AppBottomNav.radius),
+                    border: Border.all(
+                      color: AppColors.surface.withValues(alpha: 0.70),
+                    ),
+                  ),
+                  child: LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints box) {
+                      return AnimatedBuilder(
+                        animation: _travel,
+                        builder: (BuildContext context, Widget? child) {
+                          final double itemWidth =
+                              box.maxWidth / AppBottomNav._items.length;
+                          final double centre = (_position + 0.5) * itemWidth;
+                          final double glowLeft = (centre - 70).clamp(
+                            0.0,
+                            math_max(0, box.maxWidth - 140),
+                          );
+                          return Stack(
+                            children: <Widget>[
+                              Positioned(
+                                left: glowLeft,
+                                top: 0,
+                                width: 140,
+                                height: AppBottomNav.height,
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: RadialGradient(
+                                        colors: <Color>[
+                                          Colors.white.withValues(alpha: 0.16),
+                                          Colors.white.withValues(alpha: 0),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            // The top rim brightens where the light lands.
-                            Positioned(
-                              left: glowLeft,
-                              top: 0.6,
-                              width: 140,
-                              height: 1.6,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(2),
-                                    gradient: LinearGradient(
-                                      colors: <Color>[
-                                        Colors.white.withValues(alpha: 0),
-                                        Colors.white.withValues(alpha: 0.75),
-                                        Colors.white.withValues(alpha: 0),
-                                      ],
+                              // The top rim brightens where the light lands.
+                              Positioned(
+                                left: glowLeft,
+                                top: 0.6,
+                                width: 140,
+                                height: 1.6,
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(2),
+                                      gradient: LinearGradient(
+                                        colors: <Color>[
+                                          Colors.white.withValues(alpha: 0),
+                                          Colors.white.withValues(alpha: 0.75),
+                                          Colors.white.withValues(alpha: 0),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            // The disc, on its way between destinations.
-                            Positioned(
-                              left: centre - 21,
-                              top: 3,
-                              width: 42,
-                              height: 42,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface.withValues(
-                                      alpha: 0.94,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
+                              // The disc, on its way between destinations.
+                              Positioned(
+                                left: centre - 21,
+                                top: 3,
+                                width: 42,
+                                height: 42,
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
                                       color: AppColors.surface.withValues(
-                                        alpha: 0.9,
+                                        alpha: 0.94,
                                       ),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppColors.surface.withValues(
+                                          alpha: 0.9,
+                                        ),
+                                      ),
+                                      boxShadow: <BoxShadow>[
+                                        BoxShadow(
+                                          color: AppColors.ink.withValues(
+                                            alpha: 0.14,
+                                          ),
+                                          blurRadius: 12,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                        BoxShadow(
+                                          color: AppColors.ink.withValues(
+                                            alpha: 0.05,
+                                          ),
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
-                                    boxShadow: <BoxShadow>[
-                                      BoxShadow(
-                                        color: AppColors.ink.withValues(
-                                          alpha: 0.14,
-                                        ),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                      BoxShadow(
-                                        color: AppColors.ink.withValues(
-                                          alpha: 0.05,
-                                        ),
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
                                   ),
                                 ),
                               ),
-                            ),
-                            SizedBox(
-                              height: AppBottomNav.height,
-                              child: Row(
-                                children: <Widget>[
-                                  for (
-                                    int i = 0;
-                                    i < AppBottomNav._items.length;
-                                    i++
-                                  )
-                                    Expanded(
-                                      child: _NavItem(
-                                        kind: AppBottomNav._items[i].kind,
-                                        label: AppBottomNav._items[i].label,
-                                        selected: i == widget.currentIndex,
-                                        onTap: () => widget.onSelected(i),
-                                        badgeCount: i == 2
-                                            ? widget.cartCount
-                                            : 0,
+                              SizedBox(
+                                height: AppBottomNav.height,
+                                child: Row(
+                                  children: <Widget>[
+                                    for (
+                                      int i = 0;
+                                      i < AppBottomNav._items.length;
+                                      i++
+                                    )
+                                      Expanded(
+                                        child: KeyedSubtree(
+                                          key:
+                                              AppBottomNav._items[i].kind ==
+                                                  NavMarkKind.cart
+                                              ? AppBottomNav.cartAnchorKey
+                                              : null,
+                                          child: _NavItem(
+                                            kind: AppBottomNav._items[i].kind,
+                                            label: AppBottomNav._items[i].label,
+                                            selected: i == widget.currentIndex,
+                                            onTap: () => widget.onSelected(i),
+                                            badgeCount:
+                                                AppBottomNav._items[i].kind ==
+                                                    NavMarkKind.cart
+                                                ? widget.cartCount
+                                                : 0,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                  },
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -307,28 +371,78 @@ class _NavItem extends StatefulWidget {
   State<_NavItem> createState() => _NavItemState();
 }
 
-class _NavItemState extends State<_NavItem>
-    with SingleTickerProviderStateMixin {
+class _NavItemState extends State<_NavItem> with TickerProviderStateMixin {
   /// The badge's own pop, on a count change and never on first build.
   late final AnimationController _pop = AnimationController(
     vsync: this,
     duration: AppMotion.base,
   );
-  late int _lastCount = widget.badgeCount;
+  /// The number the badge shows: the cart's count minus what is still in the
+  /// air. A dish that has been thrown at the cart has not arrived yet, so the
+  /// badge waits for it to land before it counts it.
+  late int _shownCount = widget.badgeCount - _inFlight;
+
+  int get _inFlight =>
+      widget.kind == NavMarkKind.cart ? CartFlight.inFlight.value : 0;
+
+  /// Takes the displayed count from the cart's count and the flights in the
+  /// air, and pops the badge when it goes up - which is now the moment a disc
+  /// lands rather than the moment the button was pressed.
+  void _syncCount() {
+    final int now = widget.badgeCount - _inFlight;
+    if (now == _shownCount) {
+      return;
+    }
+    final bool up = now > _shownCount;
+    _shownCount = now;
+    if (up && now > 0 && !AppMotion.reduced(context)) {
+      _pop.forward(from: 0);
+    }
+  }
+
+  void _onFlightChanged() {
+    if (!mounted) {
+      return;
+    }
+    setState(_syncCount);
+  }
+
+  /// The mark answering the disc that just landed on it: the cart is the one
+  /// destination something can arrive at from another screen.
+  late final AnimationController _land = AnimationController(
+    vsync: this,
+    duration: AppMotion.slow,
+  );
+
+  void _onLanded() {
+    if (widget.kind != NavMarkKind.cart || AppMotion.reduced(context)) {
+      return;
+    }
+    _land.forward(from: 0);
+  }
 
   @override
-  void didUpdateWidget(_NavItem old) {
-    super.didUpdateWidget(old);
-    if (widget.badgeCount != _lastCount) {
-      _lastCount = widget.badgeCount;
-      if (widget.badgeCount > 0 && !AppMotion.reduced(context)) {
-        _pop.forward(from: 0);
-      }
+  void initState() {
+    super.initState();
+    if (widget.kind == NavMarkKind.cart) {
+      CartFlight.landings.addListener(_onLanded);
+      CartFlight.inFlight.addListener(_onFlightChanged);
     }
   }
 
   @override
+  void didUpdateWidget(_NavItem old) {
+    super.didUpdateWidget(old);
+    _syncCount();
+  }
+
+  @override
   void dispose() {
+    if (widget.kind == NavMarkKind.cart) {
+      CartFlight.landings.removeListener(_onLanded);
+      CartFlight.inFlight.removeListener(_onFlightChanged);
+    }
+    _land.dispose();
     _pop.dispose();
     super.dispose();
   }
@@ -341,6 +455,25 @@ class _NavItemState extends State<_NavItem>
       begin: 1,
       end: 1.18,
     ).animate(CurvedAnimation(parent: _pop, curve: AppMotion.press));
+    // One bump: up on the way in, settling back on the way out. A single
+    // overshoot curve would leave it held at the top.
+    final Animation<double> _landScale =
+        TweenSequence<double>(<TweenSequenceItem<double>>[
+          TweenSequenceItem<double>(
+            tween: Tween<double>(
+              begin: 1,
+              end: 1.16,
+            ).chain(CurveTween(curve: AppMotion.enter)),
+            weight: 32,
+          ),
+          TweenSequenceItem<double>(
+            tween: Tween<double>(
+              begin: 1.16,
+              end: 1,
+            ).chain(CurveTween(curve: AppMotion.exit)),
+            weight: 68,
+          ),
+        ]).animate(_land);
     final Duration morph = AppMotion.of(context, AppMotion.fast);
 
     return Semantics(
@@ -356,79 +489,85 @@ class _NavItemState extends State<_NavItem>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                SizedBox(
-                  height: 42,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: <Widget>[
-                      // The mark arrives: it turns a few degrees as it fills.
-                      AnimatedSwitcher(
-                        duration: morph,
-                        switchInCurve: Curves.easeOutCubic,
-                        switchOutCurve: Curves.easeIn,
-                        transitionBuilder: (Widget child, Animation<double> a) {
-                          return FadeTransition(
-                            opacity: a,
-                            child: RotationTransition(
-                              turns: Tween<double>(
-                                begin: 0.035,
-                                end: 0,
-                              ).animate(a),
-                              child: ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: 0.86,
-                                  end: 1,
-                                ).animate(a),
-                                child: child,
-                              ),
-                            ),
-                          );
-                        },
-                        child: NavMark(
-                          key: ValueKey<bool>(selected),
-                          kind: widget.kind,
-                          filled: selected,
-                          color: color,
-                          size: 22,
-                        ),
-                      ),
-                      if (widget.badgeCount > 0)
-                        Positioned(
-                          right: 12,
-                          top: 2,
-                          child: IgnorePointer(
-                            child: ScaleTransition(
-                              scale: pop,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                ),
-                                height: 15,
-                                constraints: const BoxConstraints(minWidth: 15),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppColors.surface,
-                                    width: 1.4,
+                ScaleTransition(
+                  scale: _landScale,
+                  child: SizedBox(
+                    height: 42,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: <Widget>[
+                        // The mark arrives: it turns a few degrees as it fills.
+                        AnimatedSwitcher(
+                          duration: morph,
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeIn,
+                          transitionBuilder:
+                              (Widget child, Animation<double> a) {
+                                return FadeTransition(
+                                  opacity: a,
+                                  child: RotationTransition(
+                                    turns: Tween<double>(
+                                      begin: 0.035,
+                                      end: 0,
+                                    ).animate(a),
+                                    child: ScaleTransition(
+                                      scale: Tween<double>(
+                                        begin: 0.86,
+                                        end: 1,
+                                      ).animate(a),
+                                      child: child,
+                                    ),
                                   ),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${widget.badgeCount}',
-                                  style: AppTextStyles.label.copyWith(
-                                    color: AppColors.onPrimary,
-                                    fontSize: 8.5,
-                                    letterSpacing: 0,
-                                    fontWeight: FontWeight.w700,
+                                );
+                              },
+                          child: NavMark(
+                            key: ValueKey<bool>(selected),
+                            kind: widget.kind,
+                            filled: selected,
+                            color: color,
+                            size: 22,
+                          ),
+                        ),
+                        if (_shownCount > 0)
+                          Positioned(
+                            right: 12,
+                            top: 2,
+                            child: IgnorePointer(
+                              child: ScaleTransition(
+                                scale: pop,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  height: 15,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 15,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AppColors.surface,
+                                      width: 1.4,
+                                    ),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    '$_shownCount',
+                                    style: AppTextStyles.label.copyWith(
+                                      color: AppColors.onPrimary,
+                                      fontSize: 8.5,
+                                      letterSpacing: 0,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 Text(

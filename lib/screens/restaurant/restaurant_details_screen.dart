@@ -167,13 +167,17 @@ class _RestaurantDetailsScreenState
   int get _itemCount =>
       _basket.values.fold<int>(0, (sum, value) => sum + value);
 
-  void _add(Product product) {
+  /// Returns false on purpose: this page builds its own basket before anything
+  /// reaches the cart, so nothing should fly to the cart in the bar. The card
+  /// still answers the tap; it just has nowhere true to throw the dish yet.
+  Future<bool> _add(Product product) async {
     setState(() => _basket[product.id] = (_basket[product.id] ?? 0) + 1);
     // The confirmation floats above the cart bar rather than over it, so the
     // View Cart button under it stays reachable while the snack is up.
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(OtlobSnack.message('${product.name} added to your order'));
+    return false;
   }
 
   /// The row opens the dish's page, where its options live.

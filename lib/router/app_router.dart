@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/motion/overlay_depth.dart';
 import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
 import 'package:otlob_app/screens/auth/signup_screen.dart';
@@ -205,14 +207,19 @@ List<RouteBase> buildRoutes() {
       path: AppRoutes.productPattern,
       // A dish opens out of the list it was found in: the list and the dish
       // travel on the same axis, so the reader keeps the place they came from.
+      // A dish is opened, not navigated to: the card the reader pressed grows
+      // into the page's header, so the page itself must not slide in beside it.
+      // It fades through instead, and the only thing that travels is the
+      // photograph, at the shared element's own duration.
       pageBuilder: (context, state) {
         final product = Catalog.maybeProductById(
           state.pathParameters['id'] ?? '',
         );
-        return sharedAxisPage(
+        return fadeThroughPage(
           product == null
               ? const NotFoundScreen(what: 'product')
               : ProductDetailsScreen(product: product),
+          duration: OtlobMotion.page,
         );
       },
     ),
@@ -293,6 +300,9 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
     routes: buildRoutes(),
     redirect: sessionRedirect,
     refreshListenable: SessionRefresh(),
+    // Every sheet and dialog is a popup route, so this is the one place that
+    // knows how deep the modals are without any screen reporting it.
+    observers: <NavigatorObserver>[OverlayDepthObserver()],
   );
 }
 
@@ -323,9 +333,11 @@ Page<void> sharedAxisPage(
 
 /// The spec's fade through: out, then in, with nothing travelling sideways.
 /// For a screen that replaces the one before it rather than following it.
-Page<void> fadeThroughPage(Widget child) {
+Page<void> fadeThroughPage(Widget child, {Duration? duration}) {
   return CustomTransitionPage<void>(
     child: child,
+    transitionDuration: duration ?? const Duration(milliseconds: 300),
+    reverseTransitionDuration: duration ?? const Duration(milliseconds: 300),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       return FadeThroughTransition(
         animation: animation,

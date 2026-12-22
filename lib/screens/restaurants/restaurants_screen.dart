@@ -15,6 +15,7 @@ import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/filter_pill_bar.dart';
@@ -209,6 +210,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
       body: switch (_state) {
         _LoadState.loading => const LoadingList(itemCount: 3),
         _LoadState.failed => ErrorRetry(
+          subject: 'Near you',
           message: 'We could not load the restaurants near you.',
           onRetry: _load,
         ),
@@ -313,6 +315,9 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
         const SizedBox(height: 12),
         if (results.isEmpty)
           EmptyState(
+            eyebrow: 'Nearby',
+            mark: NavMarkKind.search,
+            tint: AppColors.tintBlue,
             title: 'No restaurants match',
             message: 'Try another filter, or search for a different kitchen.',
             actionLabel: 'Reset filters',

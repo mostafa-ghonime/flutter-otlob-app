@@ -13,6 +13,7 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/filter_pill_bar.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
@@ -84,14 +85,15 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
     return filtered;
   }
 
-  Future<void> _addToCart(Product product) async {
+  Future<bool> _addToCart(Product product) async {
     final added = await addProductToCart(context, ref, product);
     if (!added || !mounted) {
-      return;
+      return false;
     }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(OtlobSnack.message('${product.name} added to cart'));
+    return true;
   }
 
   @override
@@ -177,6 +179,9 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
           const SizedBox(height: 12),
           if (results.isEmpty)
             EmptyState(
+              eyebrow: widget.title,
+              mark: NavMarkKind.search,
+              tint: AppColors.tintPeach,
               title: 'No products found',
               message:
                   'Nothing in ${widget.title} matches your search. Try a different word.',

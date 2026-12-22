@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/option_group.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/meta_chip.dart';
 
 /// A required choice group on the product page, drawn as radio rows.
 class OptionGroupView extends StatelessWidget {
@@ -34,22 +34,7 @@ class OptionGroupView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            if (group.chipLabel != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(OtlobRadius.card),
-                ),
-                child: Text(
-                  group.chipLabel!,
-                  style: AppTextStyles.meta.copyWith(
-                    fontSize: 9.5,
-                    color: AppColors.primaryStrong,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+            if (group.chipLabel != null) MetaChip(group.chipLabel!),
           ],
         ),
         if (group.subtitle != null) ...<Widget>[
@@ -126,8 +111,9 @@ class OptionGroupView extends StatelessWidget {
                         fontSize: 11.5,
                         color: option.extraPrice == 0
                             ? AppColors.muted
-                            : AppColors.primary,
-                        fontWeight: FontWeight.w500,
+                            : AppColors.primaryStrong,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ),

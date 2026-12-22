@@ -65,6 +65,5 @@ flutter:
 
   assets:
     - assets/imagery/grain.png
-    - assets/imagery/icons3d/
     - assets/imagery/products/treated/
     - assets/imagery/restaurants/treated/

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/category_object.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -299,14 +299,47 @@ class _BrandTile extends StatelessWidget {
                   ),
                 ),
               ),
-              // The object, lagging behind the tile it sits on.
+              // The object, lagging behind the tile it sits on, with the
+              // shadow that seats it on the tile's floor. Without it the
+              // picture floats in the middle of a coloured panel.
               Positioned(
                 left: 0,
                 right: 0,
                 top: 14,
                 child: Transform.translate(
                   offset: Offset(-parallax * 0.35, 0),
-                  child: Center(child: _BrandObject(brand: brand)),
+                  child: Center(
+                    child: SizedBox(
+                      // The mark takes 0.70 of the tile's width, the same
+                      // share the rail's tiles give theirs: the picture is the
+                      // tile's subject, not a badge in its corner.
+                      width: BrandsBand.tileWidth * kMarkShare,
+                      height: BrandsBand.tileWidth * kMarkShare + 4,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          Positioned(
+                            bottom: 2,
+                            child: Container(
+                              width: BrandsBand.tileWidth * 0.30,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: ink.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(4),
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: ink.withValues(alpha: 0.12),
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          _BrandObject(brand: brand, color: ink),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
               // The name lives inside the tile, in the app's own type.
@@ -319,7 +352,12 @@ class _BrandTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.cardTitle.copyWith(
-                    fontSize: 12.5,
+                    // One weight for a name on a card, whatever the card is:
+                    // 13 at w700 with the tracking pulled in, so the word
+                    // reads as a title rather than as set text.
+                    fontSize: 13,
+                    height: 1.1,
+                    letterSpacing: -0.1,
                     color: ink,
                     fontWeight: FontWeight.w700,
                   ),
@@ -337,34 +375,42 @@ class _BrandTile extends StatelessWidget {
 /// its own borrows the one that matches what it sells rather than showing a
 /// logo we have no right to draw.
 class _BrandObject extends StatelessWidget {
-  const _BrandObject({required this.brand});
+  const _BrandObject({required this.brand, required this.color});
 
   final Brand brand;
 
+  /// The brand's ink, the colour its name is set in, so the drawn mark belongs
+  /// to the tile rather than sitting on it in a colour from another place.
+  final Color color;
+
   @override
   Widget build(BuildContext context) {
-    final String asset = _assetFor(brand);
-    return Image.asset(
-      asset,
-      width: 72,
-      height: 72,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
+    // The mark is the picture, in the brand's own ink, in the 72pt square the
+    // stage gives it: a mark that is the only picture takes 0.70 of its stage,
+    // the same share the empty-state stage uses, so it fills the tile the way
+    // the rest of the app's marks do instead of sitting small in the middle.
+    final double side = BrandsBand.tileWidth * kMarkShare;
+    return SizedBox(
+      width: side,
+      height: side,
+      child: Center(
+        child: CategoryGlyph(
+          id: _glyphFor(brand),
+          size: side,
+          color: color,
+        ),
+      ),
     );
   }
 
-  static String _assetFor(Brand brand) {
-    final String? own = CategoryObject.assetFor(brand.id);
-    if (own != null) {
-      return own;
-    }
-    return switch (brand.id) {
-      'starbucks' => CategoryObject.assetFor('latte')!,
-      'costa' => CategoryObject.assetFor('frappuccino')!,
-      'cilantro' => 'assets/imagery/icons3d/croissant_3d.png',
-      _ => CategoryObject.assetFor('mocha')!,
-    };
-  }
+  /// The drawn mark a brand is shown by: the thing it sells, in the app's
+  /// glyph hand. A bakery gets the cake, a coffee house the cup.
+  static String _glyphFor(Brand brand) => switch (brand.id) {
+    'starbucks' => 'latte',
+    'costa' => 'frappuccino',
+    'cilantro' => 'cake',
+    _ => 'mocha',
+  };
 }
 
 /// One end of the band, fading into the page it sits on.

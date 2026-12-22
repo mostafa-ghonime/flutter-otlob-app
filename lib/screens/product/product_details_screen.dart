@@ -15,6 +15,7 @@ import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/meta_chip.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
@@ -66,7 +67,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     ];
   }
 
-  bool _added = false;
+  /// What the add control is saying. The cart takes the dish at the tap, but
+  /// the control is not allowed to say the dish arrived until it has: while
+  /// the disc is in the air it says `Adding`, and it says `Added` only when
+  /// the disc lands. A confirmation that runs ahead of the arrival is the
+  /// one detail that gives the whole movement away.
+  _AddStage _stage = _AddStage.idle;
 
   num get _unitPrice =>
       widget.product.price +
@@ -79,6 +85,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   final GlobalKey _addKey = GlobalKey();
 
   Future<void> _addToCart() async {
+    if (_stage != _AddStage.idle) {
+      return;
+    }
+    setState(() => _stage = _AddStage.adding);
     final Offset? from = _addButtonCentre();
     final added = await addProductToCart(
       context,
@@ -87,28 +97,40 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       quantity: _quantity,
       options: _selectedOptions,
     );
-    if (!added || !mounted) {
+    if (!mounted) {
       return;
     }
-    setState(() => _added = true);
+    if (!added) {
+      setState(() => _stage = _AddStage.idle);
+      return;
+    }
+    // The tap is honest about what has happened: the dish is on its way, not
+    // in the cart. The copy says so, and it says so on the screen the reader
+    // is looking at, then on the one they land on.
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        OtlobSnack.message('Adding ${widget.product.name} to cart'),
+      );
     if (from != null) {
       unawaited(CartFlight.launch(context, from: from));
     }
-    // Long enough for the disc to reach the bar before the page leaves: the
-    // flight is the proof the tap landed, and cutting it short wastes it.
+    // The disc's own duration: the word changes when the thing lands, not on
+    // a timer of its own.
     await Future<void>.delayed(
-      AppMotion.of(context, const Duration(milliseconds: 720)),
+      AppMotion.of(context, AppMotion.page),
     );
     if (!mounted) {
       return;
     }
+    setState(() => _stage = _AddStage.added);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         // Floating, and clear of the bottom bar: a snackbar pinned to the
         // bottom sits exactly on top of the next screen's primary button and
         // swallows the tap for as long as it lives.
-        OtlobSnack.message('${widget.product.name} added to cart'),
+        OtlobSnack.message('${widget.product.name} added'),
       );
     context.popIfPossible();
   }
@@ -290,9 +312,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Row(
+                  const Row(
                     children: <Widget>[
-                      const Flexible(
+                      Flexible(
                         child: Text(
                           'Special instructions',
                           maxLines: 1,
@@ -300,25 +322,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                           style: AppTextStyles.cardTitle,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
-                          borderRadius: BorderRadius.circular(OtlobRadius.card),
-                        ),
-                        child: Text(
-                          'Freeform',
-                          style: AppTextStyles.meta.copyWith(
-                            fontSize: 9.5,
-                            color: AppColors.primaryStrong,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+                      SizedBox(width: 8),
+                      MetaChip('Freeform'),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -367,9 +372,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     duration: AppMotion.of(context, AppMotion.base),
                     switchInCurve: AppMotion.enter,
                     switchOutCurve: AppMotion.exit,
-                    child: _added
+                    child: _stage != _AddStage.idle
                         ? Container(
-                            key: const ValueKey<String>('added'),
+                            key: ValueKey<String>(_stage.name),
                             height: 54,
                             decoration: BoxDecoration(
                               color: AppColors.primary,
@@ -377,18 +382,22 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                                 OtlobRadius.field,
                               ),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: <Widget>[
-                                Icon(
-                                  Icons.check_rounded,
-                                  size: 20,
-                                  color: Colors.white,
-                                ),
-                                SizedBox(width: 8),
+                                if (_stage == _AddStage.added) ...<Widget>[
+                                  const Icon(
+                                    Icons.check_rounded,
+                                    size: 20,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 8),
+                                ],
                                 Text(
-                                  'Added',
-                                  style: TextStyle(
+                                  _stage == _AddStage.added
+                                      ? 'Added'
+                                      : 'Adding',
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
@@ -471,3 +480,7 @@ class _Bar extends StatelessWidget {
     );
   }
 }
+
+/// The add control's three states. The cart takes the dish on the first one;
+/// the words follow the disc, not the tap.
+enum _AddStage { idle, adding, added }

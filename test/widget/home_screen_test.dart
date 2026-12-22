@@ -165,7 +165,11 @@ void main() {
     await tester.pumpWidget(
       wrapScreen(
         Scaffold(
-          body: ProductCard(product: product, onTap: () {}, onAdd: () {}),
+          body: ProductCard(
+            product: product,
+            onTap: () {},
+            onAdd: () async => false,
+          ),
         ),
       ),
     );

@@ -62,7 +62,7 @@ void main() {
                   child: ProductCard(
                     product: photographed,
                     onTap: () {},
-                    onAdd: () {},
+                    onAdd: () async => false,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -70,7 +70,7 @@ void main() {
                   child: ProductCard(
                     product: unphotographed,
                     onTap: () {},
-                    onAdd: () {},
+                    onAdd: () async => false,
                   ),
                 ),
               ],

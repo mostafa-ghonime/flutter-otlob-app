@@ -10,6 +10,7 @@ import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/widgets/app_sheet.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/staggered_list_view.dart';
@@ -65,10 +66,8 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
   }
 
   Future<void> _edit({SavedAddress? existing}) async {
-    final result = await showModalBottomSheet<SavedAddress>(
+    final result = await showAppSheet<SavedAddress>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (context) => _AddressSheet(existing: existing),
     );
     if (result == null) {

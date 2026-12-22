@@ -11,7 +11,7 @@ library;
 
 export 'brand/absent_photo.dart';
 export 'brand/logo.dart';
-export 'brand/category_object.dart';
+export 'brand/category_tint.dart';
 export 'brand/mg_mark.dart';
 export 'brand/no_photo_surface.dart';
 export 'components/label_type.dart';

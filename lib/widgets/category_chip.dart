@@ -8,7 +8,6 @@ import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/design_system/components/label_type.dart';
-import 'package:otlob_app/design_system/brand/category_object.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 
 /// One category, as a tile whose width is its own name's.
@@ -71,10 +70,15 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
   Widget build(BuildContext context) {
     final filled = widget.selected || _pressed;
     final labelColor = filled ? OtlobColors.cream : AppColors.inkSoft;
+    // One label weight for a tile, selected or not: the state is carried by
+    // the colour and the fill, not by the letters going thin. A label that
+    // changes weight under the finger is a label that jumps.
     final style = AppTextStyles.meta.copyWith(
-      fontSize: 11,
+      fontSize: 12,
+      height: 1.1,
+      letterSpacing: 0.1,
       color: labelColor,
-      fontWeight: filled ? FontWeight.w600 : FontWeight.w500,
+      fontWeight: FontWeight.w600,
     );
     final width = (_labelWidth(context, style) + 20).clamp(
       CategorySquareTile.minWidth,
@@ -105,6 +109,11 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
                 decoration: BoxDecoration(
                   color: filled ? AppColors.ink : AppColors.surface,
                   borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: filled
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : AppColors.line.withValues(alpha: 0.55),
+                  ),
                   // The tile is a stage, not a flat square: a pool of light
                   // where the object stands, so the object has a floor.
                   gradient: filled
@@ -119,25 +128,17 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
                         ),
                 ),
                 alignment: Alignment.center,
-                // The tile is a stage for the app's own object, the same set
-                // the Explore bento and the Brands band draw from. A category
-                // the set does not know keeps its drawn glyph.
-                child: CategoryObject.assetFor(widget.category.id) != null
-                    ? Image.asset(
-                        CategoryObject.assetFor(widget.category.id)!,
-                        width: 46,
-                        height: 46,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                      )
-                    : LiveIcon(
-                        pulse: false,
-                        builder: (Color? color) => CategoryGlyph(
-                          id: widget.category.id,
-                          size: 26,
-                          color: filled ? OtlobColors.cream : color,
-                        ),
-                      ),
+                // The tile is a stage for the category's own drawn mark, at
+                // the share the stage gives it: the mark is the picture, so it
+                // fills the tile rather than sitting small inside it.
+                child: LiveIcon(
+                  pulse: false,
+                  builder: (Color? color) => CategoryGlyph(
+                    id: widget.category.id,
+                    size: width * kMarkShare,
+                    color: filled ? OtlobColors.cream : color,
+                  ),
+                ),
               ),
               const SizedBox(height: 9),
               // A label may scale less than body text, which is what keeps the

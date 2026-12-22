@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
-import 'package:otlob_app/design_system/brand/category_object.dart';
+import 'package:otlob_app/design_system/brand/category_tint.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/category_item.dart';
@@ -88,7 +88,7 @@ class CategoryBento extends StatelessWidget {
   }) {
     // The tint is the object's own colour over paper, so the block's colour
     // logic comes from the food rather than from a palette of pastels.
-    final Color wash = CategoryObject.tintFor(category.id);
+    final Color wash = CategoryTint.of(category.id);
     final int count = Catalog.productsForCategory(category.id).length;
     return FocusRing(
       onTap: () => onTap(category),
@@ -163,56 +163,19 @@ class CategoryBento extends StatelessWidget {
     );
   }
 
+  /// The category's own drawn mark, at the share the stage gives it.
+  ///
+  /// The lead cell's box is 124 and its mark is 118, which is 0.95 of the box;
+  /// the smaller cells use the same ratio, so the block reads as one drawing at
+  /// two sizes rather than as two different weights.
   Widget _object({required double size, required String category}) {
-    final String? asset = CategoryObject.assetFor(category);
-    if (asset == null) {
-      return _glyph(size: size, category: category);
-    }
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: <Widget>[
-          // A contact shadow, so the object sits on the tile's floor instead of
-          // being a sticker on its colour.
-          Positioned(
-            bottom: size * 0.04,
-            child: Container(
-              width: size * 0.52,
-              height: size * 0.10,
-              decoration: BoxDecoration(
-                color: AppColors.ink.withValues(alpha: 0.13),
-                borderRadius: BorderRadius.circular(size),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.ink.withValues(alpha: 0.10),
-                    blurRadius: size * 0.14,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Image.asset(
-            asset,
-            width: size,
-            height: size,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _glyph({required double size, required String category}) {
     return SizedBox(
       width: size,
       height: size,
       child: Center(
         child: CategoryGlyph(
           id: category,
-          size: size * 0.6,
+          size: size * 0.95,
           color: AppColors.ink,
         ),
       ),

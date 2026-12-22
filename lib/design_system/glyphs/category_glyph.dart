@@ -15,6 +15,14 @@ import 'package:otlob_app/design_system/brand/mg_mark.dart';
 /// Each drawing is made for 24pt and checked there. A subject that cannot be
 /// told apart at that size gets a simpler drawing, never a thinner stroke,
 /// because thinning it is how a glyph stops belonging to the mark.
+/// The share of its stage a drawn mark takes when the mark is the only
+/// picture on it: the empty-state stage stands its mark at 118 in a 168 square,
+/// which is 0.70. A tile that shows a mark instead of a photograph takes the
+/// same share, so the mark fills the stage rather than sitting small in the
+/// middle of it. The stroke is the glyph's own, a fraction of its size, so a
+/// bigger mark is also the house weight.
+const double kMarkShare = 0.70;
+
 class CategoryGlyph extends StatelessWidget {
   const CategoryGlyph({
     required this.id,
@@ -155,68 +163,115 @@ Path categoryGlyphPath(String id) {
         ..quadraticBezierTo(0.50, 0.90, 0.14, 0.80)
         ..close();
     case 'sushi':
-      // A maki roll seen end on: the nori ring, the rice inside it, and the
-      // filling as one dot, which is all that survives at 26 points.
+      // A maki roll seen end on: the nori as a rounded square with the rice
+      // inside it and the filling as one dot. It was two concentric circles,
+      // which is the donut's drawing with one ring missing - two categories
+      // cannot be told apart by a radius.
+      path.addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.32),
+          const Radius.circular(0.10),
+        ),
+      );
       path.addArc(
-        Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.34),
+        Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.13),
         0,
         math.pi * 2,
       );
-      path.addArc(
-        Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.20),
-        0,
-        math.pi * 2,
-      );
+      // A band of nori across the middle of the roll, so the square is a roll
+      // and not a box with a dot in it.
+      path
+        ..moveTo(0.19, 0.42)
+        ..lineTo(0.81, 0.42)
+        ..moveTo(0.19, 0.58)
+        ..lineTo(0.81, 0.58);
     case 'salads':
       // The same bowl as 'salad', under the cuisine's plural id.
       path
-        ..moveTo(0.16, 0.56)
-        ..quadraticBezierTo(0.50, 0.94, 0.84, 0.56)
-        ..lineTo(0.16, 0.56);
-      for (final dx in <double>[-0.18, 0, 0.18]) {
+        ..moveTo(0.16, 0.58)
+        ..quadraticBezierTo(0.50, 0.94, 0.84, 0.58)
+        ..lineTo(0.16, 0.58);
+      // Leaves, not prongs: three blades that close to a point. Three straight
+      // lines rising out of a bowl read as forks.
+      for (final dx in <double>[-0.19, 0, 0.19]) {
         path
-          ..moveTo(0.5 + dx, 0.50)
-          ..quadraticBezierTo(0.5 + dx * 1.7, 0.30, 0.5 + dx * 2.0, 0.12);
+          ..moveTo(0.5 + dx, 0.56)
+          ..quadraticBezierTo(0.5 + dx - 0.11, 0.34, 0.5 + dx * 1.35, 0.14)
+          ..quadraticBezierTo(0.5 + dx + 0.11, 0.34, 0.5 + dx, 0.56);
       }
     case 'desserts':
-      // A slice of cake with a candle's dot: the dessert the rail means, not
-      // the cup that would have stood for a coffee shop.
+      // A tart in its dish: a wide shallow case, a scalloped crust along the
+      // rim, and a cherry in the middle. A cone with a scoop on it read as a
+      // map pin at 26 points, which is the one thing a dessert must never be
+      // mistaken for.
+      path
+        ..moveTo(0.16, 0.60)
+        ..quadraticBezierTo(0.50, 0.94, 0.84, 0.60)
+        ..lineTo(0.16, 0.60);
+      for (int i = 0; i < 4; i++) {
+        final double x0 = 0.16 + i * 0.17;
+        path
+          ..moveTo(x0, 0.60)
+          ..quadraticBezierTo(x0 + 0.085, 0.44, x0 + 0.17, 0.60);
+      }
+    case 'cake':
+      // A whole cake: a body, icing domed over the top, and a cherry above it.
+      // It used to be the same wedge as desserts, so two categories in the same
+      // rail carried the same picture.
       path
         ..moveTo(0.20, 0.80)
         ..lineTo(0.80, 0.80)
-        ..lineTo(0.80, 0.46)
-        ..lineTo(0.20, 0.64)
-        ..close()
-        ..moveTo(0.20, 0.64)
-        ..lineTo(0.50, 0.52)
-        ..lineTo(0.80, 0.46);
-    case 'cake':
-      path
-        ..moveTo(0.22, 0.78)
-        ..lineTo(0.78, 0.78)
-        ..lineTo(0.78, 0.44)
-        ..lineTo(0.22, 0.62)
-        ..close();
+        ..moveTo(0.24, 0.80)
+        ..lineTo(0.24, 0.60)
+        ..lineTo(0.76, 0.60)
+        ..lineTo(0.76, 0.80)
+        ..moveTo(0.24, 0.60)
+        ..quadraticBezierTo(0.50, 0.44, 0.76, 0.60);
     case 'donuts':
+      // A whole ring with a clear hole, and icing running over the top of it.
+      // The ring used to be broken by a bite, which left it as two arcs - the
+      // same two arcs the sushi was made of.
       path.addArc(
         Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.34),
-        math.pi * 0.62,
-        math.pi * 1.62,
+        0,
+        math.pi * 2,
       );
       path.addArc(
-        Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.14),
-        math.pi * 1.62,
-        math.pi * 1.76,
+        Rect.fromCircle(center: const Offset(0.5, 0.5), radius: 0.13),
+        0,
+        math.pi * 2,
       );
+      // A band of nori across the middle of the roll, so the square is a roll
+      // and not a box with a dot in it.
+      path
+        ..moveTo(0.19, 0.42)
+        ..lineTo(0.81, 0.42)
+        ..moveTo(0.19, 0.58)
+        ..lineTo(0.81, 0.58);
+      path.moveTo(0.16, 0.50);
+      for (int i = 0; i < 4; i++) {
+        final double a0 = math.pi + (i / 4) * math.pi;
+        final double a1 = math.pi + ((i + 1) / 4) * math.pi;
+        final double mid = (a0 + a1) / 2;
+        path.quadraticBezierTo(
+          0.5 + 0.11 * math.cos(mid),
+          0.5 + 0.11 * math.sin(mid),
+          0.5 + 0.34 * math.cos(a1),
+          0.5 + 0.34 * math.sin(a1),
+        );
+      }
     case 'salad':
       path
-        ..moveTo(0.16, 0.56)
-        ..quadraticBezierTo(0.50, 0.94, 0.84, 0.56)
-        ..lineTo(0.16, 0.56);
-      for (final dx in <double>[-0.18, 0, 0.18]) {
+        ..moveTo(0.16, 0.58)
+        ..quadraticBezierTo(0.50, 0.94, 0.84, 0.58)
+        ..lineTo(0.16, 0.58);
+      // Leaves, not prongs: three blades that close to a point. Three straight
+      // lines rising out of a bowl read as forks.
+      for (final dx in <double>[-0.19, 0, 0.19]) {
         path
-          ..moveTo(0.5 + dx, 0.50)
-          ..quadraticBezierTo(0.5 + dx * 1.7, 0.30, 0.5 + dx * 2.0, 0.12);
+          ..moveTo(0.5 + dx, 0.56)
+          ..quadraticBezierTo(0.5 + dx - 0.11, 0.34, 0.5 + dx * 1.35, 0.14)
+          ..quadraticBezierTo(0.5 + dx + 0.11, 0.34, 0.5 + dx, 0.56);
       }
     default:
       _cupPath(path);
@@ -228,8 +283,8 @@ Path categoryGlyphPath(String id) {
 /// uses a solid dot and nothing else.
 List<Offset> categoryGlyphDots(String id) => switch (id) {
   'macchiato' => const <Offset>[Offset(0.49, 0.52)],
-  'cake' => const <Offset>[Offset(0.50, 0.28)],
-  'desserts' => const <Offset>[Offset(0.50, 0.30)],
+  'cake' => const <Offset>[Offset(0.50, 0.37)],
+  'desserts' => const <Offset>[Offset(0.50, 0.42)],
   'pizza' => const <Offset>[
     Offset(0.44, 0.60),
     Offset(0.58, 0.62),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
@@ -9,11 +10,14 @@ import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/services/notification_repository.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 
 /// Every order update the account has been sent, newest first.
@@ -150,6 +154,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ),
       body: _failed
           ? ErrorRetry(
+              subject: 'Updates',
               message:
                   'The account could not be reached, so the updates did not load.',
               onRetry: () {
@@ -165,11 +170,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           : items == null
           ? const Center(child: CircularProgressIndicator())
           : items.isEmpty
-          ? const EmptyState(
-              title: 'Nothing yet',
+          ? EmptyState(
+              eyebrow: 'Notifications',
+              mark: NavMarkKind.bell,
+              tint: OtlobColors.tintBlue,
+              // One line, so all three empty states put their button on the
+              // same baseline: "here" is already the eyebrow's job.
+              title: 'The kitchen will talk to you',
               message:
-                  'Order updates arrive here: when an order is placed, '
-                  'when the kitchen starts on it, and when it arrives.',
+                  'When an order is placed, when the kitchen starts it, and '
+                  'when it reaches your door.',
+              actionLabel: 'Browse the menu',
+              onAction: () => context.go(AppRoutes.explore),
+              // The app bar sits above this state; centring on the whole screen
+              // keeps it on the same line as the cart's and the orders' one.
+              headerHeight:
+                  kToolbarHeight + MediaQuery.paddingOf(context).top,
             )
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
