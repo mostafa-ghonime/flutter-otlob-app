@@ -106,35 +106,40 @@ Path categoryGlyphPath(String id) {
         ..quadraticBezierTo(0.50, 0.50, 0.58, 0.58)
         ..quadraticBezierTo(0.50, 0.70, 0.42, 0.58);
     case 'mocha':
-      // A mug with a handle and a cap of cream: the only one of the four with
-      // a squared body.
+      // A mug that narrows towards its foot, with a handle and two humps of
+      // cream over the rim. The body used to be a rectangle, and a rectangle
+      // with a handle on it reads as a box with a handle: the taper and the
+      // saucer are what make it a cup, and the cream is what makes it a mocha
+      // rather than the espresso beside it.
       path
-        ..moveTo(0.24, 0.40)
-        ..lineTo(0.68, 0.40)
-        ..lineTo(0.68, 0.84)
-        ..lineTo(0.24, 0.84)
+        ..moveTo(0.26, 0.42)
+        ..lineTo(0.66, 0.42)
+        ..lineTo(0.60, 0.82)
+        ..lineTo(0.32, 0.82)
         ..close()
-        ..moveTo(0.68, 0.50)
-        ..quadraticBezierTo(0.88, 0.62, 0.68, 0.74)
-        ..moveTo(0.26, 0.40)
-        ..quadraticBezierTo(0.34, 0.26, 0.44, 0.38)
-        ..quadraticBezierTo(0.52, 0.24, 0.60, 0.38)
-        ..quadraticBezierTo(0.64, 0.34, 0.66, 0.40);
+        ..moveTo(0.66, 0.50)
+        ..quadraticBezierTo(0.86, 0.60, 0.64, 0.72)
+        ..moveTo(0.26, 0.42)
+        ..quadraticBezierTo(0.34, 0.26, 0.45, 0.40)
+        ..quadraticBezierTo(0.55, 0.24, 0.66, 0.42)
+        ..moveTo(0.22, 0.90)
+        ..lineTo(0.74, 0.90);
     case 'macchiato':
-      // A small espresso cup: narrow and short, on a saucer with a rim. Size is
-      // the tell, so this one is deliberately the smallest silhouette. The
-      // spoon that used to sit beside it read as a stray slash at 26 points, so
-      // the saucer's second line does the work instead.
+      // A small espresso cup with a handle, on one saucer line. It was a
+      // tapered glass with a dot in it and a line under the base, which is the
+      // drawing of a cocktail: a straight-sided glass with something in it and
+      // a stem beneath. A cup has a handle and a rounded body, and that is what
+      // tells it apart at 26 points.
       path
-        ..moveTo(0.36, 0.46)
-        ..lineTo(0.62, 0.46)
-        ..lineTo(0.58, 0.76)
-        ..lineTo(0.40, 0.76)
+        ..moveTo(0.30, 0.48)
+        ..lineTo(0.66, 0.48)
+        ..quadraticBezierTo(0.64, 0.74, 0.48, 0.74)
+        ..quadraticBezierTo(0.32, 0.74, 0.30, 0.48)
         ..close()
+        ..moveTo(0.66, 0.54)
+        ..quadraticBezierTo(0.80, 0.62, 0.64, 0.70)
         ..moveTo(0.22, 0.86)
-        ..lineTo(0.78, 0.86)
-        ..moveTo(0.30, 0.94)
-        ..lineTo(0.70, 0.94);
+        ..lineTo(0.74, 0.86);
     case 'matcha':
       _cupPath(path);
       path
@@ -215,18 +220,25 @@ Path categoryGlyphPath(String id) {
           ..quadraticBezierTo(x0 + 0.085, 0.44, x0 + 0.17, 0.60);
       }
     case 'cake':
-      // A whole cake: a body, icing domed over the top, and a cherry above it.
-      // It used to be the same wedge as desserts, so two categories in the same
-      // rail carried the same picture.
+      // A two tier cake with a cherry sitting on the top tier. It used to be
+      // one tier with a dome over it and the cherry floating above the dome,
+      // and a dome with a knob on it is a serving cloche, not a cake. Two tiers
+      // and a cherry that touches the icing cannot be read as a lid.
       path
-        ..moveTo(0.20, 0.80)
-        ..lineTo(0.80, 0.80)
-        ..moveTo(0.24, 0.80)
-        ..lineTo(0.24, 0.60)
-        ..lineTo(0.76, 0.60)
-        ..lineTo(0.76, 0.80)
-        ..moveTo(0.24, 0.60)
-        ..quadraticBezierTo(0.50, 0.44, 0.76, 0.60);
+        ..moveTo(0.18, 0.84)
+        ..lineTo(0.82, 0.84)
+        ..lineTo(0.82, 0.60)
+        ..lineTo(0.18, 0.60)
+        ..close()
+        ..moveTo(0.30, 0.60)
+        ..lineTo(0.70, 0.60)
+        ..lineTo(0.70, 0.42)
+        ..lineTo(0.30, 0.42)
+        ..close()
+        ..moveTo(0.18, 0.68)
+        ..lineTo(0.82, 0.68)
+        ..moveTo(0.30, 0.50)
+        ..lineTo(0.70, 0.50);
     case 'donuts':
       // A whole ring with a clear hole, and icing running over the top of it.
       // The ring used to be broken by a bite, which left it as two arcs - the
@@ -282,8 +294,7 @@ Path categoryGlyphPath(String id) {
 /// The filled marks: the only places a glyph is solid, because the mark itself
 /// uses a solid dot and nothing else.
 List<Offset> categoryGlyphDots(String id) => switch (id) {
-  'macchiato' => const <Offset>[Offset(0.49, 0.52)],
-  'cake' => const <Offset>[Offset(0.50, 0.37)],
+  'cake' => const <Offset>[Offset(0.50, 0.33)],
   'desserts' => const <Offset>[Offset(0.50, 0.42)],
   'pizza' => const <Offset>[
     Offset(0.44, 0.60),

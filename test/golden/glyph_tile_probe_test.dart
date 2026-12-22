@@ -2,8 +2,8 @@
 //
 // The object set was dropped, so the tile falls back to the category's drawing.
 // Those drawings were made for 24pt inside a chip. This records them on the real
-// tile tint at two sizes - 64 inside a 100 tile, and full bleed at 100 - so the
-// weight can be judged where it will actually be seen.
+// tile tint at the sizes it is actually drawn at: 26 in a list row, 51 in the
+// rail and the bento's small cells, and full bleed at 100.
 //
 //   flutter test test/golden/glyph_tile_probe_test.dart --update-goldens
 
@@ -41,8 +41,8 @@ Widget _tile(String id, double glyph) {
 }
 
 void main() {
-  testWidgets('the drawn mark on the tile tint, at 64 and at 100', (tester) async {
-    tester.view.physicalSize = const Size(13 * 106 + 16, 232);
+  testWidgets('the drawn mark on the tile tint, at 26, 51 and 100', (tester) async {
+    tester.view.physicalSize = const Size(13 * 106 + 16, 340);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -56,7 +56,9 @@ void main() {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(children: <Widget>[for (final String id in _ids) _tile(id, 64)]),
+                Row(children: <Widget>[for (final String id in _ids) _tile(id, 26)]),
+                const SizedBox(height: 8),
+                Row(children: <Widget>[for (final String id in _ids) _tile(id, 51)]),
                 const SizedBox(height: 8),
                 Row(children: <Widget>[for (final String id in _ids) _tile(id, 100)]),
               ],
