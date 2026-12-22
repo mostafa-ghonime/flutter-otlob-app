@@ -1,4 +1,3 @@
-import 'package:animations/animations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +6,6 @@ import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/motion/overlay_depth.dart';
 import 'package:otlob_app/models/product.dart';
-import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
 import 'package:otlob_app/screens/auth/signup_screen.dart';
@@ -211,70 +209,56 @@ List<RouteBase> buildRoutes() {
       // into the page's header, so the page itself must not slide in beside it.
       // It fades through instead, and the only thing that travels is the
       // photograph, at the shared element's own duration.
-      pageBuilder: (context, state) {
+      builder: (context, state) {
         final product = Catalog.maybeProductById(
           state.pathParameters['id'] ?? '',
         );
-        return fadeThroughPage(
-          product == null
-              ? const NotFoundScreen(what: 'product')
-              : ProductDetailsScreen(product: product),
-          duration: OtlobMotion.page,
-        );
+        return product == null
+            ? const NotFoundScreen(what: 'product')
+            : ProductDetailsScreen(product: product);
       },
     ),
     GoRoute(
       path: AppRoutes.restaurantPattern,
-      pageBuilder: (context, state) {
+      builder: (context, state) {
         final restaurant = Catalog.maybeRestaurantById(
           state.pathParameters['id'] ?? '',
         );
-        return sharedAxisPage(
-          restaurant == null
-              ? const NotFoundScreen(what: 'restaurant')
-              : RestaurantDetailsScreen(restaurant: restaurant),
-        );
+        return restaurant == null
+            ? const NotFoundScreen(what: 'restaurant')
+            : RestaurantDetailsScreen(restaurant: restaurant);
       },
     ),
     GoRoute(
       path: AppRoutes.favourites,
-      pageBuilder: (context, state) => sharedAxisPage(
-        const FavouritesScreen(),
-        type: SharedAxisTransitionType.vertical,
-      ),
+      builder: (context, state) => const FavouritesScreen(),
     ),
     GoRoute(
       path: AppRoutes.addresses,
-      pageBuilder: (context, state) => sharedAxisPage(const AddressesScreen()),
+      builder: (context, state) => const AddressesScreen(),
     ),
     GoRoute(
       path: AppRoutes.settings,
-      pageBuilder: (context, state) => sharedAxisPage(const SettingsScreen()),
+      builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
       path: AppRoutes.support,
-      pageBuilder: (context, state) =>
-          sharedAxisPage(const HelpSupportScreen()),
+      builder: (context, state) => const HelpSupportScreen(),
     ),
     GoRoute(
       path: AppRoutes.confirmation,
       // A confirmation is not a step further in: there is nothing to come back
       // from, so it does not travel. It fades through, which is the motion the
       // spec gives a change of state rather than a change of place.
-      pageBuilder: (context, state) => fadeThroughPage(
-        OrderConfirmationScreen(
-          order: state.extra is Order ? state.extra! as Order : null,
-        ),
+      builder: (context, state) => OrderConfirmationScreen(
+        order: state.extra is Order ? state.extra! as Order : null,
       ),
     ),
     GoRoute(
       path: AppRoutes.orderTracking,
       // Tracking is a level deeper than the order it belongs to.
-      pageBuilder: (context, state) => sharedAxisPage(
-        OrderTrackingScreen(
-          order: (state.extra as Order?) ?? Catalog.orders.first,
-        ),
-        type: SharedAxisTransitionType.vertical,
+      builder: (context, state) => OrderTrackingScreen(
+        order: (state.extra as Order?) ?? Catalog.orders.first,
       ),
     ),
     // The component gallery is a page of specimens: its buttons are there to
@@ -288,8 +272,7 @@ List<RouteBase> buildRoutes() {
       ),
     GoRoute(
       path: AppRoutes.notifications,
-      pageBuilder: (context, state) =>
-          sharedAxisPage(const NotificationsScreen()),
+      builder: (context, state) => const NotificationsScreen(),
     ),
   ];
 }
@@ -303,48 +286,6 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
     // Every sheet and dialog is a popup route, so this is the one place that
     // knows how deep the modals are without any screen reporting it.
     observers: <NavigatorObserver>[OverlayDepthObserver()],
-  );
-}
-
-/// The one router for the app.
-/// A page that arrives along the shared axis the Material motion spec uses for
-/// "this screen came from that one": a list and its detail slide together, a
-/// step that is a new level rises from below.
-///
-/// The route's own transition was the platform default, which is a slide from
-/// the right on Android and a horizontal push on iOS: two answers for the same
-/// relationship. This is one answer on both.
-Page<void> sharedAxisPage(
-  Widget child, {
-  SharedAxisTransitionType type = SharedAxisTransitionType.horizontal,
-}) {
-  return CustomTransitionPage<void>(
-    child: child,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return SharedAxisTransition(
-        animation: animation,
-        secondaryAnimation: secondaryAnimation,
-        transitionType: type,
-        child: child,
-      );
-    },
-  );
-}
-
-/// The spec's fade through: out, then in, with nothing travelling sideways.
-/// For a screen that replaces the one before it rather than following it.
-Page<void> fadeThroughPage(Widget child, {Duration? duration}) {
-  return CustomTransitionPage<void>(
-    child: child,
-    transitionDuration: duration ?? const Duration(milliseconds: 300),
-    reverseTransitionDuration: duration ?? const Duration(milliseconds: 300),
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return FadeThroughTransition(
-        animation: animation,
-        secondaryAnimation: secondaryAnimation,
-        child: child,
-      );
-    },
   );
 }
 

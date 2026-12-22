@@ -41,7 +41,6 @@ class _FadeSlideInState extends State<FadeSlideIn>
     duration: (widget.duration ?? AppMotion.base) * kMotionCaptureScale,
   );
   Timer? _timer;
-  Timer? _wait;
 
   bool _started = false;
 
@@ -55,7 +54,6 @@ class _FadeSlideInState extends State<FadeSlideIn>
     // finished screen. The entrance waits until the page is the one on screen.
     if (!PageArrivalScope.of(context)) {
       _started = false;
-      _wait?.cancel();
       _timer?.cancel();
       if (_controller.value != 0) _controller.value = 0;
       return;
@@ -68,28 +66,22 @@ class _FadeSlideInState extends State<FadeSlideIn>
   /// Starts the entrance once the page it belongs to is actually on screen.
   ///
   /// A page with no route of its own, such as a tab that is already mounted,
-  /// starts at once. A route whose transition never completes would otherwise
-  /// hold the entrance forever, so there is a floor on the wait as well.
+  /// starts at once.
+  ///
+  /// A page that is arriving on a route of its own does not start at all: the
+  /// page transition is already moving it into place, and the sections are on
+  /// it from the first frame. Staggering them afterwards would put a second
+  /// blank moment on the far side of the arrival, which is the thing the
+  /// transition exists to remove. The stagger is for a page that was already
+  /// on screen and is being uncovered, not for one being pushed.
   void _startWhenVisible() {
     if (!mounted) return;
-    final Animation<double>? arrival = ModalRoute.of(context)?.animation;
+    final arrival = ModalRoute.of(context)?.animation;
     if (arrival == null || arrival.status == AnimationStatus.completed) {
       _begin();
       return;
     }
-    void onStatus(AnimationStatus status) {
-      if (status == AnimationStatus.completed) {
-        arrival.removeStatusListener(onStatus);
-        _wait?.cancel();
-        _begin();
-      }
-    }
-
-    arrival.addStatusListener(onStatus);
-    _wait = Timer(const Duration(milliseconds: 900), () {
-      arrival.removeStatusListener(onStatus);
-      if (mounted) _begin();
-    });
+    _controller.value = 1;
   }
 
   void _begin() {
@@ -107,7 +99,6 @@ class _FadeSlideInState extends State<FadeSlideIn>
   @override
   void dispose() {
     _timer?.cancel();
-    _wait?.cancel();
     _controller.dispose();
     super.dispose();
   }

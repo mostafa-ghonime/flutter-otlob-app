@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/motion/page_transitions.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 
@@ -22,6 +23,8 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // One transition for every push in the app, defined once.
+      pageTransitionsTheme: kOtlobPageTransitions,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.surfaceAlt,
       fontFamily: AppTextStyles.fontFamily,
