@@ -1,0 +1,6 @@
+# One test file at a time. The control sweep walks every control on fifteen
+# screens, and with a second test process beside it on a single core the run
+# runs out of memory part way through the file and reports the remaining
+# screens as not completed. The suite is 229 tests either way; this is the
+# setting under which all of them pass on a small machine.
+concurrency: 1
