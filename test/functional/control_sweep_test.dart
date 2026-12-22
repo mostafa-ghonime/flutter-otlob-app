@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,8 +157,15 @@ void main() {
     Widget screen,
     int index, {
     CartModel? cart,
+    bool repump = true,
   }) async {
-    await pumpScreen(tester, screen, cart: cart);
+    // Pumping the screen once per control decodes its photographs once per
+    // control, and on a box with one core that ran the process out of memory
+    // part way through this file. The loop pumps once and re-pumps only when a
+    // press actually changed the screen, which is the same thing the sweep is
+    // measuring, so a press that changes nothing is measured against the tree
+    // it left behind.
+    if (repump) await pumpScreen(tester, screen, cart: cart);
     final found = targets(tester);
     if (index >= found.length) return null;
     final before = found.length;
@@ -351,6 +359,7 @@ void main() {
       final total = targets(tester).length;
 
       final dead = <int, String>{};
+      var dirty = false;
       for (int i = 0; i < total; i++) {
         final verdict = await tapAndObserve(
           tester,
@@ -359,7 +368,13 @@ void main() {
           cart: entry.key.startsWith('cart')
               ? (CartModel()..add(Catalog.products.first, quantity: 1))
               : null,
+          repump: dirty,
         );
+        // A press that changed the screen leaves the next control sitting in a
+        // different tree, so the screen is pumped fresh before the next one. A
+        // press that did nothing leaves the tree as it was and the next control
+        // is pressed in it.
+        dirty = verdict == null;
         if (verdict != null && verdict != 'offscreen') {
           final t = targets(tester)[i];
           final r = tester.getRect(find.byElementPredicate((e) => e == t));
