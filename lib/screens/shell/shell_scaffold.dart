@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/motion/page_arrival.dart';
 import 'package:otlob_app/screens/cart/cart_screen.dart';
 import 'package:otlob_app/screens/explore/explore_screen.dart';
 import 'package:otlob_app/screens/home/home_screen.dart';
@@ -75,7 +76,6 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
   @override
   void dispose() {
     _writer?.stop();
-    _out.dispose();
     _in.dispose();
     super.dispose();
   }
@@ -88,13 +88,14 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
       setState(() => _index = index);
       return;
     }
+    // The tab swaps at once and the new page arrives over the old one, from a
+    // third of the way in rather than from nothing. Fading the old page all
+    // the way out first left a cream rectangle with only the nav bar on it for
+    // about three hundred milliseconds, which reads as the app blinking rather
+    // than as a page arriving.
     _pendingIndex = index;
-    await _out.reverse();
-    if (!mounted) {
-      return;
-    }
     setState(() {
-      _index = _pendingIndex!;
+      _index = index;
       _pendingIndex = null;
     });
     _in.forward(from: 0);
@@ -118,19 +119,15 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
       // what the blur needs in order to show that the page is moving.
       extendBody: true,
       body: AnimatedBuilder(
-        animation: Listenable.merge(<Listenable>[_out, _in]),
+        animation: _in,
         builder: (context, child) {
-          // Out first, in second: while the old page is leaving it fades and
-          // settles back a touch; the new one rises the last few points as it
-          // arrives. Never both at once, which is what makes it a change of
-          // place instead of a crossfade between two pages.
-          // While the old tab is going out it is the one on screen, so it
-          // carries the fade; once the swap has happened the new one fades in
-          // from nothing. Multiplying the two would leave the arriving page
-          // invisible, because the outgoing value is zero by then.
-          final bool leavingNow = _pendingIndex != null;
+          // The arriving page is on screen from its first frame: it starts at a
+          // third of the way in and rises the last few points as it lands. The
+          // floor is what keeps the change of tab from ever showing an empty
+          // page, and the rise is what keeps it a change of place rather than a
+          // crossfade between two pages.
           final double arriving = arrive.value;
-          final double opacity = leavingNow ? out.value : arriving;
+          final double opacity = 0.34 + 0.66 * arriving;
           return Opacity(
             opacity: opacity,
             child: Transform.translate(
@@ -148,12 +145,17 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
           // height of its tallest child, and a long screen pushes the cart's
           // pinned action bar below the fold on a phone that never scrolled.
           sizing: StackFit.expand,
-          children: const <Widget>[
-            HomeScreen(),
-            ExploreScreen(),
-            CartScreen(),
-            OrdersScreen(),
-            ProfileScreen(),
+          children: <Widget>[
+            // Each tab is told when it is the page on screen, so its sections
+            // arrive when the reader opens it rather than at app start.
+            for (final (int i, Widget page) in <Widget>[
+              const HomeScreen(),
+              const ExploreScreen(),
+              const CartScreen(),
+              const OrdersScreen(),
+              const ProfileScreen(),
+            ].indexed)
+              PageArrivalScope(visible: i == _index, child: page),
           ],
         ),
       ),
