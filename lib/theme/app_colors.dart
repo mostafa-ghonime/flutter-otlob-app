@@ -26,6 +26,10 @@ abstract final class AppColors {
   static const Color surfaceSoft = OtlobColors.surfaceSoft;
   static const Color line = OtlobColors.line;
 
+  /// The warm placeholder pair (see [OtlobColors.placeholderBase]).
+  static Color get placeholderBase => OtlobColors.placeholderBase;
+  static Color get placeholderLight => OtlobColors.placeholderLight;
+
   static const Color success = OtlobColors.success;
   static const Color successSoft = OtlobColors.successSoft;
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/design_system/brand/category_tint.dart';
@@ -188,12 +189,9 @@ class CategoryBento extends StatelessWidget {
         // difference, and this is the largest picture on the screen.
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) =>
-              Image.asset(
-            photo,
+              AppPhoto(
+            asset: photo,
             fit: BoxFit.cover,
-            cacheWidth: (constraints.maxWidth *
-                    MediaQuery.devicePixelRatioOf(context))
-                .round(),
           ),
         ),
         DecoratedBox(

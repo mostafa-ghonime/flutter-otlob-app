@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/day_part.dart';
@@ -166,8 +167,8 @@ class _PromoBannerBody extends ConsumerWidget {
                                   ),
                                 );
                               },
-                              child: Image.asset(
-                                slide.photo,
+                              child: AppPhoto(
+                                asset: slide.photo,
                                 key: ValueKey<String>(slide.photo),
                                 // AnimatedSwitcher lays children out loose, so an
                                 // image without a size takes its own and the card

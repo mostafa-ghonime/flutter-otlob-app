@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/restaurant.dart';
@@ -53,8 +54,8 @@ class RestaurantCard extends StatelessWidget {
                     fit: StackFit.expand,
                     children: <Widget>[
                       if (restaurant.imageAsset != null)
-                        Image.asset(
-                          restaurant.imageAsset!,
+                        AppPhoto(
+                          asset: restaurant.imageAsset!,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => const AbsentPhoto(),
                         )

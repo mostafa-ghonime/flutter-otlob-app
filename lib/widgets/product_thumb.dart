@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 
@@ -51,8 +52,8 @@ class ProductThumb extends StatelessWidget {
       alignment: Alignment.center,
       child: Padding(
         padding: EdgeInsets.all(isPictogram ? size * 0.18 : 0),
-        child: Image.asset(
-          asset,
+        child: AppPhoto(
+          asset: asset,
           width: size,
           height: size,
           fit: isPictogram ? BoxFit.contain : BoxFit.cover,

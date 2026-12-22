@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/product.dart';
@@ -66,8 +67,8 @@ class HeroDishCard extends StatelessWidget {
                         offset: Offset(0, (parallax - 0.5) * 26),
                         child: Transform.scale(
                           scale: 1.14,
-                          child: Image.asset(
-                            product.imageAsset!,
+                          child: AppPhoto(
+                            asset: product.imageAsset!,
                             fit: BoxFit.cover,
                             // A picture that fails to arrive is the same state
                             // as one the catalogue never had: the dish keeps

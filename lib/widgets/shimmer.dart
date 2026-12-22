@@ -57,7 +57,7 @@ class _ShimmerBoxState extends State<ShimmerBox>
         height: widget.height,
         width: widget.width,
         decoration: BoxDecoration(
-          color: AppColors.surfaceSoft,
+          color: AppColors.placeholderBase,
           borderRadius: radius,
         ),
       );
@@ -74,10 +74,10 @@ class _ShimmerBoxState extends State<ShimmerBox>
             gradient: LinearGradient(
               begin: Alignment(-1.6 + 3.2 * t, 0),
               end: Alignment(-0.6 + 3.2 * t, 0),
-              colors: const <Color>[
-                AppColors.surfaceSoft,
-                AppColors.surface,
-                AppColors.surfaceSoft,
+              colors: <Color>[
+                AppColors.placeholderBase,
+                AppColors.placeholderLight,
+                AppColors.placeholderBase,
               ],
               stops: const <double>[0, 0.5, 1],
             ),

@@ -41,6 +41,22 @@ abstract final class OtlobColors {
   static const Color surfaceSoft = Color(0xFFF4F0EA);
   static const Color line = Color(0xFFE6E0D7);
 
+  /// The placeholder's base: the page's own cream, pulled down its own warm
+  /// hue rather than towards ink.
+  ///
+  /// A placeholder drawn in the page's colour is not a placeholder - that was
+  /// 1.03 to 1 - but mixing towards the navy ink put a cold grey (217, 216,
+  /// 215) on a warm cream page, the only cold surface in the palette. Mixing
+  /// towards a warm brown keeps the family and the measurement: this is
+  /// (225, 216, 206), 1.32 to 1 against the page.
+  static Color get placeholderBase =>
+      Color.lerp(surfaceAlt, const Color(0xFF785A40), 0.20)!;
+
+  /// The lighter step of the same cream that travels across it. Kept under the
+  /// page's own tone, so the block is never invisible at the top of a pass.
+  static Color get placeholderLight =>
+      Color.lerp(placeholderBase, const Color(0xFFF7EEE2), 0.55)!;
+
   static const Color success = Color(0xFF0F7A42);
   static const Color successSoft = Color(0xFFECFDF5);
   static const Color warning = Color(0xFFB45309);

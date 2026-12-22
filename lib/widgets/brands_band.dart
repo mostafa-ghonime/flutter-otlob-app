@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/brand/stage_photo.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
@@ -288,15 +289,12 @@ class _BrandTile extends StatelessWidget {
             children: <Widget>[
               if (photo != null) ...<Widget>[
                 Positioned.fill(
-                  child: Image.asset(
-                    photo,
+                  child: AppPhoto(
+                    asset: photo,
                     fit: BoxFit.cover,
                     // The tile is 116 wide. Decoding the source at 1200 for
                     // that is 5.76MB of bitmap where 0.5MB does the same job,
                     // and a band of tiles is three of them at once.
-                    cacheWidth: (BrandsBand.tileWidth *
-                            MediaQuery.devicePixelRatioOf(context))
-                        .round(),
                   ),
                 ),
                 // The ink floor: strong under the name, clear by the top so

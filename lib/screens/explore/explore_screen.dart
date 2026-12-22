@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/widgets/scene/search_empty_scene.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/category_item.dart';
@@ -239,7 +240,7 @@ class _Results extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (matches == 0) {
-      return _EmptyState(query: query, onClear: onClear);
+      return SearchEmptyScene(query: query, onClear: onClear);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,52 +358,6 @@ class _DishRow extends StatelessWidget {
             Text(formatEgp(product.price), style: OtlobType.price),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Nothing matched: say what was searched, and give the way back out.
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.query, required this.onClear});
-
-  final String query;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 40),
-      child: Column(
-        children: <Widget>[
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(
-              color: OtlobColors.brandSoft,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.search_off_rounded,
-              color: OtlobColors.brandStrong,
-              size: 28,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text('Nothing matches "$query"', style: OtlobType.cardTitle),
-          const SizedBox(height: 6),
-          Text(
-            'Try a dish, a brand, or a category.',
-            style: OtlobType.meta.copyWith(color: OtlobColors.muted),
-          ),
-          const SizedBox(height: 20),
-          PrimaryButton(
-            label: 'Clear the search',
-            tone: ButtonTone.soft,
-            expanded: false,
-            onPressed: onClear,
-          ),
-        ],
       ),
     );
   }

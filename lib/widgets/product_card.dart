@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/models/product.dart';
@@ -163,8 +164,8 @@ class _ProductCardState extends State<ProductCard> {
               PhotoHero(
                 tag: 'product-image-${product.id}',
                 child: _ParallaxPhoto(
-                  child: Image.asset(
-                    product.imageAsset!,
+                  child: AppPhoto(
+                    asset: product.imageAsset!,
                     fit: BoxFit.cover,
                     frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                       if (wasSynchronouslyLoaded) {

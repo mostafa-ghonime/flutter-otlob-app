@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/brand/absent_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
@@ -48,8 +49,8 @@ class HeroImage extends StatelessWidget {
     // picture is the product, it read as a broken image.
     final picture = imageAsset == null
         ? const AbsentPhoto(markFraction: 0.3)
-        : Image.asset(
-            imageAsset!,
+        : AppPhoto(
+            asset: imageAsset!,
             width: double.infinity,
             height: height,
             fit: BoxFit.cover,

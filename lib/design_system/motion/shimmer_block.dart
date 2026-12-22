@@ -31,7 +31,7 @@ class ShimmerBlock extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: OtlobColors.surfaceAlt,
+        color: OtlobColors.placeholderBase,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -39,8 +39,13 @@ class ShimmerBlock extends StatelessWidget {
       return block;
     }
     return Shimmer.fromColors(
-      baseColor: OtlobColors.surfaceAlt,
-      highlightColor: OtlobColors.surface,
+      // The block is darker than the page and the light is brighter than
+      // it, so the wait is visible at rest and the sweep is visible in motion.
+      baseColor: OtlobColors.placeholderBase,
+      // A lighter step of the same warm, not towards white, and still below the
+      // page's own tone: a highlight that reaches the page colour makes the
+      // block vanish at the peak of every pass.
+      highlightColor: OtlobColors.placeholderLight,
       period: OtlobMotion.skeleton,
       direction: ShimmerDirection.ltr,
       child: block,

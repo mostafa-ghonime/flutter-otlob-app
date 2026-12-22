@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
-
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/motion/app_motion.dart';
@@ -8,6 +6,7 @@ import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/widgets/nav_marks.dart';
+import 'package:otlob_app/widgets/scene/scene_material.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 
 /// The cart when it is empty: a place, not a report.
@@ -148,10 +147,10 @@ class _CartEmptySceneState extends State<CartEmptyScene>
                           left: 0,
                           right: 0,
                           top: 182,
-                          child: _fadeSlide(
+                          child: SceneArrival(
                             progress: glass,
                             from: 26,
-                            child: _GlassPane(
+                            child: SceneGlass(
                               child: Padding(
                                 padding:
                                     const EdgeInsets.fromLTRB(20, 18, 20, 18),
@@ -202,7 +201,7 @@ class _CartEmptySceneState extends State<CartEmptyScene>
                   ),
                   // Clears the 40pt of photograph that runs below the pane.
                   const SizedBox(height: 56),
-                  _fadeSlide(
+                  SceneArrival(
                     progress: words,
                     from: 18,
                     child: Text(
@@ -216,7 +215,7 @@ class _CartEmptySceneState extends State<CartEmptyScene>
                     ),
                   ),
                   const SizedBox(height: 22),
-                  _fadeSlide(
+                  SceneArrival(
                     progress: button,
                     from: 22,
                     child: PrimaryButton(
@@ -233,9 +232,8 @@ class _CartEmptySceneState extends State<CartEmptyScene>
     );
   }
 
-  /// A dish photograph set down at an angle: it arrives tilted further over
-  /// and a little low, then settles flat, which is what makes it read as a card
-  /// being put down rather than a picture appearing.
+  /// A dish photograph set down at an angle: the shared card, placed where
+  /// this composition wants it.
   Widget _photo({
     required Animation<double> progress,
     required ImageProvider image,
@@ -245,84 +243,23 @@ class _CartEmptySceneState extends State<CartEmptyScene>
     required Offset offset,
     required double radius,
   }) {
-    return AnimatedBuilder(
-      animation: progress,
-      builder: (BuildContext context, Widget? child) {
-        final double t = progress.value;
-        return Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          bottom: 0,
-          child: Align(
-            alignment: Alignment.center,
-            child: Transform.translate(
-              offset: offset + Offset(0, (1 - t) * 34),
-              child: Transform.rotate(
-                angle: restAngle + (angle - restAngle) * (1 - t),
-                child: Opacity(
-                  // Never from nothing: at zero the card is already half
-                  // there, so the first frame is food rather than a grey
-                  // rounded rectangle.
-                  opacity: 0.55 + 0.45 * t.clamp(0.0, 1.0),
-                  child: Container(
-                    width: size.width,
-                    height: size.height,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(radius),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: AppColors.ink.withValues(alpha: 0.18),
-                          blurRadius: 26,
-                          offset: const Offset(0, 14),
-                        ),
-                      ],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: <Widget>[
-                        // The card's own colour, under the photograph: while
-                        // the bytes are in flight the card is still a warm
-                        // surface rather than an empty grey rectangle.
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: <Color>[
-                                Color(0xFFE8B98A),
-                                Color(0xFFC98A4B),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Image(image: image, fit: BoxFit.cover),
-                        // The card's own ink floor, so the picture is held the
-                        // way every other photograph in the app is held.
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: <Color>[
-                                AppColors.ink.withValues(alpha: 0.0),
-                                AppColors.ink.withValues(alpha: 0.10),
-                                AppColors.ink.withValues(alpha: 0.55),
-                              ],
-                              stops: const <double>[0.0, 0.62, 1.0],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: 0,
+      bottom: 0,
+      child: Align(
+        alignment: Alignment.center,
+        child: ScenePhotoCard(
+          image: image,
+          size: size,
+          radius: radius,
+          progress: progress,
+          angle: angle,
+          restAngle: restAngle,
+          offset: offset,
+        ),
+      ),
     );
   }
 
@@ -355,75 +292,4 @@ class _CartEmptySceneState extends State<CartEmptyScene>
     );
   }
 
-  Widget _fadeSlide({
-    required Animation<double> progress,
-    required double from,
-    required Widget child,
-  }) {
-    return AnimatedBuilder(
-      animation: progress,
-      builder: (BuildContext context, Widget? inner) {
-        final double t = progress.value;
-        return Opacity(
-          opacity: t.clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(0, (1 - t) * from),
-            child: inner,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
-}
-
-/// A pane of glass: a blurred, milky sheet with a bright rim, so what sits
-/// behind it comes through as colour and the words on it stay readable.
-class _GlassPane extends StatelessWidget {
-  const _GlassPane({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-        child: Container(
-          decoration: BoxDecoration(
-            // A scrim, not a fill: strong where the disc and the words sit,
-            // near-clear at the right edge. A uniform fill cannot promise a
-            // legible line over photography - this can, because the strong end
-            // is measured against the worst pixel behind it.
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: <Color>[
-                Color.lerp(AppColors.surface, AppColors.primaryTint, 0.55)!
-                    .withValues(alpha: 0.94),
-                Color.lerp(AppColors.surface, AppColors.primaryTint, 0.55)!
-                    .withValues(alpha: 0.86),
-                Color.lerp(AppColors.surface, AppColors.primaryTint, 0.55)!
-                    .withValues(alpha: 0.30),
-              ],
-              stops: const <double>[0.0, 0.52, 1.0],
-            ),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.72),
-            ),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.10),
-                blurRadius: 30,
-                offset: const Offset(0, 16),
-              ),
-            ],
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
 }

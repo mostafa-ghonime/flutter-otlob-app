@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/app.dart';
+import 'package:otlob_app/dev/cache_probe.dart';
 import 'package:otlob_app/dev/capture_session.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/app_user.dart';
@@ -11,6 +12,7 @@ import 'package:otlob_app/services/app_services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  startCacheProbe();
   // Draw first, connect second. Waiting for Firebase before the first frame
   // meant a blank screen for as long as it took to answer, up to five seconds.
   // The app is built to run on the bundled catalog when the network is not

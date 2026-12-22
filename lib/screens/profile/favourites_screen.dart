@@ -13,8 +13,7 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/widgets/empty_state.dart';
-import 'package:otlob_app/widgets/nav_marks.dart';
+import 'package:otlob_app/widgets/scene/favourites_empty_scene.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/restaurant_card.dart';
 import 'package:otlob_app/widgets/section_header.dart';
@@ -54,16 +53,8 @@ class FavouritesScreen extends ConsumerWidget {
         ),
       ),
       body: empty
-          ? EmptyState(
-              eyebrow: 'Favourites',
-              mark: NavMarkKind.heart,
-              tint: AppColors.primaryTint,
-              title: 'Nothing saved yet',
-              message:
-                  'Tap the heart on a restaurant or a dish and it waits for '
-                  'you here.',
-              actionLabel: 'Find something',
-              onAction: () => context.go(AppRoutes.explore),
+          ? FavouritesEmptyScene(
+              onBrowse: () => context.go(AppRoutes.explore),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
