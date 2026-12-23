@@ -28,17 +28,17 @@ import 'package:otlob_app/widgets/press_scale.dart';
 /// Under reduced motion the disc is simply at its destination and the marks do
 /// not turn: the bar still says where you are, it just does not travel.
 class AppBottomNav extends StatefulWidget {
-  /// Where the cart sits in the bar, measured rather than assumed: the disc
-  /// that flies from an add button lands on the real mark, so moving the bar
-  /// cannot leave it landing in the air beside it.
-  static final GlobalKey cartAnchorKey = GlobalKey(debugLabel: 'cart-anchor');
-
   const AppBottomNav({
     required this.currentIndex,
     required this.onSelected,
     required this.cartCount,
     super.key,
   });
+
+  /// Where the cart sits in the bar, measured rather than assumed: the disc
+  /// that flies from an add button lands on the real mark, so moving the bar
+  /// cannot leave it landing in the air beside it.
+  static final GlobalKey cartAnchorKey = GlobalKey(debugLabel: 'cart-anchor');
 
   final int currentIndex;
   final ValueChanged<int> onSelected;
@@ -126,7 +126,7 @@ class _AppBottomNavState extends State<AppBottomNav>
     if (AppMotion.reduced(context)) {
       return _to;
     }
-    final double t = Curves.easeOutBack.transform(_travel.value.clamp(0, 1));
+    final t = Curves.easeOutBack.transform(_travel.value.clamp(0, 1));
     return _from + (_to - _from) * t;
   }
 
@@ -134,11 +134,11 @@ class _AppBottomNavState extends State<AppBottomNav>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _back,
-      builder: (BuildContext context, Widget? child) {
+      builder: (context, child) {
         // Behind a sheet the bar sinks and dims a little: it is still there,
         // it is just no longer the surface being used. It comes back with the
         // same curve it left on.
-        final double back = CurvedAnimation(
+        final back = CurvedAnimation(
           parent: _back,
           curve: AppMotion.enter,
           reverseCurve: AppMotion.exit,
@@ -211,16 +211,16 @@ class _AppBottomNavState extends State<AppBottomNav>
                     ),
                   ),
                   child: LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints box) {
+                    builder: (context, box) {
                       return AnimatedBuilder(
                         animation: _travel,
-                        builder: (BuildContext context, Widget? child) {
-                          final double itemWidth =
+                        builder: (context, child) {
+                          final itemWidth =
                               box.maxWidth / AppBottomNav._items.length;
-                          final double centre = (_position + 0.5) * itemWidth;
-                          final double glowLeft = (centre - 70).clamp(
+                          final centre = (_position + 0.5) * itemWidth;
+                          final glowLeft = (centre - 70).clamp(
                             0.0,
-                            math_max(0, box.maxWidth - 140),
+                            mathMax(0, box.maxWidth - 140),
                           );
                           return Stack(
                             children: <Widget>[
@@ -350,7 +350,7 @@ class _AppBottomNavState extends State<AppBottomNav>
 }
 
 /// A clamp whose bounds cannot cross, so a narrow bar cannot throw.
-double math_max(double a, double b) => a > b ? a : b;
+double mathMax(double a, double b) => a > b ? a : b;
 
 class _NavItem extends StatefulWidget {
   const _NavItem({
@@ -389,11 +389,11 @@ class _NavItemState extends State<_NavItem> with TickerProviderStateMixin {
   /// air, and pops the badge when it goes up - which is now the moment a disc
   /// lands rather than the moment the button was pressed.
   void _syncCount() {
-    final int now = widget.badgeCount - _inFlight;
+    final now = widget.badgeCount - _inFlight;
     if (now == _shownCount) {
       return;
     }
-    final bool up = now > _shownCount;
+    final up = now > _shownCount;
     _shownCount = now;
     if (up && now > 0 && !AppMotion.reduced(context)) {
       _pop.forward(from: 0);
@@ -449,15 +449,15 @@ class _NavItemState extends State<_NavItem> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final bool selected = widget.selected;
-    final Color color = selected ? AppColors.primaryStrong : AppColors.muted;
-    final Animation<double> pop = Tween<double>(
+    final selected = widget.selected;
+    final color = selected ? AppColors.primaryStrong : AppColors.muted;
+    final pop = Tween<double>(
       begin: 1,
       end: 1.18,
     ).animate(CurvedAnimation(parent: _pop, curve: AppMotion.press));
     // One bump: up on the way in, settling back on the way out. A single
     // overshoot curve would leave it held at the top.
-    final Animation<double> _landScale =
+    final landScale =
         TweenSequence<double>(<TweenSequenceItem<double>>[
           TweenSequenceItem<double>(
             tween: Tween<double>(
@@ -474,7 +474,7 @@ class _NavItemState extends State<_NavItem> with TickerProviderStateMixin {
             weight: 68,
           ),
         ]).animate(_land);
-    final Duration morph = AppMotion.of(context, AppMotion.fast);
+    final morph = AppMotion.of(context, AppMotion.fast);
 
     return Semantics(
       button: true,
@@ -490,7 +490,7 @@ class _NavItemState extends State<_NavItem> with TickerProviderStateMixin {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 ScaleTransition(
-                  scale: _landScale,
+                  scale: landScale,
                   child: SizedBox(
                     height: 42,
                     child: Stack(
@@ -503,7 +503,7 @@ class _NavItemState extends State<_NavItem> with TickerProviderStateMixin {
                           switchInCurve: Curves.easeOutCubic,
                           switchOutCurve: Curves.easeIn,
                           transitionBuilder:
-                              (Widget child, Animation<double> a) {
+                              (child, a) {
                                 return FadeTransition(
                                   opacity: a,
                                   child: RotationTransition(

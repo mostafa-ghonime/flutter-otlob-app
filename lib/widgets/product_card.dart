@@ -1,19 +1,15 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/design_system.dart';
-import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/app_motion.dart';
+import 'package:otlob_app/motion/photo_hero.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/theme/app_theme.dart';
-import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/card_meta.dart';
-import 'package:otlob_app/motion/photo_hero.dart';
 import 'package:otlob_app/widgets/cart_flight.dart';
 import 'package:otlob_app/widgets/press_scale.dart';
 
@@ -21,13 +17,20 @@ import 'package:otlob_app/widgets/press_scale.dart';
 /// fills the top of the card edge to edge with the label chip sitting on it,
 /// then the brand line, the name, and the price with the add button.
 class ProductCard extends StatefulWidget {
+  const ProductCard({
+    required this.product,
+    required this.onTap,
+    required this.onAdd,
+    super.key,
+  });
+
   /// The height a card needs at the current text size.
   ///
   /// The card's words are set in the app's type and must not be shrunk to fit a
   /// box, so the box follows the text instead: at the default size this is the
   /// frame's own height, and at 200% it grows by what the words need.
   static double heightFor(BuildContext context, {required double base}) {
-    final double scale = MediaQuery.textScalerOf(context).scale(14);
+    final scale = MediaQuery.textScalerOf(context).scale(14);
     return base + (scale - 14) * 11;
   }
 
@@ -40,12 +43,12 @@ class ProductCard extends StatefulWidget {
   static int columnsFor(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(14) > 18 ? 1 : 2;
 
-  const ProductCard({
-    required this.product,
-    required this.onTap,
-    required this.onAdd,
-    super.key,
-  });
+  /// The width a card is drawn at in the two-column grid: the screen less the
+  /// page's own margins, split across the columns. One place, so a screen that
+  /// warms a photograph before painting it asks for the same size the card
+  /// will.
+  static double widthFor(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width - 52) / columnsFor(context);
 
   final Product product;
   final VoidCallback onTap;
@@ -75,7 +78,7 @@ class _ProductCardState extends State<ProductCard> {
   void _press() {
     // A card that only changes colour under a finger is half an answer. The
     // haptic is the other half, and it is the cheapest one to give.
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     widget.onTap();
   }
 
@@ -84,7 +87,7 @@ class _ProductCardState extends State<ProductCard> {
   final GlobalKey _addKey = GlobalKey();
 
   Future<void> _add() async {
-    final bool added = await widget.onAdd();
+    final added = await widget.onAdd();
     if (!mounted) {
       return;
     }
@@ -97,7 +100,7 @@ class _ProductCardState extends State<ProductCard> {
     if (!added) {
       return;
     }
-    final RenderBox? box =
+    final box =
         _addKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) {
       return;
@@ -112,13 +115,13 @@ class _ProductCardState extends State<ProductCard> {
 
   @override
   Widget build(BuildContext context) {
-    final Product product = widget.product;
+    final product = widget.product;
     // A dish with no photograph is a card of its own, not a card with a hole in
     // it. It keeps the radius, the shadows and the controls, and the picture's
     // place is taken by the brand's own wash and the category's drawing, so it
     // reads as the same family rather than a lesser version.
-    final bool hasPhoto = product.imageAsset != null && !_photoFailed;
-    final Color typeColor = hasPhoto ? Colors.white : AppColors.ink;
+    final hasPhoto = product.imageAsset != null && !_photoFailed;
+    final typeColor = hasPhoto ? Colors.white : AppColors.ink;
     return PressScale(
       onTap: _press,
       scale: 0.965,
@@ -166,12 +169,11 @@ class _ProductCardState extends State<ProductCard> {
                 child: _ParallaxPhoto(
                   child: AppPhoto(
                     asset: product.imageAsset!,
-                    fit: BoxFit.cover,
                     frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                       if (wasSynchronouslyLoaded) {
                         return child;
                       }
-                      final bool loaded = frame != null;
+                      final loaded = frame != null;
                       // While the photograph decodes the card is a lit sweep,
                       // not a blank: the card is already there, its picture is
                       // arriving. `shimmer` draws the sweep; the picture fades
@@ -275,8 +277,8 @@ class _ProductCardState extends State<ProductCard> {
               child: IgnorePointer(
                 child: Opacity(
                   opacity: hasPhoto ? 0.05 : 0.09,
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
                       image: DecorationImage(
                         image: AssetImage('assets/imagery/grain.png'),
                         repeat: ImageRepeat.repeat,
@@ -436,7 +438,7 @@ class _ParallaxPhotoState extends State<_ParallaxPhoto> {
 
   @override
   Widget build(BuildContext context) {
-    final ScrollPosition? position = _position;
+    final position = _position;
     if (position == null || AppMotion.reduced(context)) {
       return ClipRect(child: Transform.scale(scale: 1.04, child: widget.child));
     }
@@ -447,8 +449,8 @@ class _ParallaxPhotoState extends State<_ParallaxPhoto> {
     return ClipRect(
       child: AnimatedBuilder(
         animation: position,
-        builder: (BuildContext context, Widget? child) {
-          final double phase = (position.pixels % 44) / 44;
+        builder: (context, child) {
+          final phase = (position.pixels % 44) / 44;
           return Transform.translate(
             offset: Offset(0, (phase - 0.5) * 14),
             child: Transform.scale(scale: 1.06, child: child),
@@ -503,8 +505,8 @@ class _PhotoSweepState extends State<_PhotoSweep>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _sweep,
-      builder: (BuildContext context, Widget? child) {
-        final double phase = (_sweep.value * _passes) % 1;
+      builder: (context, child) {
+        final phase = (_sweep.value * _passes) % 1;
         return DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/core/result.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/nearby_place.dart';
@@ -25,7 +24,7 @@ class NearbyPlacesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<Result<NearbyPlacesSnapshot>> nearby = ref.watch(
+    final nearby = ref.watch(
       nearbyPlacesProvider,
     );
 
@@ -40,14 +39,14 @@ class NearbyPlacesSection extends ConsumerWidget {
         const SizedBox(height: 12),
         nearby.when(
           loading: () => const _NearbyLoading(),
-          error: (Object error, StackTrace stack) => _NearbyProblem(
+          error: (error, stack) => _NearbyProblem(
             message: 'The place list could not be read.',
             onRetry: () => ref.invalidate(nearbyPlacesProvider),
           ),
-          data: (Result<NearbyPlacesSnapshot> result) => result.fold(
-            ok: (NearbyPlacesSnapshot snapshot) =>
+          data: (result) => result.fold(
+            ok: (snapshot) =>
                 _NearbyList(snapshot: snapshot),
-            fail: (Failure failure) => _NearbyProblem(
+            fail: (failure) => _NearbyProblem(
               message: failure.message,
               onRetry: () => ref.invalidate(nearbyPlacesProvider),
             ),
@@ -134,7 +133,7 @@ class _NearbyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? address = place.addressLine;
+    final address = place.addressLine;
 
     return Container(
       padding: const EdgeInsets.all(10),

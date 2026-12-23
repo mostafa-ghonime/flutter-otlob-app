@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/day_part.dart';
 import 'package:otlob_app/data/catalog.dart';
@@ -7,11 +12,9 @@ import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
 import 'package:otlob_app/design_system/motion/mg_refresh.dart';
 import 'package:otlob_app/design_system/motion/shimmer_block.dart';
-import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/models/product.dart';
-import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/routes.dart';
@@ -26,23 +29,18 @@ import 'package:otlob_app/state/home_suggestion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
-import 'package:otlob_app/widgets/browse_all_button.dart';
-import 'package:otlob_app/widgets/category_chip.dart';
 import 'package:otlob_app/widgets/brands_band.dart';
+import 'package:otlob_app/widgets/browse_all_button.dart';
+import 'package:otlob_app/widgets/card_entrance.dart';
 import 'package:otlob_app/widgets/category_rail.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
-import 'package:otlob_app/widgets/card_entrance.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
-import 'package:otlob_app/widgets/fade_slide_in.dart' show kMotionCaptureScale;
+import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/product_card.dart';
 import 'package:otlob_app/widgets/promo_banner.dart';
 import 'package:otlob_app/widgets/search_field.dart';
 import 'package:otlob_app/widgets/section_header.dart';
-import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -62,7 +60,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ValueNotifier<double> _pull = ValueNotifier<double>(0);
   bool _loading = true;
   bool _error = false;
-  String? _address;
   String _query = '';
   StreamSubscription<List<AppNotification>>? _feed;
 
@@ -173,13 +170,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       return;
     }
     try {
-      final saved =
-          await ref.watch(profileProvider)?.loadAddresses(uid) ??
-          const <SavedAddress>[];
+      await ref.watch(profileProvider)?.loadAddresses(uid);
       if (!mounted) {
         return;
       }
-      setState(() => _address = saved.isEmpty ? null : saved.first.line);
+      setState(() {});
     } on Object catch (_) {
       // A missing address is a state, not an error: the header asks for one.
     }
@@ -295,7 +290,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('${product.name} added to cart')));
+      ..showSnackBar(OtlobSnack.message('${product.name} added to cart'));
     return true;
   }
 
@@ -364,7 +359,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _openFilter(category: match);
   }
 
-  Widget _slot(int index, Widget child) {
+  /// A block that arrives with the page's stagger. `still` is the shell: the
+  /// header and the field are on screen at full strength on the frame the
+  /// screen is first painted, because a screen that fades in as a whole is a
+  /// screen that is blank for as long as it takes to arrive.
+  Widget _slot(int index, Widget child, {bool still = false}) {
+    if (still) {
+      return child;
+    }
     return FadeSlideIn(delay: AppMotion.staggerAt(index), child: child);
   }
 
@@ -396,13 +398,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       bottom: false,
       child: MgRefresh(
         onRefresh: _refresh,
-        onPull: (double value) => _pull.value = value,
+        onPull: (value) => _pull.value = value,
         child: ListView(
           controller: _scroll,
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
           children: <Widget>[
             _slot(
               0,
+              still: true,
               Row(
                 children: <Widget>[
                   // The mark keeps its own loop on the home: it draws, holds,
@@ -412,7 +415,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ValueListenableBuilder<double>(
                     valueListenable: _pull,
                     builder:
-                        (BuildContext context, double pull, Widget? child) {
+                        (context, pull, child) {
                           final away = (pull / MgRefresh.threshold).clamp(
                             0.0,
                             1.0,
@@ -427,7 +430,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // screen opens with, not a greeting at heading size.
                     child: Text(
                       firstName == null
-                          ? '${greetingFor(ref.watch(clockProvider)())}'
+                          ? greetingFor(ref.watch(clockProvider)())
                           : '${greetingFor(ref.watch(clockProvider)())}, $firstName',
                       // Two lines, not one: at 200% text a single line turns the
                       // greeting into "Good mornin…", and the line that names the
@@ -453,9 +456,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 18),
               _slot(
                 8,
+                still: true,
                 HomeOpeningCard(
                   product: _opening!.product,
                   suggestion: _opening!.suggestion,
+                  now: ref.watch(clockProvider)(),
                   onOrder: () =>
                       context.push(AppRoutes.product, extra: _opening!.product),
                   onChange: _openFilterForOpening,
@@ -465,6 +470,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 18),
             _slot(
               2,
+              still: true,
               SearchField(
                 // The home frame draws a rounded rectangle of radius 16 with no
                 // stroke; the field used to be 12 with a hairline. Row 140.
@@ -533,7 +539,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       children: <Widget>[
                         Expanded(
                           child: _SkeletonBlock(
-                            width: double.infinity,
                             height: 216,
                             radius: 18,
                           ),
@@ -541,7 +546,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         SizedBox(width: 12),
                         Expanded(
                           child: _SkeletonBlock(
-                            width: double.infinity,
                             height: 216,
                             radius: 18,
                           ),
@@ -567,6 +571,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               // screen's banner, and the rail under it is the way into the menu.
               _slot(
                 3,
+                still: true,
                 AnimatedBuilder(
                   animation: _scroll,
                   builder: (context, child) => PromoBanner(
@@ -579,6 +584,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 30),
               _slot(
                 4,
+                still: true,
                 SectionHeader(
                   title: 'Categories',
                   actionLabel: 'See all',
@@ -591,6 +597,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               // serves it, and the brands row below carries it instead.
               _slot(
                 5,
+                still: true,
                 CategoryRail(categories: Catalog.cuisines, onTap: _openCuisine),
               ),
               const SizedBox(height: 32),
@@ -611,8 +618,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   // grid under it is the same grid at every hour and a heading
                   // that says "right now" at seven in the morning is a claim
                   // the app cannot make.
-                  title:
-                      'Popular ${dayPartFor(ref.watch(clockProvider)()).section}',
+                  title: 'Popular ${sectionAt(ref.watch(clockProvider)())}',
                 ),
               ),
               const SizedBox(height: 12),
@@ -685,10 +691,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // constant that only holds at one screen size.
                     mainAxisExtent: ProductCard.heightFor(
                       context,
-                      base:
-                          (MediaQuery.sizeOf(context).width - 52) /
-                          ProductCard.columnsFor(context) *
-                          1.284,
+                      base: ProductCard.widthFor(context) * 1.284,
                     ),
                   ),
                   itemBuilder: (context, index) {
@@ -768,7 +771,7 @@ class _BellButton extends StatelessWidget {
                 color: AppColors.ink,
                 pressScale: 1,
                 hoverScale: 1.12,
-                builder: (Color? color) => Icon(
+                builder: (color) => Icon(
                   Icons.notifications_none_rounded,
                   size: 22,
                   color: color,

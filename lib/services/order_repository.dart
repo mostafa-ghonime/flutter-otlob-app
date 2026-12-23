@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 
+import 'package:otlob_app/core/order_number.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/services/order_gateway.dart';
+import 'package:otlob_app/services/order_placement.dart';
 
 /// Orders, as documents: one collection per account, under `users/{uid}`.
 ///
@@ -15,40 +17,77 @@ class OrderRepository implements OrderGateway {
   CollectionReference<Map<String, dynamic>> _orders(String uid) =>
       _db.collection('users').doc(uid).collection('orders');
 
-  /// Writes the order under an id Firestore picks.
+  /// The shop's counter: one document, every account reading and moving it.
   ///
-  /// The id is not the order's number: two sessions both count from 10246, so
-  /// a number used as the id made the second order overwrite the first.
-  Future<void> save(String uid, Order order) {
-    return _orders(uid).doc().set(<String, dynamic>{
-      'number': order.number,
-      'placedAt': Timestamp.fromDate(order.placedAt),
-      'status': order.status.name,
-      'itemCount': order.itemCount,
-      'deliveryType': order.deliveryType,
-      'total': order.total,
-      'photos': order.photos,
+  /// It lives outside the accounts on purpose. A counter per account is what
+  /// the numbers used to come from, and it gave every account the same first
+  /// number, because each account counted its own orders from zero.
+  static const String _counterCollection = 'shop';
+  static const String _counterDocument = 'counters';
+  static const String _counterField = 'orderNumber';
+
+  DocumentReference<Map<String, dynamic>> get _counter =>
+      _db.collection(_counterCollection).doc(_counterDocument);
+
+  /// The number policy: the shop's counter when it answers, this account's own
+  /// count when it does not. One branch, in [OrderPlacement].
+  static const OrderPlacement _placement = OrderPlacement();
+
+  /// Writes the order and returns the number it was written with.
+  @override
+  Future<String> place(String uid, Order order) {
+    return _placement.place(
+      fromTheShop: () => _placeFromTheShop(uid, order),
+      fromTheAccount: () => _placeFromTheAccount(uid, order),
+    );
+  }
+
+  /// The shop's counter: the read of it, the move of it and the write of the
+  /// order are one transaction, so Firestore either commits all three or none.
+  /// Two accounts ordering at the same moment get two numbers, and so do two
+  /// devices on one account.
+  Future<String> _placeFromTheShop(String uid, Order order) {
+    final document = _orders(uid).doc();
+    return _db.runTransaction<String>((transaction) async {
+      final snapshot = await transaction.get(_counter);
+      final last =
+          (snapshot.data()?[_counterField] as num?)?.toInt() ??
+          OrderNumber.lastBeforeTheCounter;
+      final issued = last + 1;
+      final number = OrderNumber.issued(issued);
+      transaction
+        ..set(_counter, <String, dynamic>{_counterField: issued})
+        ..set(document, _fields(order, number));
+      return number;
     });
   }
 
-  /// The number the next order should carry: one past the highest already on
-  /// the account, so two orders never share a number.
-  Future<int> nextNumber(String uid) async {
+  /// The fallback: the number is counted from this account's own orders, one
+  /// past the highest, which is how every account's first order came to be
+  /// #10246. It writes the order all the same.
+  Future<String> _placeFromTheAccount(String uid, Order order) async {
     final snapshot = await _orders(uid).get();
-    var highest = 10245;
-    for (final document in snapshot.docs) {
-      final stored = (document.data()['number'] as String? ?? '').replaceAll(
-        '#',
-        '',
-      );
-      final parsed = int.tryParse(stored) ?? 0;
-      if (parsed > highest) {
-        highest = parsed;
-      }
-    }
-    return highest + 1;
+    final number = OrderNumber.afterExisting(
+      snapshot.docs.map(
+        (document) => document.data()['number'] as String? ?? '',
+      ),
+    );
+    await _orders(uid).doc().set(_fields(order, number));
+    return number;
   }
 
+  static Map<String, dynamic> _fields(Order order, String number) =>
+      <String, dynamic>{
+        'number': number,
+        'placedAt': Timestamp.fromDate(order.placedAt),
+        'status': order.status.name,
+        'itemCount': order.itemCount,
+        'deliveryType': order.deliveryType,
+        'total': order.total,
+        'photos': order.photos,
+      };
+
+  @override
   Stream<List<Order>> watch(String uid) {
     return _orders(uid)
         .orderBy('placedAt', descending: true)

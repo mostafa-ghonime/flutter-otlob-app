@@ -75,10 +75,11 @@ Future<CartModel> pumpScreen(
   WidgetTester tester,
   Widget screen, {
   CartModel? cart,
+  DateTime? now,
 }) async {
   useTallPhone(tester);
   final model = cart ?? CartModel();
-  await tester.pumpWidget(wrapScreen(screen, cart: model));
+  await tester.pumpWidget(wrapScreen(screen, cart: model, now: now));
   await tester.pump(const Duration(milliseconds: 600));
   await tester.pumpAndSettle();
   return model;

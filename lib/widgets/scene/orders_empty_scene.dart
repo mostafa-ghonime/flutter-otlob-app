@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/scene/scene_material.dart';
@@ -36,10 +36,10 @@ class _OrdersEmptySceneState extends State<OrdersEmptyScene>
     duration: AppMotion.page + AppMotion.base,
   );
 
-  static const AssetImage _dish =
-      AssetImage('assets/imagery/products/treated/smash-burger.jpg');
-  static const AssetImage _secondDish =
-      AssetImage('assets/imagery/products/treated/iced-caramel-latte.jpg');
+  static const String _dish =
+      'assets/imagery/products/treated/smash-burger.jpg';
+  static const String _secondDish =
+      'assets/imagery/products/treated/iced-caramel-latte.jpg';
 
   bool _started = false;
 
@@ -50,8 +50,8 @@ class _OrdersEmptySceneState extends State<OrdersEmptyScene>
       return;
     }
     _started = true;
-    unawaited(precacheImage(_dish, context));
-    unawaited(precacheImage(_secondDish, context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _dish, 182), context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _secondDish, 136), context));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -79,10 +79,10 @@ class _OrdersEmptySceneState extends State<OrdersEmptyScene>
 
   @override
   Widget build(BuildContext context) {
-    final Animation<double> first = _slice(0, 0.58);
-    final Animation<double> second = _slice(0.10, 0.68);
-    final Animation<double> ticket = _slice(0.16, 0.82);
-    final Animation<double> button = _slice(0.52, 1);
+    final first = _slice(0, 0.58);
+    final second = _slice(0.10, 0.68);
+    final ticket = _slice(0.16, 0.82);
+    final button = _slice(0.52, 1);
 
     return ClipRect(
       child: DecoratedBox(
@@ -129,26 +129,24 @@ class _OrdersEmptySceneState extends State<OrdersEmptyScene>
                     left: 16,
                     bottom: 0,
                     child: ScenePhotoCard(
-                      image: _dish,
+                      asset: _dish,
                       size: const Size(182, 248),
                       radius: 26,
                       progress: first,
                       angle: 0.18,
                       restAngle: 0.09,
-                      offset: Offset.zero,
                     ),
                   ),
                   Positioned(
                     right: -18,
                     bottom: 34,
                     child: ScenePhotoCard(
-                      image: _secondDish,
+                      asset: _secondDish,
                       size: const Size(136, 182),
                       radius: 22,
                       progress: second,
                       angle: -0.12,
                       restAngle: -0.06,
-                      offset: Offset.zero,
                     ),
                   ),
                 ],
@@ -265,10 +263,10 @@ class _TicketShape extends CustomClipper<Path> {
   Path getClip(Size size) {
     const double corner = 16;
     const double notch = 9;
-    final double notchY = size.height * 0.30;
-    final double base = size.height - 10;
+    final notchY = size.height * 0.30;
+    final base = size.height - 10;
 
-    final Path path = Path()
+    final path = Path()
       ..moveTo(corner, 0)
       ..lineTo(size.width - corner, 0)
       ..quadraticBezierTo(size.width, 0, size.width, corner)
@@ -282,11 +280,11 @@ class _TicketShape extends CustomClipper<Path> {
 
     // The torn edge, right to left: teeth of uneven depth, because a tear is
     // not a zigzag drawn with a ruler.
-    const int teeth = 13;
-    final double step = size.width / teeth;
+    const teeth = 13;
+    final step = size.width / teeth;
     for (var i = 0; i < teeth; i++) {
-      final double x = size.width - step * (i + 1);
-      final double depth = i.isEven ? 5 : 11;
+      final x = size.width - step * (i + 1);
+      final depth = i.isEven ? 5 : 11;
       path
         ..lineTo(x + step * 0.5, base - depth)
         ..lineTo(x, base - (i.isEven ? 1 : 3));
@@ -322,8 +320,8 @@ class _Perforation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final int count = (constraints.maxWidth / 13).floor().clamp(4, 60);
+      builder: (context, constraints) {
+        final count = (constraints.maxWidth / 13).floor().clamp(4, 60);
         return Row(
           children: <Widget>[
             for (var i = 0; i < count; i++)

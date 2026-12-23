@@ -109,9 +109,9 @@ void main() {
       final photographs = Directory('assets/imagery')
           .listSync(recursive: true)
           .whereType<File>()
-          .map((File file) => file.path)
+          .map((file) => file.path)
           .where(
-            (String path) =>
+            (path) =>
                 path.endsWith('.jpg') && path.contains('/treated/'),
           );
       for (final path in photographs) {

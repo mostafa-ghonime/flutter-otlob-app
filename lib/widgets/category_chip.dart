@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
 import 'package:otlob_app/design_system/design_system.dart';
-import 'package:otlob_app/design_system/tokens/motion.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/design_system/components/label_type.dart';
-import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 
 /// One category, as a tile whose width is its own name's.
 ///
@@ -133,7 +130,7 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
                 // fills the tile rather than sitting small inside it.
                 child: LiveIcon(
                   pulse: false,
-                  builder: (Color? color) => CategoryGlyph(
+                  builder: (color) => CategoryGlyph(
                     id: widget.category.id,
                     size: width * kMarkShare,
                     color: filled ? OtlobColors.cream : color,
@@ -193,7 +190,7 @@ class CategoryChip extends StatelessWidget {
           children: <Widget>[
             LiveIcon(
               pulse: false,
-              builder: (Color? color) =>
+              builder: (color) =>
                   CategoryGlyph(id: category.id, size: 16, color: color),
             ),
             const SizedBox(width: 6),

@@ -4,16 +4,15 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:otlob_app/models/nearby_place.dart';
 import 'package:otlob_app/services/nearby_places_api.dart';
 import 'package:otlob_app/state/nearby_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:otlob_app/widgets/nearby_places_section.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Api implements NearbyPlacesApi {
-  _Api(this.places, {this.failure});
+  _Api(this.places) : failure = null;
 
   _Api.off()
     : places = const <NearbyPlace>[],

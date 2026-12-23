@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/order.dart';
@@ -73,7 +72,6 @@ class OrderTrackingScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        actions: const <Widget>[OtlobMarkAction()],
         title: Text('Order ${order.number}'),
         leading: FocusHalo(
           shape: BoxShape.circle,
@@ -84,9 +82,12 @@ class OrderTrackingScreen extends StatelessWidget {
           ),
         ),
       ),
-      // The blocks arrive on the app's 55ms step with the 12px lift, the same
-      // rhythm as every other screen. Row 169.
+      // The status card is the page, so it is painted on the first frame: a
+      // deep link or a restore must not open on an empty sheet while the rest
+      // of the page fades in. The two blocks under it arrive on the app's 55ms
+      // step with the 12px lift, the same rhythm as every other screen.
       body: StaggeredListView(
+        solidCount: 1,
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
         children: <Widget>[
           Container(

@@ -20,11 +20,17 @@ Getting there took three passes, each in its own commit:
    1193 lints into 45 real ones after `dart fix --apply` and `dart format` did
    the mechanical work: discarded futures wrapped in `unawaited`, catches given
    an `on` clause, cascades in the tests, dependencies sorted.
-3. **Three rules switched off on purpose**, each with its reason in
+3. **Six rules switched off on purpose**, each with its reason in
    `analysis_options.yaml`: `public_member_api_docs` (an app has no published
    API), `lines_longer_than_80_chars` (the app is mostly UI copy, and splitting
-   a sentence to satisfy a column count makes it harder to read), and
-   `no_adjacent_strings_in_list` (the catalog is a list of sentences).
+   a sentence to satisfy a column count makes it harder to read),
+   `no_adjacent_strings_in_list` (the catalog is a list of sentences),
+   `cascade_invocations` (a canvas or a controller set up one statement at a
+   time reads in the order it runs), `comment_references` (doc comments name
+   files and fields in brackets, and the rule flags most of them), and
+   `omit_local_variable_types` (the app annotates a local when the type is the
+   thing being said, and removing those annotations is how this rule turned six
+   compiling lines into six type errors in one pass).
 
 The analyzer is also strict now: `strict-casts`, `strict-inference` and
 `strict-raw-types` are on.

@@ -10,14 +10,15 @@
 library;
 
 export 'brand/absent_photo.dart';
-export 'brand/logo.dart';
 export 'brand/category_tint.dart';
+export 'brand/logo.dart';
 export 'brand/mg_mark.dart';
 export 'brand/no_photo_surface.dart';
 export 'brand/stage_photo.dart';
 export 'components/label_type.dart';
-export 'icons/otlob_icon.dart';
 export 'components/otlob_field.dart';
+export 'icons/icon_3d.dart';
+export 'icons/otlob_icon.dart';
 export 'motion/motion_widgets.dart';
 export 'motion/shimmer_block.dart';
 export 'tokens/colors.dart';

@@ -46,19 +46,19 @@ class CartFlight {
   /// landing point derived from constants is a landing point that drifts the
   /// day the bar changes.
   static Offset cartTarget(BuildContext context) {
-    final BuildContext? anchor = AppBottomNav.cartAnchorKey.currentContext;
+    final anchor = AppBottomNav.cartAnchorKey.currentContext;
     if (anchor != null) {
-      final RenderBox? box = anchor.findRenderObject() as RenderBox?;
+      final box = anchor.findRenderObject() as RenderBox?;
       if (box != null && box.hasSize) {
         return box.localToGlobal(box.size.center(Offset.zero));
       }
     }
-    final Size screen = MediaQuery.sizeOf(context);
-    final double width = screen.width - AppBottomNav.inset * 2;
-    final double item = width / 5;
+    final screen = MediaQuery.sizeOf(context);
+    final width = screen.width - AppBottomNav.inset * 2;
+    final item = width / 5;
     // The cart is the third of five.
-    final double x = AppBottomNav.inset + item * 2.5;
-    final double y =
+    final x = AppBottomNav.inset + item * 2.5;
+    final y =
         screen.height - AppBottomNav.air - AppBottomNav.height * 0.55;
     return Offset(x, y);
   }
@@ -73,20 +73,20 @@ class CartFlight {
     // bar - and the cart in it - is not on screen. A disc thrown at empty
     // space is a lie about where the dish went, so this page confirms with its
     // own button and its own message instead.
-    final bool cartOnScreen = AppBottomNav.cartAnchorKey.currentContext != null;
+    final cartOnScreen = AppBottomNav.cartAnchorKey.currentContext != null;
     if (AppMotion.reduced(context) || !cartOnScreen) {
       onArrive?.call();
       return;
     }
-    final OverlayState overlay = Overlay.of(context);
-    final Offset to = cartTarget(context);
-    final double travel = (to - from).distance;
+    final overlay = Overlay.of(context);
+    final to = cartTarget(context);
+    final travel = (to - from).distance;
     final double arc = math.min(160, 60 + travel * 0.28);
 
     late OverlayEntry entry;
-    final Completer<void> done = Completer<void>();
+    final done = Completer<void>();
     entry = OverlayEntry(
-      builder: (BuildContext context) {
+      builder: (context) {
         return _Flight(from: from, to: to, arc: arc, duration: _duration);
       },
     );
@@ -100,7 +100,7 @@ class CartFlight {
     if (!done.isCompleted) {
       done.complete();
     }
-    return done.future;
+    return await done.future;
   }
 }
 
@@ -138,23 +138,23 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _run,
-        builder: (BuildContext context, Widget? child) {
-          final double t = Curves.easeInOutCubic.transform(_run.value);
+        builder: (context, child) {
+          final t = Curves.easeInOutCubic.transform(_run.value);
           // A quadratic arc: the disc rises before it falls onto the bar, which
           // is what makes it read as thrown rather than dragged.
-          final Offset mid = Offset(
+          final mid = Offset(
             (widget.from.dx + widget.to.dx) / 2,
             math.min(widget.from.dy, widget.to.dy) - widget.arc,
           );
-          final double w0 = (1 - t) * (1 - t);
-          final double w1 = 2 * (1 - t) * t;
-          final double w2 = t * t;
-          final Offset at = Offset(
+          final w0 = (1 - t) * (1 - t);
+          final w1 = 2 * (1 - t) * t;
+          final w2 = t * t;
+          final at = Offset(
             w0 * widget.from.dx + w1 * mid.dx + w2 * widget.to.dx,
             w0 * widget.from.dy + w1 * mid.dy + w2 * widget.to.dy,
           );
-          final double scale = 1 - 0.55 * t;
-          final double fade = t < 0.85 ? 1.0 : 1 - (t - 0.85) / 0.15;
+          final scale = 1 - 0.55 * t;
+          final fade = t < 0.85 ? 1.0 : 1 - (t - 0.85) / 0.15;
 
           return Stack(
             children: <Widget>[

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
@@ -15,15 +14,14 @@ import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/widgets/meta_chip.dart';
 import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/cart_flight.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
-import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/hero_image.dart';
 import 'package:otlob_app/widgets/lift_fade_in.dart';
+import 'package:otlob_app/widgets/meta_chip.dart';
 import 'package:otlob_app/widgets/option_group_view.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
-import 'package:otlob_app/widgets/cart_flight.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/qty_stepper.dart';
 import 'package:otlob_app/widgets/rating_badge.dart';
@@ -89,7 +87,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       return;
     }
     setState(() => _stage = _AddStage.adding);
-    final Offset? from = _addButtonCentre();
+    final from = _addButtonCentre();
     final added = await addProductToCart(
       context,
       ref,
@@ -110,6 +108,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
+        // Lifted clear of the action capsule and the rows above it: on this
+        // page the bar is taller than the app's default, and a message at the
+        // default height lands across the option the reader just chose.
         OtlobSnack.message('Adding ${widget.product.name} to cart'),
       );
     if (from != null) {
@@ -117,9 +118,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     }
     // The disc's own duration: the word changes when the thing lands, not on
     // a timer of its own.
-    await Future<void>.delayed(
-      AppMotion.of(context, AppMotion.page),
-    );
+    await Future<void>.delayed(AppMotion.of(context, AppMotion.page));
     if (!mounted) {
       return;
     }
@@ -136,7 +135,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   }
 
   Offset? _addButtonCentre() {
-    final RenderObject? box = _addKey.currentContext?.findRenderObject();
+    final box = _addKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.hasSize) {
       return null;
     }
@@ -153,7 +152,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         details.value?.isFailure == true ||
         forcedState('product') == 'error';
     if (details.isLoading || forcedState('product') == 'loading') {
-      return const _ProductDetailsSkeleton();
+      return _ProductDetailsSkeleton(
+        product: product,
+        onBack: () => context.popIfPossible(),
+      );
     }
     if (failed) {
       return Scaffold(
@@ -179,18 +181,20 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       body: ListView(
-        // Room at the foot for the sticky cart bar, which is drawn over the
-        // list: without it the last thing on the page, the allergy sentence,
-        // sat behind the bar and could not be read.
-        padding: const EdgeInsets.only(bottom: 96),
+        // Room at the foot for the action capsule, which floats over the list:
+        // without it the last thing on the page, the instructions field, came
+        // to rest under the capsule.
+        padding: const EdgeInsets.only(bottom: 128),
         children: <Widget>[
+          // The dish itself, full bleed, with the controls floating over it in
+          // glass circles - the pattern every food app in this class uses,
+          // because the photograph is the argument and the controls are not.
           HeroImage(
             heroTag: 'product-image-${product.id}',
             icon: product.icon,
             tint: product.tint,
             imageAsset: product.imageAsset,
-            height: 240,
-            tags: product.tags,
+            height: 300,
             isFavourite: ref
                 .watch(favouritesProvider)
                 .isFavouriteProduct(product.id),
@@ -203,43 +207,53 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                 OtlobSnack.message('Sharing is not part of this build.'),
               ),
           ),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(1),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      RatingBadge(rating: product.rating ?? 4.5),
-                      if (product.reviewCount != null) ...<Widget>[
-                        const SizedBox(width: 6),
-                        Text(
-                          '(${product.reviewCount} reviews)',
-                          style: AppTextStyles.meta.copyWith(fontSize: 11.5),
-                        ),
-                      ],
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '· ${product.brand}',
-                          style: AppTextStyles.meta.copyWith(
-                            color: AppColors.inkSoft,
-                            fontWeight: FontWeight.w500,
+          // The sheet rides up over the foot of the photograph, so the page
+          // reads as one surface: the picture carries the top, the paper
+          // carries everything a person has to decide with.
+          // The sheet rises the last few points as it arrives, so the page
+          // opens with the picture already there and the paper catching up to
+          // it - the same order the splash hands over in.
+          LiftFadeIn(
+            pixels: 18,
+            child: Transform.translate(
+              offset: const Offset(0, -26),
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(OtlobRadius.sheet),
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            product.brand.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.label.copyWith(
+                              color: AppColors.muted,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 10),
+                        RatingBadge(rating: product.rating ?? 4.5),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      product.name,
+                      style: AppTextStyles.screenTitle.copyWith(
+                        fontSize: 24,
+                        height: 1.15,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    product.name,
-                    style: AppTextStyles.screenTitle.copyWith(fontSize: 22),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
                     children: <Widget>[
                       Flexible(
                         child: Text(
@@ -247,17 +261,18 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.price.copyWith(
-                            fontSize: 20,
+                            fontSize: 22,
                             color: AppColors.primaryStrong,
                           ),
                         ),
                       ),
                       if (product.isDiscounted) ...<Widget>[
-                        const SizedBox(width: 10),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 2),
+                        const SizedBox(width: 8),
+                        Flexible(
                           child: Text(
                             formatEgp(product.oldPrice!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.meta.copyWith(
                               fontSize: 13,
                               decoration: TextDecoration.lineThrough,
@@ -265,93 +280,141 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                           ),
                         ),
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  const Text('ABOUT THIS ITEM', style: AppTextStyles.label),
-                  const SizedBox(height: 7),
-                  Text(
-                    product.description,
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.mutedBlue,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  for (final OptionGroup group in product.optionGroups)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: OptionGroupView(
-                        group: group,
-                        selectedOptionId: _selected[group.id]!,
-                        onSelected: (option) =>
-                            setState(() => _selected[group.id] = option.id),
-                      ),
-                    ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        const Icon(
-                          Icons.info_outline_rounded,
-                          size: 16,
-                          color: AppColors.muted,
-                        ),
+                      if (product.reviewCount != null) ...<Widget>[
                         const SizedBox(width: 8),
-                        Expanded(
+                        Flexible(
                           child: Text(
-                            'Allergies? Call the kitchen after you place the order.',
-                            style: AppTextStyles.meta.copyWith(fontSize: 11.5),
+                            '${product.reviewCount} reviews',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: AppTextStyles.meta.copyWith(
+                              fontSize: 11.5,
+                              color: AppColors.muted,
+                            ),
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  const Row(
-                    children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          'Special instructions',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.cardTitle,
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                      MetaChip('Freeform'),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _instructions,
-                    maxLines: 3,
-                    style: AppTextStyles.body.copyWith(color: AppColors.ink),
-                    decoration: const InputDecoration(
-                      // Neutral on purpose: this page is the same for a coffee,
-                      // a cake and a burger, and "no onions" on a caramel
-                      // frappuccino is the kind of detail that tells a person
-                      // the app was not looked at.
-                      hintText: 'Anything the kitchen should know?',
+                  if (product.optionGroups.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 8),
+                    Text(
+                      <String>[
+                        for (final ProductOption option in _selectedOptions)
+                          option.label,
+                      ].join(' · '),
+                      style: AppTextStyles.meta.copyWith(
+                        fontSize: 12,
+                        color: AppColors.mutedBlue,
+                      ),
                     ),
-                  ),
-                ],
+                    if (product.tags.isNotEmpty) ...<Widget>[
+                  ],
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: <Widget>[
+                          for (final String tag in product.tags) MetaChip(tag),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 22),
+                    const _SectionLabel('About this item'),
+                    const SizedBox(height: 8),
+                    Text(
+                      product.description,
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.mutedBlue,
+                        height: 1.45,
+                      ),
+                    ),
+                    if (product.optionGroups.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 24),
+                      for (final OptionGroup group in product.optionGroups)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 18),
+                          child: OptionGroupView(
+                            group: group,
+                            selectedOptionId: _selected[group.id]!,
+                            onSelected: (option) =>
+                                setState(() => _selected[group.id] = option.id),
+                          ),
+                        ),
+                    ],
+                    const SizedBox(height: 4),
+                    // The allergy line is the one sentence on this page that is
+                    // a warning, so it is the one block with a warning's colour.
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.warningSoft,
+                        borderRadius: BorderRadius.circular(OtlobRadius.field),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 17,
+                            color: AppColors.warning,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Allergies? Call the kitchen after you place the order.',
+                              style: AppTextStyles.meta.copyWith(
+                                fontSize: 12,
+                                color: AppColors.inkSoft,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    const _SectionLabel('Special instructions'),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _instructions,
+                      maxLines: 3,
+                      style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                      decoration: const InputDecoration(
+                        // Neutral on purpose: this page is the same for a coffee,
+                        // a cake and a burger, and "no onions" on a caramel
+                        // frappuccino is the kind of detail that tells a person
+                        // the app was not looked at.
+                        hintText: 'Anything the kitchen should know?',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ],
       ),
+      // The action rides at the foot of the page in its own capsule, the way
+      // the navigation does: it is one more object over the content, not a
+      // band welded to the bottom of the screen.
       bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: LiftFadeIn(
           child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-            decoration: const BoxDecoration(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+            decoration: BoxDecoration(
               color: AppColors.surface,
-              border: Border(top: BorderSide(color: AppColors.line)),
+              borderRadius: BorderRadius.circular(OtlobRadius.sheet),
+              border: Border.all(color: AppColors.line),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x142A1A12),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ],
             ),
             child: Row(
               children: <Widget>[
@@ -365,7 +428,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                   },
                   onIncrement: () => setState(() => _quantity++),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   key: _addKey,
                   child: AnimatedSwitcher(
@@ -375,11 +438,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                     child: _stage != _AddStage.idle
                         ? Container(
                             key: ValueKey<String>(_stage.name),
-                            height: 54,
+                            height: 52,
                             decoration: BoxDecoration(
                               color: AppColors.primary,
                               borderRadius: BorderRadius.circular(
-                                OtlobRadius.field,
+                                OtlobRadius.pill,
                               ),
                             ),
                             child: Row(
@@ -410,6 +473,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                             key: const ValueKey<String>('add'),
                             label: 'Add to cart',
                             trailingLabel: formatEgp(_total),
+                            radius: OtlobRadius.pill,
                             onPressed: _addToCart,
                           ),
                   ),
@@ -424,35 +488,57 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
 }
 
 /// The product page while its details are still arriving.
+///
+/// The photograph and the controls are real here, not blocks: the picture is
+/// the one thing the page already knows (it came from the card that was
+/// tapped), so it is on screen on the first frame, it is where the flying
+/// photograph lands, and the top of the page is never a blank band while the
+/// rest of the details are read.
 class _ProductDetailsSkeleton extends StatelessWidget {
-  const _ProductDetailsSkeleton();
+  const _ProductDetailsSkeleton({required this.product, this.onBack});
+
+  final Product product;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       body: ListView(
-        // Room at the foot for the sticky cart bar, which is drawn over the
-        // list: without it the last thing on the page, the allergy sentence,
-        // sat behind the bar and could not be read.
-        padding: const EdgeInsets.only(bottom: 96),
+        padding: const EdgeInsets.only(bottom: 128),
         children: <Widget>[
-          Container(height: 240, color: AppColors.surfaceSoft),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _Bar(width: 120, height: 22),
-                SizedBox(height: 12),
-                _Bar(width: 220, height: 26),
-                SizedBox(height: 10),
-                _Bar(width: 160, height: 16),
-                SizedBox(height: 26),
-                _Bar(width: double.infinity, height: 96, radius: 18),
-                SizedBox(height: 18),
-                _Bar(width: double.infinity, height: 96, radius: 18),
-              ],
+          HeroImage(
+            heroTag: 'product-image-${product.id}',
+            icon: product.icon,
+            tint: product.tint,
+            imageAsset: product.imageAsset,
+            height: 300,
+            onBack: onBack,
+          ),
+          Transform.translate(
+            offset: const Offset(0, -26),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(OtlobRadius.sheet),
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _Bar(width: 90, height: 12),
+                  SizedBox(height: 12),
+                  _Bar(width: 220, height: 26),
+                  SizedBox(height: 14),
+                  _Bar(width: 120, height: 20),
+                  SizedBox(height: 26),
+                  _Bar(width: double.infinity, height: 80, radius: 16),
+                  SizedBox(height: 18),
+                  _Bar(width: double.infinity, height: 96, radius: 18),
+                ],
+              ),
             ),
           ),
         ],
@@ -477,6 +563,21 @@ class _Bar extends StatelessWidget {
         color: AppColors.surfaceSoft,
         borderRadius: BorderRadius.circular(radius),
       ),
+    );
+  }
+}
+
+/// The small caps line that opens a block on the sheet.
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text.toUpperCase(),
+      style: AppTextStyles.label.copyWith(color: AppColors.muted),
     );
   }
 }

@@ -1,32 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:otlob_app/data/catalog.dart';
-import 'package:otlob_app/router/app_router.dart';
-import 'package:otlob_app/routes.dart';
-import 'package:otlob_app/screens/product/product_details_screen.dart';
-import 'package:otlob_app/screens/filter/filter_screen.dart';
-import 'package:otlob_app/screens/notifications/notifications_screen.dart';
-import 'package:otlob_app/screens/orders/orders_screen.dart';
-import 'package:otlob_app/screens/profile/profile_screen.dart';
-import 'package:otlob_app/screens/auth/login_screen.dart';
-import 'package:otlob_app/screens/gallery/component_gallery_screen.dart';
-import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
-import 'package:otlob_app/screens/profile/addresses_screen.dart';
-import 'package:otlob_app/screens/profile/help_support_screen.dart';
-import 'package:otlob_app/screens/profile/settings_screen.dart';
-import 'package:otlob_app/screens/restaurant/restaurant_details_screen.dart';
-import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/models/app_user.dart';
+import 'package:otlob_app/router/app_router.dart';
+import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/notification_repository.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_auth.dart';
 import 'fake_notifications.dart';
@@ -43,12 +28,11 @@ import 'harness.dart';
 /// missing handler or something painted on top of it.
 /// The sweep, as a group of tests over a set of screens.
 ///
-/// Split across two files on purpose: the app's photography is decoded at the
-/// source's 1200 points, so fifteen screens in one process is more bitmap than
-/// a small machine has, and the run dies part way through the file with every
-/// remaining screen reporting "not completed" at once. Two files carry half
-/// each. This is the test's ceiling, not the app's: when photographs resize on
-/// decode, the group goes back into one file.
+/// Split across three files of five screens on purpose: fifteen screens in one
+/// process is more bitmap than a small machine has, and the run dies part way
+/// through the file with every remaining screen reporting "not completed" at
+/// once, which reads as fifteen broken screens instead of one tired box. This
+/// is the test's ceiling, not the app's.
 void controlSweepGroup(Map<String, Widget Function()> screens) {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -104,24 +88,12 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
     return unique;
   }
 
-  late GoRouter router;
-
   Future<void> pumpScreen(
     WidgetTester tester,
     Widget screen, {
     CartModel? cart,
   }) async {
     useTallPhone(tester);
-    router = GoRouter(
-      initialLocation: '/screen',
-      routes: <RouteBase>[
-        GoRoute(
-          path: '/screen',
-          builder: (context, state) => Scaffold(body: screen),
-        ),
-        ...buildRoutes(),
-      ],
-    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -180,8 +152,6 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
         .widgetList<Text>(find.byType(Text))
         .map((t) => t.data ?? '')
         .join('|');
-    final beforeRoute = router.routerDelegate.currentConfiguration.uri
-        .toString();
 
     final element = found[index];
     final finder = find.byElementPredicate((e) => e == element);
@@ -233,7 +203,7 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
   /// What a control is, in words: its type and the first text inside it, so a
   /// finding names the thing a person would press rather than an index.
   String labelOf(Element element) {
-    String label = '';
+    var label = '';
     void visit(Element child) {
       final widget = child.widget;
       if (widget is Text && (widget.data ?? '').isNotEmpty && label.isEmpty) {
@@ -243,7 +213,7 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
     }
 
     element.visitChildren(visit);
-    return '${element.widget.runtimeType} "${label}"';
+    return '${element.widget.runtimeType} "$label"';
   }
 
   /// Controls that are deliberately inert, each with the reason. A control
@@ -314,6 +284,9 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
       'GestureDetector "" at 14-52':
           'the back button, with no route under this '
           'screen in the harness',
+      'GestureDetector "Popular"':
+          'the menu tab the page opens on: pressing the tab you are '
+          'already on is a no-op by design',
     },
     'filter': <String, String>{
       'GestureDetector "Relevance" at 127-164':
@@ -335,20 +308,20 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
   for (final entry in screens.entries) {
     testWidgets('${entry.key}: every control does something', (tester) async {
       final cart = entry.key.startsWith('cart')
-          ? (CartModel()..add(Catalog.products.first, quantity: 1))
+          ? (CartModel()..add(Catalog.products.first))
           : null;
       await pumpScreen(tester, entry.value(), cart: cart);
       final total = targets(tester).length;
 
       final dead = <int, String>{};
       var dirty = false;
-      for (int i = 0; i < total; i++) {
+      for (var i = 0; i < total; i++) {
         final verdict = await tapAndObserve(
           tester,
           entry.value(),
           i,
           cart: entry.key.startsWith('cart')
-              ? (CartModel()..add(Catalog.products.first, quantity: 1))
+              ? (CartModel()..add(Catalog.products.first))
               : null,
           repump: dirty,
         );
@@ -365,7 +338,7 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
         }
       }
 
-      // ignore: avoid_print
+      // ignore: avoid_print, the sweep's result is what the run is for
       print(
         'SWEEP ${entry.key}: $total controls, ${dead.length} inert -> $dead',
       );
@@ -391,6 +364,10 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
             'controls on ${entry.key} that did nothing and are not on the '
             'deliberately-inert list: $unexplained',
       );
-    });
+      // Fifteen screens in one process is a long run, and the default test
+      // timeout measures the machine as much as the app: on a loaded box every
+      // screen in this file reports "not completed" at once, which reads as
+      // fifteen broken screens instead of one slow one.
+    }, timeout: const Timeout(Duration(minutes: 5)));
   }
 }

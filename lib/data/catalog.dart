@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/core/opening_hours.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/models/option_group.dart';
 import 'package:otlob_app/models/order.dart';
@@ -325,7 +326,15 @@ abstract final class Catalog {
       deliveryTime: '20–30 min',
       deliveryFee: 15,
       minimumOrder: 50,
-      hours: 'Open until 12:00 AM',
+      openingHours: OpeningHours(<int, TradingDay>{
+        1: TradingDay(660, 1620),
+        2: TradingDay(660, 1620),
+        3: TradingDay(660, 1620),
+        4: TradingDay(660, 1620),
+        5: TradingDay(660, 1620),
+        6: TradingDay(660, 1620),
+        7: TradingDay(660, 1620),
+      }),
       description:
           'Award-winning handcrafted smash burgers, artisan brioche buns, and signature truffle parmesan fries.',
       icon: Icons.lunch_dining_rounded,
@@ -343,7 +352,15 @@ abstract final class Catalog {
       deliveryTime: '25–35 min',
       deliveryFee: 0,
       minimumOrder: 80,
-      hours: 'Open until 1:00 AM',
+      openingHours: OpeningHours(<int, TradingDay>{
+        1: TradingDay(720, 1440),
+        2: TradingDay(720, 1440),
+        3: TradingDay(720, 1440),
+        4: TradingDay(720, 1440),
+        5: TradingDay(720, 1440),
+        6: TradingDay(720, 1440),
+        7: TradingDay(720, 1440),
+      }),
       description:
           'Wood fired pizza and fresh pasta, made the way Luigi does it in Naples.',
       icon: Icons.local_pizza_rounded,
@@ -361,7 +378,14 @@ abstract final class Catalog {
       deliveryTime: '30–40 min',
       deliveryFee: 0,
       minimumOrder: 120,
-      hours: 'Open until 11:30 PM',
+      openingHours: OpeningHours(<int, TradingDay>{
+        2: TradingDay(720, 1410),
+        3: TradingDay(720, 1410),
+        4: TradingDay(720, 1410),
+        5: TradingDay(720, 1410),
+        6: TradingDay(720, 1410),
+        7: TradingDay(720, 1410),
+      }),
       description:
           'Sushi platters and hot bowls, cut to order by the counter chef.',
       icon: Icons.set_meal_rounded,
@@ -379,7 +403,15 @@ abstract final class Catalog {
       deliveryTime: '15–25 min',
       deliveryFee: 10,
       minimumOrder: 60,
-      hours: 'Open until 10:00 PM',
+      openingHours: OpeningHours(<int, TradingDay>{
+        1: TradingDay(540, 1320),
+        2: TradingDay(540, 1320),
+        3: TradingDay(540, 1320),
+        4: TradingDay(540, 1320),
+        5: TradingDay(540, 1320),
+        6: TradingDay(540, 1320),
+        7: TradingDay(540, 1320),
+      }),
       description:
           'Salad bowls, cold pressed juice and grain plates built to order.',
       icon: Icons.eco_rounded,
@@ -396,14 +428,21 @@ abstract final class Catalog {
       deliveryTime: '35–45 min',
       deliveryFee: 25,
       minimumOrder: 40,
-      hours: 'Closed',
+      openingHours: OpeningHours(<int, TradingDay>{
+        1: TradingDay(360, 1140),
+        2: TradingDay(360, 1140),
+        3: TradingDay(360, 1140),
+        4: TradingDay(360, 1140),
+        5: TradingDay(360, 1140),
+        6: TradingDay(360, 1140),
+        7: TradingDay(360, 1140),
+      }),
       description:
           'Donuts, cinnamon rolls and layer cakes baked through the night.',
       icon: Icons.donut_large_rounded,
       tint: 5,
       distanceKm: 4.6,
       imageAsset: 'assets/imagery/restaurants/treated/tbs-bakery.jpg',
-      isOpen: false,
       hasFastDelivery: false,
     ),
   ];

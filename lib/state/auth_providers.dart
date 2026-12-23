@@ -6,7 +6,7 @@ import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/auth_gateway.dart';
 import 'package:otlob_app/services/notification_gateway.dart';
 import 'package:otlob_app/services/order_gateway.dart';
-import 'package:otlob_app/services/profile_repository.dart';
+import 'package:otlob_app/services/profile_gateway.dart';
 
 /// Firebase comes up behind the first frame. This flips when it has answered,
 /// so anything that depends on the services rebuilds at that moment instead of
@@ -46,8 +46,8 @@ final Provider<NotificationGateway?> notificationsProvider =
       return AppServices.notifications;
     });
 
-final Provider<ProfileRepository?> profileProvider =
-    Provider<ProfileRepository?>((ref) {
+final Provider<ProfileGateway?> profileProvider =
+    Provider<ProfileGateway?>((ref) {
       ref.watch(servicesReadyProvider);
       return AppServices.profile;
     });

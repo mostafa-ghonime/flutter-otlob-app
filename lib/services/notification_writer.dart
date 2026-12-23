@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/services/notification_gateway.dart';
 import 'package:otlob_app/services/order_gateway.dart';
-import 'package:otlob_app/services/profile_repository.dart';
+import 'package:otlob_app/services/profile_gateway.dart';
 
 /// Turns order events into notifications.
 ///
@@ -25,7 +25,7 @@ class NotificationWriter {
 
   final OrderGateway orders;
   final NotificationGateway notifications;
-  final ProfileRepository profile;
+  final ProfileGateway profile;
 
   StreamSubscription<List<Order>>? _feed;
   final Map<String, String> _seen = <String, String>{};

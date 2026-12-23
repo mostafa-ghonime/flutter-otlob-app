@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +28,7 @@ class _OtlobAppState extends ConsumerState<OtlobApp> {
     super.initState();
     // Read what was saved once, at launch. A heart that fills a moment after
     // the first frame is a heart the person sees change on its own.
-    ref.read(favouritesProvider).load();
+    unawaited(ref.read(favouritesProvider).load());
   }
 
   @override

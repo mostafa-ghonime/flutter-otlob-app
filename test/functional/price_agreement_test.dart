@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/app_user.dart';
 import 'package:otlob_app/router/app_router.dart';
@@ -14,6 +12,7 @@ import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_auth.dart';
 import '../support/fake_notifications.dart';
@@ -89,7 +88,7 @@ void main() {
     expect(
       barLine,
       contains('Delivery ${restaurant.deliveryFee} EGP'),
-      reason: 'the bar charges the store\'s own fee',
+      reason: "the bar charges the store's own fee",
     );
 
     // The person presses the same button they would press, and the cart opens.

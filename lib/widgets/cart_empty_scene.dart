@@ -1,13 +1,14 @@
 import 'dart:async';
-import 'package:material_ui/material_ui.dart';
 
+import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/widgets/nav_marks.dart';
-import 'package:otlob_app/widgets/scene/scene_material.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/scene/scene_material.dart';
 
 /// The cart when it is empty: a place, not a report.
 ///
@@ -38,10 +39,10 @@ class _CartEmptySceneState extends State<CartEmptyScene>
     duration: AppMotion.page + AppMotion.base,
   );
 
-  static const AssetImage _firstPhoto =
-      AssetImage('assets/imagery/products/treated/smash-burger.jpg');
-  static const AssetImage _secondPhoto =
-      AssetImage('assets/imagery/products/treated/iced-caramel-latte.jpg');
+  static const String _firstPhoto =
+      'assets/imagery/products/treated/smash-burger.jpg';
+  static const String _secondPhoto =
+      'assets/imagery/products/treated/iced-caramel-latte.jpg';
 
   bool _started = false;
 
@@ -60,8 +61,8 @@ class _CartEmptySceneState extends State<CartEmptyScene>
     // nothing and then everything at once. The cards are already food-coloured
     // when they arrive, and the photograph lands inside its card when it is
     // ready.
-    unawaited(precacheImage(_firstPhoto, context));
-    unawaited(precacheImage(_secondPhoto, context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _firstPhoto, 176), context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _secondPhoto, 140), context));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -91,11 +92,11 @@ class _CartEmptySceneState extends State<CartEmptyScene>
 
   @override
   Widget build(BuildContext context) {
-    final Animation<double> photos = _slice(0, 0.55);
-    final Animation<double> second = _slice(0.12, 0.68);
-    final Animation<double> glass = _slice(0.30, 0.86);
-    final Animation<double> words = _slice(0.46, 1);
-    final Animation<double> button = _slice(0.62, 1);
+    final photos = _slice(0, 0.55);
+    final second = _slice(0.12, 0.68);
+    final glass = _slice(0.30, 0.86);
+    final words = _slice(0.46, 1);
+    final button = _slice(0.62, 1);
 
     return ClipRect(
       child: DecoratedBox(
@@ -127,7 +128,7 @@ class _CartEmptySceneState extends State<CartEmptyScene>
                       children: <Widget>[
                         _photo(
                           progress: photos,
-                          image: _firstPhoto,
+                          asset: _firstPhoto,
                           size: const Size(176, 300),
                           angle: -0.15,
                           restAngle: -0.085,
@@ -136,7 +137,7 @@ class _CartEmptySceneState extends State<CartEmptyScene>
                         ),
                         _photo(
                           progress: second,
-                          image: _secondPhoto,
+                          asset: _secondPhoto,
                           size: const Size(140, 244),
                           angle: 0.14,
                           restAngle: 0.075,
@@ -236,7 +237,7 @@ class _CartEmptySceneState extends State<CartEmptyScene>
   /// this composition wants it.
   Widget _photo({
     required Animation<double> progress,
-    required ImageProvider image,
+    required String asset,
     required Size size,
     required double angle,
     required double restAngle,
@@ -249,9 +250,8 @@ class _CartEmptySceneState extends State<CartEmptyScene>
       top: 0,
       bottom: 0,
       child: Align(
-        alignment: Alignment.center,
         child: ScenePhotoCard(
-          image: image,
+          asset: asset,
           size: size,
           radius: radius,
           progress: progress,
@@ -266,8 +266,8 @@ class _CartEmptySceneState extends State<CartEmptyScene>
   Widget _mark(Animation<double> progress) {
     return AnimatedBuilder(
       animation: progress,
-      builder: (BuildContext context, Widget? child) {
-        final double t = Curves.easeOutBack.transform(progress.value.clamp(0.0, 1.0));
+      builder: (context, child) {
+        final t = Curves.easeOutBack.transform(progress.value.clamp(0.0, 1.0));
         return Transform.scale(
           scale: 0.6 + 0.4 * t,
           child: Container(
@@ -280,7 +280,7 @@ class _CartEmptySceneState extends State<CartEmptyScene>
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: NavMark(
+            child: const NavMark(
               kind: NavMarkKind.cart,
               filled: false,
               color: AppColors.ink,

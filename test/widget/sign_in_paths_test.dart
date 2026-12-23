@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
 import 'package:otlob_app/services/app_services.dart';

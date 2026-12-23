@@ -30,7 +30,7 @@ class CardEntrance extends StatelessWidget {
       return child;
     }
     return child
-        .animate(delay: OtlobMotion.staggerAt(index, max: 8))
+        .animate(delay: OtlobMotion.staggerAt(index))
         .fadeIn(duration: 300.ms, curve: OtlobMotion.enter)
         .slideY(
           begin: 0.06,

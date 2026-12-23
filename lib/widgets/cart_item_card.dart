@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -95,10 +94,11 @@ class CartItemCard extends StatelessWidget {
                       QtyStepper(
                         diameter: 36,
                         quantity: line.quantity,
-                        canDecrement: line.quantity > 1,
                         compact: true,
                         onIncrement: onIncrement,
-                        onDecrement: onDecrement,
+                        // At one, the minus is the way out of the cart: the
+                        // same removal the swipe makes, with the same undo.
+                        onDecrement: line.quantity > 1 ? onDecrement : onRemove,
                       ),
                     ],
                   ),

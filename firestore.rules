@@ -7,6 +7,7 @@ rules_version = '2';
 // orders and notifications.
 //
 //   catalog/{docId}                     read: anyone   write: nobody (console / admin only)
+//   shop/counters                       read: signed in; move forward by one
 //   users/{uid}                         read/write: that account only
 //   users/{uid}/orders/{orderId}        read: that account; create: that account, validated
 //   users/{uid}/notifications/{id}      read: that account; write: nobody (the sender writes it)
@@ -75,6 +76,36 @@ service cloud.firestore {
 
         allow delete: if false;
       }
+    }
+
+    // The shop's order numbers: one document for the whole shop.
+    //
+    // An order number belongs to the shop, not to the account, so the counter
+    // that issues it cannot live under an account. The app reads it and moves
+    // it inside the same transaction that writes the order, which is what
+    // makes two orders - two accounts, two devices, two tabs - come away with
+    // two numbers.
+    //
+    // What this allows: a signed-in account may read the counter and move it
+    // forward by exactly one. What it refuses: setting it to any other value,
+    // moving it back, storing anything else in the document, creating it and
+    // deleting it.
+    //
+    // The counter is seeded by hand, once, in the console, at the highest
+    // number already in use. The seed is not written here on purpose: a rule
+    // cannot read the orders to learn the highest number, so a constant seed
+    // is wrong the moment the numbers move - and it moves every time the app
+    // is tested against the live project. The number belongs in the document,
+    // where changing it is editing one field instead of publishing rules.
+    match /shop/counters {
+      allow read: if signedIn();
+
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly(['orderNumber'])
+        && request.resource.data.orderNumber is int
+        && request.resource.data.orderNumber == resource.data.orderNumber + 1;
+
+      allow create, delete: if false;
     }
 
     // Everything else is closed.

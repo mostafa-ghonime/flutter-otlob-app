@@ -1,15 +1,15 @@
 # OTLOB: a coffee chain's ordering app, built to the frame
 
-OTLOB is a coffee and food ordering app for a multi-brand chain: five brands under one roof, a menu of seventeen drinks and dishes, a cart, an account, and an order that can be tracked from the kitchen to the door.
+OTLOB is a coffee and food ordering app for a multi-brand chain: eight brands under one roof, five of them with a restaurant page of their own, a menu of 24 drinks and dishes, a cart, an account, and an order that can be tracked from the kitchen to the door.
 
-The design existed first, as a Figma design. The work here was to turn it into a product: every screen built, every flow finished, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
+The design existed first, as a Figma design. The work here was to turn it into a product: every screen in the design built and reachable by its own route, the order actually written to an account, and each screen checked against its frame with the difference measured rather than guessed.
 
 [**Live demo**](https://otlob-app-eg.web.app)
 
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-FF6B3D?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20FCM-FFC24B?style=flat-square)
 ![Figma](https://img.shields.io/badge/Figma-to%20Flutter-111827?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-172%20passing-2E7D32?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-248%20passing-2E7D32?style=flat-square)
 
 <img src="docs/case-study/hero-3d.jpg" width="100%" alt="OTLOB home screen on a 3D phone">
 
@@ -19,10 +19,10 @@ A customer opens the app, picks a brand or a category, finds a drink in three ta
 
 That is the whole commercial case: an ordering funnel that works end to end, on a phone, with the design the business signed off, and without a blank screen or a dead end anywhere in it.
 
-- 12 screens across 13 routes: onboarding, sign in, sign up, home, explore, filters, all restaurants, restaurant detail, product detail, cart, orders, profile
+- 20 screens on 22 routes: splash, onboarding, sign in, sign up, home, explore, the filter screen, all restaurants, restaurant detail, product detail, cart, orders, order tracking, order confirmation, profile, favourites, addresses, settings, support and notifications. The filter screen answers both the brand and the category links, and the component gallery is a development route rather than part of the app
 - The order is a real document on the customer's account, written by the app, protected by security rules that allow only the account that owns it
-- The menu ships inside the app, so a demo, a pitch or a phone in airplane mode never shows an empty catalogue. Firestore takes over when the catalogue is seeded
-- 34 shared widgets, 64 tests, 173 logged checks against the design
+- The catalogue ships inside the binary, so a launch with no network still opens on the full menu. Firestore takes over when the catalogue is seeded
+- 53 shared widgets, 248 tests, 201 logged checks against the design
 
 ## The problems this build surfaced
 
@@ -63,31 +63,37 @@ All of these come from a script driving the release web build at 390x844, 2x, si
 | Filter grid scroll | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Restaurant detail scroll, the heaviest page | 16.7 / 16.7 / 16.8 ms | unchanged |
 | Memory, JS heap across screens | 26.6 to 30.0 MB, no climb | unchanged |
-| Tests | 31 | 64, green |
+| Tests | 239 | 248, green |
+
+Every other figure in the table was taken during the parity pass, before the motion work: the start-up numbers are row 170 of `docs/parity/parity-log.md`, and the pass's fixes are logged at 93ae30f, 3fca620 and db681d1. They are old, not wrong, with one caveat: the start-up figure predates the change that decodes a photograph at the width it is drawn, which removes work from the first frames, so the true figure is now likely better than the one printed; I have not re-measured it on this machine.
+
+The Tests row is measured rather than carried over: the suite reports 248 green, and the nine tests in `test/widget/banner_probe_test.dart` are the ones this pass added, so the row reads 239 before and 248 now.
 
 The one long frame anywhere is the first scroll after a cold load (95th percentile 133ms, worst 333ms), while images are still decoding. The same screen scrolled again holds 16.8ms, which is why the number is reported twice rather than once.
 
-`flutter analyze` reports nothing. The 69 notices this repository used to carry were all one thing, the Flutter 3.47 deprecation of `package:flutter/material.dart`, and they were left for a commit of their own; that commit is now in the history, and the rule set moved to `very_good_analysis` in the same pass. `bash tool/measure.sh` prints these numbers from the code instead of quoting them from memory.
+`flutter analyze --fatal-infos`, the command CI runs, finds nothing: no errors, no warnings, no notices on this tree.
+
+The 69 notices this repository used to carry were all one thing, the Flutter 3.47 deprecation of `package:flutter/material.dart`, and they were left for a commit of their own; that commit is now in the history, and the rule set moved to `very_good_analysis` in the same pass. `bash tool/measure.sh` prints these numbers from the code instead of quoting them from memory.
 
 ## Decisions worth knowing about
 
-- **Parity is measured, from the captures.** The file opens view-only, with no inspect panel, so every frame was captured and each screen is compared to its capture element by element. A row closes only after the measurement: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. 176 rows in `docs/parity/parity-log.md`, each with the fault, the change and how it was closed.
-- **Motion is a system, not decoration.** One file holds every duration: 130ms for a press answering back, 240ms for a list entering, 360ms for a page arriving, 55ms between two items of a staggered list, 380ms for the product photograph travelling between two screens. Every animation checks the platform's reduced-motion setting and draws the end state without moving.
+- **Parity is measured, from the captures.** The file opens view-only, with no inspect panel, so every frame was captured and each screen is compared to its capture element by element. A row closes only after the measurement: a curve fit for a corner radius, a clean-step edge for a scale, sampled pixels for a colour, a ruler overlay for spacing. 201 rows in `docs/parity/parity-log.md`, each with the fault, the change and how it was closed.
+- **Motion is a system, not decoration.** One file holds every shared duration: 90ms for an icon swapping, 130ms for a press answering back, 240ms for a list entering, 360ms for a page arriving, 460ms for the product photograph travelling between two screens, 45ms between two items of a staggered list. Every animation checks the platform's reduced-motion setting and draws the end state without moving.
 - **The session decides access, in one place.** Screens do not each decide whether a person may be there. One gate does, in both directions, and the tests hold it to that.
-- **The bundled menu is the floor.** The app never shows an empty catalogue because a network is missing.
-- **Favourites were deliberately not built.** The design draws a heart on the product and restaurant headers and nowhere else: no list, no empty state, no place a saved item would live. The heart toggles the icon on the screen it sits on and forgets when the screen closes. That is a scope decision, recorded in `docs/decisions.md`, not a gap.
+- **The bundled menu is the floor.** The catalogue ships inside the binary, so a launch with no network opens on the full menu instead of an empty screen.
+- **Favourites were given the place the frame leaves out.** The design draws a heart on the product and restaurant headers and nowhere else, so the frame has no list for a saved item to land in. The build gives the heart somewhere to go: one list the whole app reads, so a restaurant saved on its card is already saved on its own page, the count sits on the profile row, and `Favourites` lists what was saved, newest first, with an empty state for the day nothing is. The list is read back at launch, because a saved item that forgets itself is not saved. That is a deviation from the frame, recorded in `docs/decisions.md`.
 
 ## The screens, beside their frames
 
 Every pair below is the Figma frame on the left, captured from the file at the design's own size, and the running build on the right, captured at 390x844 @2x. Same height, same order, same spacing, so the two sides can be read against each other.
 
-Ten of the thirteen screens are paired here. Onboarding, restaurant details and product details get their pairs in the parity pass, next to their audit. The bottom navigation's pair sits in the same folder as `bottom-nav.png`.
+Ten of the twenty screens are paired here. Onboarding, restaurant details and product details get their pairs in the parity pass, next to their audit. The bottom navigation's pair sits in the same folder as `bottom-nav.png`.
 
 ### Login
 
 ![](docs/figma-to-flutter/login.png)
 
-Two fields, a remember-me row and three sign-in buttons. The frame shows the resting state; the build validates both fields and keeps the button above the keyboard when it opens. `Forgot password` sends Firebase's reset mail to the address in the field and says which happened, so the button never looks like it did nothing.
+Two fields, the remember row, a Log in button and one social button. The frame draws two social buttons, GitHub and GitLab; the build draws the one Firebase can authenticate, GitHub, and leaves GitLab off rather than drawing a button that cannot work. The frame shows the resting state; the build validates both fields and keeps the button above the keyboard when it opens. `Forgot password` sends Firebase's reset mail to the address in the field and says which happened, so the button never looks like it did nothing.
 
 ### Sign up
 
@@ -105,7 +111,7 @@ Banner, categories and brands are three strips that scroll sideways on their own
 
 ![](docs/figma-to-flutter/explore.png)
 
-Eight categories and three brands come from one list, and every category carries its own icon instead of a repeated cup.
+Eight categories come from one list, and every category carries its own icon instead of a repeated cup. The brand strip above the grid carries three quick filters out of the eight brands the catalogue holds.
 
 ### Filter by brand
 
@@ -145,6 +151,44 @@ Menu rows, the address card and log out. The header reads the account Firebase s
 
 <img src="docs/case-study/ring-3d.jpg" width="100%" alt="OTLOB screens arranged in a 3D ring">
 
+## What changed in this pass
+
+Everything above is the build as it stood. This section is the pass that came after it, and the image below carries the one fix it shows, captured from the same build the demo serves.
+
+### The banner, turning instead of cutting
+
+![](docs/motion/modifications/banner-turn.png)
+
+Both frames are the same moment of the same turn, twenty seconds into the home screen. Left: the outgoing headline is still on screen while the incoming one has already arrived, so two sentences print over each other and neither one can be read, and the photograph changes with no direction to it. Right: the outgoing pair leaves to the left and the incoming pair comes in from the right, one at a time, over 600ms. The dots move across the same 600ms instead of snapping at the end, and the next photograph is decoded before the turn needs it rather than during the turn.
+
+## The design system, on one page
+
+[**Design system**](https://otlob-app-eg.web.app/design-system/)
+
+The app is built from a small set of numbers: 7 durations, 6 curves, 4 springs and 53 shared widgets, and every one of them checks the reduced-motion setting before it moves. The page puts them in one place, each value playing at the length and on the curve the app uses, so a duration can be judged as motion rather than as a number in a table. The counts on the page are counted from the lists the page runs on, not typed beside them.
+
+![](docs/design-system.png)
+
+It is one self-contained file, served from the same Firebase site as the demo. It pulls no font, script or image from anywhere else, it is not part of the app's bundle, and the app builds, loads and runs exactly as it did before the page existed.
+
+## The mark, and the motion behind it
+
+The monogram is drawn as vector paths in a unit box of 1000 by 1000, and it draws itself stroke by stroke from a real path length: the M first, then the G's bowl sweeping closed, then the route along the bottom, up the right side and in through the aperture, with the dot landing in the counter last. A light trace runs ahead of the ink and dies behind it, so the line reads as being drawn rather than revealed. The opening is four seconds on one constant, on every launch, because an opening that changes length with the connection reads as an app that is unsure of itself.
+
+Motion is a system, not a set of one-off animations. One file holds every shared duration: 90ms for an icon swapping, 130ms for a press answering back, 240ms for a list entering, 360ms for a page arriving, 460ms for a product photograph travelling between two screens, 45ms between two items of a staggered list, 900ms for the first-load skeleton, and 600ms for the home banner turning. Every one of them draws its end state without moving when the platform asks for reduced motion.
+
+Three of those effects are worth naming, because they are the ones a customer feels without being able to point at them:
+
+- **The banner turn.** The photograph and the words leave together and arrive together, in one direction, and the dots travel across the turn instead of jumping at the end of it.
+- **The stagger.** A screen paints its shell on the first frame and its content blocks follow, 45ms apart, in the order the list puts them. The skeleton fills the space the content will take, and it stops where controls are already painted.
+- **The photograph that flies.** A product image leaves its card and lands in the product header at the size it will be seen at, so the two screens read as one place.
+
+![](docs/motion/iphone-parade.gif)
+
+The five screens in the clip, home, explore, the product page for the iced coffee, the cart holding that coffee with the order bar at rest, and the profile, are captured from the running build at 390x844. The parade itself is a render of those captures on a stage, at real speed, not slowed down and not retimed, and it runs 4.63 seconds.
+
+The target was 60 frames a second on a mid-range phone, in a browser. The numbers are in the table above, and the heaviest page in the app holds its frame time. The photographs are decoded at the width they are drawn, so a card 390 points wide at 2x asks for 780 pixels instead of the 1200 every image used to request, and the clock stops when the app is not on screen.
+
 ## Under the hood
 
 Firebase is not a screenshot in this build. The app talks to a live project through three small services, and the screens never import a Firebase package.
@@ -175,10 +219,10 @@ lib/
   state/            cart_model.dart, the only mutable state in the app
   services/         Firebase behind three small interfaces: auth, orders, notifications
   motion/           durations, curves and the reduced-motion gate
-  screens/          one folder per area, 17 screens and the shell
-  widgets/          34 shared widgets: cards, chips, steppers, shimmer, empty state
+  screens/          one folder per area, 20 screens and the shell
+  widgets/          53 shared widgets: cards, chips, steppers, shimmer, empty state
   theme/            colours, text styles and the ThemeData every screen inherits
-test/               36 files, 172 tests, and one golden image per screen
+test/               48 files, 248 tests, and one golden image per screen
 tool/               the catalog seed, the measurement script and the imagery pass
 workers/fcm-sender/ the Cloudflare Worker that would send the pushes
 docs/               the side-by-side images on this page
@@ -199,7 +243,7 @@ The frame is the reference. Where the build does not follow it, the frame's own 
 - **"Choose your side".** Frame: the burger option group titled "Choose your side", with Single, Double and Triple patty under it. App: "Choose your size". A side is a side dish; there is none in that group. The options and their prices are the frame's.
 - **The login heading.** The frame spells it "Hi, Wecome Back!". It reads "Hi, Welcome Back!" here, because a public case study is read as its author's writing.
 - **The typeface.** The file opens view-only and signed out, and the family sits behind inspection. The build keeps the family it already uses, set to the size the design's line breaks land on. A close lookalike would break every line somewhere else and leave no way to tell which differences were mine.
-- **The GitLab button.** Drawn for parity and present where the frame puts it, but Firebase Authentication has no GitLab provider, so it does nothing when pressed: no request, no message, no navigation. GitHub is the one provider wired to a real sign-in.
+- **The GitLab button.** The frame draws two social buttons, GitHub and GitLab. The build draws one. Firebase Authentication has no GitLab provider, so a GitLab button could only sit on the screen doing nothing when pressed, and a control that cannot work is not drawn at all. GitHub is wired to a real sign-in.
 - **The settings switches.** The frame draws four; the build keeps one. Order updates is real. Offers, sounds and email receipts were removed because nothing in the build backs them, and the line above them says what the app actually does.
 
 ## What is live, and what is not
@@ -221,7 +265,7 @@ The frame is the reference. Where the build does not follow it, the frame's own 
 
 The repository is a complete Android project. Open the folder in Android Studio, let Gradle finish syncing, pick a device or an emulator and press Run. From a terminal it is `flutter run` in the same folder. It was built with Flutter 3.50.3 and targets the SDK that version reports.
 
-The first launch works with no setup: the catalogue ships inside the binary, so the app opens on 17 products, 8 categories, 3 brands and 5 restaurants instead of an empty screen.
+The first launch works with no setup: the catalogue ships inside the binary, 24 products across 8 categories, 8 brands and 5 restaurant pages, so the app opens on a full menu instead of an empty screen.
 
 Firebase on Android is already wired: the Android app is registered in the same project under the package name `com.mostafaghonime.otlob_app`, and `lib/firebase_options.dart` carries its values, so the app signs in and reads Firestore on a device without a `google-services.json` in the tree. If you would rather use the gradle plugin, download `google-services.json` from the project settings into `android/app/` and add the plugin; the options in the Dart file win either way.
 
@@ -229,6 +273,6 @@ GitHub sign-in on Android is the one piece that still needs a fingerprint: add t
 
 ## Design credit
 
-The interface follows a Figma design. The implementation, the Firebase layer, the motion system, the security rules, the tests and the parity work in this repository are mine.
+The interface follows a Figma design by Kemo Tamer. The implementation, the Firebase layer, the motion system, the security rules, the tests and the parity work in this repository are mine.
 
 Mostafa Ghonime · [GitHub](https://github.com/mostafa-ghonime) · [LinkedIn](https://www.linkedin.com/in/mostafaghonime10) · mostafaghonime1@gmail.com

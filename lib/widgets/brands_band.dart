@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'package:otlob_app/design_system/brand/app_photo.dart';
-import 'package:otlob_app/design_system/components/focus_ring.dart';
-import 'package:otlob_app/design_system/brand/stage_photo.dart';
-import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+import 'package:otlob_app/design_system/brand/stage_photo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
+import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
-import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// The brands, as a band that never stands still.
@@ -91,17 +90,17 @@ class _BrandsBandState extends State<BrandsBand>
 
   @override
   Widget build(BuildContext context) {
-    final List<Brand> brands = Catalog.brands;
+    const brands = Catalog.brands;
     if (brands.isEmpty) {
       return const SizedBox.shrink();
     }
-    final double step = BrandsBand.tileWidth + BrandsBand.gap;
-    final double span = step * brands.length;
-    final bool still = AppMotion.reduced(context);
+    const step = BrandsBand.tileWidth + BrandsBand.gap;
+    final span = step * brands.length;
+    final still = AppMotion.reduced(context);
 
     // Three copies, so the strip is always wider than the screen and the wrap
     // happens off screen where it cannot be seen.
-    final List<Brand> strip = <Brand>[...brands, ...brands, ...brands];
+    final strip = <Brand>[...brands, ...brands, ...brands];
 
     return SizedBox(
       height: BrandsBand.tileHeight + 4,
@@ -114,13 +113,13 @@ class _BrandsBandState extends State<BrandsBand>
           onPointerCancel: (_) => _release(),
           child: ClipRect(
             child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints box) {
-                final double screen = box.maxWidth;
+              builder: (context, box) {
+                final screen = box.maxWidth;
                 return Stack(
                   children: <Widget>[
                     AnimatedBuilder(
                       animation: _drift,
-                      builder: (BuildContext context, Widget? _) {
+                      builder: (context, _) {
                         final double travelled = still
                             ? 0
                             : (_drift.value * span) % span;
@@ -157,7 +156,7 @@ class _BrandsBandState extends State<BrandsBand>
                         child: IgnorePointer(
                           child: AnimatedBuilder(
                             animation: _drift,
-                            builder: (BuildContext context, Widget? child) {
+                            builder: (context, child) {
                               return FractionalTranslation(
                                 translation: Offset(
                                   -1 + 2 * ((_drift.value * 1.6) % 1),
@@ -205,11 +204,11 @@ class _BrandsBandState extends State<BrandsBand>
   /// How close a tile is to the middle of the band, from 0 at the edges to 1
   /// under the reader's eye. This is what gives the band a focus.
   double _focusOf(int index, double travelled, double screen) {
-    final double centre =
+    final centre =
         index * (BrandsBand.tileWidth + BrandsBand.gap) -
         travelled +
         BrandsBand.tileWidth / 2;
-    final double distance = (centre - screen / 2).abs();
+    final distance = (centre - screen / 2).abs();
     return (1 - distance / (screen * 0.62)).clamp(0.0, 1.0);
   }
 }
@@ -249,15 +248,15 @@ class _BrandTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = _brandInk[brand.id] ?? _brandInk['default']!;
+    final ink = _brandInk[brand.id] ?? _brandInk['default']!;
     // A mark is a mark at 40 to 50 points; at 81 the drawing shows its
     // shortcuts and the bread reads as a covered dish. A tile this size
     // carries the brand's own photograph, and a brand with no photographed
     // dish keeps its mark.
-    final String? photo = StagePhoto.forBrand(brand.name);
-    final Color surface = Color.lerp(AppColors.surfaceAlt, ink, 0.12)!;
-    final Color deep = Color.lerp(AppColors.surfaceAlt, ink, 0.24)!;
-    final double lift = 1 + 0.045 * focus;
+    final photo = StagePhoto.forBrand(brand.name);
+    final surface = Color.lerp(AppColors.surfaceAlt, ink, 0.12)!;
+    final deep = Color.lerp(AppColors.surfaceAlt, ink, 0.24)!;
+    final lift = 1 + 0.045 * focus;
 
     return Transform.scale(
       scale: lift,
@@ -291,7 +290,6 @@ class _BrandTile extends StatelessWidget {
                 Positioned.fill(
                   child: AppPhoto(
                     asset: photo,
-                    fit: BoxFit.cover,
                     // The tile is 116 wide. Decoding the source at 1200 for
                     // that is 5.76MB of bitmap where 0.5MB does the same job,
                     // and a band of tiles is three of them at once.
@@ -330,7 +328,7 @@ class _BrandTile extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
-                      center: Alignment(0, 0.55),
+                      center: const Alignment(0, 0.55),
                       radius: 0.9,
                       colors: <Color>[
                         Colors.white.withValues(alpha: 0.30 + 0.30 * focus),
@@ -431,7 +429,7 @@ class _BrandObject extends StatelessWidget {
     // stage gives it: a mark that is the only picture takes 0.70 of its stage,
     // the same share the empty-state stage uses, so it fills the tile the way
     // the rest of the app's marks do instead of sitting small in the middle.
-    final double side = BrandsBand.tileWidth * kMarkShare;
+    const side = BrandsBand.tileWidth * kMarkShare;
     return SizedBox(
       width: side,
       height: side,
@@ -463,7 +461,7 @@ class _BandEdge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool left = alignment == Alignment.centerLeft;
+    final left = alignment == Alignment.centerLeft;
     return Positioned(
       top: 0,
       bottom: 0,

@@ -69,7 +69,6 @@ class HeroDishCard extends StatelessWidget {
                           scale: 1.14,
                           child: AppPhoto(
                             asset: product.imageAsset!,
-                            fit: BoxFit.cover,
                             // A picture that fails to arrive is the same state
                             // as one the catalogue never had: the dish keeps
                             // its wash and its drawing rather than a hole.
@@ -91,7 +90,6 @@ class HeroDishCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   Expanded(
                     child: Column(

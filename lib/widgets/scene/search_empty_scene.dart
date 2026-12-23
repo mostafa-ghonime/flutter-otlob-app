@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -38,8 +40,8 @@ class _SearchEmptySceneState extends State<SearchEmptyScene>
     duration: AppMotion.page + AppMotion.base,
   );
 
-  static const AssetImage _photo =
-      AssetImage('assets/imagery/products/treated/margherita-pizza.jpg');
+  static const String _photo =
+      'assets/imagery/products/treated/margherita-pizza.jpg';
 
   bool _started = false;
 
@@ -50,7 +52,7 @@ class _SearchEmptySceneState extends State<SearchEmptyScene>
       return;
     }
     _started = true;
-    unawaited(precacheImage(_photo, context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _photo, 480), context));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -78,10 +80,10 @@ class _SearchEmptySceneState extends State<SearchEmptyScene>
 
   @override
   Widget build(BuildContext context) {
-    final Animation<double> photo = _slice(0, 0.58);
-    final Animation<double> bar = _slice(0.14, 0.80);
-    final Animation<double> words = _slice(0.40, 1);
-    final Animation<double> button = _slice(0.58, 1);
+    final photo = _slice(0, 0.58);
+    final bar = _slice(0.14, 0.80);
+    final words = _slice(0.40, 1);
+    final button = _slice(0.58, 1);
 
     return ClipRect(
       child: DecoratedBox(
@@ -93,7 +95,7 @@ class _SearchEmptySceneState extends State<SearchEmptyScene>
           ),
         ),
         child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) =>
+          builder: (context, constraints) =>
               SingleChildScrollView(
             child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,13 +118,12 @@ class _SearchEmptySceneState extends State<SearchEmptyScene>
                     right: -46,
                     top: -6,
                     child: ScenePhotoCard(
-                      image: _photo,
+                      asset: _photo,
                       size: const Size(480, 324),
                       radius: 28,
                       progress: photo,
                       angle: 0.14,
                       restAngle: 0.07,
-                      offset: Offset.zero,
                     ),
                   ),
                   // The search bar, laid across the photograph.

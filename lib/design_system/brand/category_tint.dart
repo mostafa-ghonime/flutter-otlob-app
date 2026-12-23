@@ -29,7 +29,7 @@ abstract final class CategoryTint {
 
   /// The tile's surface for a category: its own colour over the app's paper.
   static Color of(String categoryId) {
-    final Color base = _colours[categoryId] ?? const Color(0xFFC9B7A2);
+    final base = _colours[categoryId] ?? const Color(0xFFC9B7A2);
     return Color.lerp(const Color(0xFFFBF7F2), base, 0.20)!;
   }
 }

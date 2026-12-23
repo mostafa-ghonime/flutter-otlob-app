@@ -6,7 +6,6 @@ import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/state/auth_providers.dart';
-import 'package:otlob_app/state/home_suggestion.dart';
 
 /// The grid under "Popular this morning" is drawn from here.
 ///
@@ -46,7 +45,8 @@ List<Product> rankForDayPart(
   };
   final order = indexed.keys.toList()
     ..sort((a, b) {
-      final pa = indexed[a]!, pb = indexed[b]!;
+      final pa = indexed[a]!;
+      final pb = indexed[b]!;
       final photoA = pa.imageAsset != null ? 1 : 0;
       final photoB = pb.imageAsset != null ? 1 : 0;
       if (photoA != photoB) return photoB.compareTo(photoA);

@@ -102,7 +102,7 @@ class _MgRefreshState extends State<MgRefresh>
       _refreshing = true;
       _pull = MgRefresh.threshold;
     });
-    unawaited(_turn.repeat());
+    _turn.repeat();
     try {
       await widget.onRefresh();
     } finally {
@@ -146,7 +146,7 @@ class _MgRefreshState extends State<MgRefresh>
                     child: RotationTransition(
                       turns: _refreshing
                           ? _turn
-                          : AlwaysStoppedAnimation<double>(0),
+                          : const AlwaysStoppedAnimation<double>(0),
                       child: Container(
                         width: 38,
                         height: 38,
@@ -167,7 +167,7 @@ class _MgRefreshState extends State<MgRefresh>
                         ),
                         child: Transform.scale(
                           scale: 0.7 + 0.3 * shown,
-                          child: MgMark(size: 22, tone: MgTone.onPaper),
+                          child: const MgMark(size: 22),
                         ),
                       ),
                     ),

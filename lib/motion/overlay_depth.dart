@@ -15,7 +15,7 @@ abstract final class OverlayDepth {
 /// both popup routes, so both are caught here.
 class OverlayDepthObserver extends NavigatorObserver {
   void _changed(int delta) {
-    final int next = OverlayDepth.depth.value + delta;
+    final next = OverlayDepth.depth.value + delta;
     OverlayDepth.depth.value = next < 0 ? 0 : next;
   }
 

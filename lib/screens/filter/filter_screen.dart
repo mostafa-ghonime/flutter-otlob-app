@@ -11,14 +11,15 @@ import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
-import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
-import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/filter_pill_bar.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/product_card.dart';
 import 'package:otlob_app/widgets/search_field.dart';
+import 'package:otlob_app/widgets/shimmer.dart';
 
 /// One screen behind both "filter by brand" and "filter by category". The
 /// design draws them twice; here they differ only by the list they receive.
@@ -52,9 +53,18 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
   int _sortIndex = 0;
   String _query = '';
 
+  /// Whether the results have had their entrance. The skeleton holds the page
+  /// until they have, so the shell is never painted over an empty body.
+  bool _entered = false;
+
   @override
   void initState() {
     super.initState();
+    Future<void>.delayed(AppMotion.base + AppMotion.staggerAt(2), () {
+      if (mounted) {
+        setState(() => _entered = true);
+      }
+    });
     // A search with no match, for the state captures. Row 148.
     if (forcedState('filter') == 'noresults') {
       _query = 'saffron tonic';
@@ -123,8 +133,10 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.line),
                       ),
+                      // The same arrow every other pushed page uses: this
+                      // screen was the only one left on a chevron.
                       child: const Icon(
-                        Icons.chevron_left_rounded,
+                        Icons.arrow_back_rounded,
                         size: 24,
                         color: AppColors.ink,
                       ),
@@ -151,8 +163,12 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
           ),
         ),
       ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(10, 6, 10, AppBottomNav.clearance + 12),
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          if (!_entered && results.isNotEmpty) const _ResultsSkeleton(),
+          ListView(
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, AppBottomNav.clearance + 12),
         children: <Widget>[
           SearchField(
             // The filter frame crops do not reach this field, so it follows the
@@ -172,9 +188,14 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
             onSelected: (index) => setState(() => _sortIndex = index),
           ),
           const SizedBox(height: 16),
-          Text(
-            '${results.length} ${results.length == 1 ? 'item' : 'items'}',
-            style: AppTextStyles.meta.copyWith(color: AppColors.muted),
+          // The count leads the grid and enters on its first step: it used to
+          // paint alone over an empty page while the cards were still rising.
+          FadeSlideIn(
+            delay: AppMotion.staggerAt(0),
+            child: Text(
+              '${results.length} ${results.length == 1 ? 'item' : 'items'}',
+              style: AppTextStyles.meta.copyWith(color: AppColors.muted),
+            ),
           ),
           const SizedBox(height: 12),
           if (results.isEmpty)
@@ -232,12 +253,61 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
           // counts them and then waits for a third that never comes. So a
           // short list closes on purpose, with a line that says it is the
           // whole set and a way back into the menu.
-          if (results.length > 0 && results.length <= 4) ...<Widget>[
+          if (results.isNotEmpty && results.length <= 4) ...<Widget>[
             const SizedBox(height: 26),
-            _ListClose(title: widget.title),
+            // After the last card, never before it: the closing line is the
+            // end of the list, so it cannot be on screen before the list is.
+            FadeSlideIn(
+              delay: AppMotion.staggerAt(results.length),
+              child: _ListClose(title: widget.title),
+            ),
           ],
         ],
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// The grid before the grid: the count and two cards drawn as blocks, so the
+/// page has its shape while the results take their first step.
+class _ResultsSkeleton extends StatelessWidget {
+  const _ResultsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, AppBottomNav.clearance + 12),
+      physics: const NeverScrollableScrollPhysics(),
+      children: <Widget>[
+        const SizedBox(height: 52),
+        const SizedBox(height: 14),
+        const SizedBox(height: 44),
+        const SizedBox(height: 16),
+        const ShimmerBox(height: 12, width: 70, radius: 6),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            for (var i = 0; i < 2; i++) ...<Widget>[
+              if (i == 1) const SizedBox(width: 18),
+              Expanded(
+                child: ShimmerBox(
+                  height: ProductCard.heightFor(
+                    context,
+                    base:
+                        ((MediaQuery.sizeOf(context).width - 58) /
+                                ProductCard.columnsFor(context) /
+                                0.70)
+                            .clamp(280.0, 600.0),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }

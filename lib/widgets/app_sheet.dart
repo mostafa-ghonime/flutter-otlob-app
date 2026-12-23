@@ -14,7 +14,7 @@ Future<T?> showAppSheet<T>({
   required WidgetBuilder builder,
   bool isScrollControlled = true,
 }) async {
-  final AnimationController controller = AnimationController(
+  final controller = AnimationController(
     vsync: Navigator.of(context),
     duration: AppMotion.of(context, AppMotion.slow),
     reverseDuration: AppMotion.of(context, AppMotion.fast),
@@ -28,6 +28,13 @@ Future<T?> showAppSheet<T>({
       builder: builder,
     );
   } finally {
+    // The sheet's future resolves the moment the route is popped, which is when
+    // the exit starts - not when it ends. Disposing here would cut the exit
+    // short and leave the sheet painted at full height over the page for good,
+    // so let the exit finish on its own controller before letting it go.
+    if (controller.isAnimating) {
+      await controller.reverse();
+    }
     controller.dispose();
   }
 }

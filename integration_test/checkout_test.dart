@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/main.dart' as app;
 import 'package:otlob_app/screens/cart/cart_screen.dart';
@@ -17,7 +17,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('a person can place an order', (tester) async {
-    app.main();
+    unawaited(app.main());
     await tester.pump(const Duration(milliseconds: 500));
 
     // Splash, then the introduction on a browser that has never run the app.

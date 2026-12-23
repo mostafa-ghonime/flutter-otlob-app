@@ -1,17 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/data/catalog.dart';
-import 'package:otlob_app/screens/home/home_screen.dart';
-import 'package:otlob_app/screens/home/widgets/hero_dish_card.dart';
-import 'package:otlob_app/screens/home/widgets/home_opening_card.dart';
 import 'package:otlob_app/design_system/brand/absent_photo.dart';
 import 'package:otlob_app/design_system/brand/no_photo_surface.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
-import 'package:otlob_app/widgets/product_card.dart';
-import 'package:otlob_app/models/product.dart';
-
 import 'package:otlob_app/models/app_user.dart';
+import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/screens/home/home_screen.dart';
+import 'package:otlob_app/screens/home/widgets/hero_dish_card.dart';
+import 'package:otlob_app/screens/home/widgets/home_opening_card.dart';
 import 'package:otlob_app/services/app_services.dart';
+import 'package:otlob_app/widgets/product_card.dart';
 
 import '../support/fake_auth.dart';
 import '../support/harness.dart';
@@ -179,7 +178,7 @@ void main() {
     // place, so a latte card shows a latte.
     expect(
       find.byWidgetPredicate(
-        (Widget widget) => widget is CategoryGlyph && widget.id == 'latte',
+        (widget) => widget is CategoryGlyph && widget.id == 'latte',
       ),
       findsOneWidget,
     );

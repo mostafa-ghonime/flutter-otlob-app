@@ -4,21 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/components/focus_ring.dart';
-import 'package:otlob_app/design_system/tokens/radius.dart';
-import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/core/clock.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/services/notification_repository.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
-import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
+import 'package:otlob_app/widgets/fade_slide_in.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
+import 'package:otlob_app/widgets/section_header.dart';
+import 'package:otlob_app/widgets/shimmer.dart';
 
 /// Every order update the account has been sent, newest first.
 ///
@@ -37,6 +39,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   StreamSubscription<List<AppNotification>>? _feed;
   List<AppNotification>? _items;
   bool _failed = false;
+  // The rows enter on their own stagger; the skeleton holds the page for the
+  // one frame it takes the list to join the tree, so no frame carries the
+  // labels over an empty body.
+  bool _entered = false;
+  bool _entering = false;
 
   String? get _uid => ref.watch(authProvider)?.user?.uid;
 
@@ -44,6 +51,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_feed == null) {
+      // The renders are decoded before the first row is built, so an icon never
+      // lands a beat after the card it belongs to.
+      unawaited(Icon3D.precacheAll(context));
       _subscribe();
     }
   }
@@ -111,11 +121,24 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final items = _items;
+    if (items != null && items.isNotEmpty && !_entered && !_entering) {
+      _entering = true;
+      // The skeleton stays under the rows until the entrance has landed, so
+      // the page is never empty: the rows rise over the blocks they replace.
+      Future<void>.delayed(AppMotion.base + AppMotion.staggerAt(2), () {
+        if (mounted) {
+          setState(() {
+            _entered = true;
+            _entering = false;
+          });
+        }
+      });
+    }
     final anyUnread = items?.any((item) => !item.read) ?? false;
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        title: Text('Notifications'),
+        title: const Text('Notifications'),
         leading: FocusHalo(
           shape: BoxShape.circle,
           child: IconButton(
@@ -125,7 +148,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
         actions: <Widget>[
-          const OtlobMarkAction(),
           // The title and this action share one bar: at 200% text the action
           // overflowed it by 123 pixels, so it takes the width it can have and
           // shortens rather than pushing the bar off the screen.
@@ -152,8 +174,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
         ],
       ),
-      body: _failed
-          ? ErrorRetry(
+      // The skeleton holds the page under the rows until the entrance lands,
+      // so no frame carries section labels over an empty body.
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          if (items != null && items.isNotEmpty && !_entered)
+            const Positioned.fill(child: _NotificationsSkeleton()),
+          if (_failed) ErrorRetry(
               subject: 'Updates',
               message:
                   'The account could not be reached, so the updates did not load.',
@@ -167,10 +195,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 _subscribe();
               },
             )
-          : items == null
-          ? const Center(child: CircularProgressIndicator())
-          : items.isEmpty
-          ? EmptyState(
+          else if (items == null)
+            const _NotificationsSkeleton()
+          else if (items.isEmpty)
+            EmptyState(
               eyebrow: 'Notifications',
               mark: NavMarkKind.bell,
               tint: OtlobColors.tintBlue,
@@ -187,18 +215,93 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               headerHeight:
                   kToolbarHeight + MediaQuery.paddingOf(context).top,
             )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return _NotificationTile(
-                  item: item,
-                  onTap: () => _markRead(item),
-                );
-              },
+          else
+            _NotificationList(items: items, onOpen: _markRead),
+        ],
+      ),
+    );
+  }
+}
+
+/// The updates themselves: today's under one label, the rest under another.
+///
+/// The list is read newest first and never re-sorted: an update that moves
+/// while it is being read is a list you have to search twice.
+class _NotificationList extends StatelessWidget {
+  const _NotificationList({required this.items, required this.onOpen});
+
+  final List<AppNotification> items;
+  final Future<void> Function(AppNotification) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = <AppNotification>[];
+    final earlier = <AppNotification>[];
+    for (final item in items) {
+      final at = item.at.toLocal();
+      final sameDay =
+          at.year == now.year && at.month == now.month && at.day == now.day;
+      (sameDay ? today : earlier).add(item);
+    }
+    var step = 0;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
+      children: <Widget>[
+        if (today.isNotEmpty) ...<Widget>[
+          FadeSlideIn(
+            delay: AppMotion.staggerAt(step),
+            child: const SectionHeader(title: 'Today', eyebrow: true),
+          ),
+          const SizedBox(height: 10),
+          for (final item in today)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: FadeSlideIn(
+                delay: AppMotion.staggerAt(step++),
+                child: _NotificationTile(item: item, onTap: () => onOpen(item)),
+              ),
             ),
+        ],
+        if (earlier.isNotEmpty) ...<Widget>[
+          if (today.isNotEmpty) const SizedBox(height: 12),
+          FadeSlideIn(
+            delay: AppMotion.staggerAt(step),
+            child: const SectionHeader(title: 'Earlier', eyebrow: true),
+          ),
+          const SizedBox(height: 10),
+          for (final item in earlier)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: FadeSlideIn(
+                delay: AppMotion.staggerAt(step++),
+                child: _NotificationTile(item: item, onTap: () => onOpen(item)),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The list before the list: the same rows, drawn as blocks, so the screen is
+/// the shape of what is coming rather than a spinner in the middle of nothing.
+class _NotificationsSkeleton extends StatelessWidget {
+  const _NotificationsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
+      children: <Widget>[
+        const ShimmerBox(height: 12, width: 70, radius: 6),
+        const SizedBox(height: 12),
+        for (var i = 0; i < 4; i++)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: ShimmerBox(height: 92),
+          ),
+      ],
     );
   }
 }
@@ -213,31 +316,35 @@ class _NotificationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return FocusRing(
       onTap: onTap,
+      radius: OtlobRadius.lg,
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(OtlobRadius.field),
+          borderRadius: BorderRadius.circular(OtlobRadius.lg),
           border: Border.all(
             color: item.read
                 ? AppColors.line
-                : AppColors.primary.withValues(alpha: 0.45),
+                : AppColors.primary.withValues(alpha: 0.38),
           ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: item.read ? AppColors.surfaceAlt : AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(OtlobRadius.chip),
-              ),
-              child: Icon(
-                Icons.receipt_long_outlined,
-                size: 19,
-                color: item.read ? AppColors.muted : AppColors.primary,
+            // The update is a thing that happened, not a control: the render
+            // sits on its own pastel ground, the same one the profile tiles
+            // use, and dims once the update has been read.
+            Opacity(
+              opacity: item.read ? 0.72 : 1,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: item.read ? AppColors.surfaceAlt : AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon3D(_iconFor(item.kind), size: 26),
               ),
             ),
             const SizedBox(width: 12),
@@ -270,10 +377,13 @@ class _NotificationTile extends ConsumerWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(item.body, style: AppTextStyles.meta),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   Text(
                     _when(item.at, ref.watch(clockProvider)()),
-                    style: AppTextStyles.meta.copyWith(fontSize: 11),
+                    style: AppTextStyles.meta.copyWith(
+                      fontSize: 11,
+                      color: AppColors.muted,
+                    ),
                   ),
                 ],
               ),
@@ -283,6 +393,17 @@ class _NotificationTile extends ConsumerWidget {
       ),
     );
   }
+
+  /// One render per kind of update: a move, a kitchen at work, a delivery, a
+  /// cancellation, news. Anything the app does not recognise keeps the parcel.
+  static String _iconFor(String kind) => switch (kind) {
+    'on_the_way' => 'delivery',
+    'preparing' => 'cooking',
+    'delivered' => 'check',
+    'cancelled' => 'cross',
+    'news' => 'store',
+    _ => 'package',
+  };
 
   static String _when(DateTime at, DateTime now) {
     final age = now.difference(at);

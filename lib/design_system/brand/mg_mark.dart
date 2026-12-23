@@ -59,6 +59,15 @@ abstract final class MgGeometry {
       sweepDegrees * math.pi / 180,
     );
 
+  /// Part of the G's bowl, between two angles: the segment the light trails
+  /// behind while the bowl is sweeping.
+  static Path bowlSegment(double fromDegrees, double toDegrees) => Path()
+    ..addArc(
+      Rect.fromCircle(center: const Offset(628, 165), radius: 172),
+      fromDegrees * math.pi / 180,
+      (toDegrees - fromDegrees) * math.pi / 180,
+    );
+
   /// The G's bar: the flat stub that keeps the letter from reading as an O.
   static Path bar() => Path()
     ..moveTo(800, 165)
@@ -141,6 +150,7 @@ class MgMark extends StatelessWidget {
         painter: _MgPainter(
           tone: tone,
           showRoute: withRoute,
+          beats: MgBeats.spec,
           // The static mark: every element complete, no ring, no fade.
           time: null,
         ),
@@ -190,9 +200,6 @@ class MgMarkArrival extends StatefulWidget {
   State<MgMarkArrival> createState() => _MgMarkArrivalState();
 }
 
-/// The spec's own length, which is the length of the video it came from.
-const int _specLength = 4000;
-
 /// The clock the beat table is written against.
 const int _compactLength = 1400;
 
@@ -206,6 +213,13 @@ const int _compactLength = 1400;
 enum MarkArrivalLength {
   /// The app's first frame on a first launch.
   firstLaunch(1600),
+
+  /// The splash's opening: the whole draw with every beat at a length a person
+  /// can read, because on this screen the drawing is the event rather than an
+  /// entrance that happens while something else is being looked at. It runs on
+  /// [MgBeats.slow], whose numbers are milliseconds of its own clock rather
+  /// than spec time, so the draw reads as slow motion instead of a sweep.
+  opening(3600),
 
   /// The app's first frame on every launch after that.
   returning(900),
@@ -274,27 +288,113 @@ double _unwarp(double t) {
   return _compactBeats.last[0];
 }
 
-double _warpCompact(double t) {
-  if (t <= 0) {
-    return 0;
-  }
-  for (var i = 1; i < _compactBeats.length; i++) {
-    final from = _compactBeats[i - 1];
-    final to = _compactBeats[i];
-    if (t <= to[1]) {
-      final p = (t - from[1]) / (to[1] - from[1]);
-      return from[0] + (to[0] - from[0]) * p;
-    }
-  }
-  return _compactBeats.last[0];
+/// Where the drawing's beats fall, in milliseconds.
+///
+/// Two tables rather than one: the spec's own beats, which every short surface
+/// plays on its compressed clock, and the splash's slow table, whose numbers
+/// are already milliseconds of the splash's clock. The slow table gives the
+/// route a full nine tenths of a second on its own at the end, after the
+/// letters are up, so the coral line is the last thing drawn and the dot is
+/// where it lands rather than where it stops.
+class MgBeats {
+  const MgBeats({
+    required this.mFrom,
+    required this.mTo,
+    required this.sweepFrom,
+    required this.sweepTo,
+    required this.barFrom,
+    required this.barTo,
+    required this.routeFrom,
+    required this.routeTo,
+    required this.hopTo,
+    required this.closeFrom,
+    required this.closeTo,
+    required this.ringFrom,
+    required this.ringTo,
+    required this.fadeFrom,
+    required this.fadeTo,
+  });
+
+  final double mFrom;
+  final double mTo;
+  final double sweepFrom;
+  final double sweepTo;
+  final double barFrom;
+  final double barTo;
+  final double routeFrom;
+  final double routeTo;
+  final double hopTo;
+  final double closeFrom;
+  final double closeTo;
+  final double ringFrom;
+  final double ringTo;
+  final double fadeFrom;
+  final double fadeTo;
+
+  /// The spec's beats, in spec time. Every surface but the splash runs these
+  /// through [_specTime] onto its own length.
+  static const MgBeats spec = MgBeats(
+    mFrom: 150,
+    mTo: 600,
+    sweepFrom: 950,
+    sweepTo: 1400,
+    barFrom: 980,
+    barTo: 1140,
+    routeFrom: 550,
+    routeTo: 1300,
+    hopTo: 1460,
+    closeFrom: 1500,
+    closeTo: 1700,
+    ringFrom: 1700,
+    ringTo: 2050,
+    fadeFrom: 3350,
+    fadeTo: 3920,
+  );
+
+  /// The splash's slow table: M, then the bowl, then the bar, then the route
+  /// travelling alone for 0.9 s and the dot landing on its tip. The draw is
+  /// 3.5 s; the fade sits past the end of the clock because this table is only
+  /// ever used by a one-shot arrival that ends at rest.
+  static const MgBeats slow = MgBeats(
+    mFrom: 200,
+    mTo: 1100,
+    sweepFrom: 1050,
+    sweepTo: 2000,
+    barFrom: 1100,
+    barTo: 1330,
+    routeFrom: 2050,
+    routeTo: 2950,
+    hopTo: 3250,
+    closeFrom: 3250,
+    closeTo: 3520,
+    ringFrom: 3300,
+    ringTo: 3780,
+    fadeFrom: 9000,
+    fadeTo: 9000,
+  );
 }
+
+/// A recording build can stretch the arrival (`--dart-define=MOTION_SCALE=4`),
+/// so a capture at a few frames a second still shows the beats in order and the
+/// light trailing the tip. One in every shipped build.
+const int _captureScale = int.fromEnvironment('MOTION_SCALE', defaultValue: 1);
+const double _arrivalScale = _captureScale < 1 ? 1 : _captureScale * 1.0;
+
+/// How far the light on the tip trails the tip itself, and how long it takes to
+/// go once its stroke has landed. A trace that sits on the tip reads as a
+/// highlight stuck to the pen; one that snaps off reads as a glitch. It lags by
+/// about a fifth of a second and then dies out over four tenths.
+const double kTraceLagMs = 175;
+const double kTraceFadeMs = 400;
 
 class _MgMarkArrivalState extends State<MgMarkArrival>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller =
       AnimationController(
         vsync: this,
-        duration: Duration(milliseconds: widget.length.milliseconds),
+        duration: Duration(
+          milliseconds: (widget.length.milliseconds * _arrivalScale).round(),
+        ),
       )..addStatusListener((status) {
         if (status != AnimationStatus.completed) {
           return;
@@ -343,7 +443,9 @@ class _MgMarkArrivalState extends State<MgMarkArrival>
         _controller.animateTo(
           widget.stopAt!,
           duration: Duration(
-            milliseconds: (widget.length.milliseconds * widget.stopAt!).round(),
+            milliseconds: (widget.length.milliseconds * _arrivalScale *
+                    widget.stopAt!)
+                .round(),
           ),
         );
       } else {
@@ -364,6 +466,10 @@ class _MgMarkArrivalState extends State<MgMarkArrival>
       return MgMark(size: widget.size, tone: widget.tone);
     }
     final inline = widget.length == MarkArrivalLength.inline && !_settled;
+    // The splash's opening runs on its own clock, in milliseconds, so its
+    // beats are real time rather than spec time.
+    final slow = widget.length == MarkArrivalLength.opening;
+    final elapsed = _controller.value * widget.length.milliseconds;
     final mark = SizedBox.square(
       dimension: widget.size,
       child: AnimatedBuilder(
@@ -372,14 +478,12 @@ class _MgMarkArrivalState extends State<MgMarkArrival>
           painter: _MgPainter(
             tone: widget.tone,
             showRoute: true,
-            time: _settled
+            beats: slow ? MgBeats.slow : MgBeats.spec,
+            time: _settled || inline
                 ? null
-                : inline
-                ? null
-                : _specTime(
-                    _controller.value * widget.length.milliseconds,
-                    widget.length.milliseconds.toDouble(),
-                  ),
+                : slow
+                ? elapsed
+                : _specTime(elapsed, widget.length.milliseconds.toDouble()),
             inline: inline ? _controller.value : null,
           ),
         ),
@@ -417,12 +521,16 @@ class _MgPainter extends CustomPainter {
   _MgPainter({
     required this.tone,
     required this.showRoute,
+    required this.beats,
     required this.time,
     this.inline,
   });
 
   final MgTone tone;
   final bool showRoute;
+
+  /// Where the beats fall on this surface's clock.
+  final MgBeats beats;
 
   /// Milliseconds since the arrival started, or null for the mark at rest.
   final double? time;
@@ -435,6 +543,68 @@ class _MgPainter extends CustomPainter {
   static final Path _bar = MgGeometry.bar();
   static final Path _route = MgGeometry.route();
   static final List<PathMetric> _mMetrics = _m.computeMetrics().toList();
+
+  /// Light on the leading tip of a stroke being drawn.
+  ///
+  /// The light trails the tip by [kTraceLagMs] and then dies out over
+  /// [kTraceFadeMs], so it reads as a pen moving through the dark rather than
+  /// as a highlight stuck to the end of the line. It is only ever as long as
+  /// the distance the tip has covered in that lag, and once the stroke has
+  /// landed it collapses to the tip and fades: the mark is clean when it is
+  /// whole, which is what stops it reading as a glow around the letter.
+  static void _traceTip(
+    Canvas canvas,
+    PathMetric metric,
+    double tip,
+    double lag,
+    double life,
+    double width,
+  ) {
+    if (life <= 0 || tip <= 0.001) {
+      return;
+    }
+    final tipLength = metric.length * tip;
+    final lagLength = metric.length * lag;
+    // Never shorter than a stub, so the last of the light has somewhere to
+    // live while it fades.
+    final double from = math.min(
+      lagLength,
+      tipLength - metric.length * 0.004,
+    );
+    final trail = metric.extractPath(from, tipLength);
+    // Light added to the room rather than paint laid over it: a pale stroke on
+    // a pale ground reads as a faded line, an additive one reads as the lamp
+    // the pen is carrying.
+    final glow = Paint()
+      ..color = const Color(0xFFFFF1DC).withValues(alpha: 0.38 * life)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 1.35
+      ..strokeCap = StrokeCap.round
+      ..blendMode = BlendMode.plus
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    canvas.drawPath(trail, glow);
+    final core = Paint()
+      ..color = const Color(0xFFFFFAF2).withValues(alpha: 0.6 * life)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 0.8
+      ..strokeCap = StrokeCap.round
+      ..blendMode = BlendMode.plus
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4);
+    canvas.drawPath(trail, core);
+  }
+
+  /// How much light is on a stroke at [t]: full while it is moving, then gone
+  /// over [kTraceFadeMs] once it has landed.
+  static double _traceLife(double t, double from, double to) {
+    if (t <= from) {
+      return 0;
+    }
+    if (t <= to) {
+      return 1;
+    }
+    return (1 - (t - to) / kTraceFadeMs).clamp(0.0, 1.0);
+  }
+
   static final List<PathMetric> _barMetrics = _bar.computeMetrics().toList();
   static final List<PathMetric> _routeMetrics = _route
       .computeMetrics()
@@ -484,8 +654,9 @@ class _MgPainter extends CustomPainter {
       _ => MgColors.coral,
     };
     final t = time;
+    final b = beats;
     // The whole group fades at the end of the loop; frame zero is empty.
-    final fade = t == null ? 0.0 : _window(t, 3350, 3920);
+    final fade = t == null ? 0.0 : _window(t, b.fadeFrom, b.fadeTo);
     // The two-beat version arrives as a whole rather than stroke by stroke, so
     // its own progress is the group's opacity.
     final appear = inline == null ? 1.0 : _easeOut(_window(inline!, 0, 0.6));
@@ -502,54 +673,117 @@ class _MgPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // M, one continuous stroke, 150-600ms.
-    final mProgress = t == null ? 1.0 : _easeInOut(_window(t, 150, 600));
+    // M, one continuous stroke: in from a slow start, through its middle, and
+    // settling rather than stopping dead at the end.
+    final double mProgress = t == null ? 1.0 : _easeInOut(_window(t, b.mFrom, b.mTo));
     if (mProgress > 0) {
+      final mLag = t == null
+          ? mProgress
+          : _easeInOut(_window(t - kTraceLagMs, b.mFrom, b.mTo));
+      final double mLife = t == null ? 0 : _traceLife(t, b.mFrom, b.mTo);
       for (final metric in _mMetrics) {
         canvas.drawPath(
           metric.extractPath(0, metric.length * mProgress),
           letterPaint,
         );
+        _traceTip(
+          canvas,
+          metric,
+          mProgress,
+          mLag,
+          mLife,
+          MgGeometry.letterStroke,
+        );
       }
     }
 
     // G bowl: sweeps to 300 degrees, then closes the last 20 around the dot.
-    double bowlSweep;
-    if (t == null) {
-      bowlSweep = 320;
-    } else if (t < 950) {
-      bowlSweep = 0;
-    } else if (t < 1400) {
-      bowlSweep = 300 * _easeInOut(_window(t, 950, 1400));
-    } else if (t < 1500) {
-      bowlSweep = 300;
-    } else if (t < 1700) {
-      bowlSweep = 300 + 20 * _easeOut(_window(t, 1500, 1700));
-    } else {
-      bowlSweep = 320;
-    }
-    if (bowlSweep > 0) {
-      canvas.drawPath(MgGeometry.bowl(bowlSweep), letterPaint);
+    double bowlSweepAt(double clock) {
+      if (clock < b.sweepFrom) {
+        return 0;
+      }
+      if (clock < b.sweepTo) {
+        return 300 * _easeInOut(_window(clock, b.sweepFrom, b.sweepTo));
+      }
+      if (clock < b.closeFrom) {
+        return 300;
+      }
+      if (clock < b.closeTo) {
+        return 300 + 20 * _easeInOut(_window(clock, b.closeFrom, b.closeTo));
+      }
+      return 320;
     }
 
-    // The bar, 980-1140ms.
-    final barProgress = t == null ? 1.0 : _window(t, 980, 1140);
+    final bowlSweep = t == null ? 320.0 : bowlSweepAt(t);
+    if (bowlSweep > 0) {
+      canvas.drawPath(MgGeometry.bowl(bowlSweep), letterPaint);
+      if (t != null) {
+        // The bowl is a swept shape rather than a measured path, so the light
+        // is the arc the sweep has covered since the lag, and it fades from
+        // whichever of the two sweeps finished last.
+        final sweepLag = bowlSweepAt(t - kTraceLagMs);
+        final double bowlLife = math.max(
+          _traceLife(t, b.sweepFrom, b.sweepTo),
+          _traceLife(t, b.closeFrom, b.closeTo),
+        );
+        if (sweepLag < bowlSweep - 0.5 && bowlLife > 0) {
+          final trail = MgGeometry.bowlSegment(sweepLag, bowlSweep);
+          final glow = Paint()
+            ..color = const Color(0xFFFFF1DC).withValues(alpha: 0.38 * bowlLife)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = MgGeometry.letterStroke * 1.35
+            ..strokeCap = StrokeCap.round
+            ..blendMode = BlendMode.plus
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+          canvas.drawPath(trail, glow);
+          final core = Paint()
+            ..color = const Color(0xFFFFFAF2).withValues(alpha: 0.6 * bowlLife)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = MgGeometry.letterStroke * 0.8
+            ..strokeCap = StrokeCap.round
+            ..blendMode = BlendMode.plus
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4);
+          canvas.drawPath(trail, core);
+        }
+      }
+    }
+
+    // The bar, once the bowl is open enough to carry it.
+    final barProgress = t == null
+        ? 1.0
+        : _easeInOut(_window(t, b.barFrom, b.barTo));
     if (barProgress > 0) {
       final barPaint = Paint()
         ..color = letters
         ..style = PaintingStyle.stroke
         ..strokeWidth = MgGeometry.letterStroke
         ..strokeCap = StrokeCap.butt;
+      final barLag = t == null
+          ? barProgress
+          : _easeInOut(_window(t - kTraceLagMs, b.barFrom, b.barTo));
+      final double barLife = t == null ? 0 : _traceLife(t, b.barFrom, b.barTo);
       for (final metric in _barMetrics) {
         canvas.drawPath(
           metric.extractPath(0, metric.length * barProgress),
           barPaint,
         );
+        _traceTip(
+          canvas,
+          metric,
+          barProgress,
+          barLag,
+          barLife,
+          MgGeometry.letterStroke,
+        );
       }
     }
 
-    // The route, 550-1300ms, and the dot riding its tip.
-    final routeProgress = t == null ? 1.0 : _window(t, 550, 1300);
+    // The route, last and the slowest to give up its ground: a full 0.9 s on
+    // the splash's clock, eased in and out so the dot rides a hand rather than
+    // a constant speed, and the hop lands it in the counter.
+    final routeProgress = t == null
+        ? 1.0
+        : _easeInOut(_window(t, b.routeFrom, b.routeTo));
     if (showRoute) {
       if (routeProgress > 0) {
         final routePaint = Paint()
@@ -558,30 +792,45 @@ class _MgPainter extends CustomPainter {
           ..strokeWidth = MgGeometry.routeStroke
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round;
+        final routeLag = t == null
+            ? routeProgress
+            : _easeInOut(_window(t - kTraceLagMs, b.routeFrom, b.routeTo));
+        final double routeLife = t == null
+            ? 0
+            : _traceLife(t, b.routeFrom, b.routeTo);
         for (final metric in _routeMetrics) {
           canvas.drawPath(
             metric.extractPath(0, metric.length * routeProgress),
             routePaint,
           );
+          _traceTip(
+            canvas,
+            metric,
+            routeProgress,
+            routeLag,
+            routeLife,
+            MgGeometry.routeStroke,
+          );
         }
       }
 
-      // Where the dot is: on the route's tip until 1300, then hopping. Before
-      // the route starts there is nothing for it to ride, so it is not drawn:
-      // a dot floating on an empty field reads as a speck, not as an order.
+      // Where the dot is: on the route's tip until the route lands, then
+      // hopping into the counter. Before the route starts there is nothing for
+      // it to ride, so it is not drawn: a dot floating on an empty field reads
+      // as a speck, not as an order.
       var dot = MgGeometry.dotRest;
       var drawDot = true;
       if (t != null) {
-        if (t < 550) {
+        if (t < b.routeFrom) {
           drawDot = false;
-        } else if (t < 1300) {
+        } else if (t < b.routeTo) {
           final metric = _routeMetrics.first;
           final tangent = metric.getTangentForOffset(
             metric.length * routeProgress,
           );
           dot = tangent?.position ?? MgGeometry.routeTip;
-        } else if (t < 1460) {
-          final p = _easeOutBack(_window(t, 1300, 1460), 1.6);
+        } else if (t < b.hopTo) {
+          final p = _easeOutBack(_window(t, b.routeTo, b.hopTo), 1.6);
           final u = 1 - p;
           dot =
               MgGeometry.routeTip * (u * u) +
@@ -603,9 +852,9 @@ class _MgPainter extends CustomPainter {
         );
       }
 
-      // One ring leaving the dot, 1700-2050ms.
-      if (t != null && t >= 1700 && t < 2050) {
-        final p = _easeOut(_window(t, 1700, 2050));
+      // One ring leaving the dot once it has landed.
+      if (t != null && t >= b.ringFrom && t < b.ringTo) {
+        final p = _easeOut(_window(t, b.ringFrom, b.ringTo));
         final opacity = 0.42 * math.pow(1 - p, 1.4);
         canvas.drawCircle(
           MgGeometry.dotRest,
@@ -626,6 +875,7 @@ class _MgPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MgPainter old) =>
       old.time != time ||
+      old.beats != beats ||
       old.inline != inline ||
       old.tone != tone ||
       old.showRoute != showRoute;

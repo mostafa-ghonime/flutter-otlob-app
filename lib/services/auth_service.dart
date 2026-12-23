@@ -32,9 +32,13 @@ class AuthService extends AuthGateway {
   /// in", which sent a person who had just signed up back to the login screen.
   /// `currentUser` is set the instant the credential resolves and cleared the
   /// instant it goes away, so it cannot disagree with the session.
+  @override
   AppUser? get user => _map(_auth.currentUser);
+  @override
   bool get isSignedIn => _auth.currentUser != null;
+  @override
   bool get busy => _busy;
+  @override
   String? get error => _error;
 
   static AppUser? _map(fb.User? user) {
@@ -53,6 +57,7 @@ class AuthService extends AuthGateway {
   }
 
   /// Opens GitHub's own consent screen and returns once Firebase has a session.
+  @override
   Future<bool> signInWithGitHub() async {
     _busy = true;
     _error = null;
@@ -104,6 +109,7 @@ class AuthService extends AuthGateway {
 
   /// Renames the account in Firebase, so the new name survives a reload and
   /// shows up on every screen that reads [user].
+  @override
   Future<bool> updateDisplayName(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -124,6 +130,7 @@ class AuthService extends AuthGateway {
   ///
   /// The document is what the profile screen reads back on the next sign in,
   /// so the name survives even when the provider carries none.
+  @override
   Future<bool> signUpWithEmail({
     required String name,
     required String email,
@@ -164,6 +171,7 @@ class AuthService extends AuthGateway {
   }
 
   /// Signs in with the email and password, and reads the stored profile back.
+  @override
   Future<bool> signInWithEmail({
     required String email,
     required String password,
@@ -201,6 +209,7 @@ class AuthService extends AuthGateway {
   /// Returns null when the mail is on its way, or the sentence the screen
   /// shows. A wrong or unknown address comes back as a message rather than as
   /// silence, so the button never looks like it did nothing.
+  @override
   Future<String?> sendPasswordReset(String email) async {
     _busy = true;
     _error = null;
@@ -280,8 +289,12 @@ class AuthService extends AuthGateway {
   }
 
   /// The errors an email sign in or sign up can produce, in words a person reads.
-  static String _emailMessage(fb.FirebaseAuthException error) {
-    switch (error.code) {
+  static String _emailMessage(fb.FirebaseAuthException error) =>
+      emailMessageFor(error.code);
+
+  /// The same sentences, by code, so a test can pin every one of them.
+  static String emailMessageFor(String code) {
+    switch (code) {
       case 'invalid-email':
         return 'That email address is not valid.';
       case 'user-disabled':
@@ -289,8 +302,14 @@ class AuthService extends AuthGateway {
       case 'user-not-found':
         return 'No account uses that email address.';
       case 'wrong-password':
-      case 'invalid-credential':
         return 'That password is not right for this account.';
+      // With email enumeration protection on, Firebase answers an unknown
+      // address and a wrong password with the same code on purpose: the app is
+      // not told which it was. So the sentence may not claim it was the
+      // password - a person who typed an address with no account used to be
+      // told their password was wrong.
+      case 'invalid-credential':
+        return 'That email and password do not match an account.';
       case 'email-already-in-use':
         return 'An account already uses that email address. Sign in instead.';
       case 'weak-password':
@@ -300,10 +319,11 @@ class AuthService extends AuthGateway {
       case 'operation-not-allowed':
         return 'Email sign in is not enabled for this project yet.';
       default:
-        return 'That did not work (${error.code}).';
+        return 'That did not work ($code).';
     }
   }
 
+  @override
   Future<void> signOut() async {
     await _auth.signOut();
     notifyListeners();

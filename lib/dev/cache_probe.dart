@@ -23,9 +23,9 @@ void startCacheProbe() {
     return;
   }
   Timer.periodic(const Duration(milliseconds: 500), (_) {
-    final ImageCache cache = PaintingBinding.instance.imageCache;
-    final double mb = cache.currentSizeBytes / (1024 * 1024);
-    // ignore: avoid_print
+    final cache = PaintingBinding.instance.imageCache;
+    final mb = cache.currentSizeBytes / (1024 * 1024);
+    // ignore: avoid_print, printing the cache is what this probe is for
     print(
       'CACHESTATS mb=${mb.toStringAsFixed(2)} '
       'bytes=${cache.currentSizeBytes} '

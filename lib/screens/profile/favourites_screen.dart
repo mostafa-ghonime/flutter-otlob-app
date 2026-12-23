@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
@@ -13,9 +12,9 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/widgets/scene/favourites_empty_scene.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/restaurant_card.dart';
+import 'package:otlob_app/widgets/scene/favourites_empty_scene.dart';
 import 'package:otlob_app/widgets/section_header.dart';
 
 /// What the person saved, in the order they saved it.
@@ -41,7 +40,6 @@ class FavouritesScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        actions: const <Widget>[OtlobMarkAction()],
         title: const Text('Favourites'),
         leading: FocusHalo(
           shape: BoxShape.circle,

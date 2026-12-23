@@ -1,10 +1,8 @@
-import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/motion/app_motion.dart';
-import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/category_chip.dart';
 
 /// The categories, as a row the reader moves.
@@ -66,8 +64,6 @@ class _CategoryRailState extends State<CategoryRail> {
   double _wrapAt = 0;
 
   bool _allowed = true;
-  bool _touching = false;
-  bool _driving = false;
 
   @override
   void initState() {
@@ -99,13 +95,13 @@ class _CategoryRailState extends State<CategoryRail> {
     final width = box is RenderBox && box.hasSize ? box.size.width : 0.0;
     final wrapAt = width + CategoryRail.gap;
     if (box is RenderBox && box.hasSize) {
-      final List<double> stops = <double>[];
-      for (final GlobalKey key in _tileKeys) {
-        final RenderObject? tile = key.currentContext?.findRenderObject();
+      final stops = <double>[];
+      for (final key in _tileKeys) {
+        final tile = key.currentContext?.findRenderObject();
         if (tile is! RenderBox || !tile.hasSize) {
           continue;
         }
-        final Offset at = tile.localToGlobal(Offset.zero, ancestor: box);
+        final at = tile.localToGlobal(Offset.zero, ancestor: box);
         stops.add(at.dx);
       }
       if (stops.isNotEmpty) {
@@ -119,7 +115,6 @@ class _CategoryRailState extends State<CategoryRail> {
 
   /// The row stops where it is, and stays there.
   void _stop() {
-    _driving = false;
     if (_scroll.hasClients) {
       // Cancels an in-flight animateTo and leaves the position where the
       // finger found it, which is the whole point of yielding.
@@ -138,9 +133,9 @@ class _CategoryRailState extends State<CategoryRail> {
     if (!_scroll.hasClients || _stops.isEmpty || !_allowed) {
       return;
     }
-    final double at = _scroll.offset;
-    double best = _stops.first;
-    for (final double stop in _stops) {
+    final at = _scroll.offset;
+    var best = _stops.first;
+    for (final stop in _stops) {
       if ((stop - at).abs() < (best - at).abs()) {
         best = stop;
       }
@@ -178,8 +173,8 @@ class _CategoryRailState extends State<CategoryRail> {
     if (!_scroll.hasClients) {
       return;
     }
-    final bool before = _scroll.offset > 1;
-    final bool after = _scroll.offset < _scroll.position.maxScrollExtent - 1;
+    final before = _scroll.offset > 1;
+    final after = _scroll.offset < _scroll.position.maxScrollExtent - 1;
     if (before != _hasBefore || after != _hasAfter) {
       setState(() {
         _hasBefore = before;
@@ -189,7 +184,7 @@ class _CategoryRailState extends State<CategoryRail> {
   }
 
   void _hold() {
-    setState(() => _touching = true);
+    setState(() {});
     _stop();
   }
 
@@ -197,13 +192,12 @@ class _CategoryRailState extends State<CategoryRail> {
     if (!mounted) {
       return;
     }
-    setState(() => _touching = false);
+    setState(() {});
     _snap();
   }
 
   @override
   void dispose() {
-    _driving = false;
     _scroll.dispose();
     super.dispose();
   }
@@ -243,38 +237,28 @@ class _CategoryRailState extends State<CategoryRail> {
               // sees, which left the label under the edge cut rather than faded.
               shaderCallback: (rect) =>
                   LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
                     colors: <Color>[
                       // An edge only fades when there is something beyond it:
                       // at the start of the row the first tile is whole, which
                       // is what a reader expects of a list they have not moved.
-                      _hasBefore
-                          ? const Color(0x00000000)
-                          : const Color(0xFF000000),
-                      _hasBefore
-                          ? const Color(0x00000000)
-                          : const Color(0xFF000000),
+                      if (_hasBefore) const Color(0x00000000) else const Color(0xFF000000),
+                      if (_hasBefore) const Color(0x00000000) else const Color(0xFF000000),
                       const Color(0xFF000000),
                       const Color(0xFF000000),
-                      _hasAfter
-                          ? const Color(0x00000000)
-                          : const Color(0xFF000000),
-                      _hasAfter
-                          ? const Color(0x00000000)
-                          : const Color(0xFF000000),
+                      if (_hasAfter) const Color(0x00000000) else const Color(0xFF000000),
+                      if (_hasAfter) const Color(0x00000000) else const Color(0xFF000000),
                     ],
                     // Wide enough that a tile crossing the edge is a shadow rather
                     // than a chopped icon with a stray letter under it: the row
                     // drifts, so there is always a tile half in view.
                     // A narrow edge: wide enough to soften a tile crossing out,
                     // not wide enough to wash out the tile sitting there.
-                    stops: <double>[0, 0.04, 0.10, 0.90, 0.96, 1],
+                    stops: const <double>[0, 0.04, 0.10, 0.90, 0.96, 1],
                   ).createShader(
                     Rect.fromLTWH(0, 0, constraints.maxWidth, rect.height),
                   ),
               child: NotificationListener<ScrollEndNotification>(
-                onNotification: (ScrollEndNotification note) {
+                onNotification: (note) {
                   _snap();
                   return false;
                 },

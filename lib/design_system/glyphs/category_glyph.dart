@@ -213,8 +213,8 @@ Path categoryGlyphPath(String id) {
         ..moveTo(0.16, 0.60)
         ..quadraticBezierTo(0.50, 0.94, 0.84, 0.60)
         ..lineTo(0.16, 0.60);
-      for (int i = 0; i < 4; i++) {
-        final double x0 = 0.16 + i * 0.17;
+      for (var i = 0; i < 4; i++) {
+        final x0 = 0.16 + i * 0.17;
         path
           ..moveTo(x0, 0.60)
           ..quadraticBezierTo(x0 + 0.085, 0.44, x0 + 0.17, 0.60);
@@ -261,10 +261,10 @@ Path categoryGlyphPath(String id) {
         ..moveTo(0.19, 0.58)
         ..lineTo(0.81, 0.58);
       path.moveTo(0.16, 0.50);
-      for (int i = 0; i < 4; i++) {
-        final double a0 = math.pi + (i / 4) * math.pi;
-        final double a1 = math.pi + ((i + 1) / 4) * math.pi;
-        final double mid = (a0 + a1) / 2;
+      for (var i = 0; i < 4; i++) {
+        final a0 = math.pi + (i / 4) * math.pi;
+        final a1 = math.pi + ((i + 1) / 4) * math.pi;
+        final mid = (a0 + a1) / 2;
         path.quadraticBezierTo(
           0.5 + 0.11 * math.cos(mid),
           0.5 + 0.11 * math.sin(mid),
@@ -312,12 +312,6 @@ void _cupPath(Path path) {
     ..lineTo(0.64, 0.88)
     ..lineTo(0.36, 0.88)
     ..close();
-}
-
-void _handlePath(Path path) {
-  path
-    ..moveTo(0.74, 0.50)
-    ..quadraticBezierTo(0.94, 0.62, 0.72, 0.74);
 }
 
 class _GlyphPainter extends CustomPainter {

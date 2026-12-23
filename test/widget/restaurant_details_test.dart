@@ -22,11 +22,14 @@ void main() {
   });
 
   testWidgets('the cover states what the chips do not repeat', (tester) async {
+    // A fixed instant, because the hours chip is the kitchen's own week read
+    // at the clock: Tuesday 20:00, when Burger House trades until 03:00.
     await pumpScreen(
       tester,
       RestaurantDetailsScreen(
         restaurant: Catalog.restaurantById('burger-house'),
       ),
+      now: DateTime(2026, 12, 22, 20),
     );
 
     // The cover carries the name, the rating and its count, the delivery
@@ -37,6 +40,6 @@ void main() {
     expect(find.text('20–30 min'), findsOneWidget);
     expect(find.text('15 EGP delivery'), findsOneWidget);
     expect(find.text('Min. EGP 50'), findsOneWidget);
-    expect(find.text('Open until 12:00 AM'), findsOneWidget);
+    expect(find.text('Open until 3:00 AM'), findsOneWidget);
   });
 }

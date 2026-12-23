@@ -3,9 +3,11 @@ import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/restaurant.dart';
+import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/shimmer.dart';
 
 /// The browse card, drawn the way the frame draws it: a full bleed photograph
 /// carrying the offer badge, the heart and the delivery time, with the kitchen's
@@ -56,7 +58,37 @@ class RestaurantCard extends StatelessWidget {
                       if (restaurant.imageAsset != null)
                         AppPhoto(
                           asset: restaurant.imageAsset!,
-                          fit: BoxFit.cover,
+                          // The photograph is the card's largest surface, so a
+                          // blank one is a white hole in the list. While it
+                          // decodes the area is the same lit block the rest of
+                          // the app uses, and the picture fades in over it.
+                          frameBuilder:
+                              (context, child, frame, wasSynchronouslyLoaded) {
+                                if (wasSynchronouslyLoaded) {
+                                  return child;
+                                }
+                                final loaded = frame != null;
+                                return Stack(
+                                  fit: StackFit.expand,
+                                  children: <Widget>[
+                                    if (!loaded &&
+                                        !AppMotion.reduced(context))
+                                      const ShimmerBox(
+                                        height: _photoHeight,
+                                        radius: 14,
+                                      ),
+                                    AnimatedOpacity(
+                                      opacity: loaded ||
+                                              AppMotion.reduced(context)
+                                          ? 1
+                                          : 0,
+                                      duration: AppMotion.base,
+                                      curve: AppMotion.enter,
+                                      child: child,
+                                    ),
+                                  ],
+                                );
+                              },
                           errorBuilder: (_, _, _) => const AbsentPhoto(),
                         )
                       else

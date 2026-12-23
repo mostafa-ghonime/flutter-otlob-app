@@ -27,15 +27,15 @@ class NoPhotoSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final Size box = constraints.biggest;
-        final double shortest = box.shortestSide.isFinite
+      builder: (context, constraints) {
+        final box = constraints.biggest;
+        final shortest = box.shortestSide.isFinite
             ? box.shortestSide
             : 160;
         // A drawn mark is made for small sizes. On a large card the same
         // fraction is a drawing blown up past its linework, so the mark stops
         // growing at mark size and the surface carries the rest.
-        final double glyph =
+        final glyph =
             (shortest * glyphFraction).clamp(24.0, 56.0);
         return DecoratedBox(
           decoration: BoxDecoration(

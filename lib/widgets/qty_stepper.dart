@@ -125,8 +125,13 @@ class _StepButtonState extends State<_StepButton> {
       label: widget.semanticLabel,
       child: FocusableActionDetector(
         onShowFocusHighlight: (value) => setState(() => _focused = value),
-        onShowHoverHighlight: (value) => setState(() => _hovered = value),
-        mouseCursor: SystemMouseCursors.click,
+        // A disabled step draws no hover ring and no click cursor: nothing
+        // may look pressable that cannot be pressed.
+        onShowHoverHighlight: widget.enabled
+            ? (value) => setState(() => _hovered = value)
+            : null,
+        mouseCursor:
+            widget.enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
         child: GestureDetector(
           // No handler at all when it cannot do anything, so the control is
           // inert by construction rather than by a guard inside the callback.

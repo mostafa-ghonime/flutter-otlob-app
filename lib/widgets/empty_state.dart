@@ -68,7 +68,7 @@ class EmptyState extends StatelessWidget {
 
   double _topGap(double available) {
     const double nominalBlock = 470;
-    final double centred = (available - nominalBlock) / 2;
+    final centred = (available - nominalBlock) / 2;
     // Half the header, because centring inside the body below a header of
     // height h puts the block h/2 lower than centring on the whole screen.
     return math.max(24, centred - headerHeight / 2);
@@ -89,7 +89,7 @@ class EmptyState extends StatelessWidget {
         // there is nothing to centre in, a scroll view of its own would throw,
         // and an infinite minHeight would take the whole screen down. So the
         // state draws itself from the top with a fixed gap instead.
-        final bool bounded = constraints.hasBoundedHeight;
+        final bounded = constraints.hasBoundedHeight;
         final Widget block = Padding(
           padding: EdgeInsets.fromLTRB(
             16,
@@ -148,7 +148,7 @@ class EmptyState extends StatelessWidget {
                       width: 232,
                       child: PrimaryButton(
                         label: actionLabel!,
-                        onPressed: onAction!,
+                        onPressed: onAction,
                         height: 52,
                         radius: 18,
                       ),

@@ -10,6 +10,7 @@ import 'package:otlob_app/services/notification_gateway.dart';
 import 'package:otlob_app/services/notification_repository.dart';
 import 'package:otlob_app/services/order_gateway.dart';
 import 'package:otlob_app/services/order_repository.dart';
+import 'package:otlob_app/services/profile_gateway.dart';
 import 'package:otlob_app/services/profile_repository.dart';
 
 /// Everything the app talks to outside itself, built once at startup.
@@ -24,7 +25,7 @@ class AppServices {
   static AuthGateway? auth;
   static OrderGateway? orders;
   static NotificationGateway? notifications;
-  static ProfileRepository? profile;
+  static ProfileGateway? profile;
 
   static bool _initialised = false;
 

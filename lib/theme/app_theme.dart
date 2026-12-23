@@ -64,6 +64,10 @@ abstract final class AppTheme {
           vertical: 15,
         ),
         hintStyle: AppTextStyles.bodyMuted,
+        // A validation message that does not fit is wrapped, not cut: the
+        // longest one in the app is a sentence, and half a sentence tells the
+        // reader nothing about what to fix.
+        errorMaxLines: 2,
         border: _border(AppColors.line),
         enabledBorder: _border(AppColors.line),
         focusedBorder: _border(AppColors.primary, width: 1.4),

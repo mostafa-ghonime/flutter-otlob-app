@@ -20,7 +20,6 @@ import 'package:otlob_app/state/banner_provider.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:otlob_app/widgets/promo_banner.dart';
 
-import '../support/harness.dart';
 
 Widget _app(Widget child, DateTime now) => ProviderScope(
   overrides: [clockProvider.overrideWithValue(() => now)],
@@ -106,6 +105,161 @@ void main() {
     expect(seen.where((s) => s.contains('Coffee')), isEmpty);
     expect(seen.contains('Dinner time'), isTrue);
     expect(seen.contains('Order ahead'), isTrue);
+  });
+
+  // The defect this widget shipped with: one transition tween for both
+  // children sent the outgoing slide to the right, which is where the incoming
+  // one came from, so for the whole turn both headlines were printed on top of
+  // each other with both pills and both dishes behind them. These two tests
+  // measure the turn itself, at the instant it used to be broken, rather than
+  // the slides either side of it.
+  testWidgets('a turn never puts two headlines in the same place', (
+    tester,
+  ) async {
+    // A full second between turns, so the measurement below lands inside one
+    // turn instead of inside the next one.
+    final controller = BannerController(
+      count: 3,
+      interval: const Duration(seconds: 1),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bannerProvider.overrideWith((ref) => controller),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 18, 7, 20)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: PromoBanner()),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 1020));
+    // Half way through the six hundred milliseconds the card takes to turn.
+    await tester.pump(const Duration(milliseconds: 300));
+    final leaving = tester.getRect(
+      find.text('The brands you already know, delivered'),
+    );
+    final arriving = tester.getRect(
+      find.text('Coffee, cake and donuts, from the counter'),
+    );
+    expect(leaving.overlaps(arriving), isFalse);
+    // And they are apart because they travel in opposite directions, not
+    // because one of them has already gone: both are on screen, side by side.
+    expect(leaving.left, lessThan(arriving.left));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('The brands you already know, delivered'), findsNothing);
+  });
+
+  testWidgets('the dots move with the turn instead of snapping', (
+    tester,
+  ) async {
+    final controller = BannerController(
+      count: 3,
+      interval: const Duration(seconds: 1),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bannerProvider.overrideWith((ref) => controller),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 18, 7, 20)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: PromoBanner()),
+        ),
+      ),
+    );
+    // The dots carry a margin, the focus rings around them do not: this is the
+    // dot itself, not its tap target.
+    final dots = find.descendant(
+      of: find.byType(PromoBanner),
+      matching: find.byWidgetPredicate(
+        (w) => w is AnimatedContainer && w.margin != null,
+      ),
+    );
+    List<double> widths() => <double>[
+      for (var i = 0; i < dots.evaluate().length; i++)
+        tester.getSize(dots.at(i)).width,
+    ];
+    await tester.pump(const Duration(milliseconds: 20));
+    final resting = widths().toSet();
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 300));
+    final midTurn = widths().toSet();
+    // Mid-turn neither indicator is at a resting size: they are travelling with
+    // the card rather than jumping to their new size before it arrives. The
+    // version this replaced animated in 180ms, so by half way through the turn
+    // the pair was already sitting at its final widths, swapped.
+    expect(midTurn, isNot(resting), reason: '$resting -> $midTurn');
+  });
+
+  testWidgets('the clock stops while the app is out of sight', (tester) async {
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    final controller = BannerController(
+      count: 3,
+      interval: const Duration(milliseconds: 300),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bannerProvider.overrideWith((ref) => controller),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 18, 7, 20)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(body: PromoBanner()),
+        ),
+      ),
+    );
+    expect(find.text('The brands you already know, delivered'), findsOneWidget);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    // A timer left running behind a hidden tab brings the reader back to a
+    // banner several slides on, or caught mid-turn.
+    expect(find.text('The brands you already know, delivered'), findsOneWidget);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 320));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text("Coffee o'clock"), findsOneWidget);
+  });
+
+  testWidgets('the card decodes its photograph at the size it draws it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _app(const HomeScreen(), DateTime(2026, 12, 18, 7, 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 1200));
+    final cardWidth = tester.getSize(find.byType(PromoBanner)).width;
+    final images = tester.widgetList<Image>(
+      find.descendant(
+        of: find.byType(PromoBanner),
+        matching: find.byType(Image),
+      ),
+    );
+    expect(images, isNotEmpty);
+    for (final image in images) {
+      expect(image.image, isA<ResizeImage>());
+      expect(
+        (image.image as ResizeImage).width,
+        (cardWidth * 2).round(),
+        reason:
+            'decoded wider than the card is drawn, which is the memory the '
+            'resize was there to save',
+      );
+    }
   });
 
   test('no slide promises a discount or names a code', () {

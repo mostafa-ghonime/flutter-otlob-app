@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:shimmer/shimmer.dart';
-
 import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/design_system/tokens/motion.dart';
+import 'package:shimmer/shimmer.dart';
 
 /// A block that stands in for content that has not arrived, and says so.
 ///
@@ -47,7 +46,6 @@ class ShimmerBlock extends StatelessWidget {
       // block vanish at the peak of every pass.
       highlightColor: OtlobColors.placeholderLight,
       period: OtlobMotion.skeleton,
-      direction: ShimmerDirection.ltr,
       child: block,
     );
   }

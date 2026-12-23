@@ -46,4 +46,4 @@ String formatDate(DateTime date) {
 ///
 /// The greeting is the day part's own word, not a second opinion about what
 /// time it is: lib/core/day_part.dart decides the part and this reads it.
-String greetingFor(DateTime time) => dayPartFor(time).greeting;
+String greetingFor(DateTime time) => greetingAt(time);

@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/glyphs/git_mark.dart';
 import 'package:otlob_app/motion/haptics.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/app_text_field.dart';
-import 'package:otlob_app/design_system/glyphs/git_mark.dart';
 import 'package:otlob_app/widgets/auth_bits.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/staggered_column.dart';
 
@@ -61,9 +61,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
-            content: Text(auth.error ?? 'The account could not be created.'),
-          ),
+          OtlobSnack.message(auth.error ?? 'The account could not be created.'),
         );
     }
   }

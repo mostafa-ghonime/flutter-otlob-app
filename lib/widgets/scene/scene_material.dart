@@ -12,6 +12,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+
 import 'package:otlob_app/theme/app_colors.dart';
 
 /// A pane of glass: a blurred, milky sheet with a bright rim, so what sits
@@ -39,7 +41,7 @@ class SceneGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color scrim =
+    final scrim =
         Color.lerp(AppColors.surface, AppColors.primaryTint, 0.55)!;
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -48,14 +50,12 @@ class SceneGlass extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
               colors: <Color>[
                 scrim.withValues(alpha: strong),
                 scrim.withValues(alpha: fadeToRight ? (strong * 0.91) : strong),
                 scrim.withValues(alpha: fadeToRight ? 0.30 : strong),
               ],
-              stops: const <double>[0.0, 0.52, 1.0],
+              stops: const <double>[0, 0.52, 1],
             ),
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: Colors.white.withValues(alpha: 0.72)),
@@ -83,7 +83,7 @@ class SceneGlass extends StatelessWidget {
 /// readable.
 class ScenePhotoCard extends StatelessWidget {
   const ScenePhotoCard({
-    required this.image,
+    required this.asset,
     required this.size,
     required this.radius,
     required this.progress,
@@ -94,7 +94,7 @@ class ScenePhotoCard extends StatelessWidget {
     super.key,
   });
 
-  final ImageProvider image;
+  final String asset;
   final Size size;
   final double radius;
   final Animation<double> progress;
@@ -107,8 +107,8 @@ class ScenePhotoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: progress,
-      builder: (BuildContext context, Widget? child) {
-        final double t = progress.value;
+      builder: (context, child) {
+        final t = progress.value;
         return Transform.translate(
           offset: offset + Offset(0, (1 - t) * 34),
           child: Transform.rotate(
@@ -148,18 +148,24 @@ class ScenePhotoCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Image(image: image, fit: BoxFit.cover),
+                    // The same path every other photograph takes: decoded at
+                    // the size this card is drawn, not at the file's 1200.
+                    AppPhoto(
+                      asset: asset,
+                      width: size.width,
+                      height: size.height,
+                    ),
                     DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: <Color>[
-                            AppColors.ink.withValues(alpha: 0.0),
+                            AppColors.ink.withValues(alpha: 0),
                             AppColors.ink.withValues(alpha: 0.10),
                             AppColors.ink.withValues(alpha: 0.55),
                           ],
-                          stops: const <double>[0.0, 0.62, 1.0],
+                          stops: const <double>[0, 0.62, 1],
                         ),
                       ),
                     ),
@@ -192,8 +198,8 @@ class SceneArrival extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: progress,
-      builder: (BuildContext context, Widget? inner) {
-        final double t = progress.value;
+      builder: (context, inner) {
+        final t = progress.value;
         return Opacity(
           opacity: t.clamp(0.0, 1.0),
           child: Transform.translate(

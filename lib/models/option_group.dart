@@ -1,4 +1,5 @@
 /// One choice inside an option group, for example "Extra Spicy +EGP 10".
+library;
 import 'package:otlob_app/utils/currency.dart';
 
 class ProductOption {

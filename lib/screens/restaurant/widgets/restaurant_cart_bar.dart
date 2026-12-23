@@ -5,7 +5,7 @@ import 'package:otlob_app/theme/app_colors.dart';
 /// The bar at the foot of the restaurant page: what is in the cart, what it
 /// costs, and the way to it.
 class RestaurantCartBar extends StatelessWidget {
-  const RestaurantCartBar({
+  const RestaurantCartBar({super.key, 
     required this.width,
     required this.height,
     this.radius = 10,

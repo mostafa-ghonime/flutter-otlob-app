@@ -78,11 +78,11 @@ class _MarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double unit = size.shortestSide / 24;
+    final unit = size.shortestSide / 24;
     canvas.save();
     canvas.scale(unit, unit);
 
-    final Paint ink = Paint()
+    final ink = Paint()
       ..color = color
       ..isAntiAlias = true
       ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
@@ -92,7 +92,7 @@ class _MarkPainter extends CustomPainter {
 
     switch (kind) {
       case NavMarkKind.home:
-        final Path house = Path()
+        final house = Path()
           ..moveTo(12, 3.6)
           ..lineTo(20.4, 10.6)
           ..lineTo(20.4, 20)
@@ -102,7 +102,7 @@ class _MarkPainter extends CustomPainter {
         if (filled) {
           // The door is cut out of the solid house rather than drawn on it, so
           // the glass behind shows through the opening.
-          final Path door = Path()
+          final door = Path()
             ..addRRect(
               RRect.fromRectAndRadius(
                 const Rect.fromLTWH(9.7, 13.6, 4.6, 6.4),
@@ -121,15 +121,15 @@ class _MarkPainter extends CustomPainter {
         // 22 points. An even diamond reads as a slit, so the north half is
         // wide and the south half is narrow: the eye takes the asymmetry as
         // "this way" even when the whole mark is only a few pixels across.
-        final Path north = Path()
+        final north = Path()
           ..moveTo(12, 5.6)
           ..lineTo(15.4, 12.1)
           ..lineTo(8.6, 12.1)
           ..close();
-        final Path south = Path()
+        final south = Path()
           ..moveTo(12, 18.4)
-          ..lineTo(14.0, 12.1)
-          ..lineTo(10.0, 12.1)
+          ..lineTo(14, 12.1)
+          ..lineTo(10, 12.1)
           ..close();
         if (filled) {
           canvas.drawCircle(const Offset(12, 12), 9, ink);
@@ -144,12 +144,12 @@ class _MarkPainter extends CustomPainter {
           canvas.drawPath(south, ink..style = PaintingStyle.fill);
         }
       case NavMarkKind.cart:
-        final RRect bag = RRect.fromRectAndRadius(
+        final bag = RRect.fromRectAndRadius(
           const Rect.fromLTWH(4.6, 8, 14.8, 12.4),
           const Radius.circular(3.2),
         );
         canvas.drawRRect(bag, ink);
-        final Path handle = Path()
+        final handle = Path()
           ..moveTo(8.8, 8)
           ..quadraticBezierTo(12, 3.2, 15.2, 8);
         canvas.drawPath(
@@ -161,7 +161,7 @@ class _MarkPainter extends CustomPainter {
             ..strokeCap = StrokeCap.round,
         );
       case NavMarkKind.orders:
-        final Path sheet = Path()
+        final sheet = Path()
           ..moveTo(5.4, 3.8)
           ..lineTo(18.6, 3.8)
           ..lineTo(18.6, 20.2)
@@ -171,17 +171,17 @@ class _MarkPainter extends CustomPainter {
           ..lineTo(5.4, 20.2)
           ..close();
         canvas.drawPath(sheet, ink);
-        final Paint rule = Paint()
+        final rule = Paint()
           ..color = filled ? Colors.white : color
           ..strokeWidth = 1.5
           ..strokeCap = StrokeCap.round;
-        for (final double y in <double>[8.6, 12.2]) {
+        for (final y in <double>[8.6, 12.2]) {
           canvas.drawLine(Offset(8.4, y), Offset(15.6, y), rule);
         }
       case NavMarkKind.profile:
         if (filled) {
           canvas.drawCircle(const Offset(12, 8.4), 4, ink);
-          final Path shoulders = Path()
+          final shoulders = Path()
             ..moveTo(4.4, 20)
             ..quadraticBezierTo(12, 12.4, 19.6, 20)
             ..close();
@@ -210,7 +210,7 @@ class _MarkPainter extends CustomPainter {
         // A bell: a body that swells at the shoulder and a line for the clapper.
         // The notifications page needs a subject of its own, and a bell is the
         // one mark that says "something will arrive here".
-        final Path bell = Path()
+        final bell = Path()
           ..moveTo(6.2, 16.4)
           ..quadraticBezierTo(7.8, 15.2, 7.8, 11.2)
           ..quadraticBezierTo(7.8, 6.6, 12, 6.6)
@@ -231,10 +231,10 @@ class _MarkPainter extends CustomPainter {
         // A heart with shoulders wide enough to read at 22 points: a narrow
         // one closes into a diamond, and the point at the bottom has to be the
         // only sharp corner on the mark.
-        final Path heart = Path()
+        final heart = Path()
           ..moveTo(12, 19.6)
           ..cubicTo(4.4, 14.4, 3.6, 10.2, 5.6, 7.6)
-          ..cubicTo(7.4, 5.2, 10.6, 5.4, 12, 8.0)
+          ..cubicTo(7.4, 5.2, 10.6, 5.4, 12, 8)
           ..cubicTo(13.4, 5.4, 16.6, 5.2, 18.4, 7.6)
           ..cubicTo(20.4, 10.2, 19.6, 14.4, 12, 19.6)
           ..close();
@@ -244,19 +244,19 @@ class _MarkPainter extends CustomPainter {
         // and the answer never came. The slash is what makes it a failure
         // rather than weather, so it crosses the whole mark and runs past the
         // cloud on both sides.
-        final Path cloud = Path()
-          ..moveTo(7.0, 17.6)
+        final cloud = Path()
+          ..moveTo(7, 17.6)
           ..quadraticBezierTo(3.4, 17.6, 3.4, 14.2)
           ..quadraticBezierTo(3.4, 11.3, 6.2, 10.8)
-          ..quadraticBezierTo(7.0, 6.8, 11.2, 6.8)
-          ..quadraticBezierTo(14.7, 6.8, 16.0, 9.4)
+          ..quadraticBezierTo(7, 6.8, 11.2, 6.8)
+          ..quadraticBezierTo(14.7, 6.8, 16, 9.4)
           ..quadraticBezierTo(19.8, 9.4, 19.8, 13.2)
           ..quadraticBezierTo(19.8, 17.6, 16.4, 17.6)
           ..close();
         canvas.drawPath(cloud, ink);
         canvas.drawLine(
-          const Offset(5.0, 4.6),
-          const Offset(19.0, 19.4),
+          const Offset(5, 4.6),
+          const Offset(19, 19.4),
           Paint()
             ..color = filled ? Colors.white : color
             ..style = PaintingStyle.stroke
@@ -269,7 +269,7 @@ class _MarkPainter extends CustomPainter {
         canvas.drawCircle(const Offset(10.6, 10.6), 6.4, ink);
         canvas.drawLine(
           const Offset(15.4, 15.4),
-          const Offset(20.0, 20.0),
+          const Offset(20, 20),
           Paint()
             ..color = color
             ..style = PaintingStyle.stroke

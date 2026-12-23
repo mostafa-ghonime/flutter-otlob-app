@@ -35,19 +35,19 @@ class _GitMarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double unit = size.shortestSide;
-    final double stroke = unit * 0.15;
-    final Paint line = Paint()
+    final unit = size.shortestSide;
+    final stroke = unit * 0.15;
+    final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
-    final Paint dot = Paint()..color = color;
+    final dot = Paint()..color = color;
 
-    final Offset trunkTop = Offset(unit * 0.28, unit * 0.18);
-    final Offset trunkBottom = Offset(unit * 0.28, unit * 0.82);
-    final Offset branch = Offset(unit * 0.74, unit * 0.42);
-    final Offset join = Offset(unit * 0.28, unit * 0.62);
+    final trunkTop = Offset(unit * 0.28, unit * 0.18);
+    final trunkBottom = Offset(unit * 0.28, unit * 0.82);
+    final branch = Offset(unit * 0.74, unit * 0.42);
+    final join = Offset(unit * 0.28, unit * 0.62);
 
     canvas.drawLine(trunkTop, trunkBottom, line);
     canvas.drawPath(

@@ -14,6 +14,7 @@ class StaggeredListView extends StatelessWidget {
     this.physics,
     this.gap = AppMotion.stagger,
     this.offset = 12,
+    this.solidCount = 0,
     super.key,
   });
 
@@ -23,18 +24,33 @@ class StaggeredListView extends StatelessWidget {
   final Duration gap;
   final double offset;
 
+  /// How many leading children are already on the page when it opens.
+  ///
+  /// A screen whose first block is its headline - the order's status, the
+  /// amount owed - cannot arrive from nothing: a deep link, a restore and a
+  /// push all have to show it on the first frame. Those blocks are painted in
+  /// place, and the stagger starts after them.
+  final int solidCount;
+
   @override
   Widget build(BuildContext context) {
     var step = 0;
+    var placed = 0;
     final staggered = <Widget>[];
     for (final child in children) {
       if (child is SizedBox) {
         staggered.add(child);
         continue;
       }
+      if (placed < solidCount) {
+        staggered.add(child);
+        placed++;
+        continue;
+      }
       staggered.add(
         FadeSlideIn(delay: gap * step, offset: offset, child: child),
       );
+      placed++;
       step++;
     }
     return ListView(padding: padding, physics: physics, children: staggered);

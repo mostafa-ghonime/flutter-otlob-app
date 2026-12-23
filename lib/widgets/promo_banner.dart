@@ -2,11 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:otlob_app/design_system/brand/app_photo.dart';
-import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/day_part.dart';
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/state/banner_provider.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -67,6 +66,21 @@ class _PromoBannerBody extends ConsumerWidget {
       .where((slide) => slide.parts.contains(part))
       .toList(growable: false);
 
+  /// The dinner slide is the one slide that names a meal, so its words are
+  /// decided by the clock rather than frozen in the list above.
+  static BannerSlide _withTodaysWords(BannerSlide slide, DateTime now) {
+    if (slide.subject != BannerSubject.sweet) return slide;
+    final words = dinnerSlideWordsAt(now);
+    return BannerSlide(
+      title: words.title,
+      subtitle: words.subtitle,
+      short: words.subtitle,
+      subject: slide.subject,
+      photo: slide.photo,
+      parts: slide.parts,
+    );
+  }
+
   static const List<BannerSlide> _slides = <BannerSlide>[
     BannerSlide(
       title: 'Order ahead',
@@ -96,14 +110,17 @@ class _PromoBannerBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Reduced motion means the slides stay put; the dots still work.
-    final banner = ref.watch(
-      bannerProvider,
-    )..setAutoAdvance(!(MediaQuery.maybeDisableAnimationsOf(context) ?? false));
+    // Reduced motion means the slides stay put; the dots still work. The clock
+    // itself is run by _BannerStage, which also stops it while the app is not
+    // in front of anyone: a timer that keeps turning behind a hidden tab brings
+    // the reader back to a banner several slides on, or mid-turn.
+    final banner = ref.watch(bannerProvider);
+    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final slides = slidesFor(dayPartFor(ref.watch(clockProvider)()));
     if (slides.isEmpty) return const SizedBox.shrink();
     final index = banner.index % slides.length;
-    final slide = slides[index];
+    final now = ref.watch(clockProvider)();
+    final slide = _withTodaysWords(slides[index], now);
     // Six hundred milliseconds: the range a promo carousel turns at. The
     // first version turned in 420, which read as a snap rather than a turn.
     final duration = OtlobMotion.of(context, const Duration(milliseconds: 600));
@@ -136,144 +153,272 @@ class _PromoBannerBody extends ConsumerWidget {
               final artWidth = (bigText || compact)
                   ? 0.0
                   : constraints.maxWidth * 0.38;
-              return Stack(
-                children: <Widget>[
-                  // The card's visual: a real dish from the menu, full bleed,
-                  // with the coral kept as the scrim over it. The drawing that
-                  // used to sit here was the one place the app stopped using
-                  // the photographs it already ships.
-                  if (!compact)
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(OtlobRadius.card),
-                        child: Transform.translate(
-                          offset: Offset(0, (parallax - 0.5) * 22),
-                          child: Transform.scale(
-                            scale: 1.08,
-                            child: AnimatedSwitcher(
-                              duration: duration,
-                              switchInCurve: Curves.easeOutCubic,
-                              switchOutCurve: Curves.easeInCubic,
-                              transitionBuilder: (child, animation) {
-                                final scale = Tween<double>(
-                                  begin: 1.10,
-                                  end: 1,
-                                ).animate(animation);
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: ScaleTransition(
-                                    scale: scale,
-                                    child: child,
+              // The size the card is actually drawn at. The photograph is
+              // decoded for this, not for a 1200-point hero it will never be.
+              final cardWidth =
+                  constraints.hasBoundedWidth && constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : null;
+              return _BannerStage(
+                slides: slides,
+                width: cardWidth ?? 0,
+                reducedMotion: reducedMotion,
+                child: Stack(
+                  children: <Widget>[
+                    // The card's visual: a real dish from the menu, full bleed,
+                    // with the coral kept as the scrim over it. The drawing that
+                    // used to sit here was the one place the app stopped using
+                    // the photographs it already ships.
+                    if (!compact)
+                      Positioned.fill(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(OtlobRadius.card),
+                          child: Transform.translate(
+                            offset: Offset(0, (parallax - 0.5) * 22),
+                            child: Transform.scale(
+                              scale: 1.08,
+                              child: AnimatedSwitcher(
+                                duration: duration,
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                // A turn, not a crossfade: the dish leaves to
+                                // the left while the next one arrives from the
+                                // right, so two photographs are never on the card
+                                // at once. The switcher hands the outgoing child
+                                // an animation running from one to zero, which is
+                                // why the offset is chosen by direction.
+                                transitionBuilder: (child, animation) {
+                                  final incoming =
+                                      (child.key as ValueKey<String>?)?.value ==
+                                      slide.photo;
+                                  return SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: Offset(incoming ? 1 : -1, 0),
+                                      end: Offset.zero,
+                                    ).animate(animation),
+                                    child: FadeTransition(
+                                      opacity: animation,
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                                child: AppPhoto(
+                                  asset: slide.photo,
+                                  key: ValueKey<String>(slide.photo),
+                                  // AnimatedSwitcher lays children out loose, so an
+                                  // image without a size takes its own and the card
+                                  // shows a photograph with a coral strip beside it.
+                                  width: cardWidth ?? double.infinity,
+                                  height: double.infinity,
+                                  alignment: Alignment.centerRight,
+                                  errorBuilder: (_, _, _) => CustomPaint(
+                                    painter: _BannerArt(subject: slide.subject),
                                   ),
-                                );
-                              },
-                              child: AppPhoto(
-                                asset: slide.photo,
-                                key: ValueKey<String>(slide.photo),
-                                // AnimatedSwitcher lays children out loose, so an
-                                // image without a size takes its own and the card
-                                // shows a photograph with a coral strip beside it.
-                                width: double.infinity,
-                                height: double.infinity,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.centerRight,
-                                errorBuilder: (_, _, _) => CustomPaint(
-                                  painter: _BannerArt(subject: slide.subject),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  if (!compact)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            // Coral over the photograph: strongest where the
-                            // words are, clearing towards the dish, so the card
-                            // is still the app's coral and the food is still a
-                            // photograph rather than a tinted rectangle.
-                            gradient: LinearGradient(
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                              colors: <Color>[
-                                AppColors.primary.withValues(alpha: 0.94),
-                                AppColors.primary.withValues(alpha: 0.82),
-                                AppColors.primary.withValues(alpha: 0.34),
-                                AppColors.primary.withValues(alpha: 0.0),
-                              ],
-                              // The coral has to carry under the last line of
-                              // the headline, which reaches past the middle of
-                              // the card; it clears only where the words end,
-                              // so no line lands on a pale bun and loses its
-                              // weight. Past that the dish is the photograph it
-                              // is, not a tinted rectangle.
-                              stops: const <double>[0, 0.42, 0.60, 0.80],
+                    if (!compact)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              // Coral over the photograph: strongest where the
+                              // words are, clearing towards the dish, so the card
+                              // is still the app's coral and the food is still a
+                              // photograph rather than a tinted rectangle.
+                              gradient: LinearGradient(
+                                colors: <Color>[
+                                  AppColors.primary.withValues(alpha: 0.94),
+                                  AppColors.primary.withValues(alpha: 0.82),
+                                  AppColors.primary.withValues(alpha: 0.34),
+                                  AppColors.primary.withValues(alpha: 0),
+                                ],
+                                // The coral has to carry under the last line of
+                                // the headline, which reaches past the middle of
+                                // the card; it clears only where the words end,
+                                // so no line lands on a pale bun and loses its
+                                // weight. Past that the dish is the photograph it
+                                // is, not a tinted rectangle.
+                                stops: const <double>[0, 0.42, 0.60, 0.80],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  AnimatedSwitcher(
-                    duration: duration,
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, animation) {
-                      // The strip is one line with its last word hard against
-                      // the card's edge, so a full-width slide cut that word in
-                      // half on its way in and read as a clipping bug. The
-                      // strip crosses a fraction of the distance and leans on
-                      // the fade instead; the card, which has room, still
-                      // slides.
-                      final offset = Tween<Offset>(
-                        begin: Offset(compact ? 0.08 : 1, 0),
-                        end: Offset.zero,
-                      ).animate(animation);
-                      return ClipRect(
-                        child: SlideTransition(
-                          position: offset,
-                          child: FadeTransition(
-                            opacity: animation,
-                            child: child,
+                    AnimatedSwitcher(
+                      duration: duration,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        // The strip is one line with its last word hard against
+                        // the card's edge, so a full-width slide cut that word in
+                        // half on its way in and read as a clipping bug. The
+                        // strip crosses a fraction of the distance and leans on
+                        // the fade instead; the card, which has room, still
+                        // slides.
+                        //
+                        // The direction is the fix for the defect this shipped
+                        // with: one tween for both children sent the outgoing
+                        // slide to the right, which is exactly where the incoming
+                        // one came from, so for the whole six hundred
+                        // milliseconds both headlines were printed on top of each
+                        // other with both pills and both dishes behind them. The
+                        // outgoing child now leaves to the left.
+                        final incoming =
+                            (child.key as ValueKey<int>?)?.value == index;
+                        final travel = compact ? 0.08 : 1.0;
+                        final offset = Tween<Offset>(
+                          begin: Offset(incoming ? travel : -travel, 0),
+                          end: Offset.zero,
+                        ).animate(animation);
+                        return ClipRect(
+                          child: SlideTransition(
+                            position: offset,
+                            child: FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    child: _SlideBody(
-                      key: ValueKey<int>(index),
-                      title: slide.title,
-                      subtitle: slide.subtitle,
-                      short: slide.short,
-                      index: index,
-                      count: slides.length,
-                      rightInset: artWidth,
-                      compact: compact,
-                      onDot: (i) => banner
-                        ..goTo(i)
-                        ..release(),
-                    ),
-                  ),
-                  if (!compact)
-                    Positioned(
-                      top: 18,
-                      right: 20,
-                      child: _Dots(
+                        );
+                      },
+                      child: _SlideBody(
+                        key: ValueKey<int>(index),
+                        title: slide.title,
+                        subtitle: slide.subtitle,
+                        short: slide.short,
                         index: index,
                         count: slides.length,
+                        rightInset: artWidth,
+                        compact: compact,
                         onDot: (i) => banner
                           ..goTo(i)
                           ..release(),
                       ),
                     ),
-                ],
+                    if (!compact)
+                      Positioned(
+                        top: 18,
+                        right: 20,
+                        child: _Dots(
+                          index: index,
+                          count: slides.length,
+                          duration: duration,
+                          onDot: (i) => banner
+                            ..goTo(i)
+                            ..release(),
+                        ),
+                      ),
+                  ],
+                ),
               );
             },
           ),
         ),
       ),
     );
+  }
+}
+
+/// Runs the carousel's clock, warms its photographs, and keeps both honest
+/// while nobody is looking at the page.
+///
+/// Two things went wrong here in real use. The photographs were decoded when a
+/// slide first arrived, so a turn could paint the card with its words on it and
+/// no dish at all for as long as the decode took. And the clock ran on a bare
+/// a bare periodic timer, which keeps firing behind a hidden tab: the reader came
+/// back to a banner several slides on, sometimes caught mid-turn. The pictures
+/// are decoded at the size the card draws them before the first turn needs
+/// them, and the clock stops when the app is not in front of anyone.
+class _BannerStage extends ConsumerStatefulWidget {
+  const _BannerStage({
+    required this.slides,
+    required this.width,
+    required this.reducedMotion,
+    required this.child,
+  });
+
+  final List<BannerSlide> slides;
+
+  /// The width the card is drawn at, in logical points.
+  final double width;
+  final bool reducedMotion;
+  final Widget child;
+
+  @override
+  ConsumerState<_BannerStage> createState() => _BannerStageState();
+}
+
+class _BannerStageState extends ConsumerState<_BannerStage>
+    with WidgetsBindingObserver {
+  bool _visible = true;
+  double _warmedWidth = 0;
+  final Set<String> _warmed = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final visible = state == AppLifecycleState.resumed;
+    if (visible == _visible) {
+      return;
+    }
+    setState(() => _visible = visible);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _warm();
+  }
+
+  @override
+  void didUpdateWidget(_BannerStage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _warm();
+  }
+
+  /// Decodes every slide the carousel can show, at the width the card draws it,
+  /// so the first turn already has its dish. Keyed by width and asset so a
+  /// rebuild does not decode again what is already in the cache.
+  void _warm() {
+    final width = widget.width;
+    if (!(width > 0)) {
+      return;
+    }
+    if (width != _warmedWidth) {
+      _warmedWidth = width;
+      _warmed.clear();
+    }
+    for (final slide in widget.slides) {
+      if (!_warmed.add(slide.photo)) {
+        continue;
+      }
+      // A photograph that will not load is the card's errorBuilder's business;
+      // warming it is an optimisation and never a failure of its own.
+      precacheImage(
+        AppPhoto.providerFor(context, slide.photo, width),
+        context,
+      ).ignore();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.read(bannerProvider).setAutoAdvance(_visible && !widget.reducedMotion);
+    return widget.child;
   }
 }
 
@@ -333,10 +478,20 @@ class _SlideMark extends StatelessWidget {
 }
 
 class _Dots extends StatelessWidget {
-  const _Dots({required this.index, required this.count, required this.onDot});
+  const _Dots({
+    required this.index,
+    required this.count,
+    required this.duration,
+    required this.onDot,
+  });
 
   final int index;
   final int count;
+
+  /// The turn's own duration: the dot grows over the same six hundred
+  /// milliseconds the card takes to turn, so the two stay in step instead of
+  /// the dot snapping to the next slide before the slide has arrived.
+  final Duration duration;
   final ValueChanged<int> onDot;
 
   @override
@@ -347,7 +502,7 @@ class _Dots extends StatelessWidget {
           FocusRing(
             onTap: () => onDot(i),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+              duration: duration,
               margin: const EdgeInsets.only(right: 5),
               width: i == index ? 18 : 6,
               height: 6,

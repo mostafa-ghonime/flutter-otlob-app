@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:otlob_app/models/order.dart';
-import 'package:otlob_app/utils/currency.dart';
-import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/day_part.dart';
+import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/utils/currency.dart';
 
 /// What the home screen's opening card says, and why it says it.
 ///
@@ -56,16 +55,6 @@ class LastOrdered extends HomeSuggestion {
 class NoSuggestion extends HomeSuggestion {
   const NoSuggestion();
 }
-
-String _weekdayName(int weekday) => const <String>[
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-][weekday - 1];
 
 /// Reads the history and decides which state the card is in.
 ///

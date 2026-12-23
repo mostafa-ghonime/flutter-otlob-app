@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/app_user.dart';
 import 'package:otlob_app/router/app_router.dart';
@@ -28,11 +26,11 @@ import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_auth.dart';
 import '../support/fake_notifications.dart';
 import '../support/fake_orders.dart';
-import '../support/harness.dart';
 
 /// Every screen at the narrowest width the app supports and at twice the text
 /// size, which is where a row that fits at 390 and normal type stops fitting.
@@ -68,7 +66,7 @@ void main() {
     'cart': () => const CartScreen(),
     'product': () => ProductDetailsScreen(product: Catalog.products.first),
     'filter': () =>
-        FilterScreen(title: 'Everything', products: Catalog.products),
+        const FilterScreen(title: 'Everything', products: Catalog.products),
     'restaurant': () =>
         RestaurantDetailsScreen(restaurant: Catalog.restaurants.first),
     'restaurants': () => const RestaurantsScreen(),

@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:otlob_app/widgets/scene/search_empty_scene.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/category_item.dart';
@@ -18,7 +16,7 @@ import 'package:otlob_app/widgets/category_tile.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/nearby_places_section.dart';
 import 'package:otlob_app/widgets/page_title.dart';
-import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/scene/search_empty_scene.dart';
 import 'package:otlob_app/widgets/section_header.dart';
 
 /// Explore: everything the catalog holds, and one field that searches it.

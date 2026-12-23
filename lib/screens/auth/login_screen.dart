@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/data/brand_copy.dart';
 import 'package:otlob_app/design_system/brand/logo.dart';
-import 'package:otlob_app/design_system/brand/mg_mark.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/glyphs/git_mark.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
@@ -161,7 +160,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           // itself here rather than appearing finished.
                           const OtlobLogoArrival(
                             size: LogoSize.card,
-                            surface: LogoSurface.paper,
                             loop: false,
                           ),
                           const SizedBox(height: 22),
@@ -260,7 +258,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           : null,
                                     ),
                                     const SizedBox(width: 9),
-                                    Flexible(
+                                    const Flexible(
                                       child: Text(
                                         'Remember me',
                                         maxLines: 2,

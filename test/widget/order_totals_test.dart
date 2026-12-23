@@ -27,7 +27,7 @@ void main() {
       ..add(Catalog.productById('iced-coffee'));
 
     final cartTotal = cart.total;
-    final order = cart.placeOrder(number: 10247)!;
+    final order = cart.placeOrder(number: '#10247')!;
 
     expect(order.total, cartTotal);
     expect(order.itemCount, 3);

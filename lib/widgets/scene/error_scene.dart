@@ -1,11 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/scene/scene_material.dart';
@@ -47,8 +48,8 @@ class _ErrorSceneState extends State<ErrorScene>
     duration: AppMotion.page + AppMotion.base,
   );
 
-  static const AssetImage _photo =
-      AssetImage('assets/imagery/products/treated/vanilla-latte.jpg');
+  static const String _photo =
+      'assets/imagery/products/treated/vanilla-latte.jpg';
 
   bool _started = false;
 
@@ -59,7 +60,7 @@ class _ErrorSceneState extends State<ErrorScene>
       return;
     }
     _started = true;
-    unawaited(precacheImage(_photo, context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _photo, 456), context));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -87,136 +88,149 @@ class _ErrorSceneState extends State<ErrorScene>
 
   @override
   Widget build(BuildContext context) {
-    final Animation<double> photo = _slice(0, 0.6);
-    final Animation<double> glass = _slice(0.24, 0.88);
-    final Animation<double> button = _slice(0.55, 1);
+    final photo = _slice(0, 0.6);
+    final glass = _slice(0.24, 0.88);
+    final button = _slice(0.55, 1);
 
     return ClipRect(
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[Color(0xFFF6EEE6), AppColors.surfaceAlt],
-          ),
-        ),
-        child: SizedBox(
-          height: 660,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: <Widget>[
-              // What they came for: still on the screen, held where it fell,
-              // and running the whole height of the page so there is no empty
-              // half under the message.
-              Positioned(
-                left: -34,
-                right: -34,
-                top: 4,
-                child: ScenePhotoCard(
-                  image: _photo,
-                  size: const Size(456, 640),
-                  radius: 26,
-                  progress: photo,
-                  angle: -0.15,
-                  restAngle: -0.07,
-                  offset: Offset.zero,
-                ),
+      // The photograph is the body of this page, so it covers the body. A fixed
+      // 660 left a flat band under it on any screen taller than that: on a 844
+      // phone the body is 788, so 128 points of nothing sat under the picture.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final height = constraints.maxHeight.isFinite
+              ? math.max(660, constraints.maxHeight)
+              : 660;
+          return DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[Color(0xFFF6EEE6), AppColors.surfaceAlt],
               ),
-              // The glass lies over its middle. The photograph reads through
-              // it - the blur separates the words from the picture, not a fill.
-              Positioned(
-                left: 22,
-                right: 22,
-                top: 286,
-                child: Transform.rotate(
-                  angle: 0.018,
-                  child: SceneArrival(
-                    progress: glass,
-                    from: 30,
-                    child: SceneGlass(
-                      // The photograph reads through the pane's right half; the
-                      // words sit on its solid left end, which is where the
-                      // contrast is measured. A flat fill hid the picture and a
-                      // flat 0.62 let it through the words instead.
-                      strong: 0.86,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Row(
+            ),
+            child: SizedBox(
+              height: constraints.minHeight,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  // What they came for: still on the screen, held where it fell,
+                  // and running the whole height of the page so there is no empty
+                  // half under the message.
+                  Positioned(
+                    left: -34,
+                    right: -34,
+                    top: 4,
+                    child: ScenePhotoCard(
+                      asset: _photo,
+                      // Taller than the box on purpose: the card is tilted, and a
+                      // photograph that stops inside the page is the band again.
+                      size: Size(456, math.max(640, height + 60)),
+                      radius: 26,
+                      progress: photo,
+                      angle: -0.15,
+                      restAngle: -0.07,
+                    ),
+                  ),
+                  // The glass lies over its middle. The photograph reads through
+                  // it - the blur separates the words from the picture, not a fill.
+                  Positioned(
+                    left: 22,
+                    right: 22,
+                    top: 286,
+                    child: Transform.rotate(
+                      angle: 0.018,
+                      child: SceneArrival(
+                        progress: glass,
+                        from: 30,
+                        child: SceneGlass(
+                          // The photograph reads through the pane's right half; the
+                          // words sit on its solid left end, which is where the
+                          // contrast is measured. A flat fill hid the picture and a
+                          // flat 0.62 let it through the words instead.
+                          strong: 0.86,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                Container(
-                                  width: 46,
-                                  height: 46,
-                                  decoration: BoxDecoration(
-                                    color: Color.lerp(
-                                      AppColors.surface,
-                                      AppColors.primary,
-                                      0.22,
-                                    ),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: const NavMark(
-                                    kind: NavMarkKind.offline,
-                                    filled: false,
-                                    color: AppColors.ink,
-                                    size: 46 * kMarkShare,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                if (widget.subject != null)
-                                  Expanded(
-                                    child: Text(
-                                      widget.subject!.toUpperCase(),
-                                      style: AppTextStyles.label.copyWith(
-                                        color: AppColors.ink.withValues(
-                                          alpha: 0.86,
+                                Row(
+                                  children: <Widget>[
+                                    Container(
+                                      width: 46,
+                                      height: 46,
+                                      decoration: BoxDecoration(
+                                        color: Color.lerp(
+                                          AppColors.surface,
+                                          AppColors.primary,
+                                          0.22,
                                         ),
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 1.2,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const NavMark(
+                                        kind: NavMarkKind.offline,
+                                        filled: false,
+                                        color: AppColors.ink,
+                                        size: 46 * kMarkShare,
                                       ),
                                     ),
+                                    const SizedBox(width: 12),
+                                    if (widget.subject != null)
+                                      Expanded(
+                                        child: Text(
+                                          widget.subject!.toUpperCase(),
+                                          style: AppTextStyles.label.copyWith(
+                                            color: AppColors.ink.withValues(
+                                              alpha: 0.86,
+                                            ),
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: 1.2,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  'That did not load',
+                                  style: AppTextStyles.cardTitle.copyWith(
+                                    fontSize: 24,
+                                    height: 1.15,
                                   ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  widget.message,
+                                  style: AppTextStyles.body.copyWith(
+                                    color: AppColors.ink.withValues(
+                                      alpha: 0.74,
+                                    ),
+                                    height: 1.45,
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                SceneArrival(
+                                  progress: button,
+                                  from: 20,
+                                  child: PrimaryButton(
+                                    label: 'Try again',
+                                    onPressed: widget.onRetry,
+                                  ),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 14),
-                            Text(
-                              'That did not load',
-                              style: AppTextStyles.cardTitle.copyWith(
-                                fontSize: 24,
-                                height: 1.15,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              widget.message,
-                              style: AppTextStyles.body.copyWith(
-                                color: AppColors.ink.withValues(alpha: 0.74),
-                                height: 1.45,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            SceneArrival(
-                              progress: button,
-                              from: 20,
-                              child: PrimaryButton(
-                                label: 'Try again',
-                                onPressed: widget.onRetry,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

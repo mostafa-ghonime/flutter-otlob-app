@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/app_settings.dart';
@@ -74,8 +73,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        actions: const <Widget>[OtlobMarkAction()],
-        title: Text('Settings'),
+        title: const Text('Settings'),
         leading: FocusHalo(
           shape: BoxShape.circle,
           child: IconButton(

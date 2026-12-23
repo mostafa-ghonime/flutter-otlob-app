@@ -184,7 +184,7 @@ class _LiveIconState extends State<LiveIcon>
             // up as a blurry glyph. So the transform only exists while the
             // icon is actually moving.
             final scale = _spring.isAnimating ? _scale * _bounce.value : _scale;
-            Widget drawing = colour;
+            var drawing = colour;
             if (scale != 1) {
               drawing = AnimatedScale(
                 scale: scale,

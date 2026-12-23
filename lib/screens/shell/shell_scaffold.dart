@@ -35,11 +35,6 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
   /// The tab that is leaving. A destination change is a fade through: the old
   /// page goes out first and the new one arrives into an empty frame, which is
   /// what tells the eye the place changed rather than the content.
-  late final AnimationController _out = AnimationController(
-    vsync: this,
-    duration: AppMotion.instant,
-    value: 1,
-  );
   late final AnimationController _in = AnimationController(
     vsync: this,
     // The crossfade slows with the rest of the motion in a recording build, so
@@ -121,10 +116,6 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
   @override
   Widget build(BuildContext context) {
     final cartCount = ref.watch(cartProvider).itemCount;
-    final Animation<double> out = CurvedAnimation(
-      parent: _out,
-      curve: AppMotion.exit,
-    );
     final Animation<double> arrive = CurvedAnimation(
       parent: _in,
       curve: AppMotion.enter,
@@ -142,7 +133,7 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
           // underneath while the arriving one fades in on top of it. Fading the
           // old page out first, or starting the new one below full, leaves a
           // frame with neither page in it, which is the app blinking.
-          final double arriving = arrive.value;
+          final arriving = arrive.value;
           return Stack(
             fit: StackFit.expand,
             children: <Widget>[

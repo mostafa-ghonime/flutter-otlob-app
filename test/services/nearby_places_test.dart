@@ -4,12 +4,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:otlob_app/core/result.dart';
 import 'package:otlob_app/models/nearby_place.dart';
 import 'package:otlob_app/services/nearby_places_api.dart';
 import 'package:otlob_app/services/nearby_places_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A response captured from Nominatim, kept verbatim so the parser is tested
 /// against the service rather than against a shape invented here.
@@ -17,7 +15,7 @@ String fixture() =>
     File('test/fixtures/nearby_nominatim.json').readAsStringSync();
 
 class _FakeApi implements NearbyPlacesApi {
-  _FakeApi(this.places, {this.failure});
+  _FakeApi(this.places) : failure = null;
 
   _FakeApi.failing(NearbyPlacesException this.failure)
     : places = const <NearbyPlace>[];

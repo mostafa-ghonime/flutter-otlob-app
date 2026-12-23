@@ -40,4 +40,18 @@ class Order {
   /// The store the order came from. One order, one store: the receipt says
   /// "From Costa" and it is true, and the one delivery fee paid for it.
   final String vendor;
+
+  /// The same order carrying the number the shop gave it. The order is created
+  /// the moment the person taps, and the number arrives with the write that
+  /// saves it, so the rest of the order is built before its number exists.
+  Order withNumber(String number) => Order(
+    number: number,
+    placedAt: placedAt,
+    status: status,
+    itemCount: itemCount,
+    deliveryType: deliveryType,
+    total: total,
+    photos: photos,
+    vendor: vendor,
+  );
 }

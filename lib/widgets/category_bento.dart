@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
-import 'package:otlob_app/design_system/brand/category_tint.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -33,19 +31,19 @@ class CategoryBento extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<CategoryItem> items = categories;
+    final items = categories;
     if (items.isEmpty) {
       return const SizedBox.shrink();
     }
-    final List<Widget> rows = <Widget>[];
-    int index = 0;
+    final rows = <Widget>[];
+    var index = 0;
 
     // The tiles are fixed heights, so they have to grow when the reader asks
     // for larger text. Without this the words overflow the tile by a few
     // pixels at 1.0x on a 320 point screen and by 26 at 2.0x, which is the one
     // size a small phone actually is.
-    final double textScale = MediaQuery.textScalerOf(context).scale(1);
-    final double grow = (1 + (textScale - 1) * 0.7).clamp(1.0, 1.9);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final grow = (1 + (textScale - 1) * 0.7).clamp(1.0, 1.9);
 
     // The lead tile: the category the block is built around.
     rows.add(_tile(items[index++], height: 176 * grow, lead: true));
@@ -54,7 +52,7 @@ class CategoryBento extends StatelessWidget {
       if (index >= items.length) {
         return;
       }
-      final List<CategoryItem> slice = items
+      final slice = items
           .skip(index)
           .take(count)
           .toList(growable: false);
@@ -89,14 +87,14 @@ class CategoryBento extends StatelessWidget {
   }) {
     // The tint is the object's own colour over paper, so the block's colour
     // logic comes from the food rather than from a palette of pastels.
-    final Color wash = CategoryTint.of(category.id);
-    final int count = Catalog.productsForCategory(category.id).length;
+    final wash = CategoryTint.of(category.id);
+    final count = Catalog.productsForCategory(category.id).length;
     // A mark is drawn for 24 to 50 points. The lead tile is 176 tall and its
     // mark was 118, which is a drawing blown up past what its linework can
     // carry: the lid stops meeting the body, the straw becomes a capsule. So
     // the large stage carries the catalogue's own photograph where the
     // catalogue has one, and the mark stays at mark size.
-    final String? photo = lead ? StagePhoto.forCategory(category.id) : null;
+    final photo = lead ? StagePhoto.forCategory(category.id) : null;
     return FocusRing(
       onTap: () => onTap(category),
       child: Container(
@@ -188,10 +186,9 @@ class CategoryBento extends StatelessWidget {
         // the tile draws at 358 is five times the bitmap for no visible
         // difference, and this is the largest picture on the screen.
         LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) =>
+          builder: (context, constraints) =>
               AppPhoto(
             asset: photo,
-            fit: BoxFit.cover,
           ),
         ),
         DecoratedBox(
@@ -244,7 +241,6 @@ class CategoryBento extends StatelessWidget {
   Widget _content(CategoryItem category, int count, bool lead, double height) {
     if (lead) {
       return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           Expanded(child: _words(category, count, lead: true)),
           const SizedBox(width: 12),

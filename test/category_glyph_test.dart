@@ -8,7 +8,7 @@ import 'package:otlob_app/design_system/brand/mg_mark.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 
 void main() {
-  test('the weight is the mark\'s own', () {
+  test("the weight is the mark's own", () {
     expect(
       CategoryGlyph.weight,
       closeTo(MgGeometry.letterStroke / MgGeometry.box, 1e-9),
@@ -37,7 +37,7 @@ void main() {
   });
 
   test('no path leaves its grid, and none is empty', () {
-    final half = CategoryGlyph.weight / 2;
+    const half = CategoryGlyph.weight / 2;
     for (final id in CategoryGlyph.drawn) {
       final path = categoryGlyphPath(id);
       expect(path.getBounds().isEmpty, isFalse, reason: '$id draws nothing');

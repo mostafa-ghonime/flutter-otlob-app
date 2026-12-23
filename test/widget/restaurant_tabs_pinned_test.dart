@@ -36,7 +36,7 @@ void main() {
             routes: <RouteBase>[
               GoRoute(
                 path: '/screen',
-                builder: (BuildContext context, GoRouterState state) =>
+                builder: (context, state) =>
                     RestaurantDetailsScreen(
                       restaurant: Catalog.restaurants.first,
                     ),

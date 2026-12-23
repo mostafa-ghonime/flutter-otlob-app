@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/brand/absent_photo.dart';
+import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/components/live_icon.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
@@ -53,7 +52,6 @@ class HeroImage extends StatelessWidget {
             asset: imageAsset!,
             width: double.infinity,
             height: height,
-            fit: BoxFit.cover,
             frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
               if (wasSynchronouslyLoaded || AppMotion.reduced(context)) {
                 return child;
@@ -83,9 +81,46 @@ class HeroImage extends StatelessWidget {
             ),
             alignment: Alignment.center,
             clipBehavior: Clip.antiAlias,
-            child: heroTag == null
-                ? picture
-                : PhotoHero(tag: heroTag!, radius: 18, child: picture),
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                // The dish's own mark on the tint, under the photograph. The
+                // photograph fades in over it, so the top of the page is never
+                // an empty band while a picture decodes - and when the picture
+                // is the one flying in from the card, this is what the flight
+                // has behind it.
+                Center(
+                  child: Icon(
+                    icon,
+                    size: height * 0.22,
+                    color: AppColors.surface.withValues(alpha: 0.85),
+                  ),
+                ),
+                if (heroTag == null)
+                  picture
+                else
+                  PhotoHero(
+                    tag: heroTag!,
+                    radius: 18,
+                    // The flight shows the photograph without the fade-in the
+                    // page uses: the picture is already decoded (the card that
+                    // was tapped painted it a moment ago), and a shuttle that
+                    // starts at zero opacity is a flight nobody can see.
+                    flightChild: imageAsset == null
+                        ? const AbsentPhoto(markFraction: 0.3)
+                        : Image.asset(
+                            imageAsset!,
+                            fit: BoxFit.cover,
+                            // One fixed decode for the whole flight: the photo
+                            // is drawn at a different size on every frame of
+                            // it, and a picture that is re-decoded per frame
+                            // paints nothing at all.
+                            cacheWidth: 800,
+                          ),
+                    child: picture,
+                  ),
+              ],
+            ),
           ),
           Positioned(
             top: 14,
@@ -214,7 +249,7 @@ class HeroCircleButtonState extends State<HeroCircleButton> {
                 color: widget.color,
                 pressScale: 1,
                 hoverScale: 1.1,
-                builder: (Color? color) =>
+                builder: (color) =>
                     Icon(widget.icon, size: 18, color: color),
               ),
             ),

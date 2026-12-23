@@ -26,8 +26,8 @@ class IdentityTile extends StatelessWidget {
   /// A stable tint per name, so the colour survives a relaunch and two names
   /// only collide when the palette itself runs out.
   static Color tintFor(String name) {
-    int hash = 0;
-    for (final int unit in name.codeUnits) {
+    var hash = 0;
+    for (final unit in name.codeUnits) {
       hash = (hash * 31 + unit) & 0x7fffffff;
     }
     return AppColors.tints[hash % AppColors.tints.length];

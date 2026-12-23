@@ -30,7 +30,7 @@ void main() {
     },
   );
 
-  test('the menus do not borrow each other\'s dishes', () {
+  test("the menus do not borrow each other's dishes", () {
     final seen = <String, String>{};
     for (final restaurant in Catalog.restaurants) {
       for (final dish in Catalog.menuFor(restaurant.id)) {
@@ -45,7 +45,7 @@ void main() {
     }
   });
 
-  test('Luigi\'s four dishes are the four, at the counter prices', () {
+  test("Luigi's four dishes are the four, at the counter prices", () {
     final menu = Catalog.menuFor('luigis-oven');
     expect(menu.map((dish) => dish.name).toList(), <String>[
       'Margherita Pizza',

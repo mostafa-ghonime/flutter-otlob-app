@@ -34,6 +34,40 @@ class AppPhoto extends StatelessWidget {
   /// The width of the catalogue's photographs. Nothing is decoded wider.
   static const int sourceCeiling = 1200;
 
+  /// The decoded width for a photograph drawn [drawn] points wide.
+  ///
+  /// Null means "leave it to the file's own size": that is what a widget with
+  /// no bound to read gets, rather than a guess that would draw soft.
+  static int? cacheWidthFor(
+    BuildContext context,
+    double drawn, {
+    int ceiling = sourceCeiling,
+  }) {
+    if (!(drawn > 0)) {
+      return null;
+    }
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return (drawn * ratio).round().clamp(1, ceiling);
+  }
+
+  /// The provider a photograph drawn [drawn] points wide resolves to.
+  ///
+  /// The same key [AppPhoto] draws with, so a screen that warms its pictures
+  /// before it paints fills the cache with the size the card will ask for
+  /// instead of a full-size copy it will never draw.
+  static ImageProvider<Object> providerFor(
+    BuildContext context,
+    String asset,
+    double drawn, {
+    int ceiling = sourceCeiling,
+  }) {
+    return ResizeImage.resizeIfNeeded(
+      cacheWidthFor(context, drawn, ceiling: ceiling),
+      null,
+      AssetImage(asset),
+    );
+  }
+
   final String asset;
   final double? width;
   final double? height;
@@ -45,13 +79,10 @@ class AppPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double ratio = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double drawn = _drawnWidth(constraints);
-        final int? cacheWidth = drawn > 0
-            ? (drawn * ratio).round().clamp(1, ceiling)
-            : null;
+      builder: (context, constraints) {
+        final drawn = _drawnWidth(constraints);
+        final cacheWidth = cacheWidthFor(context, drawn, ceiling: ceiling);
         return Image.asset(
           asset,
           width: width,
@@ -73,7 +104,7 @@ class AppPhoto extends StatelessWidget {
   /// there is no bound to read the picture is decoded at its source size
   /// rather than guessed small and drawn soft.
   double _drawnWidth(BoxConstraints constraints) {
-    final double? declared = width;
+    final declared = width;
     if (declared != null && declared.isFinite && declared > 0) {
       return declared;
     }

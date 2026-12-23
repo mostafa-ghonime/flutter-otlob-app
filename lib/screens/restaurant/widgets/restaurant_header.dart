@@ -7,7 +7,7 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// The restaurant's name, its facts and its picture: the top of the page.
 class RestaurantHeader extends StatelessWidget {
-  const RestaurantHeader({
+  const RestaurantHeader({super.key, 
     required this.visible,
     required this.title,
     required this.onBack,

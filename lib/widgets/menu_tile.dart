@@ -20,6 +20,7 @@ class MenuTile extends StatefulWidget {
     required this.title,
     required this.subtitle,
     this.emphasis = false,
+    this.icon3d,
     this.onTap,
     super.key,
   });
@@ -27,6 +28,11 @@ class MenuTile extends StatefulWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+
+  /// A rendered icon for the row, when the row is one of the app's own
+  /// destinations. It sits on the chip's tint, so the tint stays the colour
+  /// rule and the render is the object.
+  final String? icon3d;
 
   /// The one row a person comes to this page for takes the coral chip; the
   /// rest take the neutral one. That is the whole colour rule for the menu.
@@ -66,11 +72,20 @@ class _MenuTileState extends State<MenuTile> {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: tint,
+                  // A rendered icon brings its own colour, so its chip is the
+                  // paper it sits on rather than a second tint competing with
+                  // it. The line icons keep the tint rule.
+                  color: widget.icon3d == null ? tint : AppColors.surface,
                   borderRadius: BorderRadius.circular(13),
+                  border: widget.icon3d == null
+                      ? null
+                      : Border.all(color: AppColors.line),
                 ),
-                child: Icon(widget.icon, size: 21, color: iconColor),
+                child: widget.icon3d == null
+                    ? Icon(widget.icon, size: 21, color: iconColor)
+                    : Icon3D(widget.icon3d!, size: 32),
               ),
               const SizedBox(width: 16),
               Expanded(

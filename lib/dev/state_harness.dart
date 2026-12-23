@@ -31,8 +31,8 @@ String? forcedState(String screen) {
   // The app routes on the fragment, so a capture can name the state there -
   // `#/filter/brand?screen=filter&state=noresults` - and the query before the
   // hash still works for a plain page load.
-  final Uri uri = Uri.base;
-  Map<String, String> params = uri.queryParameters;
+  final uri = Uri.base;
+  var params = uri.queryParameters;
   if (params['screen'] != screen) {
     final fragment = uri.fragment;
     if (fragment.isEmpty) {

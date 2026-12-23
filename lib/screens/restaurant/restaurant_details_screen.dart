@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/core/clock.dart';
+import 'package:otlob_app/core/opening_hours.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/motion.dart';
@@ -30,6 +32,7 @@ import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/rating_badge.dart';
 import 'package:otlob_app/widgets/section_header.dart';
+import 'package:otlob_app/widgets/shimmer.dart';
 
 /// Restaurant menu with the floating cart summary the design draws at the
 /// bottom of the page.
@@ -122,7 +125,7 @@ class _RestaurantDetailsScreenState
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Sharing is not part of this build.')),
+        OtlobSnack.message('Sharing is not part of this build.'),
       );
   }
 
@@ -245,40 +248,53 @@ class _RestaurantDetailsScreenState
     final restaurant = widget.restaurant;
 
     if (_loading || forcedState('restaurant') == 'loading') {
+      // The way back is part of the shell, not part of the menu: a reader who
+      // is waiting for the kitchen can still leave it. The hero is the same
+      // height as the photograph it is standing in for and shimmers, so the
+      // page reads as arriving rather than as failed.
       return Scaffold(
         backgroundColor: AppColors.surface,
-        body: ListView(
-          padding: EdgeInsets.zero,
+        body: Stack(
           children: <Widget>[
-            Container(height: 210, color: AppColors.surfaceSoft),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  RestaurantCartBar(width: 190, height: 26),
-                  SizedBox(height: 12),
-                  RestaurantCartBar(width: 240, height: 16),
-                  SizedBox(height: 26),
-                  RestaurantCartBar(
-                    width: double.infinity,
-                    height: 40,
-                    radius: 12,
+            ListView(
+              padding: EdgeInsets.zero,
+              children: const <Widget>[
+                ShimmerBox(height: 210, radius: 0),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      RestaurantCartBar(width: 190, height: 26),
+                      SizedBox(height: 12),
+                      RestaurantCartBar(width: 240, height: 16),
+                      SizedBox(height: 26),
+                      RestaurantCartBar(
+                        width: double.infinity,
+                        height: 40,
+                        radius: 12,
+                      ),
+                      SizedBox(height: 20),
+                      RestaurantCartBar(
+                        width: double.infinity,
+                        height: 96,
+                        radius: 18,
+                      ),
+                      SizedBox(height: 16),
+                      RestaurantCartBar(
+                        width: double.infinity,
+                        height: 96,
+                        radius: 18,
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 20),
-                  RestaurantCartBar(
-                    width: double.infinity,
-                    height: 96,
-                    radius: 18,
-                  ),
-                  SizedBox(height: 16),
-                  RestaurantCartBar(
-                    width: double.infinity,
-                    height: 96,
-                    radius: 18,
-                  ),
-                ],
-              ),
+                ),
+              ],
+            ),
+            RestaurantHeader(
+              visible: true,
+              title: restaurant.name,
+              onBack: () => context.popIfPossible(),
             ),
           ],
         ),
@@ -339,7 +355,7 @@ class _RestaurantDetailsScreenState
                 SliverToBoxAdapter(
                   child: AnimatedBuilder(
                     animation: _scroll,
-                    builder: (BuildContext context, Widget? child) {
+                    builder: (context, child) {
                       final offset = _scroll.hasClients ? _scroll.offset : 0.0;
                       final t = (offset / 210).clamp(0.0, 1.0);
                       return ClipRect(
@@ -489,11 +505,7 @@ class _RestaurantDetailsScreenState
                             icon: Icons.shopping_basket_outlined,
                             text: 'Min. EGP ${restaurant.minimumOrder}',
                           ),
-                          FactChip(
-                            icon: Icons.circle,
-                            text: restaurant.hours,
-                            small: true,
-                          ),
+                          _HoursChip(restaurant: restaurant),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -586,7 +598,7 @@ class _RestaurantDetailsScreenState
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                 sliver: SliverList.builder(
                   itemCount: _visibleMenu.length,
-                  itemBuilder: (BuildContext context, int i) => Padding(
+                  itemBuilder: (context, i) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     // Menu rows arrive on the app's 55ms step. Row 160.
                     child: FadeSlideIn(
@@ -787,7 +799,7 @@ class _CartBarArrivalState extends State<_CartBarArrival>
     }
     return AnimatedBuilder(
       animation: _t,
-      builder: (BuildContext context, Widget? child) {
+      builder: (context, child) {
         final t = _t.value;
         return Opacity(
           opacity: t.clamp(0.0, 1.0),
@@ -802,6 +814,26 @@ class _CartBarArrivalState extends State<_CartBarArrival>
         );
       },
       child: widget.child,
+    );
+  }
+}
+
+/// The kitchen's hours, read from its own week at the clock. The dot is green
+/// only while the kitchen is taking orders, so the pill and the dot cannot
+/// say two different things.
+class _HoursChip extends ConsumerWidget {
+  const _HoursChip({required this.restaurant});
+
+  final Restaurant restaurant;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = openingStatusAt(restaurant, ref.watch(clockProvider)());
+    return FactChip(
+      icon: Icons.circle,
+      text: status.label,
+      small: true,
+      iconColor: status.isOpen ? AppColors.success : AppColors.muted,
     );
   }
 }

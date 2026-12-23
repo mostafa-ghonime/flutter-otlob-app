@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:otlob_app/core/order_number.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/models/option_group.dart';
@@ -137,12 +138,12 @@ class CartModel extends ChangeNotifier {
   /// [number] is the number the account's next order should carry. Without it,
   /// the session counts from 10246, which is right offline and wrong the moment
   /// a second session places an order.
-  Order? placeOrder({int? number}) {
+  Order? placeOrder({String? number}) {
     if (_lines.isEmpty) {
       return null;
     }
     final order = Order(
-      number: '#${number ?? 10246 + _placedOrders.length}',
+      number: number ?? OrderNumber.provisional(_placedOrders.length),
       placedAt: DateTime.now(),
       status: OrderStatus.processing,
       itemCount: itemCount,
@@ -158,6 +159,23 @@ class CartModel extends ChangeNotifier {
     _lines.clear();
     notifyListeners();
     return order;
+  }
+
+  /// Puts the shop's number on the order this session is holding.
+  ///
+  /// The order exists before the shop answers, carrying a number for a device
+  /// that has no account. When the shop answers with the real one, both copies
+  /// have to carry it: the orders screen merges the session's orders with the
+  /// account's by number, so two numbers would draw one order twice.
+  Order? renumber(Order order, String number) {
+    final index = _placedOrders.indexOf(order);
+    if (index < 0) {
+      return null;
+    }
+    final updated = order.withNumber(number);
+    _placedOrders[index] = updated;
+    notifyListeners();
+    return updated;
   }
 
   void clear() {

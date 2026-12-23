@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/brand/app_photo.dart';
+
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -33,14 +35,14 @@ class _FavouritesEmptySceneState extends State<FavouritesEmptyScene>
     duration: AppMotion.page + AppMotion.base,
   );
 
-  static const AssetImage _left =
-      AssetImage('assets/imagery/products/treated/margherita-pizza.jpg');
+  static const String _left =
+      'assets/imagery/products/treated/margherita-pizza.jpg';
   // A warm dish in front: the fan's job is to look like food worth keeping,
   // and a plate on a grey surface was the only cold thing on the screen.
-  static const AssetImage _middle =
-      AssetImage('assets/imagery/products/treated/macchiato.jpg');
-  static const AssetImage _right =
-      AssetImage('assets/imagery/products/treated/iced-caramel-latte.jpg');
+  static const String _middle =
+      'assets/imagery/products/treated/macchiato.jpg';
+  static const String _right =
+      'assets/imagery/products/treated/iced-caramel-latte.jpg';
 
   bool _started = false;
 
@@ -51,9 +53,9 @@ class _FavouritesEmptySceneState extends State<FavouritesEmptyScene>
       return;
     }
     _started = true;
-    unawaited(precacheImage(_left, context));
-    unawaited(precacheImage(_middle, context));
-    unawaited(precacheImage(_right, context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _left, 196), context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _middle, 232), context));
+    unawaited(precacheImage(AppPhoto.providerFor(context, _right, 196), context));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -81,11 +83,11 @@ class _FavouritesEmptySceneState extends State<FavouritesEmptyScene>
 
   @override
   Widget build(BuildContext context) {
-    final Animation<double> left = _slice(0, 0.55);
-    final Animation<double> middle = _slice(0.10, 0.68);
-    final Animation<double> right = _slice(0.20, 0.78);
-    final Animation<double> words = _slice(0.46, 1);
-    final Animation<double> button = _slice(0.60, 1);
+    final left = _slice(0, 0.55);
+    final middle = _slice(0.10, 0.68);
+    final right = _slice(0.20, 0.78);
+    final words = _slice(0.46, 1);
+    final button = _slice(0.60, 1);
 
     return ClipRect(
       child: DecoratedBox(
@@ -97,15 +99,15 @@ class _FavouritesEmptySceneState extends State<FavouritesEmptyScene>
           ),
         ),
         child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
+          builder: (context, constraints) {
             // Centred in the height the page gives it: the column fills that
             // height and centres its children, so the cream above the fan and
             // the cream under the button are equal by construction rather than
             // by a measured offset. A reader with large text gets the same
             // composition in a scroll view, because a fixed height would clip
             // it.
-            final bool bounded = constraints.hasBoundedHeight;
-            final bool centred =
+            final bounded = constraints.hasBoundedHeight;
+            final centred =
                 bounded && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
 
             // The block's layout box carries about 32 of height that paints
@@ -130,7 +132,7 @@ class _FavouritesEmptySceneState extends State<FavouritesEmptyScene>
                       Positioned(
                         top: 34,
                         child: ScenePhotoCard(
-                          image: _left,
+                          asset: _left,
                           size: const Size(196, 256),
                           radius: 24,
                           progress: left,
@@ -142,7 +144,7 @@ class _FavouritesEmptySceneState extends State<FavouritesEmptyScene>
                       Positioned(
                         top: 34,
                         child: ScenePhotoCard(
-                          image: _right,
+                          asset: _right,
                           size: const Size(196, 256),
                           radius: 24,
                           progress: right,
@@ -156,13 +158,12 @@ class _FavouritesEmptySceneState extends State<FavouritesEmptyScene>
                         child: _Stamped(
                           progress: middle,
                           child: ScenePhotoCard(
-                            image: _middle,
+                            asset: _middle,
                             size: const Size(232, 300),
                             radius: 28,
                             progress: middle,
                             angle: 0.06,
                             restAngle: 0.015,
-                            offset: Offset.zero,
                           ),
                         ),
                       ),
@@ -248,8 +249,8 @@ class _Stamped extends StatelessWidget {
           top: -10,
           child: AnimatedBuilder(
             animation: progress,
-            builder: (BuildContext context, Widget? _) {
-              final double t = Curves.easeOutBack.transform(
+            builder: (context, _) {
+              final t = Curves.easeOutBack.transform(
                 progress.value.clamp(0.0, 1.0),
               );
               return Transform.scale(

@@ -1,7 +1,7 @@
 # Analysis for OTLOB.
 #
 # The rule set is very_good_analysis, the same one a production Flutter team
-# runs, with three deliberate exceptions for an app rather than a package:
+# runs, with six deliberate exceptions for an app rather than a package:
 #
 #  * public_member_api_docs - there is no published API to document; the
 #    README and docs/ carry the explanations.
@@ -12,6 +12,18 @@
 #  * no_adjacent_strings_in_list - the catalog and the help copy are lists of
 #    sentences; keeping each sentence as one literal is clearer than either
 #    concatenation or splitting mid-sentence.
+#  * cascade_invocations - a paint or a controller set up one statement at a
+#    time reads in the order it runs, and a cascade hides which line sets which
+#    property when the object is a Canvas or a scroll controller. The rule
+#    wants the shorthand, not the clearer code.
+#  * comment_references - doc comments name files, fields and classes in
+#    brackets, and the rule flags every reference it cannot resolve, which is
+#    most of them once a name is quoted from another file or from the frame.
+#    The prose is the point; the brackets are punctuation.
+#  * omit_local_variable_types - the app annotates a local when the type is the
+#    thing being said: a `double` that must not be inferred as `num`, a
+#    `List<Widget>` that documents the tree. Removing those annotations is how
+#    this rule turned six compiling lines into six type errors in one pass.
 include: package:very_good_analysis/analysis_options.yaml
 
 analyzer:
@@ -30,3 +42,6 @@ linter:
     public_member_api_docs: false
     lines_longer_than_80_chars: false
     no_adjacent_strings_in_list: false
+    cascade_invocations: false
+    comment_references: false
+    omit_local_variable_types: false

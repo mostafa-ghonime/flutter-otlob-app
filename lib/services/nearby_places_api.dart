@@ -57,7 +57,7 @@ class NominatimNearbyPlacesApi implements NearbyPlacesApi {
 
   @override
   Future<List<NearbyPlace>> search() async {
-    final Uri uri = Uri.parse(_endpoint).replace(
+    final uri = Uri.parse(_endpoint).replace(
       queryParameters: <String, String>{
         'q': 'restaurant',
         'viewbox': _viewbox,
@@ -127,15 +127,15 @@ class NominatimNearbyPlacesApi implements NearbyPlacesApi {
   /// Kept separate from the request so the mapping is testable without a
   /// socket, and so a cached body could be re-mapped later.
   static List<NearbyPlace> decodePlaces(List<Object?> raw) {
-    final List<NearbyPlace> places = <NearbyPlace>[];
-    final Set<String> seen = <String>{};
-    for (final Object? entry in raw) {
+    final places = <NearbyPlace>[];
+    final seen = <String>{};
+    for (final entry in raw) {
       if (entry is! Map<String, Object?>) continue;
-      final NearbyPlace? place = _fromNominatim(entry);
+      final place = _fromNominatim(entry);
       if (place == null) continue;
       // The same restaurant appears twice when it is mapped twice; a list that
       // shows the same door twice reads as a bug to anyone looking at it.
-      final String key = '${place.name}|${place.street}';
+      final key = '${place.name}|${place.street}';
       if (!seen.add(key)) continue;
       places.add(place);
     }
@@ -151,23 +151,23 @@ class NominatimNearbyPlacesApi implements NearbyPlacesApi {
       _ => null,
     };
 
-    final double? lat = coordinate(json['lat']);
-    final double? lon = coordinate(json['lon']);
+    final lat = coordinate(json['lat']);
+    final lon = coordinate(json['lon']);
     if (lat == null || lon == null) return null;
 
-    final Object? address = json['address'];
-    final Map<String, Object?> parts = address is Map<String, Object?>
+    final address = json['address'];
+    final parts = address is Map<String, Object?>
         ? address
         : const <String, Object?>{};
 
     String? text(Object? value) =>
         value is String && value.trim().isNotEmpty ? value.trim() : null;
 
-    final String? name =
+    final name =
         text(json['name']) ?? text(json['display_name'])?.split(',').first;
     if (name == null) return null;
 
-    final String id =
+    final id =
         '${json['osm_type'] ?? 'node'}/${json['osm_id'] ?? json['place_id']}';
 
     return NearbyPlace(

@@ -1,10 +1,9 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:otlob_app/core/result.dart';
 import 'package:otlob_app/models/nearby_place.dart';
 import 'package:otlob_app/services/nearby_places_api.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// What the screen draws: the places, and whether they are live or remembered.
 class NearbyPlacesSnapshot {

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/motion/photo_hero.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
@@ -75,11 +76,18 @@ class MenuRow extends StatelessWidget {
                     // when it has none: the menu is where a person decides what
                     // to eat, so the food is shown there and not only on the
                     // dish's own page.
-                    ProductThumb(
-                      icon: product.icon,
-                      tint: product.tint,
-                      imageAsset: product.imageAsset,
-                      size: 56,
+                    // The dish's photograph is the object that flies to its
+                    // page: the row and the header carry the same tag, so the
+                    // picture travels instead of being replaced.
+                    PhotoHero(
+                      tag: 'product-image-${product.id}',
+                      radius: 14,
+                      child: ProductThumb(
+                        icon: product.icon,
+                        tint: product.tint,
+                        imageAsset: product.imageAsset,
+                        size: 56,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

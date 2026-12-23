@@ -7,17 +7,17 @@ import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/motion/haptics.dart';
 import 'package:otlob_app/routes.dart';
-import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
-import 'package:otlob_app/widgets/otlob_snack.dart';
-import 'package:otlob_app/widgets/cart_item_card.dart';
 import 'package:otlob_app/widgets/cart_empty_scene.dart';
+import 'package:otlob_app/widgets/cart_item_card.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/lift_fade_in.dart';
 import 'package:otlob_app/widgets/order_summary_card.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/page_title.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 
@@ -30,26 +30,23 @@ class CartScreen extends ConsumerWidget {
     CartModel cart,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    // The order becomes a document on the account it belongs to. With no
-    // account or no connection it still exists in this session, and the orders
-    // screen says where the list came from.
+    final gateway = ref.watch(ordersProvider);
     final uid = ref.watch(authProvider)?.user?.uid;
-    int? number;
-    if (ref.watch(ordersProvider) != null && uid != null) {
-      try {
-        number = await ref.watch(ordersProvider)!.nextNumber(uid);
-      } on Object catch (_) {
-        // Offline, or the account cannot be read: the session counts instead.
-      }
-    }
-    final order = cart.placeOrder(number: number);
-    if (order == null) {
+    final placed = cart.placeOrder();
+    if (placed == null) {
       return;
     }
     Haptics.placed();
-    if (ref.watch(ordersProvider) != null && uid != null) {
+    // The shop issues the number, and it issues it as it writes the order, so
+    // the number the receipt shows is the number on the account. With no
+    // account or no connection the order stays on this device under a number
+    // this session made up, and the orders screen says where the list came
+    // from.
+    var order = placed;
+    if (gateway != null && uid != null) {
       try {
-        await ref.watch(ordersProvider)!.save(uid, order);
+        final number = await gateway.place(uid, placed);
+        order = cart.renumber(placed, number) ?? placed.withNumber(number);
       } on Object catch (_) {
         messenger.showSnackBar(
           OtlobSnack.message(
@@ -141,7 +138,7 @@ class CartScreen extends ConsumerWidget {
               // The capsule floats over the page, so the action has to clear
               // it: without this the button sat behind the glass and a tap on
               // it landed on the bar instead.
-              padding: EdgeInsets.fromLTRB(
+              padding: const EdgeInsets.fromLTRB(
                 20,
                 8,
                 20,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/core/day_part.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/product.dart';
@@ -14,10 +15,16 @@ class HomeOpeningCard extends StatelessWidget {
     required this.suggestion,
     required this.onOrder,
     required this.onChange,
+    required this.now,
     super.key,
   });
 
   final Product product;
+
+  /// The clock the chip's noun is chosen by: "your evening order" is right at
+  /// eight and wrong at three in the morning, when the habit was a late-night
+  /// one.
+  final DateTime now;
   final HomeSuggestion suggestion;
   final VoidCallback onOrder;
   final VoidCallback onChange;
@@ -26,7 +33,7 @@ class HomeOpeningCard extends StatelessWidget {
   // what the card is counted from: a habit is counted inside mornings, so the
   // chip says "Your morning order" and not "Your Thursday".
   String get _label => switch (suggestion) {
-    DayPartHabit(:final part) => 'Your ${part.label} order',
+    DayPartHabit() => 'Your ${labelAt(now)} order',
     LastOrdered() => 'Your last order',
     NoSuggestion() => '',
   };
@@ -151,13 +158,3 @@ class HomeOpeningCard extends StatelessWidget {
     );
   }
 }
-
-String _weekdayName(int weekday) => const <String>[
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-][weekday - 1];

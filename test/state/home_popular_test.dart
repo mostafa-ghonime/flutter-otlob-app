@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/data/catalog.dart';
-import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/state/home_popular.dart';
 
 Order _order(String vendor, DateTime at, List<String> photos) => Order(

@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:otlob_app/core/opening_hours.dart';
+
 /// A restaurant shown in the browse list and on its own menu page.
 class Restaurant {
   const Restaurant({
@@ -11,14 +13,13 @@ class Restaurant {
     required this.deliveryTime,
     required this.deliveryFee,
     required this.minimumOrder,
-    required this.hours,
+    required this.openingHours,
     required this.description,
     required this.icon,
     required this.tint,
     required this.distanceKm,
     this.promo,
     this.imageAsset,
-    this.isOpen = true,
     this.hasFastDelivery = true,
   });
 
@@ -30,7 +31,9 @@ class Restaurant {
   final String deliveryTime;
   final num deliveryFee;
   final num minimumOrder;
-  final String hours;
+  /// The kitchen's week. Both the open/closed state and the words on the
+  /// badge come from here, so they cannot disagree with each other.
+  final OpeningHours openingHours;
   final String description;
   final IconData icon;
   final int tint;
@@ -40,6 +43,5 @@ class Restaurant {
   /// The design's photograph of the kitchen, or null when it has none.
   final String? imageAsset;
 
-  final bool isOpen;
   final bool hasFastDelivery;
 }

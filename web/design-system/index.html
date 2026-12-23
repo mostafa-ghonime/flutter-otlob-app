@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTLOB design system</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF6E54'/%3E%3C/svg%3E">
+<meta name="description" content="The tokens, the palette, the type, the shapes and the components the OTLOB app is built from. Every control plays the real value.">
+<style>
+  @font-face {
+    font-family: 'Poppins';
+    src: url('../assets/assets/fonts/Poppins-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Poppins';
+    src: url('../assets/assets/fonts/Poppins-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Poppins';
+    src: url('../assets/assets/fonts/Poppins-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Poppins';
+    src: url('../assets/assets/fonts/Poppins-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  /* The tokens, copied from lib/design_system/tokens. Nothing below invents a
+     colour, a size or a duration that is not in the app. */
+  :root {
+    --brand: #FF6E54;
+    --brand-strong: #C93F22;
+    --brand-pressed: #E85F46;
+    --brand-soft: #FFF0F0;
+    --brand-tint: #FFF5F3;
+    --on-brand: #0A192F;
+    --ink: #0A192F;
+    --ink-soft: #111827;
+    --body: #2C2C2C;
+    --muted: #6B7280;
+    --muted-blue: #667799;
+    --cream: #FBF7F1;
+    --paper: #FBF7F2;
+    --surface: #FFFFFF;
+    --surface-alt: #FBF7F2;
+    --surface-soft: #F4F0EA;
+    --line: #E6E0D7;
+    --success: #0F7A42;
+    --warning: #B45309;
+    --danger: #B3261E;
+
+    --r-chip: 12px;
+    --r-field: 16px;
+    --r-card: 20px;
+    --r-sheet: 28px;
+    --r-pill: 999px;
+
+    --instant: 90ms;
+    --fast: 130ms;
+    --base: 240ms;
+    --slow: 360ms;
+    --page: 460ms;
+    --stagger: 45ms;
+
+    --e-press: cubic-bezier(.34, 1.56, .64, 1);
+    --e-enter: cubic-bezier(.16, 1, .3, 1);
+    --e-exit: cubic-bezier(.7, 0, .84, 0);
+    --e-emphasised: cubic-bezier(.2, 0, 0, 1);
+
+    --shell: 1080px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--ink); }
+
+  .shell { width: min(100% - 48px, var(--shell)); margin: 0 auto; }
+
+  header.top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(251, 247, 241, .92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .top .shell {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 62px;
+  }
+
+  .top svg.mark { width: 34px; height: 24px; flex: none; }
+  .top .name { font-weight: 600; letter-spacing: -.2px; }
+  .top .name span { color: var(--muted); font-weight: 400; }
+
+  nav.top-links { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
+  nav.top-links a {
+    font-size: 12px;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav.top-links a:hover { color: var(--ink); border-bottom-color: var(--brand); }
+
+  .gate {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--r-pill);
+    padding: 7px 12px 7px 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .gate[aria-pressed="true"] { border-color: var(--brand); color: var(--ink); }
+  .gate .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--line);
+    transition: background var(--fast) var(--e-press);
+  }
+  .gate[aria-pressed="true"] .dot { background: var(--brand); }
+
+  .hero { padding: 72px 0 40px; }
+  .hero .lockup { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+  .hero svg.mark { width: 190px; height: 118px; }
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -1.2px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .hero p.lede {
+    max-width: 62ch;
+    margin: 22px 0 0;
+    color: var(--body);
+    font-size: 15px;
+  }
+  .hero .rule {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px;
+  }
+  .hero .rule span {
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: var(--r-pill);
+    padding: 5px 11px; background: var(--surface);
+  }
+
+  section { padding: 46px 0; border-top: 1px solid var(--line); }
+  section > .shell > h2 {
+    font-size: 24px; line-height: 1.25; letter-spacing: -.3px;
+    font-weight: 700; margin: 0 0 6px;
+  }
+  section > .shell > p.sub {
+    margin: 0 0 26px; color: var(--body); max-width: 68ch;
+  }
+  .source {
+    font-size: 11px; color: var(--muted-blue); letter-spacing: .3px;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    margin: 0 0 22px;
+  }
+
+  /* ---------- the mark ---------- */
+  .mark-stage {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) 1fr;
+    gap: 32px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 28px;
+  }
+  .mark-stage .paper { background: var(--cream); border-radius: var(--r-field); padding: 18px; }
+  .mark-stage svg.mark { width: 100%; height: auto; display: block; }
+  .mark-stage h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -.2px; }
+  .mark-stage p { margin: 0 0 16px; color: var(--body); font-size: 13px; }
+  .mark-stage dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 12px; }
+  .mark-stage dt { color: var(--muted); }
+  .mark-stage dd { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+
+  /* ---------- controls ---------- */
+  button.act {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--on-brand); background: var(--brand);
+    border: 0; border-radius: var(--r-pill);
+    padding: 10px 18px; cursor: pointer;
+    transition: transform var(--fast) var(--e-press), background var(--fast) var(--e-enter);
+  }
+  button.act:hover { background: var(--brand-pressed); }
+  button.act:active { transform: scale(.96); }
+  button.act.ghost {
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  }
+  button.act.ghost:hover { border-color: var(--ink); background: var(--surface); }
+
+  /* ---------- motion tokens ---------- */
+  .tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .token {
+    text-align: left; font-family: inherit;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-card); padding: 16px 16px 18px; cursor: pointer;
+    transition: border-color var(--fast) var(--e-enter), box-shadow var(--fast) var(--e-enter);
+  }
+  .token:hover { border-color: var(--brand); }
+  .token:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .token .head { display: flex; align-items: baseline; gap: 8px; }
+  .token .head b { font-size: 14px; font-weight: 600; }
+  .token .head em {
+    font-style: normal; font-size: 11px; color: var(--muted-blue);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    margin-left: auto;
+  }
+  .token .role { font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
+  .token .track {
+    position: relative; height: 34px; border-radius: var(--r-chip);
+    background: var(--surface-soft); overflow: hidden;
+  }
+  .token .tile {
+    position: absolute; top: 6px; left: 6px; width: 22px; height: 22px;
+    border-radius: 8px; background: var(--brand);
+  }
+  .token .curve {
+    font-size: 11px; color: var(--muted-blue); margin-top: 10px;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  /* ---------- stagger ---------- */
+  .stagger-wrap { display: grid; grid-template-columns: 1fr 260px; gap: 26px; align-items: start; }
+  .stagger-list { display: grid; gap: 8px; }
+  .stagger-list .row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-chip); padding: 11px 14px;
+    opacity: 0; transform: translateY(10px);
+  }
+  .stagger-list .row .sw {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--brand-soft);
+    display: grid; place-items: center; color: var(--brand-strong); font-size: 12px; font-weight: 600;
+  }
+  .stagger-list .row .t { font-size: 13px; font-weight: 500; }
+  .stagger-list .row .p { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .side-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+    padding: 18px;
+  }
+  .side-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+  .side-card p { margin: 0 0 14px; font-size: 12.5px; color: var(--body); }
+  .side-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 12px; }
+  .side-card dt { color: var(--muted); }
+  .side-card dd { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+
+  /* ---------- springs ---------- */
+  .springs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .spring {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+    padding: 16px; cursor: pointer; text-align: left; font-family: inherit;
+  }
+  .spring:hover { border-color: var(--brand); }
+  .spring .lane { position: relative; height: 46px; border-bottom: 1px dashed var(--line); margin-bottom: 12px; }
+  .spring .brick {
+    position: absolute; bottom: 0; left: 0; width: 30px; height: 30px;
+    border-radius: 8px; background: var(--ink);
+  }
+  .spring .target {
+    position: absolute; bottom: -1px; right: 0; width: 2px; height: 46px; background: var(--brand);
+  }
+  .spring b { font-size: 13px; font-weight: 600; }
+  .spring .spec {
+    font-size: 11px; color: var(--muted-blue); margin-top: 6px;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  /* ---------- palette ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .swatch {
+    border: 1px solid var(--line); border-radius: var(--r-chip); overflow: hidden;
+    background: var(--surface); cursor: pointer; text-align: left; padding: 0; font-family: inherit;
+  }
+  .swatch .chip { height: 62px; }
+  .swatch .meta { padding: 9px 11px 11px; }
+  .swatch .meta b { display: block; font-size: 12px; font-weight: 600; }
+  .swatch .meta span {
+    font-size: 11px; color: var(--muted);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  .swatch:hover { border-color: var(--ink); }
+
+  /* ---------- type ---------- */
+  .type-row {
+    display: grid; grid-template-columns: 132px 1fr; gap: 20px;
+    padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline;
+  }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row .label {
+    font-size: 11px; color: var(--muted-blue); letter-spacing: .3px;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  .type-row .label em { display: block; font-style: normal; color: var(--muted); margin-top: 4px; }
+
+  /* ---------- shape ---------- */
+  .shapes { display: flex; gap: 16px; flex-wrap: wrap; }
+  .shape {
+    background: var(--surface); border: 1px solid var(--line);
+    width: 132px; height: 96px; display: grid; place-items: center;
+  }
+  .shape b { font-size: 12px; font-weight: 600; }
+  .shape span { font-size: 11px; color: var(--muted); }
+
+  /* ---------- components ---------- */
+  .components { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card-demo {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card-demo .photo {
+    height: 118px; background: var(--surface-soft) center/cover no-repeat;
+  }
+  .card-demo .body { padding: 12px 14px 14px; }
+  .card-demo .body b { font-size: 15px; font-weight: 600; letter-spacing: -.1px; }
+  .card-demo .body .m { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .card-demo .body .price { font-size: 16px; font-weight: 600; margin-top: 8px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font-family: inherit; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: var(--r-pill); padding: 7px 14px; cursor: pointer;
+    transition: transform var(--fast) var(--e-press), background var(--fast) var(--e-enter), color var(--fast) var(--e-enter);
+  }
+  .chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .chip:active { transform: scale(.95); }
+
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .field input {
+    font-family: inherit; font-size: 13px; color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--r-field);
+    padding: 12px 14px; background: var(--surface); outline: none;
+    transition: border-color var(--base) var(--e-enter), box-shadow var(--base) var(--e-enter);
+  }
+  .field input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+
+  /* ---------- the banner turn ---------- */
+  .banner-demo { grid-column: 1 / -1; }
+  .banner {
+    position: relative; overflow: hidden; border-radius: var(--r-card);
+    height: 208px; background: linear-gradient(135deg, var(--brand), #FF7A4D);
+  }
+  .banner .slide {
+    position: absolute; inset: 0; will-change: transform, opacity;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 0 22px;
+  }
+  .banner .slide .photo {
+    position: absolute; inset: 0; background: center/cover no-repeat;
+    transform: scale(1.08);
+  }
+  .banner .slide .scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(255,110,84,.94) 0%, rgba(255,110,84,.82) 42%, rgba(255,110,84,.34) 60%, rgba(255,110,84,0) 80%);
+  }
+  .banner .slide .words { position: relative; max-width: 62%; }
+  .banner .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--cream); color: var(--on-brand);
+    font-size: 10.5px; font-weight: 600; border-radius: var(--r-pill);
+    padding: 3px 9px; margin-bottom: 14px;
+  }
+  .banner .pill i { width: 7px; height: 7px; border-radius: 4px; background: var(--on-brand); }
+  .banner .words b {
+    display: block; color: var(--on-brand);
+    font-size: 22px; line-height: 1.24; font-weight: 700; letter-spacing: -.3px;
+  }
+  .banner .dots { position: absolute; top: 16px; right: 18px; display: flex; gap: 5px; }
+  .banner .dots i {
+    height: 6px; width: 6px; border-radius: 3px;
+    background: rgba(10, 25, 47, .35);
+    transition: width var(--slow) var(--e-emphasised), background var(--slow) var(--e-emphasised);
+  }
+  .banner .dots i.on { width: 18px; background: var(--on-brand); }
+  .banner-bar { display: flex; align-items: center; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+  .banner-bar .note { font-size: 12px; color: var(--muted); }
+
+  /* ---------- footer ---------- */
+  footer { padding: 44px 0 64px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--ink); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+    background: var(--ink); color: var(--cream);
+    font-size: 12.5px; padding: 10px 16px; border-radius: var(--r-pill);
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--base) var(--e-enter), transform var(--base) var(--e-enter);
+    z-index: 40;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Reduced motion is the app's own rule: no travel, the end state only. */
+  body.reduced * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+
+  @media (max-width: 760px) {
+    .mark-stage { grid-template-columns: 1fr; }
+    .stagger-wrap { grid-template-columns: 1fr; }
+    nav.top-links { display: none; }
+    .type-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="shell">
+    <svg class="mark" viewBox="-48 -55 972 584" aria-hidden="true">
+      <g fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0,330 L0,0 L155,318 L310,0 L310,330"/>
+      </g>
+      <path d="M800,165 A172,172 0 1 1 759.8,54.4" fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="round"/>
+      <path d="M800,165 L710,165" fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="butt"/>
+      <path d="M190,505 L790,505 A110,110 0 0 0 900,395 L900,190 A90,90 0 0 0 810,100" fill="none" stroke="#FF6E54" stroke-width="28" stroke-linecap="round"/>
+      <circle cx="660" cy="110" r="26" fill="#FF6E54"/>
+    </svg>
+    <div class="name">OTLOB <span>design system</span></div>
+    <nav class="top-links">
+      <a href="#mark">Mark</a>
+      <a href="#motion">Motion</a>
+      <a href="#springs">Springs</a>
+      <a href="#colour">Colour</a>
+      <a href="#type">Type</a>
+      <a href="#components">Components</a>
+    </nav>
+    <button class="gate" id="gate" aria-pressed="false" title="The app draws the end state and moves nothing when the platform asks for reduced motion.">
+      <span class="dot"></span> Reduced motion
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero shell">
+    <div class="lockup">
+      <svg class="mark" id="hero-mark" viewBox="-48 -55 972 584" aria-label="The OTLOB monogram">
+        <g fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
+          <path class="draw" d="M0,330 L0,0 L155,318 L310,0 L310,330"/>
+        </g>
+        <path class="draw" d="M800,165 A172,172 0 1 1 759.8,54.4" fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="round"/>
+        <path class="draw" d="M800,165 L710,165" fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="butt"/>
+        <path class="draw" d="M190,505 L790,505 A110,110 0 0 0 900,395 L900,190 A90,90 0 0 0 810,100" fill="none" stroke="#FF6E54" stroke-width="28" stroke-linecap="round"/>
+        <circle class="pop" cx="660" cy="110" r="26" fill="#FF6E54"/>
+      </svg>
+      <div>
+        <h1>One system,<br>one page.</h1>
+      </div>
+    </div>
+    <p class="lede">
+      This is the design system the OTLOB app is built from, and it is not a picture of one. Every control below
+      plays the value the app actually uses: the same durations, the same curves, the same springs, the same
+      colours, the same type. The counts in the row below are counted from the lists this page runs on, not
+      typed beside them.
+    </p>
+    <div class="rule">
+      <span id="chip-durations"></span>
+      <span id="chip-curves"></span>
+      <span id="chip-springs"></span>
+      <span>Every value reduced-motion aware</span>
+    </div>
+  </div>
+
+  <section id="mark">
+    <div class="shell">
+      <h2>The mark</h2>
+      <p class="sub">
+        The monogram is drawn as vector paths, one unit box of 1000 by 1000, and it draws itself stroke by stroke
+        from a real path length: the M first, then the G's bowl sweeping closed, then the route out along the
+        bottom, up the right and in through the aperture, and the dot landing in the counter. One constant, four
+        seconds, every launch.
+      </p>
+      <p class="source">lib/design_system/brand/mg_mark.dart</p>
+      <div class="mark-stage">
+        <div class="paper">
+          <svg class="mark" id="stage-mark" viewBox="-48 -55 972 584" aria-label="The monogram, drawing itself">
+            <g fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="round" stroke-linejoin="round">
+              <path class="draw" d="M0,330 L0,0 L155,318 L310,0 L310,330"/>
+            </g>
+            <path class="draw" d="M800,165 A172,172 0 1 1 759.8,54.4" fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="round"/>
+            <path class="draw" d="M800,165 L710,165" fill="none" stroke="#16233A" stroke-width="76" stroke-linecap="butt"/>
+            <path class="draw" d="M190,505 L790,505 A110,110 0 0 0 900,395 L900,190 A90,90 0 0 0 810,100" fill="none" stroke="#FF6E54" stroke-width="28" stroke-linecap="round"/>
+            <circle class="pop" cx="660" cy="110" r="26" fill="#FF6E54"/>
+          </svg>
+        </div>
+        <div>
+          <h3>Specification</h3>
+          <p>
+            The letters are one ink at a 76 unit stroke, the route is the brand coral at 28, and the dot is 26 in
+            radius and rests inside the counter. The G's bowl closes from 300 to 320 degrees as it settles, so the
+            letter reads as a G and not an O.
+          </p>
+          <dl>
+            <dt>Box</dt><dd>1000 x 1000, origin top left</dd>
+            <dt>Letter stroke</dt><dd>76</dd>
+            <dt>Route stroke</dt><dd>28</dd>
+            <dt>Dot</dt><dd>r 26 at 660, 110</dd>
+            <dt>Bowl</dt><dd>320&deg; from three o'clock</dd>
+            <dt>Opening</dt><dd>4000 ms, one constant</dd>
+          </dl>
+          <p style="margin-top:18px"><button class="act" id="draw-again">Draw it again</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="motion">
+    <div class="shell">
+      <h2>Motion</h2>
+      <p class="sub">
+        One file holds every duration and every curve. A screen asks for a role, not a number: a tap answering
+        back, a list arriving, a page coming in. Press any card to play that token, and watch the same square
+        travel it travels in the app.
+      </p>
+      <p class="source">lib/design_system/tokens/motion.dart</p>
+      <div class="tokens" id="tokens"></div>
+    </div>
+  </section>
+
+  <section id="stagger">
+    <div class="shell">
+      <h2>Stagger</h2>
+      <p class="sub">
+        A list does not arrive all at once. Each row takes the base entrance and starts 45 milliseconds after the
+        one above it, which is short enough that eight rows finish inside one page transition.
+      </p>
+      <p class="source">OtlobMotion.staggerAt(index)</p>
+      <div class="stagger-wrap">
+        <div class="stagger-list" id="stagger-list"></div>
+        <div class="side-card">
+          <h3>What it is made of</h3>
+          <p>A 240 millisecond entrance on the enter curve, offset by 45 milliseconds per row, capped at eight rows so a long list never trails.</p>
+          <dl>
+            <dt>Entrance</dt><dd>240 ms</dd>
+            <dt>Gap</dt><dd>45 ms</dd>
+            <dt>Curve</dt><dd>cubic-bezier(.16,1,.3,1)</dd>
+            <dt>Travel</dt><dd>10 px, no scale</dd>
+          </dl>
+          <p style="margin-top:16px"><button class="act" id="stagger-play">Play the entrance</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="springs">
+    <div class="shell">
+      <h2>Springs</h2>
+      <p class="sub">
+        Anything that should read as weight moves on a spring instead of a curve: the cart bar landing, a quantity
+        stepping, a sheet settling, a photograph travelling between two screens. Each one is solved from its own
+        mass, stiffness and damping, so the numbers below are the behaviour, not a description of it.
+      </p>
+      <p class="source">OtlobMotion.land / snap / settle / travel</p>
+      <div class="springs" id="spring-list"></div>
+    </div>
+  </section>
+
+  <section id="colour">
+    <div class="shell">
+      <h2>Colour</h2>
+      <p class="sub">
+        One brand coral, one ink, a warm cream ground, and the tints the catalogue is painted with. Click any
+        swatch to copy its value.
+      </p>
+      <p class="source">lib/design_system/tokens/colors.dart</p>
+      <div class="swatches" id="swatches"></div>
+    </div>
+  </section>
+
+  <section id="type">
+    <div class="shell">
+      <h2>Type</h2>
+      <p class="sub">
+        One family, nine roles. The sizes are the sizes the screens set, with the line heights and the letter
+        spacing that go with them, so a heading and a price can never drift apart.
+      </p>
+      <p class="source">lib/design_system/tokens/type_scale.dart</p>
+      <div id="type-rows"></div>
+    </div>
+  </section>
+
+  <section id="shape">
+    <div class="shell">
+      <h2>Shape</h2>
+      <p class="sub">Five corners, each one meaning something: a chip, a field, a card, a sheet, a pill.</p>
+      <p class="source">lib/design_system/tokens/radius.dart</p>
+      <div class="shapes" id="shapes"></div>
+    </div>
+  </section>
+
+  <section id="components">
+    <div class="shell">
+      <h2>Components</h2>
+      <p class="sub">
+        The pieces the screens are assembled from, live rather than pictured: a product card, the filter chips, a
+        field that answers the keyboard, and the home banner turning.
+      </p>
+      <div class="components">
+
+        <div class="card-demo">
+          <div class="photo" style="background-image:url('../assets/assets/imagery/products/treated/iced-coffee.jpg')"></div>
+          <div class="body">
+            <b>Iced Coffee</b>
+            <div class="m">4.8 &middot; Starbucks &middot; 12 min</div>
+            <div class="price">EGP 70</div>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:16px; align-content:start">
+          <div class="chips" id="chips">
+            <button class="chip" aria-pressed="true">All</button>
+            <button class="chip" aria-pressed="false">Burgers</button>
+            <button class="chip" aria-pressed="false">Pizza</button>
+            <button class="chip" aria-pressed="false">Sushi</button>
+            <button class="chip" aria-pressed="false">Salads</button>
+          </div>
+          <div class="field">
+            <label for="demo-field">Email address</label>
+            <input id="demo-field" type="email" placeholder="you@example.com" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="banner-demo">
+          <div class="banner" id="banner">
+            <div class="slide" id="slide-a">
+              <div class="photo" style="background-image:url('../assets/assets/imagery/products/treated/truffle-smash.jpg')"></div>
+              <div class="scrim"></div>
+              <div class="words">
+                <span class="pill"><i></i>Order ahead</span>
+                <b>The brands you already know, delivered</b>
+              </div>
+            </div>
+            <div class="slide" id="slide-b">
+              <div class="photo" style="background-image:url('../assets/assets/imagery/products/treated/iced-coffee.jpg')"></div>
+              <div class="scrim"></div>
+              <div class="words">
+                <span class="pill"><i></i>Coffee o'clock</span>
+                <b>Coffee, cake and donuts, from the counter</b>
+              </div>
+            </div>
+            <div class="dots" id="banner-dots"><i class="on"></i><i></i></div>
+          </div>
+          <div class="banner-bar">
+            <button class="act" id="banner-turn">Turn it</button>
+            <span class="note">600 ms. The photograph and the words travel together, the outgoing slide leaves to the left and the incoming one arrives from the right, so two headlines can never occupy the same space. The dots travel over the same 600 milliseconds.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="gate-section">
+    <div class="shell">
+      <h2>Reduced motion</h2>
+      <p class="sub">
+        Every animation in the app asks the platform first. When the platform asks for reduced motion, the app
+        draws the end state and moves nothing: the list is simply there, the page is simply there, the banner
+        stops turning and the dots still work by hand. The switch in the header does the same thing to this page,
+        so you can see the difference on the same components.
+      </p>
+      <p class="source">OtlobMotion.reduced(context)</p>
+      <p><button class="act ghost" id="gate-2">Toggle reduced motion</button></p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="shell">
+    OTLOB design system &middot; the values on this page are read from the app's own tokens &middot;
+    <a href="../">the app</a> &middot; <a href="https://github.com/mostafa-ghonime/flutter-otlob-app">the repository</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var reduced = false;
+  var body = document.body;
+
+  function ms(v) { return reduced ? 0 : v; }
+
+  /* ---------------- the mark ---------------- */
+
+  function drawMark(svg) {
+    var shapes = svg.querySelectorAll('.draw, .pop');
+    var total = 4000;
+    var lens = [];
+    var sum = 0;
+    shapes.forEach(function (el) {
+      var len = el.tagName === 'circle'
+        ? 2 * Math.PI * parseFloat(el.getAttribute('r'))
+        : el.getTotalLength();
+      lens.push(len);
+      sum += len;
+    });
+    shapes.forEach(function (el, i) {
+      var len = lens[i];
+      el.style.strokeDasharray = len + ' ' + len;
+      el.style.strokeDashoffset = reduced ? 0 : len;
+      el.style.opacity = 1;
+      el.style.transition = 'none';
+    });
+    if (reduced) {
+      shapes.forEach(function (el) { el.style.strokeDashoffset = 0; });
+      return;
+    }
+    // One constant across the whole opening: each shape gets a slice of the
+    // four seconds in proportion to its own length.
+    var at = 0;
+    shapes.forEach(function (el, i) {
+      var share = (lens[i] / sum) * total;
+      el.style.transition = 'stroke-dashoffset ' + share + 'ms linear ' + at + 'ms';
+      at += share;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { el.style.strokeDashoffset = 0; });
+      });
+    });
+  }
+
+  drawMark(document.getElementById('hero-mark'));
+  document.getElementById('draw-again').addEventListener('click', function () {
+    drawMark(document.getElementById('stage-mark'));
+  });
+
+  /* ---------------- motion tokens ---------------- */
+
+  var tokens = [
+    { name: 'instant', value: 90, role: 'A colour or an icon swapping. Below the threshold of noticing.', curve: 'linear' },
+    { name: 'fast', value: 130, role: 'A tap answering back, a badge popping, a chip selecting.', curve: 'cubic-bezier(.34,1.56,.64,1)' },
+    { name: 'base', value: 240, role: 'A list item arriving, a state changing, a field focusing.', curve: 'cubic-bezier(.16,1,.3,1)' },
+    { name: 'slow', value: 360, role: 'A page arriving, a cover collapsing.', curve: 'cubic-bezier(.16,1,.3,1)' },
+    { name: 'page', value: 460, role: 'A shared element travelling between two screens.', curve: 'cubic-bezier(.2,0,0,1)' },
+    { name: 'stagger', value: 45, role: 'The gap between two items of a staggered list.', curve: 'cubic-bezier(.16,1,.3,1)' },
+    { name: 'skeleton', value: 900, role: 'How long the first-load skeleton holds before the content replaces it.', curve: 'cubic-bezier(.16,1,.3,1)' }
+  ];
+
+  var tokenBox = document.getElementById('tokens');
+
+  function playToken(card, t) {
+    var tile = card.querySelector('.tile');
+    var track = card.querySelector('.track');
+    var span = track.clientWidth - 44;
+    tile.style.transition = 'none';
+    tile.style.transform = 'translateX(0)';
+    void tile.offsetWidth;
+    tile.style.transition = 'transform ' + ms(t.value) + 'ms ' + (t.curve === 'linear' ? 'linear' : t.curve);
+    tile.style.transform = 'translateX(' + span + 'px)';
+  }
+
+  tokens.forEach(function (t) {
+    var card = document.createElement('button');
+    card.className = 'token';
+    card.type = 'button';
+    card.innerHTML =
+      '<div class="head"><b>' + t.name + '</b><em>' + t.value + ' ms</em></div>' +
+      '<div class="role">' + t.role + '</div>' +
+      '<div class="track"><div class="tile"></div></div>' +
+      '<div class="curve">' + t.curve + '</div>';
+    card.addEventListener('click', function () { playToken(card, t); });
+    tokenBox.appendChild(card);
+  });
+
+  /* ---------------- stagger ---------------- */
+
+  var rows = [
+    ['IC', 'Iced Coffee', 'EGP 70'],
+    ['CF', 'Caramel Frappuccino', 'EGP 85'],
+    ['TB', 'Truffle Smash Burger', 'EGP 145'],
+    ['PS', 'Pepperoni Slice', 'EGP 95'],
+    ['SC', 'Salmon Crunch Roll', 'EGP 160'],
+    ['CS', 'Caesar Salad', 'EGP 90'],
+    ['CC', 'Chocolate Cake', 'EGP 65'],
+    ['CK', 'Chocolate Chip Cookie', 'EGP 40']
+  ];
+  var list = document.getElementById('stagger-list');
+  rows.forEach(function (r) {
+    var el = document.createElement('div');
+    el.className = 'row';
+    el.innerHTML = '<span class="sw">' + r[0] + '</span><span class="t">' + r[1] + '</span><span class="p">' + r[2] + '</span>';
+    list.appendChild(el);
+  });
+
+  function playStagger() {
+    var items = list.querySelectorAll('.row');
+    items.forEach(function (el, i) {
+      el.style.transition = 'none';
+      el.style.opacity = reduced ? 1 : 0;
+      el.style.transform = reduced ? 'none' : 'translateY(10px)';
+      void el.offsetWidth;
+      var delay = reduced ? 0 : i * 45;
+      el.style.transition = 'opacity ' + ms(240) + 'ms cubic-bezier(.16,1,.3,1) ' + delay + 'ms, transform ' + ms(240) + 'ms cubic-bezier(.16,1,.3,1) ' + delay + 'ms';
+      el.style.opacity = 1;
+      el.style.transform = 'none';
+    });
+  }
+  document.getElementById('stagger-play').addEventListener('click', playStagger);
+
+  /* ---------------- springs ---------------- */
+
+  var springs = [
+    { name: 'land', m: 1, k: 420, c: 26, role: 'The cart bar landing after the first add.' },
+    { name: 'snap', m: 1, k: 640, c: 34, role: 'A quantity stepping, a chip snapping to its new size.' },
+    { name: 'settle', m: 1.2, k: 320, c: 30, role: 'A sheet or a panel settling into place.' },
+    { name: 'travel', m: 1, k: 380, c: 39, role: 'A shared element in flight between two screens.' }
+  ];
+
+  /* The six curves the motion file names, in the same order. */
+  var curves = [
+    { name: 'press', value: 'cubic-bezier(.34,1.56,.64,1)', role: 'A control answering a finger.' },
+    { name: 'enter', value: 'cubic-bezier(.16,1,.3,1)', role: 'Anything arriving on screen.' },
+    { name: 'exit', value: 'cubic-bezier(.7,0,.84,0)', role: 'Anything leaving.' },
+    { name: 'emphasised', value: 'cubic-bezier(.2,0,0,1)', role: 'The one move a screen is built around.' },
+    { name: 'linear', value: 'linear', role: 'A progress line, a spinner.' },
+    { name: 'loop', value: 'ease-in-out', role: 'A drift that never settles.' }
+  ];
+
+  (function () {
+    function set(id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+    set('chip-durations', tokens.length + ' durations');
+    set('chip-curves', curves.length + ' curves');
+    set('chip-springs', springs.length + ' springs');
+  })();
+
+  var springBox = document.getElementById('spring-list');
+
+  // The step response of a damped spring, solved rather than tuned: this is
+  // the same mass, stiffness and damping the app hands to its spring spec.
+  function settleTime(s) {
+    var w0 = Math.sqrt(s.k / s.m);
+    var zeta = s.c / (2 * Math.sqrt(s.k * s.m));
+    var t = 0;
+    var dt = 0.002;
+    for (var i = 0; i < 6000; i++) {
+      var x = response(s, t);
+      if (Math.abs(1 - x) > 0.01) { t += dt; } else { break; }
+    }
+    return t;
+  }
+  function response(s, t) {
+    var w0 = Math.sqrt(s.k / s.m);
+    var zeta = s.c / (2 * Math.sqrt(s.k * s.m));
+    if (zeta < 1) {
+      var wd = w0 * Math.sqrt(1 - zeta * zeta);
+      return 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta * w0 / wd) * Math.sin(wd * t));
+    }
+    return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+  }
+  function overshoot(s) {
+    var w0 = Math.sqrt(s.k / s.m);
+    var zeta = s.c / (2 * Math.sqrt(s.k * s.m));
+    if (zeta >= 1) return 0;
+    return Math.exp(-Math.PI * zeta / Math.sqrt(1 - zeta * zeta)) * 100;
+  }
+
+  springs.forEach(function (s) {
+    var el = document.createElement('button');
+    el.className = 'spring';
+    el.type = 'button';
+    el.innerHTML =
+      '<div class="lane"><div class="brick"></div><div class="target"></div></div>' +
+      '<b>' + s.name + '</b>' +
+      '<div class="role" style="font-size:12px;color:var(--muted);margin:2px 0 8px">' + s.role + '</div>' +
+      '<div class="spec">mass ' + s.m + ' &middot; stiffness ' + s.k + ' &middot; damping ' + s.c + '</div>' +
+      '<div class="spec">settles in ' + Math.round(settleTime(s) * 1000) + ' ms &middot; overshoot ' + overshoot(s).toFixed(1) + '%</div>';
+    el.addEventListener('click', function () { runSpring(el, s); });
+    springBox.appendChild(el);
+  });
+
+  function runSpring(card, s) {
+    var brick = card.querySelector('.brick');
+    var lane = card.querySelector('.lane');
+    var span = lane.clientWidth - 30;
+    if (reduced) { brick.style.transform = 'translateX(' + span + 'px)'; return; }
+    var start = null;
+    var total = settleTime(s) * 1000 + 80;
+    function frame(now) {
+      if (start === null) start = now;
+      var t = (now - start) / 1000;
+      var x = Math.min(response(s, t), 1.6);
+      brick.style.transform = 'translateX(' + (x * span) + 'px)';
+      if (now - start < total) requestAnimationFrame(frame);
+      else brick.style.transform = 'translateX(' + span + 'px)';
+    }
+    brick.style.transform = 'translateX(0)';
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- palette ---------------- */
+
+  var colours = [
+    ['brand', '#FF6E54'], ['brandStrong', '#C93F22'], ['brandPressed', '#E85F46'],
+    ['brandSoft', '#FFF0F0'], ['brandTint', '#FFF5F3'], ['onBrand', '#0A192F'],
+    ['ink', '#0A192F'], ['inkSoft', '#111827'], ['body', '#2C2C2C'],
+    ['muted', '#6B7280'], ['mutedBlue', '#667799'], ['cream', '#FBF7F1'],
+    ['surface', '#FFFFFF'], ['surfaceAlt', '#FBF7F2'], ['surfaceSoft', '#F4F0EA'],
+    ['line', '#E6E0D7'], ['success', '#0F7A42'], ['warning', '#B45309'],
+    ['danger', '#B3261E'], ['tintPeach', '#FFF7ED'], ['tintPink', '#FDF2F8'],
+    ['tintPurple', '#F5F3FF'], ['tintBlue', '#EFF6FF'], ['tintGreen', '#ECFDF5'],
+    ['tintYellow', '#FFF9E6'], ['tintRose', '#FFF0F0'], ['tintGrey', '#F4F0EA']
+  ];
+
+  var swatchBox = document.getElementById('swatches');
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+
+  function say(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1600);
+  }
+
+  colours.forEach(function (c) {
+    var el = document.createElement('button');
+    el.className = 'swatch';
+    el.type = 'button';
+    el.innerHTML = '<div class="chip" style="background:' + c[1] + '"></div>' +
+      '<div class="meta"><b>' + c[0] + '</b><span>' + c[1] + '</span></div>';
+    el.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(c[1]).then(function () { say(c[1] + ' copied'); }, function () { say(c[1]); });
+      } else {
+        say(c[1]);
+      }
+    });
+    swatchBox.appendChild(el);
+  });
+
+  /* ---------------- type ---------------- */
+
+  var type = [
+    ['display', 28, 1.2, 700, '-0.4px', 'The screen a person lands on', 'var(--ink)'],
+    ['screenTitle', 24, 1.25, 700, '-0.3px', 'Restaurant detail', 'var(--ink)'],
+    ['section', 17, 1.3, 600, '-0.2px', 'Popular right now', 'var(--ink)'],
+    ['price', 16, 1.3, 600, '0', 'EGP 145', 'var(--ink)'],
+    ['cardTitle', 15, 1.3, 600, '0', 'Truffle Smash Burger', 'var(--ink)'],
+    ['button', 15, 1.2, 600, '0', 'Place order', 'var(--ink)'],
+    ['body', 13, 1.55, 400, '0', 'Burgers, sushi and salad for tonight, delivered from the counter.', 'var(--body)'],
+    ['meta', 12, 1.4, 400, '0', '4.8 · 12 min · EGP 15 delivery', 'var(--muted)'],
+    ['label', 11, 1.3, 500, '0.6px', 'CATEGORIES', 'var(--muted)']
+  ];
+
+  var typeBox = document.getElementById('type-rows');
+  type.forEach(function (t) {
+    var row = document.createElement('div');
+    row.className = 'type-row';
+    row.innerHTML =
+      '<div class="label">' + t[0] + '<em>' + t[1] + ' / ' + t[2] + ' / ' + t[3] + '</em></div>' +
+      '<div style="font-size:' + t[1] + 'px;line-height:' + t[2] + ';font-weight:' + t[3] +
+      ';letter-spacing:' + t[4] + ';color:' + t[6] +
+      ';text-transform:' + (t[0] === 'label' ? 'uppercase' : 'none') + '">' + t[5] + '</div>';
+    typeBox.appendChild(row);
+  });
+
+  /* ---------------- shape ---------------- */
+
+  var radii = [['chip', 12], ['field', 16], ['card', 20], ['sheet', 28], ['pill', 999]];
+  var shapeBox = document.getElementById('shapes');
+  radii.forEach(function (r) {
+    var el = document.createElement('div');
+    el.className = 'shape';
+    el.style.borderRadius = (r[1] === 999 ? 999 : r[1]) + 'px';
+    el.innerHTML = '<div style="text-align:center"><b>' + r[0] + '</b><br><span>' + r[1] + '</span></div>';
+    shapeBox.appendChild(el);
+  });
+
+  /* ---------------- chips and the banner turn ---------------- */
+
+  document.querySelectorAll('#chips .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      document.querySelectorAll('#chips .chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+      chip.setAttribute('aria-pressed', 'true');
+    });
+  });
+
+  var banner = document.getElementById('banner');
+  var slideA = document.getElementById('slide-a');
+  var slideB = document.getElementById('slide-b');
+  var dots = document.getElementById('banner-dots').children;
+  var onA = true;
+  var turning = false;
+
+  function place(slide, offset, opacity) {
+    slide.style.transform = 'translateX(' + offset + '%)';
+    slide.style.opacity = opacity;
+  }
+
+  function settleBanner() {
+    place(onA ? slideA : slideB, 0, 1);
+    place(onA ? slideB : slideA, 100, 0);
+    dots[0].className = onA ? 'on' : '';
+    dots[1].className = onA ? '' : 'on';
+  }
+
+  function turn() {
+    if (turning) return;
+    turning = true;
+    var out = onA ? slideA : slideB;
+    var inn = onA ? slideB : slideA;
+    var d = ms(600);
+    out.style.transition = 'transform ' + d + 'ms cubic-bezier(.16,1,.3,1), opacity ' + d + 'ms cubic-bezier(.16,1,.3,1)';
+    inn.style.transition = 'transform ' + d + 'ms cubic-bezier(.16,1,.3,1), opacity ' + d + 'ms cubic-bezier(.16,1,.3,1)';
+    place(out, -100, 0);
+    place(inn, 0, 1);
+    onA = !onA;
+    dots[0].className = onA ? 'on' : '';
+    dots[1].className = onA ? '' : 'on';
+    setTimeout(function () {
+      out.style.transition = 'none';
+      place(out, 100, 0);
+      turning = false;
+    }, d + 20);
+  }
+
+  document.getElementById('banner-turn').addEventListener('click', turn);
+  banner.addEventListener('click', turn);
+  settleBanner();
+
+  /* ---------------- the reduced-motion gate ---------------- */
+
+  var gate = document.getElementById('gate');
+  function setReduced(value) {
+    reduced = value;
+    body.classList.toggle('reduced', value);
+    gate.setAttribute('aria-pressed', value ? 'true' : 'false');
+    if (value) {
+      document.querySelectorAll('.stagger-list .row').forEach(function (el) {
+        el.style.opacity = 1; el.style.transform = 'none';
+      });
+    }
+  }
+  gate.addEventListener('click', function () { setReduced(!reduced); });
+  document.getElementById('gate-2').addEventListener('click', function () { setReduced(!reduced); });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setReduced(true);
+  }
+
+  // First view of the list: bring the rows in once, the way a screen does.
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { playStagger(); io.disconnect(); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(list);
+    // If the observer never fires, the rows must still arrive: a list that
+    // waits for a scroll that does not happen is an empty list.
+    setTimeout(function () {
+      var first = list.querySelector('.row');
+      if (first && getComputedStyle(first).opacity === '0') playStagger();
+    }, 1200);
+  } else {
+    playStagger();
+  }
+})();
+</script>
+</body>
+</html>

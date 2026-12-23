@@ -31,7 +31,7 @@ class NearbyPlace {
   /// The second line of an address: street and number when there is one,
   /// otherwise the district, otherwise nothing at all rather than a dash.
   String? get addressLine {
-    final String? line = switch ((street, houseNumber)) {
+    final line = switch ((street, houseNumber)) {
       (final String s, final String n) => '$n $s',
       (final String s, null) => s,
       _ => null,
@@ -52,10 +52,10 @@ class NearbyPlace {
   };
 
   static NearbyPlace? fromJson(Map<String, Object?> json) {
-    final Object? id = json['id'];
-    final Object? name = json['name'];
-    final Object? lat = json['lat'];
-    final Object? lon = json['lon'];
+    final id = json['id'];
+    final name = json['name'];
+    final lat = json['lat'];
+    final lon = json['lon'];
     if (id is! String || name is! String || lat is! num || lon is! num) {
       return null;
     }

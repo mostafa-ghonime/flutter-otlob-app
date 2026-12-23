@@ -8,7 +8,7 @@ import 'package:otlob_app/widgets/product_card.dart';
 
 void main() {
   test('catalog counts', () {
-    // ignore: avoid_print
+    // ignore: avoid_print, this test exists to print the catalogue counts
     print(
       'products=${Catalog.products.length} restaurants=${Catalog.restaurants.length} categories=${Catalog.categories.length}',
     );
@@ -27,7 +27,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 1500));
-    // ignore: avoid_print
+    // ignore: avoid_print, this test exists to print the card count
     print('cards=${find.byType(ProductCard).evaluate().length}');
   });
 }

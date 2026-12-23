@@ -13,7 +13,7 @@ abstract final class StagePhoto {
   /// The first dish in [categoryId] that has a real photograph.
   static String? forCategory(String categoryId) {
     for (final dish in Catalog.productsForCategory(categoryId)) {
-      final String? photo = dish.imageAsset;
+      final photo = dish.imageAsset;
       if (photo != null) return photo;
     }
     return null;
@@ -22,7 +22,7 @@ abstract final class StagePhoto {
   /// The first dish [brandName] sells that has a real photograph.
   static String? forBrand(String brandName) {
     for (final dish in Catalog.productsForBrand(brandName)) {
-      final String? photo = dish.imageAsset;
+      final photo = dish.imageAsset;
       if (photo != null) return photo;
     }
     return null;

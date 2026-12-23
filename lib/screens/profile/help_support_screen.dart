@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/router/router_extensions.dart';
@@ -95,8 +94,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        actions: const <Widget>[OtlobMarkAction()],
-        title: Text('Help & Support'),
+        title: const Text('Help & Support'),
         leading: FocusHalo(
           shape: BoxShape.circle,
           child: IconButton(

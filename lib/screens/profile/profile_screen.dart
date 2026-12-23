@@ -3,32 +3,114 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'package:otlob_app/design_system/design_system.dart';
-import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
-import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/widgets/otlob_snack.dart';
-import 'package:otlob_app/widgets/fade_slide_in.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/menu_tile.dart';
+import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/page_title.dart';
+import 'package:otlob_app/widgets/press_scale.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/profile_header_card.dart';
 import 'package:otlob_app/widgets/section_header.dart';
 
-class ProfileScreen extends ConsumerWidget {
+/// The person's page: who they are, what they have saved, and the way out.
+///
+/// It follows the same rule as every screen since the home: the shell is solid
+/// on the frame the screen is first painted - the title row, the identity card,
+/// the three numbers and the two section heads - and only the menu rows under
+/// them arrive on the stagger. A page that fades in as a whole is a page that
+/// is blank while it arrives, and a page that leaves its body empty while the
+/// rows travel is the same fault one step later.
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
-  void _comingSoon(BuildContext context, String label) {
+  @override
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  /// How many orders the account has, and how many addresses. Both come from
+  /// the same places the Orders and Addresses screens read, so the numbers on
+  /// this page cannot disagree with the pages they lead to. Null means "not
+  /// known yet", which draws a small shimmer rather than a zero: a zero is a
+  /// fact and this is not one yet.
+  int? _orders;
+  int? _addresses;
+
+  /// True when a number cannot be known on this build - no store behind the
+  /// account, or a load that did not answer. The tile then shows a dash rather
+  /// than a shimmer that never stops, because a shimmer is a promise and this
+  /// is an answer.
+  bool _noOrders = false;
+  bool _noAddresses = false;
+  StreamSubscription<Object?>? _ordersSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // After the first frame: the shell must be painted before anything reaches
+    // for a repository, so the screen never opens on nothing.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    if (!mounted) {
+      return;
+    }
+    final auth = ref.read(authProvider);
+    final uid = auth?.user?.uid;
+    if (uid == null) {
+      return;
+    }
+    final gateway = ref.read(ordersProvider);
+    if (gateway == null) {
+      setState(() => _noOrders = true);
+    } else {
+      _ordersSub = gateway.watch(uid).listen(
+        (orders) {
+          if (mounted) {
+            setState(() => _orders = orders.length);
+          }
+        },
+        onError: (Object _) {},
+      );
+    }
+    final profile = ref.read(profileProvider);
+    if (profile == null) {
+      if (mounted) {
+        setState(() => _noAddresses = true);
+      }
+      return;
+    }
+    final addresses = await profile.loadAddresses(uid);
+    if (mounted) {
+      setState(() {
+        _addresses = addresses.length;
+        _noAddresses = false;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_ordersSub?.cancel());
+    super.dispose();
+  }
+
+  void _comingSoon(String label) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(OtlobSnack.message('$label is not part of this build.'));
   }
 
-  void _logOut(BuildContext context, WidgetRef ref) {
+  void _logOut() {
     ref.read(cartProvider).clear();
     unawaited(ref.read(authProvider)?.signOut());
     // The app navigates with the router, not with named routes on a
@@ -37,60 +119,128 @@ class ProfileScreen extends ConsumerWidget {
     context.go(AppRoutes.login);
   }
 
+  /// The page is one piece. The profile is a list of doors, not a feed: a
+  /// stagger here only ever leaves gaps where the rows have not arrived yet,
+  /// which is the same fault as a screen that fades in as a whole, one step
+  /// later. The motion on this screen is the press, the shimmer on a number
+  /// that is still coming, and the page transition itself.
+  Widget _slot(int index, Widget child) => child;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final auth = ref.watch(authProvider);
+    final user = auth?.user;
+    final favourites = ref.watch(favouritesProvider);
+    final saved = favourites.restaurants.length + favourites.products.length;
+    final name = user?.displayName?.trim();
+    final display = (name != null && name.isNotEmpty)
+        ? name
+        : (user?.email ?? 'Signed in');
+
     return SafeArea(
       bottom: false,
       child: ListView(
         // The capsule floats over the page, so the foot needs its clearance or
-        // the last control - Log out - comes to rest behind the bar. Caught in
-        // a capture of the screen: the row was half hidden under the capsule.
+        // the last control - Log out - comes to rest behind the bar.
         padding: const EdgeInsets.fromLTRB(
           20,
-          16,
+          12,
           20,
           26 + AppBottomNav.clearance,
         ),
         children: <Widget>[
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(0),
-            child: PageTitle(
+          _slot(
+            0,
+            PageTitle(
               title: 'Profile',
               style: AppTextStyles.display.copyWith(color: AppColors.inkSoft),
+              trailing: PressScale(
+                onTap: () => context.push(AppRoutes.settings),
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(OtlobRadius.field),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: const Icon(
+                    Icons.settings_outlined,
+                    size: 20,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 28),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(1),
-            child: Builder(
-              builder: (context) {
-                final auth = ref.watch(authProvider);
-                final user = auth?.user;
-                // Signed out, the page must not wear someone else's identity.
-                // It asks the visitor to sign in instead. Row 145.
-                if (user == null) {
-                  return const _SignedOutCard();
-                }
-                return ProfileHeaderCard(
-                  name: user.displayName?.trim().isNotEmpty == true
-                      ? user.displayName!.trim()
-                      : (user.email ?? 'Signed in'),
-                  email: user.email ?? '',
-                  onEdit: () => _comingSoon(context, 'Editing your profile'),
-                );
-              },
+          const SizedBox(height: 20),
+          _slot(
+            1,
+            user == null
+                ? const _SignedOutCard()
+                : ProfileHeaderCard(
+                    name: display,
+                    email: user.email ?? '',
+                    onEdit: () => _comingSoon('Editing your profile'),
+                  ),
+          ),
+          const SizedBox(height: 16),
+          _slot(
+            2,
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: _StatTile(
+                    label: 'Orders',
+                    value: _orders,
+                    unknown: _noOrders,
+                    icon: Icons.receipt_long_outlined,
+                    icon3d: 'receipt',
+                    tint: AppColors.tintPeach,
+                    accent: AppColors.primaryStrong,
+                    onTap: () => context.go(AppRoutes.orders),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatTile(
+                    label: 'Saved',
+                    value: saved,
+                    icon: Icons.favorite_border_rounded,
+                    icon3d: 'heart',
+                    tint: AppColors.tintRose,
+                    accent: AppColors.primaryStrong,
+                    onTap: () => context.push(AppRoutes.favourites),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatTile(
+                    label: 'Addresses',
+                    value: _addresses,
+                    unknown: _noAddresses,
+                    icon: Icons.place_outlined,
+                    icon3d: 'pin',
+                    tint: AppColors.tintBlue,
+                    accent: AppColors.ink,
+                    onTap: () => context.push(AppRoutes.addresses),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 28),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(2),
-            child: const SectionHeader(title: 'Account', eyebrow: true),
+          const SizedBox(height: 26),
+          _slot(
+            3,
+            const SectionHeader(title: 'Account', eyebrow: true),
           ),
           const SizedBox(height: 12),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(2),
-            child: MenuTile(
+          _slot(
+            3,
+            MenuTile(
               icon: Icons.assignment_outlined,
+              icon3d: 'receipt',
               emphasis: true,
               title: 'My Orders',
               subtitle: 'View your order history',
@@ -98,76 +248,165 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(3),
-            child: MenuTile(
-              icon: Icons.favorite_border_rounded,
-              title: 'Favourites',
-              subtitle: 'Saved restaurants and dishes',
-              onTap: () => context.push(AppRoutes.favourites),
-            ),
-          ),
-          const SizedBox(height: 12),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(3),
-            child: MenuTile(
+          _slot(
+            4,
+            MenuTile(
               icon: Icons.place_outlined,
+              icon3d: 'pin',
               title: 'My Address',
               subtitle: 'Manage saved addresses',
               onTap: () => context.push(AppRoutes.addresses),
             ),
           ),
           const SizedBox(height: 24),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(4),
-            child: const SectionHeader(title: 'More', eyebrow: true),
+          _slot(
+            5,
+            const SectionHeader(title: 'More', eyebrow: true),
           ),
           const SizedBox(height: 12),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(4),
-            child: MenuTile(
+          _slot(
+            5,
+            MenuTile(
               icon: Icons.settings_outlined,
+              icon3d: 'gear',
               title: 'Settings',
               subtitle: 'App preferences',
               onTap: () => context.push(AppRoutes.settings),
             ),
           ),
           const SizedBox(height: 12),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(5),
-            child: MenuTile(
+          _slot(
+            6,
+            MenuTile(
               icon: Icons.help,
+              icon3d: 'help',
               title: 'Help & Support',
               subtitle: 'Get help or contact us',
               onTap: () => context.push(AppRoutes.support),
             ),
           ),
-          const SizedBox(height: 36),
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(7),
-            child: const Center(
+          const SizedBox(height: 34),
+          _slot(
+            7,
+            const Center(
               // The mark alone, not the lockup: at this size the wordmark is
-              // below the size its own spec says it survives at, and a
-              // half-legible OTLOB under a legible MG reads as a mistake.
+              // below the size its own spec says it survives at.
               child: Opacity(
                 opacity: 0.45,
                 child: MgMark(size: 26, tone: MgTone.monoInk),
               ),
             ),
           ),
-          const SizedBox(height: 31),
-          if (ref.watch(authProvider)?.user != null)
-            FadeSlideIn(
-              delay: AppMotion.staggerAt(6),
-              child: PrimaryButton(
+          const SizedBox(height: 26),
+          if (user != null)
+            _slot(
+              7,
+              PrimaryButton(
                 label: 'Log out',
                 icon: Icons.logout_rounded,
                 tone: ButtonTone.soft,
                 radius: 18,
-                onPressed: () => _logOut(context, ref),
+                onPressed: _logOut,
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// One of the three numbers at the top: what it counts, and where it leads.
+///
+/// It is a pastel tile rather than a row of text because the number is the
+/// point: the eye should be able to read "3 orders" without reading.
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.label,
+    required this.value,
+    required this.icon, required this.tint, required this.accent, required this.onTap, this.unknown = false,
+    this.icon3d,
+  });
+
+  final String label;
+
+  /// Null while the number is still being fetched: a shimmer, not a zero.
+  final int? value;
+
+  /// The number is not knowable here: a dash, not a shimmer that never ends.
+  final bool unknown;
+  final IconData icon;
+
+  /// The rendered icon that sits on the tile when there is one.
+  final String? icon3d;
+
+  final Color tint;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        decoration: BoxDecoration(
+          color: tint,
+          borderRadius: BorderRadius.circular(OtlobRadius.card),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (icon3d == null) Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 17, color: accent),
+                  ) else Icon3D(icon3d!, size: 32),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 26,
+              child: value == null
+                  ? Align(
+                      alignment: Alignment.centerLeft,
+                      child: unknown
+                          ? Text(
+                              '-',
+                              style: AppTextStyles.section.copyWith(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.muted,
+                              ),
+                            )
+                          : const ShimmerBlock(
+                              width: 26,
+                              height: 16,
+                              radius: 6,
+                            ),
+                    )
+                  : Text(
+                      '$value',
+                      style: AppTextStyles.section.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
+                    ),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.meta.copyWith(
+                fontSize: 11.5,
+                color: AppColors.inkSoft,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -184,7 +423,7 @@ class _SignedOutCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(OtlobRadius.xl),
+        borderRadius: BorderRadius.circular(OtlobRadius.card),
         border: Border.all(color: AppColors.line),
       ),
       child: Column(

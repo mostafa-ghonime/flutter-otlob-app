@@ -2,9 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/mg_chip.dart';
 
-import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/product.dart';
-import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
 

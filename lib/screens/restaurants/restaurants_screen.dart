@@ -1,8 +1,10 @@
 import 'dart:async';
 
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/core/clock.dart';
+import 'package:otlob_app/core/opening_hours.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/icons/otlob_icon.dart';
@@ -15,13 +17,14 @@ import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
-import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/filter_pill_bar.dart';
 import 'package:otlob_app/widgets/loading_list.dart';
+import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/restaurant_card.dart';
 import 'package:otlob_app/widgets/search_field.dart';
+import 'package:otlob_app/widgets/shimmer.dart';
 
 /// The four ways the list can be ordered. The row prints the mode's own name
 /// and nothing else, so the label never has to be cut to fit.
@@ -63,9 +66,18 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
   // not watch a list they could already be reading build itself from nothing.
   _LoadState _state = _LoadState.ready;
 
+  /// Whether the list has had its entrance. The skeleton holds the page until
+  /// it has, so no frame carries the count and the sort over an empty list.
+  bool _entered = false;
+
   @override
   void initState() {
     super.initState();
+    Future<void>.delayed(AppMotion.base + AppMotion.staggerAt(2), () {
+      if (mounted) {
+        setState(() => _entered = true);
+      }
+    });
     final forced = forcedState('restaurants');
     if (forced == 'noresults') {
       _query = 'saffron tonic';
@@ -104,7 +116,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
               restaurant.name.toLowerCase().contains(query) ||
               restaurant.tags.any((tag) => tag.toLowerCase().contains(query));
           final matchesFilter = switch (_filterIndex) {
-            1 => restaurant.isOpen,
+            1 => openingStatusAt(restaurant, ref.watch(clockProvider)()).isOpen,
             2 => restaurant.hasFastDelivery,
             3 => restaurant.promo != null,
             _ => true,
@@ -221,7 +233,11 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
 
   Widget _buildList() {
     final results = _results;
-    return ListView(
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        if (!_entered && results.isNotEmpty) const _RowsSkeleton(),
+        ListView(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 26),
       children: <Widget>[
         SearchField(
@@ -347,6 +363,8 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
               ),
             ),
       ],
+        ),
+      ],
     );
   }
 }
@@ -385,7 +403,7 @@ class _RoundHeaderButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
-              OtlobIcon(kind: kind, size: 20, color: AppColors.ink),
+              OtlobIcon(kind: kind, size: 20),
               if (dot)
                 Positioned(
                   top: 10,
@@ -405,6 +423,28 @@ class _RoundHeaderButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The list before the list: three card blocks under the header the screen has
+/// already painted. It sits behind the rows as they rise, so the page is never
+/// a count and a sort control over nothing.
+class _RowsSkeleton extends StatelessWidget {
+  const _RowsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 150, 20, 26),
+      physics: const NeverScrollableScrollPhysics(),
+      children: <Widget>[
+        for (var i = 0; i < 3; i++)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: ShimmerBox(height: 300),
+          ),
+      ],
     );
   }
 }

@@ -37,8 +37,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final Product photographed = Catalog.productById('iced-coffee');
-    final Product unphotographed = Product(
+    final photographed = Catalog.productById('iced-coffee');
+    final unphotographed = Product(
       id: 'iced-coffee-no-photo',
       name: photographed.name,
       brand: photographed.brand,

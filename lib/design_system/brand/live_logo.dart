@@ -117,7 +117,7 @@ class _LiveLogoState extends State<LiveLogo> {
         mouseCursor: widget.onTap == null
             ? MouseCursor.defer
             : SystemMouseCursors.click,
-        onShowFocusHighlight: (bool focused) {
+        onShowFocusHighlight: (focused) {
           if (focused) {
             _play();
           }

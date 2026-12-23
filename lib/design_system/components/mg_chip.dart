@@ -56,23 +56,23 @@ class MgChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool filled = selected || tone == MgChipTone.brand;
-    final Color background = switch (tone) {
+    final filled = selected || tone == MgChipTone.brand;
+    final background = switch (tone) {
       MgChipTone.onPhoto => OtlobColors.ink.withValues(alpha: 0.74),
       _ when filled => OtlobColors.brand,
       _ => OtlobColors.surface,
     };
-    final Color foreground = switch (tone) {
+    final foreground = switch (tone) {
       MgChipTone.onPhoto => Colors.white,
       _ when filled => OtlobColors.ink,
       _ => OtlobColors.inkSoft,
     };
-    final Color border = switch (tone) {
+    final border = switch (tone) {
       MgChipTone.onPhoto => Colors.white.withValues(alpha: 0.18),
       _ when filled => OtlobColors.brand,
       _ => OtlobColors.line,
     };
-    final double height = fontSize * 2.3;
+    final height = fontSize * 2.3;
     final Widget content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       children: <Widget>[
@@ -125,7 +125,7 @@ class MgChip extends StatelessWidget {
       child: Center(widthFactor: 1, child: content),
     );
 
-    final Widget answer = onTap == null
+    final answer = onTap == null
         ? chip
         : PressScale(scale: 0.94, onTap: onTap, child: chip);
 

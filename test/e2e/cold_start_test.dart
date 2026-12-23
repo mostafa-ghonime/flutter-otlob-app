@@ -1,21 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:otlob_app/router/app_router.dart';
-import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
 import 'package:otlob_app/screens/cart/cart_screen.dart';
 import 'package:otlob_app/screens/cart/order_confirmation_screen.dart';
 import 'package:otlob_app/screens/home/home_screen.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
 import 'package:otlob_app/screens/product/product_details_screen.dart';
+import 'package:otlob_app/screens/splash/splash_screen.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/product_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_auth.dart';
 import '../support/fake_orders.dart';
@@ -57,14 +56,22 @@ void main() {
             child: MaterialApp.router(
               theme: AppTheme.light,
               debugShowCheckedModeBanner: false,
-              routerConfig: createRouter(initialLocation: AppRoutes.splash),
+              routerConfig: createRouter(),
             ),
           ),
         ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.pump(const Duration(seconds: 5));
+    // The splash holds for its own length, which is a constant on the screen
+    // rather than a number in this test: a longer opening must not read here
+    // as a broken one.
+    // The hold, then the screen behind it: the handover waits for the next
+    // screen's photographs, so the clock has to cover that too.
+    await tester.pump(kSplashOpening + const Duration(milliseconds: 200));
+    // A second pump for the work the handover starts on its own clock: the
+    // photographs it waits for are decoded after the hold has already fired.
+    await tester.pump(const Duration(milliseconds: 1200));
     await tester.pumpAndSettle();
     expect(find.byType(OnboardingScreen), findsOneWidget);
 

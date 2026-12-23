@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
@@ -10,9 +8,10 @@ import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
-import 'package:otlob_app/widgets/app_sheet.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/app_sheet.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/shimmer.dart';
 import 'package:otlob_app/widgets/staggered_list_view.dart';
 
 /// Where the app delivers to: the addresses on the account, one of them the
@@ -114,8 +113,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(
-        actions: const <Widget>[OtlobMarkAction()],
-        title: Text('My Address'),
+        title: const Text('My Address'),
         leading: FocusHalo(
           shape: BoxShape.circle,
           child: IconButton(
@@ -126,7 +124,7 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const _AddressesSkeleton()
           : StaggeredListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
               children: <Widget>[
@@ -358,6 +356,32 @@ class _AddressSheetState extends State<_AddressSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The page while the addresses are on their way: the title, the line under it
+/// and two cards, in blocks. A spinner in the middle of an empty page says
+/// nothing about what is coming; this is the page itself, greyed.
+class _AddressesSkeleton extends StatelessWidget {
+  const _AddressesSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
+      physics: const NeverScrollableScrollPhysics(),
+      children: const <Widget>[
+        ShimmerBox(height: 26, width: 150, radius: 8),
+        SizedBox(height: 10),
+        ShimmerBox(height: 14, width: 270, radius: 7),
+        SizedBox(height: 22),
+        ShimmerBox(height: 108, radius: 20),
+        SizedBox(height: 10),
+        ShimmerBox(height: 108, radius: 20),
+        SizedBox(height: 18),
+        ShimmerBox(height: 52, radius: 26),
+      ],
     );
   }
 }
