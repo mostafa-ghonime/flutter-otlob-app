@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/brand/stage_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
@@ -28,7 +27,10 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 const Duration kBrandsBandPeriod = Duration(seconds: 24);
 
 class BrandsBand extends StatefulWidget {
-  const BrandsBand({required this.onTap, super.key});
+  const BrandsBand({required this.brands, required this.onTap, super.key});
+
+  /// The brands to draw, in the order the shop sent them.
+  final List<Brand> brands;
 
   final void Function(Brand brand) onTap;
 
@@ -91,7 +93,9 @@ class _BrandsBandState extends State<BrandsBand>
 
   @override
   Widget build(BuildContext context) {
-    const brands = Catalog.brands;
+    // The band is the shop's brands, handed in by the screen that read them:
+    // the widget draws, the screen fetches.
+    final brands = widget.brands;
     if (brands.isEmpty) {
       return const SizedBox.shrink();
     }

@@ -9,6 +9,7 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
@@ -62,6 +63,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _load() async {
     if (!mounted) {
+      return;
+    }
+    // The shop is the account the orders and the address actually belong to.
+    // When there is a shop session, this page counts what the shop holds and
+    // leaves Firebase alone, so the two can never disagree on screen.
+    final shop = ref.read(apiSessionProvider);
+    if (shop != null) {
+      await _loadFromShop();
       return;
     }
     final auth = ref.read(authProvider);
@@ -126,16 +135,43 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   /// that is still coming, and the page transition itself.
   Widget _slot(int index, Widget child) => child;
 
+  /// The shop's own numbers. One address or none, because the API keeps one;
+  /// the order count from the same provider the Orders screen reads.
+  Future<void> _loadFromShop() async {
+    try {
+      final orders = await ref.read(shopOrdersProvider.future);
+      if (!mounted) return;
+      setState(() => _orders = orders.length);
+    } on Object catch (_) {
+      if (mounted) setState(() => _noOrders = true);
+    }
+    try {
+      final address = await ref.read(addressProvider.future);
+      if (!mounted) return;
+      setState(() => _addresses = address == null ? 0 : 1);
+    } on Object catch (_) {
+      if (mounted) setState(() => _noAddresses = true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final user = auth?.user;
+    final shop = ref.watch(apiSessionProvider);
     final favourites = ref.watch(favouritesProvider);
     final saved = favourites.restaurants.length + favourites.products.length;
-    final name = user?.displayName?.trim();
+    // The shop account is the one that owns the orders, the address and the
+    // basket, so its name and address lead. Firebase fills in only for a
+    // GitHub sign-in that has not reached the shop yet.
+    final shopName = shop?.displayName.trim();
+    final name = (shopName != null && shopName.isNotEmpty)
+        ? shopName
+        : user?.displayName?.trim();
+    final email = shop?.email ?? user?.email ?? '';
     final display = (name != null && name.isNotEmpty)
         ? name
-        : (user?.email ?? 'Signed in');
+        : (email.isNotEmpty ? email : 'Signed in');
 
     return SafeArea(
       bottom: false,
@@ -177,11 +213,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           const SizedBox(height: 20),
           _slot(
             1,
-            user == null
+            (user == null && shop == null)
                 ? const _SignedOutCard()
                 : ProfileHeaderCard(
                     name: display,
-                    email: user.email ?? '',
+                    email: email,
                     onEdit: () => _comingSoon('Editing your profile'),
                   ),
           ),

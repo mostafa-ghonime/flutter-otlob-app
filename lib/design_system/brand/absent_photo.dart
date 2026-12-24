@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/mg_mark.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 
 /// The state a photograph leaves behind when there is not one.
@@ -31,9 +30,12 @@ class AbsentPhoto extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius),
           ),
           alignment: Alignment.center,
-          child: Opacity(
-            opacity: 0.38,
-            child: MgMark(size: shortest * markFraction, tone: MgTone.monoInk),
+          // A neutral "no picture" mark, not the app's own logo: a column of
+          // monograms reads as a brand pasted where a photograph should be.
+          child: Icon(
+            Icons.image_not_supported_outlined,
+            size: shortest * markFraction,
+            color: AppColors.muted.withValues(alpha: 0.45),
           ),
         );
       },

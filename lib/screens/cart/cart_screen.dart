@@ -9,9 +9,12 @@ import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/motion/haptics.dart';
 import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/screens/cart/finish_in_shop_dialog.dart';
+import 'package:otlob_app/screens/cart/server_cart.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
@@ -39,6 +42,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   String? _failure;
 
   Future<void> _checkout(BuildContext context, CartModel cart) async {
+    // Nothing in the shipping app writes an order anywhere but the shop. A
+    // person signed in with GitHub gets one sentence here, at the order they
+    // are already placing, and their cart is carried across by the sign-in.
+    if (ref.read(apiSessionProvider) == null) {
+      await finishInShop(context, ref);
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final minimum = Catalog.restaurantNamed(cart.vendor)?.minimumOrder ?? 0;
     if (cart.subtotal < minimum) {
@@ -125,6 +135,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Once the shop holds the cart, the shop's basket is the cart. The local
+    // cart is only the cart before that, and what it holds is carried into the
+    // basket at the sign-in rather than being shown beside it.
+    if (ref.watch(apiSessionProvider) != null) {
+      return const ServerCart();
+    }
     final cart = ref.watch(cartProvider);
 
     if (cart.isEmpty) {

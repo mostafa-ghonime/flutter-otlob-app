@@ -53,6 +53,12 @@ abstract final class AppRoutes {
   static String orderInListPath(String number) =>
       '/orders/${number.replaceAll('#', '')}';
   static const String confirmation = '/confirmation';
+  static const String brands = '/brands';
+  static const String brandPattern = '/brand/:id';
+  static String brandPath(int id) => '/brand/$id';
+  static const String apiDishPattern = '/dish/:id';
+  static String apiDishPath(int id) => '/dish/$id';
+
   static const String gallery = '/gallery';
   static const String splash = '/splash';
 }

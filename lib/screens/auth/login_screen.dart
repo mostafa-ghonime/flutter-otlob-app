@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/data/api/api_exception.dart';
+import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/data/brand_copy.dart';
 import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
@@ -10,6 +14,8 @@ import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/motion/haptics.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/shop_identity.dart';
+import 'package:otlob_app/state/shop_notice.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_text_field.dart';
@@ -38,6 +44,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  /// Signs into the shop with the pair the app just accepted.
+  ///
+  /// A failure here is not a failure to sign in: it is remembered, and the
+  /// checkout is the one place that asks for what the shop needs.
+  Future<void> _signIntoShop(String email, String password) async {
+    try {
+      await ref.read(shopIdentityProvider).signIn(email: email.trim(), password: password);
+    } on ApiException catch (error) {
+      ref.read(shopNoticeProvider.notifier).state = errorSentence(error, subject: 'signing you in');
+    }
+  }
+
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
       return;
@@ -55,6 +73,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
     if (ok) {
+      // The app is signed in. The shop's own account is a second identity
+      // behind the same pair of words, so it is signed in too - quietly, and
+      // without ever turning a shop problem into a refusal of the sign-in the
+      // person just made.
+      unawaited(_signIntoShop(_email.text, _password.text));
       context.go(AppRoutes.home);
     } else {
       Haptics.failed();
@@ -79,6 +102,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
     if (ok) {
+      // The app is signed in. The shop's own account is a second identity
+      // behind the same pair of words, so it is signed in too - quietly, and
+      // without ever turning a shop problem into a refusal of the sign-in the
+      // person just made.
+      unawaited(_signIntoShop(_email.text, _password.text));
       context.go(AppRoutes.home);
     } else {
       ScaffoldMessenger.of(context)

@@ -35,8 +35,10 @@ void main() {
         orElse: () => throw StateError('no dish for ${restaurant.name}'),
       );
       final cart = CartModel()..add(dish);
-      expect(cart.deliveryTotal, restaurant.deliveryFee, reason: restaurant.name);
-      expect(cart.total, cart.subtotal + restaurant.deliveryFee);
+      final fee = restaurant.deliveryFee;
+      expect(fee, isNotNull, reason: '${restaurant.name} has no fee to charge');
+      expect(cart.deliveryTotal, fee, reason: restaurant.name);
+      expect(cart.total, cart.subtotal + fee!);
     }
   });
 

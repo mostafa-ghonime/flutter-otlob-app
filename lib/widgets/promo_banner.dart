@@ -114,8 +114,10 @@ class _PromoBannerBody extends ConsumerWidget {
     ),
     BannerSlide(
       title: 'Dinner time',
-      subtitle: 'Burgers, sushi and salad for tonight',
-      short: 'Burgers, sushi and salad',
+      // The words name what the shop actually sells. "Burgers, sushi and
+      // salad" promised a menu this API does not have.
+      subtitle: 'Coffee, cake and a cold drink for tonight',
+      short: 'Coffee, cake and a cold drink',
       subject: BannerSubject.sweet,
       photo: 'assets/imagery/products/treated/smoky-bacon-bbq.jpg',
       parts: <DayPart>{DayPart.afternoon, DayPart.evening},
@@ -313,7 +315,9 @@ class _PromoBannerBody extends ConsumerWidget {
                           ..release(),
                       ),
                     ),
-                    if (!compact)
+                    // One slide is not a carousel: dots that point at pages
+                    // which do not exist are a promise the banner cannot keep.
+                    if (!compact && slides.length > 1)
                       Positioned(
                         top: 18,
                         right: 20,

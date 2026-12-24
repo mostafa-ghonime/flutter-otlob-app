@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/opening_hours.dart';
-import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/data/api/catalog_mapping.dart';
+import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/icons/otlob_icon.dart';
 import 'package:otlob_app/design_system/tokens/colors.dart';
@@ -14,13 +15,12 @@ import 'package:otlob_app/models/restaurant.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/routes.dart';
-import 'package:otlob_app/state/favourites_providers.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/fade_slide_in.dart';
-import 'package:otlob_app/widgets/filter_pill_bar.dart';
 import 'package:otlob_app/widgets/loading_list.dart';
 import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/restaurant_card.dart';
@@ -51,28 +51,18 @@ class RestaurantsScreen extends ConsumerStatefulWidget {
 }
 
 class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
-  static const List<String> _filters = <String>[
-    'All',
-    'Open Now',
-    'Fast Delivery',
-    'Offers',
-  ];
-
+  /// The three filters this screen used to offer - open now, fast delivery,
+  /// offers - needed opening hours, a delivery time and a promo. The API sends
+  /// none of the three, so they are gone rather than left as controls that
+  /// cannot answer.
   int _filterIndex = 0;
-  RestaurantSort _sort = RestaurantSort.recommended;
   String _query = '';
   final TextEditingController _searchController = TextEditingController();
-  // The catalog is local, so the list is ready the moment the screen opens.
-  // The skeleton stays reachable through the forced state so the design's
-  // loading row can still be reviewed, but a person who taps a cuisine does
-  // not watch a list they could already be reading build itself from nothing.
-  _LoadState _state = _LoadState.ready;
 
   /// Whether the list has had its entrance. The skeleton holds the page until
   /// it has, so no frame carries the count and the sort over an empty list.
   bool _entered = false;
 
-  @override
   @override
   void dispose() {
     _searchController.dispose();
@@ -92,33 +82,13 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
       _query = 'saffron tonic';
       _searchController.text = _query;
     }
-    if (forced == 'error') {
-      _state = _LoadState.failed;
-      return;
-    }
-    if (forced == 'loading') {
-      _state = _LoadState.loading;
-      return;
-    }
+    // The forced error and loading states belong to the design harness, and
+    // the real ones now come from the request itself.
   }
 
-  void _load() {
-    setState(() => _state = _LoadState.loading);
-    unawaited(
-      Future<void>.delayed(const Duration(milliseconds: 500)).then((_) {
-        if (mounted) {
-          setState(() => _state = _LoadState.ready);
-        }
-      }),
-    );
-  }
 
-  List<Restaurant> get _results {
+  List<Restaurant> _resultsFrom(List<Restaurant> source) {
     final query = _query.trim().toLowerCase();
-    final cuisine = widget.cuisineId;
-    final source = cuisine == null
-        ? Catalog.restaurants
-        : Catalog.restaurantsForCuisine(cuisine);
     final matches = source
         .where((restaurant) {
           final matchesQuery =
@@ -134,27 +104,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
           return matchesQuery && matchesFilter;
         })
         .toList(growable: true);
-    switch (_sort) {
-      case RestaurantSort.recommended:
-        break;
-      case RestaurantSort.topRated:
-        matches.sort((a, b) => b.rating.compareTo(a.rating));
-      case RestaurantSort.fastest:
-        matches.sort(
-          (a, b) =>
-              _minutes(a.deliveryTime).compareTo(_minutes(b.deliveryTime)),
-        );
-      case RestaurantSort.nearest:
-        matches.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-    }
     return List<Restaurant>.unmodifiable(matches);
-  }
-
-  /// The lower bound of a delivery window, in minutes, so "20–30 min" orders
-  /// ahead of "35–45 min" without reading the label.
-  static int _minutes(String window) {
-    final digits = RegExp(r'\d+').firstMatch(window)?.group(0);
-    return digits == null ? 1 << 20 : int.parse(digits);
   }
 
   @override
@@ -205,9 +155,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                 ),
               ),
               Text(
-                widget.cuisineId == null
-                    ? 'Restaurants'
-                    : Catalog.cuisineName(widget.cuisineId!),
+                'Restaurants',
                 style: AppTextStyles.screenTitle.copyWith(fontSize: 20),
               ),
             ],
@@ -229,20 +177,25 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
           const SizedBox(width: 20),
         ],
       ),
-      body: switch (_state) {
-        _LoadState.loading => const LoadingList(itemCount: 3),
-        _LoadState.failed => ErrorRetry(
+      // The list is the API's, so the screen's own loading and failure states
+      // are the request's: a skeleton while it answers, and a sentence that
+      // says which failure it was, with a retry.
+      body: ref.watch(brandsProvider).when(
+        loading: () => const LoadingList(itemCount: 3),
+        error: (error, _) => ErrorRetry(
           subject: 'Near you',
-          message: 'We could not load the restaurants near you.',
-          onRetry: _load,
+          message: errorSentence(error, subject: 'The restaurant list'),
+          onRetry: () => ref.invalidate(brandsProvider),
         ),
-        _LoadState.ready => _buildList(),
-      },
+        data: (brands) => _buildList(
+          brands.map(CatalogMapping.restaurantFromBrand).toList(growable: false),
+        ),
+      ),
     );
   }
 
-  Widget _buildList() {
-    final results = _results;
+  Widget _buildList(List<Restaurant> source) {
+    final results = _resultsFrom(source);
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -261,83 +214,20 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
           showFilter: false,
           onChanged: (value) => setState(() => _query = value),
         ),
-        const SizedBox(height: 14),
-        FilterPillBar(
-          options: _filters,
-          selectedIndex: _filterIndex,
-          scrollable: true,
-          onSelected: (index) => setState(() => _filterIndex = index),
-        ),
         const SizedBox(height: 18),
-        // At the default text size the count and the sort control share one
-        // line; at 2.0x on a 320 point screen they cannot, so the control
-        // moves under the count rather than cutting the mode's name or
-        // overflowing the row.
-        Builder(
-          builder: (context) {
-            final count = Text(
-              // The count follows the list: no results, no spots. Row 149.
-              '${results.length} ${results.length == 1 ? 'CURATED SPOT' : 'CURATED SPOTS'}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
-            );
-            final wide = MediaQuery.textScalerOf(context).scale(14) > 20;
-            final sort = PopupMenuButton<RestaurantSort>(
-              initialValue: _sort,
-              tooltip: 'Sort the list',
-              // No inner padding: the label and the chevron are the whole
-              // control, and 16 points of padding is what pushed it 4.8 over
-              // the row at 2.0x text on a 320 point screen.
-              padding: EdgeInsets.zero,
-              onSelected: (value) => setState(() => _sort = value),
-              itemBuilder: (context) => <PopupMenuEntry<RestaurantSort>>[
-                for (final mode in RestaurantSort.values)
-                  PopupMenuItem<RestaurantSort>(
-                    value: mode,
-                    child: Text(mode.label),
-                  ),
-              ],
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  // The label is the mode's own name, sized to its content and
-                  // never shortened: it is the one thing on this row that says
-                  // what the list is ordered by.
-                  Text(
-                    _sort.label,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: AppTextStyles.meta.copyWith(
-                      color: AppColors.inkSoft,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  // At 2.0x text the chevron is the 18 points that do not
-                  // fit; the label alone still opens the menu.
-                  if (!wide)
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                      color: AppColors.inkSoft,
-                    ),
-                ],
-              ),
-            );
-            if (wide) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[count, const SizedBox(height: 4), sort],
-              );
-            }
-            return Row(
-              children: <Widget>[
-                Expanded(child: count),
-                const SizedBox(width: 8),
-                sort,
-              ],
-            );
-          },
+        // The count, and nothing beside it. This list has one order - the
+        // shop's own - so a control offering a choice of orders would be
+        // offering choices the screen does not make. The sorts live where the
+        // API honours them: the brand menu and the explore results.
+        Text(
+          // The count follows the list: no results, no spots. Row 149.
+          // The list is the shop's brands, in the shop's order. "Curated"
+          // would be a claim about how they were chosen, and nothing here
+          // chose them.
+          '${results.length} ${results.length == 1 ? 'PLACE' : 'PLACES'}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.label.copyWith(color: AppColors.mutedBlue),
         ),
         const SizedBox(height: 12),
         if (results.isEmpty)
@@ -390,12 +280,13 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                 delay: AppMotion.staggerAt(i),
                 child: RestaurantCard(
                   restaurant: results[i],
-                  isFavourite: ref
-                      .watch(favouritesProvider)
-                      .isFavouriteRestaurant(results[i].id),
-                  onFavourite: () => ref
-                      .read(favouritesProvider)
-                      .toggleRestaurant(results[i].id),
+                  // The heart stays drawn, and stores nothing. These are the
+                  // shop's brands, and the Favourites screen can only list ids
+                  // it can resolve from the catalogue that ships in the app -
+                  // which no longer holds them. Until it can, a heart here
+                  // filled itself and bumped the Saved count while the list
+                  // stayed empty, so the save it offered was one it could not
+                  // keep.
                   onTap: () =>
                       context.go(AppRoutes.restaurantInListPath(results[i].id)),
                 ),
@@ -407,8 +298,6 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
     );
   }
 }
-
-enum _LoadState { loading, ready, failed }
 
 /// The two round buttons the restaurant frame puts in the header.
 class _RoundHeaderButton extends StatelessWidget {

@@ -1,0 +1,399 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:otlob_app/data/api/api_config.dart';
+import 'package:otlob_app/data/api/api_exception.dart';
+import 'package:otlob_app/data/api/catalog_mapping.dart';
+import 'package:otlob_app/data/api/error_copy.dart';
+import 'package:otlob_app/models/basket_models.dart';
+import 'package:otlob_app/models/cart_line.dart';
+import 'package:otlob_app/models/order_models.dart';
+import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/store_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
+import 'package:otlob_app/widgets/cart_empty_scene.dart';
+import 'package:otlob_app/widgets/cart_item_card.dart';
+import 'package:otlob_app/widgets/error_retry.dart';
+import 'package:otlob_app/widgets/page_title.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
+
+/// The cart when the shop holds it.
+///
+/// The server's basket is the cart, not a copy of it: every change here is a
+/// request, and what the screen shows is what the shop answered. The shop has
+/// no way to remove a single line - POST sets a line's quantity and DELETE
+/// empties the whole basket - so a line is removed by clearing the basket, and
+/// the screen says that before it does it rather than after.
+class ServerCart extends ConsumerStatefulWidget {
+  const ServerCart({super.key});
+
+  @override
+  ConsumerState<ServerCart> createState() => _ServerCartState();
+}
+
+class _ServerCartState extends ConsumerState<ServerCart> {
+  int? _methodId;
+  bool _busy = false;
+  String? _failure;
+  PlacedOrder? _placed;
+
+  /// True when the order went through but the shop would not empty the basket.
+  bool _basketLeft = false;
+
+  Future<void> _setQuantity(BasketLine line, int quantity) async {
+    if (quantity < 1 || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(storeApiProvider).addToBasket(productId: line.productId, quantity: quantity);
+      ref.invalidate(basketProvider);
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(
+          () => _failure = errorSentence(error, subject: 'the basket'),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Takes one line out.
+  ///
+  /// The shop can set a line's quantity or empty the basket, and nothing in
+  /// between, so removing one line is: read the basket, empty it, put every
+  /// other line back with the quantity it had, then read it back and check it
+  /// is what was intended. If any step fails the screen says what the basket
+  /// now holds, read from the shop rather than assumed, and offers the retry.
+  Future<void> _removeLine(BasketLine line) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    final api = ref.read(storeApiProvider);
+    final before = ref.read(basketProvider).asData?.value ?? CustomerBasket.empty;
+    final remaining = before.lines.where((l) => l.productId != line.productId).toList();
+    String? problem;
+    CustomerBasket? replayed;
+    try {
+      replayed = await api.replaceBasket(remaining);
+    } on ApiException catch (error) {
+      problem = errorSentence(error, subject: 'the basket');
+    }
+
+    // Whatever happened, the basket is read back before anything is said.
+    CustomerBasket after;
+    try {
+      after = replayed ?? await api.basket();
+    } on ApiException catch (error) {
+      ref.invalidate(basketProvider);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _failure = 'The basket could not be read back after the change. ${errorSentence(error, subject: 'the basket')} Retry to see what it holds.';
+        });
+      }
+      return;
+    }
+    ref.invalidate(basketProvider);
+
+    final wanted = <int, int>{for (final kept in remaining) kept.productId: kept.quantity};
+    final actual = <int, int>{for (final kept in after.lines) kept.productId: kept.quantity};
+    final matches = wanted.length == actual.length &&
+        wanted.entries.every((entry) => actual[entry.key] == entry.value);
+
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _failure = matches
+            ? null
+            : problem != null
+            ? 'The basket could not be changed (${problem.isEmpty ? 'the shop refused it' : problem}). It now holds ${after.itemCount} ${after.itemCount == 1 ? 'item' : 'items'}.'
+            : 'The basket now holds ${after.itemCount} ${after.itemCount == 1 ? 'item' : 'items'}, which is not what was intended. Check it before placing the order.';
+      });
+    }
+  }
+
+  Future<void> _clearBasket() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Empty the basket?'),
+        content: const Text(
+          'The shop can empty a basket but cannot take one line out of it. '
+          'Emptying it removes every item.',
+        ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep it')),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Empty it')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(storeApiProvider).clearBasket();
+      ref.invalidate(basketProvider);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _failure = errorSentence(error, subject: 'the basket'));
+    }
+  }
+
+  Future<void> _placeOrder(CustomerBasket basket, List<DeliveryMethod> methods) async {
+    final method = methods.where((m) => m.id == _methodId).firstOrNull;
+    if (method == null) {
+      setState(() => _failure = 'Choose how it should be delivered first.');
+      return;
+    }
+    final address = ref.read(addressProvider).asData?.value;
+    if (address == null || address.isEmpty) {
+      setState(() => _failure = 'The shop needs a delivery address before it can take the order.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    try {
+      final api = ref.read(storeApiProvider);
+      final order = await api.placeOrder(
+        deliveryMethodId: method.id,
+        address: address,
+      );
+      // The shop takes the order and leaves the basket exactly as it was, so
+      // the same lines sit in the cart afterwards and the badge keeps counting
+      // what was just bought. The app empties it here. If that fails the order
+      // still stands - it is the basket that did not clear - and the receipt
+      // says so rather than leaving a cart the person thinks is gone.
+      var basketLeft = false;
+      try {
+        await api.clearBasket();
+      } on ApiException {
+        basketLeft = true;
+      }
+      ref.invalidate(basketProvider);
+      ref.invalidate(shopOrdersProvider);
+      if (mounted) {
+        setState(() {
+          _placed = order;
+          _basketLeft = basketLeft;
+        });
+      }
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _failure = errorSentence(error, subject: 'the basket'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final placed = _placed;
+    if (placed != null) {
+      return _Placed(
+        order: placed,
+        basketLeft: _basketLeft,
+        onDone: () => context.go(AppRoutes.orders),
+      );
+    }
+
+    final basket = ref.watch(basketProvider);
+    return basket.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => ErrorRetry(
+        subject: 'Your basket',
+        message: errorSentence(error, subject: 'the basket'),
+        onRetry: () => ref.invalidate(basketProvider),
+      ),
+      data: (basket) {
+        if (basket.lines.isEmpty) {
+          return SafeArea(
+            bottom: false,
+            child: CartEmptyScene(onBrowse: () => context.go(AppRoutes.explore)),
+          );
+        }
+        final methods = ref.watch(deliveryMethodsProvider).asData?.value ?? const <DeliveryMethod>[];
+        // A capture build preselects the shop's first method so a frame can
+        // show a total built on a choice. A shipped build never does: the
+        // person picks.
+        final chosenId = _methodId ?? (captureToken.isNotEmpty ? methods.firstOrNull?.id : null);
+        final method = methods.where((m) => m.id == chosenId).firstOrNull;
+        final total = basket.subtotal + (method?.cost ?? 0);
+        return SafeArea(
+          bottom: false,
+          child: Column(
+            children: <Widget>[
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                  children: <Widget>[
+                    PageTitle(
+                      title: 'Your Cart',
+                      subtitle:
+                          '${basket.itemCount} ${basket.itemCount == 1 ? 'item' : 'items'} · ${formatEgp(basket.subtotal)}',
+                    ),
+                    const SizedBox(height: 18),
+                    for (final line in basket.lines)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 32),
+                        child: CartItemCard(
+                          line: CartLine(
+                            product: CatalogMapping.productFromBasket(line),
+                            quantity: line.quantity,
+                          ),
+                          onIncrement: () => _setQuantity(line, line.quantity + 1),
+                          onDecrement: () => _setQuantity(line, line.quantity - 1),
+                          onRemove: () => _removeLine(line),
+                        ),
+                      ),
+                    if (methods.isNotEmpty) ...<Widget>[
+                      const Text('Delivery', style: AppTextStyles.cardTitle),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: <Widget>[
+                          for (final method in methods)
+                            ChoiceChip(
+                              // The shop's own words for how it delivers, not
+                              // its internal code: a person reads "1-2 Days"
+                              // and not "UPS1".
+                              label: Text(
+                                '${method.deliveryTime.isNotEmpty ? method.deliveryTime : (method.description.isNotEmpty ? method.description : method.shortName)} · ${formatEgp(method.cost)}',
+                              ),
+                              selected: method.id == chosenId,
+                              onSelected: (_) => setState(() => _methodId = method.id),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        const Text('Subtotal', style: AppTextStyles.body),
+                        Text(formatEgp(basket.subtotal), style: AppTextStyles.cardTitle),
+                      ],
+                    ),
+                    if (method != null) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          // The shop's own words for the method, the same ones
+                          // the chip carries: a code is not a sentence a
+                          // customer reads.
+                          Text(
+                            'Delivery (${method.deliveryTime.isNotEmpty ? method.deliveryTime : method.description})',
+                            style: AppTextStyles.body,
+                          ),
+                          Text(formatEgp(method.cost), style: AppTextStyles.body),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    const Divider(color: AppColors.line),
+                    const SizedBox(height: 8),
+                    // The sum ends in the number the button charges: a
+                    // breakdown that stops short of its total makes a person
+                    // add it up themselves.
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        const Text('Total', style: AppTextStyles.cardTitle),
+                        Text(formatEgp(total), style: AppTextStyles.cardTitle),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    // Destructive, and out of the thumb's way: under the sum,
+                    // quiet, and still asking before it does anything.
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: _clearBasket,
+                        style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+                        child: const Text('Empty the basket'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12 + AppBottomNav.clearance),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (_failure != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          _failure!,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.meta.copyWith(color: AppColors.danger),
+                        ),
+                      ),
+                    PrimaryButton(
+                      label: _busy ? 'Placing…' : 'Place order',
+                      trailingLabel: formatEgp(total),
+                      onPressed: _busy ? null : () => _placeOrder(basket, methods),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// What the shop answered, in its own words.
+class _Placed extends StatelessWidget {
+  const _Placed({
+    required this.order,
+    required this.onDone,
+    this.basketLeft = false,
+  });
+
+  final PlacedOrder order;
+  final VoidCallback onDone;
+
+  /// The order stands; the basket it came from is still holding its lines.
+  final bool basketLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            PageTitle(title: 'Order ${order.id}', subtitle: order.status),
+            const SizedBox(height: 16),
+            for (final line in order.lines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('${line.quantity} × ${line.name} · ${formatEgp(line.price * line.quantity)}'),
+              ),
+            const SizedBox(height: 10),
+            Text('Total ${formatEgp(order.total)}', style: AppTextStyles.cardTitle),
+            if (basketLeft) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                'The shop would not empty your basket, so the same items are still in the cart.',
+                style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
+              ),
+            ],
+            const Spacer(),
+            PrimaryButton(label: 'See my orders', onPressed: onDone),
+          ],
+        ),
+      ),
+    );
+  }
+}

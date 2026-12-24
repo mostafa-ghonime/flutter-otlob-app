@@ -19,6 +19,7 @@ class Product {
     this.rating,
     this.reviewCount,
     this.imageAsset,
+    this.pictureUrl,
     this.optionGroups = const <OptionGroup>[],
     this.tags = const <String>[],
   });
@@ -37,6 +38,11 @@ class Product {
 
   /// The design's photograph for this item, or null when the design has none.
   final String? imageAsset;
+
+  /// The catalogue's own photograph, when the item came from the API rather
+  /// than from the bundled catalogue. One of the two is set, never both: an
+  /// item from the API has a picture at a URL and no bundled file.
+  final String? pictureUrl;
 
   final List<OptionGroup> optionGroups;
 

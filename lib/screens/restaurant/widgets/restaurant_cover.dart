@@ -165,42 +165,54 @@ class _RestaurantCoverState extends State<RestaurantCover>
                           // same line to the pixel.
                           runSpacing: 2,
                           children: <Widget>[
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                const Icon(
-                                  Icons.star_rounded,
-                                  size: 16,
-                                  color: AppColors.ink,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  restaurant.rating.toStringAsFixed(1),
-                                  style: AppTextStyles.meta.copyWith(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
+                            // Each piece appears only when the shop sent it.
+                            // A missing rating is not a 0.0 and a missing fee
+                            // is not "Free delivery".
+                            if (restaurant.rating != null) ...<Widget>[
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const Icon(
+                                    Icons.star_rounded,
+                                    size: 16,
                                     color: AppColors.ink,
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '(${formatReviews(restaurant.reviews)})',
-                              style: AppTextStyles.meta.copyWith(fontSize: 12),
-                            ),
-                            const _Dot(),
-                            Text(
-                              restaurant.deliveryTime,
-                              style: AppTextStyles.meta.copyWith(fontSize: 12),
-                            ),
-                            const _Dot(),
-                            Text(
-                              restaurant.deliveryFee == 0
-                                  ? 'Free delivery'
-                                  : '${formatEgp(restaurant.deliveryFee)} delivery',
-                              style: AppTextStyles.meta.copyWith(fontSize: 12),
-                            ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    restaurant.rating!.toStringAsFixed(1),
+                                    style: AppTextStyles.meta.copyWith(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '(${formatReviews(restaurant.reviews ?? 0)})',
+                                style:
+                                    AppTextStyles.meta.copyWith(fontSize: 12),
+                              ),
+                            ],
+                            if (restaurant.deliveryTime.isNotEmpty) ...<Widget>[
+                              if (restaurant.rating != null) const _Dot(),
+                              Text(
+                                restaurant.deliveryTime,
+                                style:
+                                    AppTextStyles.meta.copyWith(fontSize: 12),
+                              ),
+                            ],
+                            if (restaurant.deliveryFee != null) ...<Widget>[
+                              const _Dot(),
+                              Text(
+                                restaurant.deliveryFee == 0
+                                    ? 'Free delivery'
+                                    : '${formatEgp(restaurant.deliveryFee!)} delivery',
+                                style:
+                                    AppTextStyles.meta.copyWith(fontSize: 12),
+                              ),
+                            ],
                           ],
                         ),
                       ),

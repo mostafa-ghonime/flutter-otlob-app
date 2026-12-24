@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 
 /// Gives the test a tall phone sized surface so long pages build fully.
@@ -34,6 +36,32 @@ Widget wrapScreen(Widget screen, {CartModel? cart, DateTime? now}) {
   return ProviderScope(
     overrides: [
       cartProvider.overrideWith((ref) => cart ?? CartModel()),
+      // The bundled catalogue is a fixture now, not the app's source: the
+      // screens read the shop, and a test serves it the same shapes the shop
+      // serves so a screen is exercised on data rather than on an error.
+      allProductsProvider.overrideWith((ref) async => Catalog.products),
+      brandsProvider.overrideWith(
+        (ref) async => <ApiBrand>[
+          for (final brand in Catalog.brands)
+            ApiBrand(id: int.tryParse(brand.id) ?? Catalog.brands.indexOf(brand) + 1, name: brand.name),
+        ],
+      ),
+      categoriesProvider.overrideWith(
+        (ref) async => <ApiCategory>[
+          for (final category in Catalog.categories)
+            ApiCategory(
+              id: int.tryParse(category.id) ?? Catalog.categories.indexOf(category) + 1,
+              name: category.name,
+            ),
+        ],
+      ),
+      brandCountsProvider.overrideWith((ref) async => <int, int>{
+        for (var i = 0; i < Catalog.brands.length; i++) i + 1: Catalog.productsForBrand(Catalog.brands[i].name).length,
+      }),
+      categoryCountsProvider.overrideWith((ref) async => <String, int>{
+        for (var i = 0; i < Catalog.categories.length; i++)
+          '${i + 1}': Catalog.productsForCategory(Catalog.categories[i].id).length,
+      }),
       if (now != null) clockProvider.overrideWithValue(() => now),
     ],
     // The categories rail drifts for as long as it is on screen, so a screen

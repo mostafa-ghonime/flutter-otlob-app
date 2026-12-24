@@ -1,0 +1,110 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:otlob_app/data/api/api_config.dart';
+import 'package:otlob_app/data/api/store_api.dart';
+import 'package:otlob_app/models/account_models.dart';
+import 'package:otlob_app/models/basket_models.dart';
+import 'package:otlob_app/models/order_models.dart';
+
+/// The shop behind the catalogue: account, address, basket, orders.
+final Provider<StoreApi> storeApiProvider = Provider<StoreApi>((ref) {
+  final api = StoreApi();
+  if (captureToken.isNotEmpty) api.token = captureToken;
+  return api;
+});
+
+/// Who is signed in to the API, if anyone.
+///
+/// This is the API's own identity and token, separate from the Firebase session
+/// the app already runs: the two are not the same account and neither one signs
+/// the other in. The screens that read this are the ones that call the API's
+/// account, address, basket and order endpoints.
+class ApiSession extends Notifier<AccountUser?> {
+  @override
+  AccountUser? build() {
+    // A capture build is handed a token so a screenshot harness can reach the
+    // screens behind the shop's sign-in. No release build carries one.
+    if (captureToken.isNotEmpty) {
+      return const AccountUser(displayName: 'Capture', email: 'capture', token: captureToken);
+    }
+    return null;
+  }
+
+  Future<AccountUser> signIn({required String email, required String password}) async {
+    final user = await ref.read(storeApiProvider).login(email: email, password: password);
+    state = user;
+    _refreshAll();
+    return user;
+  }
+
+  Future<AccountUser> register({
+    required String displayName,
+    required String email,
+    required String phoneNumber,
+    required String password,
+  }) async {
+    final user = await ref.read(storeApiProvider).register(
+      displayName: displayName,
+      email: email,
+      phoneNumber: phoneNumber,
+      password: password,
+    );
+    state = user;
+    _refreshAll();
+    return user;
+  }
+
+  /// Take a session the shop already issued, without signing in again.
+  void adopt(AccountUser user) {
+    ref.read(storeApiProvider).token = user.token;
+    state = user;
+    _refreshAll();
+  }
+
+  void signOut() {
+    ref.read(storeApiProvider).token = null;
+    state = null;
+    _refreshAll();
+  }
+
+  void _refreshAll() {
+    ref.invalidate(addressProvider);
+    ref.invalidate(basketProvider);
+    ref.invalidate(shopOrdersProvider);
+  }
+}
+
+final NotifierProvider<ApiSession, AccountUser?> apiSessionProvider =
+    NotifierProvider<ApiSession, AccountUser?>(ApiSession.new);
+
+/// The one address the API keeps, or null when it has none yet.
+final FutureProvider<PostalAddress?> addressProvider = FutureProvider<PostalAddress?>((ref) async {
+  if (ref.watch(apiSessionProvider) == null) return null;
+  return await ref.watch(storeApiProvider).address();
+});
+
+/// The basket as the server holds it.
+final FutureProvider<CustomerBasket> basketProvider = FutureProvider<CustomerBasket>((ref) async {
+  if (ref.watch(apiSessionProvider) == null) return CustomerBasket.empty;
+  return await ref.watch(storeApiProvider).basket();
+});
+
+/// What delivery costs, from the shop's own list.
+final FutureProvider<List<DeliveryMethod>> deliveryMethodsProvider =
+    FutureProvider<List<DeliveryMethod>>((ref) async {
+      if (ref.watch(apiSessionProvider) == null) return <DeliveryMethod>[];
+      return await ref.watch(storeApiProvider).deliveryMethods();
+    });
+
+/// The orders this account has placed.
+final FutureProvider<List<PlacedOrder>> shopOrdersProvider = FutureProvider<List<PlacedOrder>>((ref) async {
+  if (ref.watch(apiSessionProvider) == null) return <PlacedOrder>[];
+  return await ref.watch(storeApiProvider).orders();
+});
+
+/// One order by id.
+// ignore: specify_nonobvious_property_types
+final shopOrderProvider = FutureProvider.family<PlacedOrder?, int>((ref, id) async {
+  if (ref.watch(apiSessionProvider) == null) return null;
+  return await ref.watch(storeApiProvider).order(id);
+});

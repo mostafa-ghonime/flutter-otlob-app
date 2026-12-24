@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -11,6 +10,7 @@ import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/card_meta.dart';
 import 'package:otlob_app/widgets/cart_flight.dart';
+import 'package:otlob_app/widgets/catalog_photo.dart';
 import 'package:otlob_app/widgets/press_scale.dart';
 
 /// The two column grid card, drawn the way the frames draw it: the photograph
@@ -120,7 +120,9 @@ class _ProductCardState extends State<ProductCard> {
     // it. It keeps the radius, the shadows and the controls, and the picture's
     // place is taken by the brand's own wash and the category's drawing, so it
     // reads as the same family rather than a lesser version.
-    final hasPhoto = product.imageAsset != null && !_photoFailed;
+    final hasPhoto =
+        (product.imageAsset != null || product.pictureUrl != null) &&
+        !_photoFailed;
     final typeColor = hasPhoto ? Colors.white : AppColors.ink;
     return PressScale(
       onTap: _press,
@@ -167,43 +169,30 @@ class _ProductCardState extends State<ProductCard> {
               PhotoHero(
                 tag: 'product-image-${product.id}',
                 child: _ParallaxPhoto(
-                  child: AppPhoto(
-                    asset: product.imageAsset!,
-                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                      if (wasSynchronouslyLoaded) {
-                        return child;
-                      }
-                      final loaded = frame != null;
-                      // While the photograph decodes the card is a lit sweep,
-                      // not a blank: the card is already there, its picture is
-                      // arriving. `shimmer` draws the sweep; the picture fades
-                      // in over it, so nothing jumps when the bytes land.
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: <Widget>[
-                          if (!loaded && !AppMotion.reduced(context))
-                            const _PhotoSweep(),
-                          AnimatedOpacity(
-                            opacity: loaded || AppMotion.reduced(context)
-                                ? 1
-                                : 0,
-                            duration: AppMotion.base,
-                            curve: AppMotion.enter,
-                            child: child,
-                          ),
-                        ],
-                      );
-                    },
-                    errorBuilder: (_, _, _) {
-                      if (!_photoFailed) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) {
-                            setState(() => _photoFailed = true);
-                          }
-                        });
-                      }
-                      return const SizedBox.shrink();
-                    },
+                  // The bundled catalogue carries a file and the API carries a
+                  // URL; the card takes whichever the dish has and draws the
+                  // same crop either way.
+                  child: CatalogPhoto(
+                    asset: product.imageAsset,
+                    url: product.pictureUrl,
+                    // While the photograph is on its way the card keeps its
+                    // shape: a soft surface under reduced motion, the sweep
+                    // otherwise. An empty box is a hole, not a wait.
+                    placeholder: AppMotion.reduced(context)
+                        ? const ColoredBox(color: AppColors.surfaceSoft)
+                        : const _PhotoSweep(),
+                    onError: Builder(
+                      builder: (context) {
+                        if (!_photoFailed) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && !_photoFailed) {
+                              setState(() => _photoFailed = true);
+                            }
+                          });
+                        }
+                        return const SizedBox.shrink();
+                      },
+                    ),
                   ),
                 ),
               )

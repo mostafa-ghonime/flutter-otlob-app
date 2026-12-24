@@ -37,7 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       visual: _SlideVisual.photo,
       photo: 'assets/imagery/products/treated/cappuccino.jpg',
       eyebrow: 'Delivered',
-      title: 'Your favorite coffee,\ndelivered fast',
+      title: 'Your favourite coffee,\ndelivered fast',
       body:
           'Fresh from the roastery. Order ahead and have it delivered straight to your door in Cairo.',
     ),
@@ -47,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       eyebrow: 'Brands',
       title: 'Browse brands &\ncategories you love',
       body:
-          'Explore curated collections, from local roasteries to famous names - find your favorite in seconds.',
+          'Explore curated collections, from local roasteries to famous names - find your favourite in seconds.',
     ),
     _OnboardingPageData(
       visual: _SlideVisual.order,

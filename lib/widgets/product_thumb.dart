@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/widgets/catalog_photo.dart';
 
 /// The photograph of the item when there is one, and a designed state when
 /// there is not.
@@ -18,6 +18,7 @@ class ProductThumb extends StatelessWidget {
     required this.icon,
     required this.tint,
     this.imageAsset,
+    this.pictureUrl,
     this.size = 56,
     this.radius = 14,
     super.key,
@@ -26,13 +27,19 @@ class ProductThumb extends StatelessWidget {
   final IconData icon;
   final int tint;
   final String? imageAsset;
+
+  /// The catalogue's own photograph, when the dish came from the API.
+  final String? pictureUrl;
   final double size;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
     final asset = imageAsset;
-    if (asset == null || asset.isEmpty) {
+    final remote = pictureUrl;
+    final hasAsset = asset != null && asset.isNotEmpty;
+    final hasRemote = remote != null && remote.isNotEmpty;
+    if (!hasAsset && !hasRemote) {
       return SizedBox(
         width: size,
         height: size,
@@ -40,7 +47,7 @@ class ProductThumb extends StatelessWidget {
       );
     }
     // Photographs fill the tile; the drawn pictograms sit inside it.
-    final isPictogram = asset.contains('/icons/');
+    final isPictogram = hasAsset && asset.contains('/icons/');
     return Container(
       width: size,
       height: size,
@@ -52,14 +59,15 @@ class ProductThumb extends StatelessWidget {
       alignment: Alignment.center,
       child: Padding(
         padding: EdgeInsets.all(isPictogram ? size * 0.18 : 0),
-        child: AppPhoto(
+        // A file that fails to decode is the same state as a file that was
+        // never there, and it gets the same answer: the designed absence.
+        child: CatalogPhoto(
           asset: asset,
+          url: remote,
           width: size,
           height: size,
           fit: isPictogram ? BoxFit.contain : BoxFit.cover,
-          // A file that fails to decode is the same state as a file that was
-          // never there, and it gets the same answer.
-          errorBuilder: (_, _, _) => SizedBox(
+          onError: SizedBox(
             width: size,
             height: size,
             child: AbsentPhoto(radius: radius),

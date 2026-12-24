@@ -10,6 +10,7 @@ import 'package:otlob_app/screens/profile/profile_screen.dart';
 import 'package:otlob_app/services/notification_writer.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
 
@@ -115,7 +116,11 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
 
   @override
   Widget build(BuildContext context) {
-    final cartCount = ref.watch(cartProvider).itemCount;
+    // The badge counts what the shop holds when the shop holds the cart, and
+    // what the local cart holds before that: one number for one person, never
+    // two carts counted at once.
+    final shopBasket = ref.watch(basketProvider).asData?.value;
+    final cartCount = shopBasket != null ? shopBasket.itemCount : ref.watch(cartProvider).itemCount;
     final Animation<double> arrive = CurvedAnimation(
       parent: _in,
       curve: AppMotion.enter,

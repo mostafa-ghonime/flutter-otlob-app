@@ -6,6 +6,7 @@ import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 
 /// The grid under "Popular this morning" is drawn from here.
 ///
@@ -64,9 +65,13 @@ final FutureProvider<List<Product>> homePopularProvider =
       final gateway = ref.watch(ordersProvider);
       final uid = ref.watch(authProvider)?.user?.uid;
       final now = ref.watch(clockProvider)();
+      // The menu being ranked is the shop's, not the bundled catalogue's: a
+      // ranking over dishes the shop does not sell would put a card on the
+      // home screen that a person cannot order.
+      final menu = await ref.watch(allProductsProvider.future);
       if (gateway == null || uid == null) {
-        return rankForDayPart(const <Order>[], now: now);
+        return rankForDayPart(const <Order>[], now: now, menu: menu);
       }
       final history = await gateway.watch(uid).first;
-      return rankForDayPart(history, now: now);
+      return rankForDayPart(history, now: now, menu: menu);
     });

@@ -41,7 +41,7 @@ void main() {
     useTallPhone(tester);
     await tester.pumpWidget(app());
 
-    expect(find.text('Your favorite coffee,\ndelivered fast'), findsOneWidget);
+    expect(find.text('Your favourite coffee,\ndelivered fast'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
 
     await tester.tap(find.text('Next'));

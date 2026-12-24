@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/day_part.dart';
-import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/data/api/catalog_mapping.dart';
 import 'package:otlob_app/design_system/brand/live_logo.dart';
 import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
@@ -13,6 +13,7 @@ import 'package:otlob_app/design_system/components/live_icon.dart';
 import 'package:otlob_app/design_system/motion/mg_refresh.dart';
 import 'package:otlob_app/design_system/motion/shimmer_block.dart';
 import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -24,6 +25,7 @@ import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/notification_repository.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_actions.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/state/home_popular.dart';
 import 'package:otlob_app/state/home_suggestion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -233,6 +235,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // it cannot picture lies about what it sells. The dishes it can picture
     // come first, so the absent state is one honest card in the grid rather
     // than the first thing on the screen.
+    // The dishes are the shop's. One walk of its pages, mapped to the app's
+    // own model, so the grid, the hero and the rails all read the same list.
+    final all = ref.watch(allProductsProvider).asData?.value ?? const <Product>[];
     if (_query.trim().isEmpty) {
       // Ranked for the part of the day the reader is in, so the heading over
       // the grid is true: the dish under "Popular this morning" is a dish the
@@ -240,19 +245,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // catalogue's own order is what shows.
       final ranked = ref.watch(homePopularProvider).value;
       if (ranked != null) return ranked.take(6).toList(growable: false);
-      final photographed = Catalog.products.where(
-        (product) => product.imageAsset != null,
-      );
-      final rest = Catalog.products.where(
-        (product) => product.imageAsset == null,
-      );
+      final photographed = all.where((product) => product.pictureUrl != null);
+      final rest = all.where((product) => product.pictureUrl == null);
       return <Product>[
         ...photographed,
         ...rest,
       ].take(6).toList(growable: false);
     }
     final query = _query.toLowerCase();
-    return Catalog.products
+    return all
         .where(
           (product) =>
               product.name.toLowerCase().contains(query) ||
@@ -265,15 +266,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// dish the menu can actually show: a missing photograph at that size is the
   /// whole opening of the page. The dishes without one keep their place in the
   /// grid below, where the absent state is one card among several.
-  Product get _hero => _heroOf(_visibleProducts);
+  /// Dishes whose photograph did not arrive. The hero slot is the loudest
+  /// thing on the screen, so a dish whose picture will not load gives it up to
+  /// one whose picture does.
+  final Set<String> _heroPhotoFailed = <String>{};
 
-  Product _heroOf(List<Product> products) =>
-      products.where((product) => product.imageAsset != null).firstOrNull ??
-      products.first;
+  Product? get _hero => _heroOf(_visibleProducts);
+
+  /// The full-width card, and only when there is a photograph to fill it.
+  ///
+  /// A dish without a picture in the hero slot leaves a full-width panel with
+  /// nothing in it, which reads as a hole rather than as calm. So the hero is
+  /// the first dish that has a photograph, and when no dish has one there is
+  /// no hero at all - the grid carries them all at their own size.
+  Product? _heroOf(List<Product> products) => products
+      .where(
+        (product) =>
+            (product.pictureUrl != null || product.imageAsset != null) &&
+            !_heroPhotoFailed.contains(product.id),
+      )
+      .firstOrNull;
 
   /// Everything except the dish that took the full-width card.
   List<Product> _restOf(List<Product> products) {
     final hero = _heroOf(products);
+    if (hero == null) return products;
     return products
         .where((product) => product.id != hero.id)
         .toList(growable: false);
@@ -310,32 +327,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (query.isEmpty) {
       return;
     }
-    final matches = Catalog.everyDish
-        .where(
-          (product) =>
-              product.name.toLowerCase().contains(query) ||
-              product.description.toLowerCase().contains(query) ||
-              product.brand.toLowerCase().contains(query),
-        )
-        .toList(growable: false);
-    context.go(
-      AppRoutes.filterCategory,
-      extra: FilterArgs(value.trim(), matches),
-    );
+    // The shop's own search, asked at the moment of the search: the screen
+    // opens on the shop's answer rather than on a filter of the list at hand.
+    final api = ref.read(catalogApiProvider);
+    unawaited(() async {
+      final found = await api.allProducts(search: value.trim());
+      if (!mounted) return;
+      context.go(
+        AppRoutes.filterCategory,
+        extra: FilterArgs(value.trim(), CatalogMapping.products(found)),
+      );
+    }());
   }
 
   void _openFilter({CategoryItem? category, Brand? brand}) {
-    context.go(
-      AppRoutes.filterCategory,
-      extra: FilterArgs(
-        category?.name ?? brand?.name ?? 'All items',
-        category != null
-            ? Catalog.productsForCategory(category.id)
-            : brand != null
-            ? Catalog.productsForBrand(brand.name)
-            : Catalog.products,
-      ),
-    );
+    final api = ref.read(catalogApiProvider);
+    unawaited(() async {
+      final found = category != null
+          ? await api.allProducts(categoryId: int.tryParse(category.id))
+          : brand != null
+          ? await api.allProducts(brandId: int.tryParse(brand.id))
+          : await api.allProducts();
+      if (!mounted) return;
+      context.go(
+        AppRoutes.filterCategory,
+        extra: FilterArgs(category?.name ?? brand?.name ?? 'All items', CatalogMapping.products(found)),
+      );
+    }());
   }
 
   /// One staggered slot: the header arrives first, then the search, then the
@@ -355,7 +373,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (vendor == null) {
       return null;
     }
-    final products = Catalog.products
+    final products = (ref.watch(allProductsProvider).asData?.value ?? const <Product>[])
         .where((product) => product.brand == vendor)
         .toList();
     if (products.isEmpty) {
@@ -363,7 +381,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     // A card that shows a dish with no photograph would be a gap in the most
     // important place on the screen, so the first one that has one wins.
-    final withPhoto = products.where((p) => p.imageAsset != null).toList();
+    final withPhoto = products.where((p) => p.pictureUrl != null).toList();
     return (
       product: withPhoto.isNotEmpty ? withPhoto.first : products.first,
       suggestion: suggestion,
@@ -375,7 +393,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// into a filter with nothing selected.
   void _openFilterForOpening() {
     final name = _opening?.product.category;
-    final match = Catalog.categories
+    final match = (ref.watch(categoriesProvider).asData?.value ?? const <ApiCategory>[])
+        .map(CatalogMapping.category)
         .where((category) => category.name == name)
         .firstOrNull;
     _openFilter(category: match);
@@ -395,6 +414,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final products = _visibleProducts;
+    // A failed read is not an empty catalogue: the screen says the shop could
+    // not be reached rather than claiming nothing matched.
+    final catalogueFailed = ref.watch(allProductsProvider).hasError;
 
     // The greeting is the signed-in account when there is one, so the home
     // screen and the profile never name two different people.
@@ -503,7 +525,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // stroke; the field used to be 12 with a hairline. Row 140.
                 radius: 16,
                 showBorder: false,
-                hint: 'Search burgers, pizza, sushi...',
+                hint: 'Search the shop',
                 onChanged: (value) => setState(() => _query = value),
                 // Enter searches. The field used to swallow the query: the
                 // keyboard closed and the page stayed exactly as it was, which
@@ -654,20 +676,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     minHeight: 0,
                     maxHeight: CategoryRail.heightFor(context),
                     child: CategoryRail(
-                      categories: Catalog.cuisines,
+                      categories: (ref.watch(categoriesProvider).asData?.value ?? const <ApiCategory>[])
+                          .map(CatalogMapping.category)
+                          .toList(growable: false),
                       onTap: _openCuisine,
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 32),
+              // The shop is the only source on this screen, so when it cannot
+              // be reached the page says so once, in a sentence, with the way
+              // back. Without this the sections simply drew nothing and the
+              // grid claimed nothing matched a search nobody had typed.
+              if (catalogueFailed) ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(
+                        Icons.cloud_off_rounded,
+                        size: 18,
+                        color: AppColors.muted,
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          'The shop could not be reached. Check your connection.',
+                          style: AppTextStyles.meta,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          ref.invalidate(allProductsProvider);
+                          ref.invalidate(brandsProvider);
+                          ref.invalidate(categoriesProvider);
+                        },
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               _slot(6, const SectionHeader(title: 'Brands')),
               const SizedBox(height: 30),
               _slot(
                 7,
                 // The brands are the band: they drift on their own, which is a
                 // different behaviour from the categories rail above them.
-                BrandsBand(onTap: (brand) => _openFilter(brand: brand)),
+                BrandsBand(
+                  brands: (ref.watch(brandsProvider).asData?.value ?? const <ApiBrand>[])
+                      .map(CatalogMapping.brand)
+                      .toList(growable: false),
+                  onTap: (brand) => _openFilter(brand: brand),
+                ),
               ),
               const SizedBox(height: 22),
               _slot(
@@ -682,7 +744,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              if (products.isEmpty)
+              if (products.isEmpty && !catalogueFailed)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 28),
                   child: Column(
@@ -710,27 +772,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // The first card takes the whole width and the rest follow in
                 // pairs: a grid where every card is the same size is a table,
                 // and this screen is supposed to have a rhythm.
-                FadeSlideIn(
-                  key: ValueKey<String>('hero-${_hero.id}'),
-                  delay: AppMotion.staggerAt(9),
-                  offset: 18,
-                  child: AnimatedBuilder(
-                    animation: _scroll,
-                    builder: (context, child) {
-                      final progress = _scroll.hasClients
-                          ? (_scroll.offset / 420).clamp(0.0, 1.0)
-                          : 0.0;
-                      return HeroDishCard(
-                        product: _hero,
-                        parallax: progress,
-                        onTap: () =>
-                            context.go(AppRoutes.product, extra: _hero),
-                        onAdd: () => _addToCart(_hero),
-                      );
-                    },
+                if (_hero case final hero?) ...<Widget>[
+                  FadeSlideIn(
+                    key: ValueKey<String>('hero-${hero.id}'),
+                    delay: AppMotion.staggerAt(9),
+                    offset: 18,
+                    child: AnimatedBuilder(
+                      animation: _scroll,
+                      builder: (context, child) {
+                        final progress = _scroll.hasClients
+                            ? (_scroll.offset / 420).clamp(0.0, 1.0)
+                            : 0.0;
+                        return HeroDishCard(
+                          product: hero,
+                          parallax: progress,
+                          onTap: () => context.go(AppRoutes.product, extra: hero),
+                          onAdd: () => _addToCart(hero),
+                          onPhotoFailed: (id) {
+                            if (!mounted || _heroPhotoFailed.contains(id)) return;
+                            setState(() => _heroPhotoFailed.add(id));
+                          },
+                        );
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 12),
+                ],
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

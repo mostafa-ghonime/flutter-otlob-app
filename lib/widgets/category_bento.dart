@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
@@ -21,10 +20,16 @@ class CategoryBento extends StatelessWidget {
   const CategoryBento({
     required this.categories,
     required this.onTap,
+    this.counts = const <String, int>{},
     super.key,
   });
 
   final List<CategoryItem> categories;
+
+  /// The shop's own dish count per category id. A category with no entry has
+  /// no count yet, and then the tile prints no number: an empty line is
+  /// honest, a zero would be a claim the shop never made.
+  final Map<String, int> counts;
   final void Function(CategoryItem category) onTap;
 
   static const double _gap = 12;
@@ -88,7 +93,7 @@ class CategoryBento extends StatelessWidget {
     // The tint is the object's own colour over paper, so the block's colour
     // logic comes from the food rather than from a palette of pastels.
     final wash = CategoryTint.of(category.id);
-    final count = Catalog.productsForCategory(category.id).length;
+    final count = counts[category.id];
     // A mark is drawn for 24 to 50 points. The lead tile is 176 tall and its
     // mark was 118, which is a drawing blown up past what its linework can
     // carry: the lid stops meeting the body, the straw becomes a capsule. So
@@ -158,7 +163,7 @@ class CategoryBento extends StatelessWidget {
   /// The floor is strong under the words and clear by the top right, so the
   /// picture is still a picture and the words sit on something solid rather
   /// than on whatever part of the photograph happens to be behind them.
-  Widget _photoStage(String photo, CategoryItem category, int count) {
+  Widget _photoStage(String photo, CategoryItem category, int? count) {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -221,16 +226,18 @@ class CategoryBento extends StatelessWidget {
                   color: OtlobColors.cream,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                count == 1 ? '1 dish' : '$count dishes',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.meta.copyWith(
-                  fontSize: 12,
-                  color: OtlobColors.cream.withValues(alpha: 0.82),
+              if (count != null) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(
+                  count == 1 ? '1 dish' : '$count dishes',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.meta.copyWith(
+                    fontSize: 12,
+                    color: OtlobColors.cream.withValues(alpha: 0.82),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -238,7 +245,7 @@ class CategoryBento extends StatelessWidget {
     );
   }
 
-  Widget _content(CategoryItem category, int count, bool lead, double height) {
+  Widget _content(CategoryItem category, int? count, bool lead, double height) {
     if (lead) {
       return Row(
         children: <Widget>[
@@ -277,7 +284,7 @@ class CategoryBento extends StatelessWidget {
     );
   }
 
-  Widget _words(CategoryItem category, int count, {required bool lead}) {
+  Widget _words(CategoryItem category, int? count, {required bool lead}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -291,19 +298,21 @@ class CategoryBento extends StatelessWidget {
             height: 1.15,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          count == 1 ? '1 dish' : '$count dishes',
-          // On a 320 point screen a narrow tile leaves about sixty points of
-          // line, and "12 dishes" wraps to two lines there and pushes the tile
-          // over its own height. One line, cut, is the honest fit.
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.meta.copyWith(
-            fontSize: lead ? 12 : 10.5,
-            color: AppColors.ink.withValues(alpha: 0.55),
+        if (count != null) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(
+            count == 1 ? '1 dish' : '$count dishes',
+            // On a 320 point screen a narrow tile leaves about sixty points of
+            // line, and "12 dishes" wraps to two lines there and pushes the
+            // tile over its own height. One line, cut, is the honest fit.
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.meta.copyWith(
+              fontSize: lead ? 12 : 10.5,
+              color: AppColors.ink.withValues(alpha: 0.55),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

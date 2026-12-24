@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/data/api/api_exception.dart';
+import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/design_system/glyphs/git_mark.dart';
 import 'package:otlob_app/motion/haptics.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/shop_identity.dart';
+import 'package:otlob_app/state/shop_notice.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_text_field.dart';
@@ -43,6 +49,23 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     super.dispose();
   }
 
+  /// Makes the shop's account, quietly, with the pair the app just created.
+  ///
+  /// A shop problem is not a failed sign-up: the person is in the app either
+  /// way, and the checkout is where the shop asks for what it still needs.
+  Future<void> _joinShop(String name, String email, String password, String phone) async {
+    try {
+      await ref.read(shopIdentityProvider).signIn(
+        email: email.trim(),
+        password: password,
+        displayName: name,
+        phoneNumber: phone,
+      );
+    } on ApiException catch (error) {
+      ref.read(shopNoticeProvider.notifier).state = errorSentence(error, subject: 'creating your account');
+    }
+  }
+
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) {
       return;
@@ -62,6 +85,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       return;
     }
     if (ok) {
+      // The shop keeps its own account behind the same pair of words: made
+      // here if the shop has never seen this email, signed into if it has.
+      unawaited(_joinShop(_name.text, _email.text, _password.text, _phone.text));
       context.go(AppRoutes.home);
       return;
     }

@@ -6,11 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/opening_hours.dart';
+import 'package:otlob_app/data/api/catalog_mapping.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/motion.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
+import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/models/restaurant.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -24,6 +26,7 @@ import 'package:otlob_app/screens/restaurant/widgets/restaurant_header.dart';
 import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -54,12 +57,13 @@ class _RestaurantDetailsScreenState
   /// The tabs are the menu's own categories, not a promise the kitchen cannot
   /// keep: a tab that filters to nothing is a broken screen, so the list is
   /// derived from what the restaurant actually sells.
-  List<String> get _tabs => <String>[
+  List<String> _tabsOf(List<Product> menu) => <String>[
     'Popular',
     if (_frameTabs.isEmpty) ...<String>[],
     ...<String>{
-      for (final item in _menu)
-        '${item.category[0].toUpperCase()}${item.category.substring(1)}',
+      for (final item in menu)
+        if (item.category.isNotEmpty)
+          '${item.category[0].toUpperCase()}${item.category.substring(1)}',
     },
   ];
 
@@ -137,21 +141,19 @@ class _RestaurantDetailsScreenState
     super.dispose();
   }
 
-  /// This restaurant's own menu. A page never lists another kitchen's dishes.
-  List<Product> get _menu => Catalog.menuFor(widget.restaurant.id);
-
-  /// The one delivery fee the app knows: the catalog's, read here and in the
-  /// cart, so the bar and the summary can never quote two numbers.
-  num get _deliveryFee => Catalog.deliveryFeeFor(widget.restaurant.name);
+  /// The delivery fee the app charges: the cart's, which the shop's delivery
+  /// methods decide. A page that quoted a fee of its own would be quoting a
+  /// number nobody charges.
+  num get _deliveryFee => 0;
 
   /// What the selected tab shows: everything under Popular, one category
   /// under any other tab.
-  List<Product> get _visibleMenu {
-    final tab = _tabs[_tabIndex];
+  List<Product> _visibleOf(List<Product> menu, List<String> tabs) {
+    final tab = tabs[_tabIndex.clamp(0, tabs.length - 1)];
     if (tab == 'Popular') {
-      return _menu;
+      return menu;
     }
-    return _menu
+    return menu
         .where((item) => item.category.toLowerCase() == tab.toLowerCase())
         .toList();
   }
@@ -215,6 +217,18 @@ class _RestaurantDetailsScreenState
     // one item and 175 - a total for food nobody had ordered. When the cart
     // belongs to another restaurant the bar says whose cart it is, because
     // that is what the customer is looking at.
+    // The menu is the shop's answer for this brand, fetched by the brand id
+    // the page was opened with. A page opened with an id the shop does not
+    // know shows the empty menu rather than another kitchen's dishes.
+    final brandId = int.tryParse(restaurant.id);
+    final menuAnswer = brandId == null
+        ? null
+        : ref.watch(brandProductsProvider(BrandMenuQuery(brandId: brandId)));
+    final menu = menuAnswer == null
+        ? const <Product>[]
+        : CatalogMapping.products(menuAnswer.asData?.value ?? const <ApiProduct>[]);
+    final tabs = _tabsOf(menu);
+    final visible = _visibleOf(menu, tabs);
     final cart = ref.watch(cartProvider);
     final cartRestaurant = Catalog.restaurantNamed(cart.vendor);
     final elsewhere =
@@ -413,11 +427,18 @@ class _RestaurantDetailsScreenState
                                                 ),
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
-                                        RatingBadge(
-                                          rating: restaurant.rating,
-                                          reviews: restaurant.reviews,
-                                        ),
+                                        // The shop sends no rating, and a
+                                        // badge reading 0.0 (0) is a number
+                                        // nobody earned. It is left out
+                                        // rather than filled with a zero.
+                                        if ((restaurant.reviews ?? 0) > 0 &&
+                                            restaurant.rating != null) ...<Widget>[
+                                          const SizedBox(width: 8),
+                                          RatingBadge(
+                                            rating: restaurant.rating!,
+                                            reviews: restaurant.reviews,
+                                          ),
+                                        ],
                                       ],
                                     ),
                                     const SizedBox(height: 4),
@@ -480,11 +501,16 @@ class _RestaurantDetailsScreenState
                           // The time and the fee are on the cover, where a
                           // reader decides on them; the chips carry what the
                           // cover does not: the minimum and the hours.
-                          FactChip(
-                            icon: Icons.shopping_basket_outlined,
-                            text: 'Min. EGP ${restaurant.minimumOrder}',
-                          ),
-                          _HoursChip(restaurant: restaurant),
+                          // Both chips are facts the shop sends. It sends
+                          // neither a minimum nor opening hours, so a brand
+                          // shows no chip rather than a zero and a guess.
+                          if (restaurant.minimumOrder > 0)
+                            FactChip(
+                              icon: Icons.shopping_basket_outlined,
+                              text: 'Min. EGP ${restaurant.minimumOrder}',
+                            ),
+                          if (restaurant.openingHours.days.isNotEmpty)
+                            _HoursChip(restaurant: restaurant),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -509,7 +535,7 @@ class _RestaurantDetailsScreenState
                       height: 38,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        itemCount: _tabs.length,
+                        itemCount: tabs.length,
                         separatorBuilder: (context, index) =>
                             const SizedBox(width: 8),
                         itemBuilder: (context, index) {
@@ -536,7 +562,7 @@ class _RestaurantDetailsScreenState
                                 ),
                               ),
                               child: Text(
-                                _tabs[index],
+                                tabs[index],
                                 style: AppTextStyles.meta.copyWith(
                                   // Ink on the coral, not white: the same rule
                                   // the buttons follow, 6.38:1 instead of 2.76:1.
@@ -561,12 +587,12 @@ class _RestaurantDetailsScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       SectionHeader(
-                        title: _tabs[_tabIndex] == 'Popular'
+                        title: tabs[_tabIndex.clamp(0, tabs.length - 1)] == 'Popular'
                             ? 'Popular Items'
-                            : _tabs[_tabIndex],
+                            : tabs[_tabIndex.clamp(0, tabs.length - 1)],
                         subtitle:
-                            '${_visibleMenu.length} '
-                            '${_visibleMenu.length == 1 ? 'dish' : 'dishes'}',
+                            '${visible.length} '
+                            '${visible.length == 1 ? 'dish' : 'dishes'}',
                       ),
                       const SizedBox(height: 10),
                     ],
@@ -576,20 +602,20 @@ class _RestaurantDetailsScreenState
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                 sliver: SliverList.builder(
-                  itemCount: _visibleMenu.length,
+                  itemCount: visible.length,
                   itemBuilder: (context, i) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     // Menu rows arrive on the app's 55ms step. Row 160.
                     child: FadeSlideIn(
                       key: ValueKey<String>(
-                        '${_tabs[_tabIndex]}-${_visibleMenu[i].id}',
+                        '${tabs[_tabIndex.clamp(0, tabs.length - 1)]}-${visible[i].id}',
                       ),
                       delay: AppMotion.staggerAt(i),
                       child: MenuRow(
-                        product: _visibleMenu[i],
-                        quantity: _quantityOf(cart, _visibleMenu[i]),
-                        onAdd: () => _add(_visibleMenu[i]),
-                        onOpen: () => _openDish(_visibleMenu[i]),
+                        product: visible[i],
+                        quantity: _quantityOf(cart, visible[i]),
+                        onAdd: () => _add(visible[i]),
+                        onOpen: () => _openDish(visible[i]),
                       ),
                     ),
                   ),

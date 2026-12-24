@@ -7,7 +7,9 @@ import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/screens/profile/shop_address_screen.dart';
 import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_sheet.dart';
@@ -111,6 +113,12 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The shop keeps one address, in its own five parts. When the shop holds
+    // the account, that address is the address: a list of saved ones would be
+    // a promise this API cannot keep.
+    if (ref.watch(apiSessionProvider) != null) {
+      return const ShopAddressScreen();
+    }
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       appBar: AppBar(

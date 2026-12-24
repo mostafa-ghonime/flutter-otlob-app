@@ -9,6 +9,8 @@ import 'package:otlob_app/motion/overlay_depth.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
 import 'package:otlob_app/screens/auth/signup_screen.dart';
+import 'package:otlob_app/screens/brand/brand_menu_screen.dart';
+import 'package:otlob_app/screens/brand/brands_screen.dart';
 import 'package:otlob_app/screens/cart/order_confirmation_screen.dart';
 import 'package:otlob_app/screens/filter/filter_screen.dart';
 import 'package:otlob_app/screens/gallery/component_gallery_screen.dart';
@@ -16,6 +18,7 @@ import 'package:otlob_app/screens/notifications/notifications_screen.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
 import 'package:otlob_app/screens/orders/order_by_number_screen.dart';
 import 'package:otlob_app/screens/orders/order_tracking_screen.dart';
+import 'package:otlob_app/screens/product/api_product_screen.dart';
 import 'package:otlob_app/screens/product/product_details_screen.dart';
 import 'package:otlob_app/screens/profile/addresses_screen.dart';
 import 'package:otlob_app/screens/profile/favourites_screen.dart';
@@ -99,7 +102,18 @@ const Set<String> openRoutes = <String>{
 /// It reads the session itself, never the state stream: the stream can carry a
 /// null user for a moment in the middle of a sign up, and a gate that believed
 /// it would throw the person back to the door mid-flow.
+/// A capture build, and only a capture build, opens the gates.
+///
+/// It is a compile-time flag: a release build without `--dart-define=CAPTURE=true`
+/// compiles the same gate as before, so nothing here can open the app for a
+/// person using it. It exists so a screenshot harness can reach a screen
+/// without inventing a session it does not have.
+const bool _captureBuild = bool.fromEnvironment('CAPTURE');
+
 String? sessionRedirect(BuildContext context, GoRouterState state) {
+  if (_captureBuild) {
+    return null;
+  }
   // No session service at all means Firebase never started: the app is on its
   // bundled data and the banner says so. Gating here would bounce a person
   // between home and the login screen, because the login screen's offline path
@@ -269,12 +283,44 @@ List<RouteBase> buildRoutes() {
       // It fades through instead, and the only thing that travels is the
       // photograph, at the shared element's own duration.
       builder: (context, state) {
-        final product = Catalog.maybeProductById(
-          state.pathParameters['id'] ?? '',
-        );
+        final id = state.pathParameters['id'] ?? '';
+        // A dish's id is the shop's number now, so this opens the shop's dish.
+        // The bundled lookup stays for a link that still carries a bundled id:
+        // it is the only way such a link resolves at all, and it is not what
+        // any screen navigates with.
+        final shopId = int.tryParse(id);
+        if (shopId != null) {
+          return ApiProductScreen(productId: shopId);
+        }
+        final product = Catalog.maybeProductById(id);
         return product == null
             ? const NotFoundScreen(what: 'product')
             : ProductDetailsScreen(product: product);
+      },
+    ),
+    // The catalogue's own surfaces: the brands it sells, one brand's menu, and
+    // one dish. They sit beside the bundled screens until the bundled ones are
+    // replaced, and nothing on them reads the bundled catalogue.
+    GoRoute(
+      path: AppRoutes.brands,
+      builder: (context, state) => const BrandsScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.brandPattern,
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        return id == null
+            ? const NotFoundScreen(what: 'brand')
+            : BrandMenuScreen(brandId: id);
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.apiDishPattern,
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        return id == null
+            ? const NotFoundScreen(what: 'dish')
+            : ApiProductScreen(productId: id);
       },
     ),
     GoRoute(

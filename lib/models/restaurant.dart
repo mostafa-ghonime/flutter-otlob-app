@@ -25,11 +25,15 @@ class Restaurant {
 
   final String id;
   final String name;
-  final double rating;
-  final int reviews;
+  /// The shop's rating and how many people gave it. Null means the shop has
+  /// not said, and the card then shows no badge at all: a 0.0 star is a claim
+  /// nobody made.
+  final double? rating;
+  final int? reviews;
   final List<String> tags;
   final String deliveryTime;
-  final num deliveryFee;
+  /// Null when the shop has not said what delivery costs.
+  final num? deliveryFee;
   final num minimumOrder;
   /// The kitchen's week. Both the open/closed state and the words on the
   /// badge come from here, so they cannot disagree with each other.
@@ -37,7 +41,8 @@ class Restaurant {
   final String description;
   final IconData icon;
   final int tint;
-  final double distanceKm;
+  /// Null when the shop has no distance to give.
+  final double? distanceKm;
   final String? promo;
 
   /// The design's photograph of the kitchen, or null when it has none.

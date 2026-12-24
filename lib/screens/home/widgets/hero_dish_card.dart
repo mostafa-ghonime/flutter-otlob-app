@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/card_meta.dart';
+import 'package:otlob_app/widgets/catalog_photo.dart';
 
 /// The one card on the home grid that gets the whole width.
 ///
@@ -24,12 +24,18 @@ class HeroDishCard extends StatelessWidget {
     required this.onTap,
     required this.onAdd,
     this.parallax = 0,
+    this.onPhotoFailed,
     super.key,
   });
 
   final Product product;
   final VoidCallback onTap;
   final VoidCallback onAdd;
+
+  /// Told when the dish's photograph will not load, so the screen can put a
+  /// dish whose picture does arrive in the loudest slot instead of leaving a
+  /// full-width panel with nothing in it.
+  final ValueChanged<String>? onPhotoFailed;
 
   /// How far the page has scrolled through this card, from 0 (untouched) to 1
   /// (a screen further down). The photograph travels a little against the
@@ -59,7 +65,7 @@ class HeroDishCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
-                  if (product.imageAsset == null)
+                  if (product.imageAsset == null && product.pictureUrl == null)
                     NoPhotoSurface(category: product.category)
                   else
                     ClipRect(
@@ -67,18 +73,25 @@ class HeroDishCard extends StatelessWidget {
                         offset: Offset(0, (parallax - 0.5) * 26),
                         child: Transform.scale(
                           scale: 1.14,
-                          child: AppPhoto(
-                            asset: product.imageAsset!,
-                            // A picture that fails to arrive is the same state
-                            // as one the catalogue never had: the dish keeps
-                            // its wash and its drawing rather than a hole.
-                            errorBuilder: (_, _, _) =>
-                                NoPhotoSurface(category: product.category),
+                          // The bundled catalogue carries a file and the shop
+                          // carries a URL; the hero draws whichever the dish
+                          // has, at the same crop.
+                          child: CatalogPhoto(
+                            asset: product.imageAsset,
+                            url: product.pictureUrl,
+                            onError: Builder(
+                              builder: (context) {
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  onPhotoFailed?.call(product.id);
+                                });
+                                return NoPhotoSurface(category: product.category);
+                              },
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  if (product.imageAsset != null)
+                  if (product.imageAsset != null || product.pictureUrl != null)
                     Positioned(
                       top: 12,
                       left: 12,

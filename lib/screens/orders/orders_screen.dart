@@ -3,12 +3,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
+import 'package:otlob_app/widgets/empty_state.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/order_card.dart';
 import 'package:otlob_app/widgets/page_title.dart';
@@ -127,6 +133,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // When the shop holds the orders, the shop's list is the list. The old
+    // Firestore history is not merged into it: two histories stitched together
+    // would be a story neither of them tells.
+    if (ref.watch(apiSessionProvider) != null) {
+      return const _ShopOrders();
+    }
     final auth = ref.watch(authProvider);
     // Firebase answers behind the first frame. When it does, the store and the
     // restored session arrive, and the list has to start following them
@@ -226,6 +238,87 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[title, Expanded(child: body)],
+      ),
+    );
+  }
+}
+
+
+/// The orders the shop holds for this account.
+///
+/// The API sends an id, a status, a date, the items and a total. It sends no
+/// delivery breakdown and no subtotal, so this list shows what it sends and
+/// nothing it would have to work out.
+class _ShopOrders extends ConsumerWidget {
+  const _ShopOrders();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final orders = ref.watch(shopOrdersProvider);
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 18, 20, 10),
+            child: PageTitle(title: 'Your Orders'),
+          ),
+          Expanded(
+            child: orders.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, _) => ErrorRetry(
+                subject: 'Your orders',
+                message: errorSentence(error, subject: 'your orders'),
+                onRetry: () => ref.invalidate(shopOrdersProvider),
+              ),
+              data: (list) {
+                if (list.isEmpty) {
+                  return const EmptyState(
+                    eyebrow: 'Orders',
+                    title: 'No orders yet',
+                    message: 'Orders you place in the shop appear here.',
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 26 + AppBottomNav.clearance),
+                  itemCount: list.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final order = list[index];
+                    final items = order.lines.fold<int>(0, (sum, line) => sum + line.quantity);
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.line),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text('Order ${order.id}', style: AppTextStyles.cardTitle),
+                              ),
+                              Text(order.status, style: AppTextStyles.meta),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '$items ${items == 1 ? 'item' : 'items'} · ${formatEgp(order.total)}',
+                            style: AppTextStyles.body,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

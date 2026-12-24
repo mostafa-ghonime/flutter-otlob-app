@@ -29,6 +29,32 @@ class RestaurantCard extends StatelessWidget {
 
   static const double _photoHeight = 168;
 
+  /// Only the facts the shop actually sent, in the order the design puts
+  /// them: the delivery price first, then the distance.
+  List<Widget> get _facts {
+    final facts = <Widget>[];
+    final fee = restaurant.deliveryFee;
+    if (fee != null) {
+      facts.add(
+        _Info(
+          icon: Icons.delivery_dining_rounded,
+          text: fee == 0 ? 'Free delivery' : '${formatEgp(fee)} delivery',
+          accent: true,
+        ),
+      );
+    }
+    final distance = restaurant.distanceKm;
+    if (distance != null) {
+      facts.add(
+        _Info(
+          icon: Icons.place_outlined,
+          text: '${distance.toStringAsFixed(1)} km away',
+        ),
+      );
+    }
+    return facts;
+  }
+
   @override
   Widget build(BuildContext context) {
     return FocusRing(
@@ -185,40 +211,46 @@ class RestaurantCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface.withValues(
-                                  alpha: 0.96,
+                            // The delivery time is a fact, and a fact the shop
+                            // did not send draws no chip at all. A pill with
+                            // an icon and no words reads as a load that never
+                            // finished.
+                            if (restaurant.deliveryTime.isNotEmpty) ...<Widget>[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
                                 ),
-                                borderRadius: BorderRadius.circular(
-                                  OtlobRadius.card,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const Icon(
-                                    Icons.access_time_rounded,
-                                    size: 12,
-                                    color: AppColors.primaryStrong,
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface.withValues(
+                                    alpha: 0.96,
                                   ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    restaurant.deliveryTime,
-                                    style: AppTextStyles.meta.copyWith(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.ink,
+                                  borderRadius: BorderRadius.circular(
+                                    OtlobRadius.card,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Icon(
+                                      Icons.access_time_rounded,
+                                      size: 12,
+                                      color: AppColors.primaryStrong,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      restaurant.deliveryTime,
+                                      style: AppTextStyles.meta.copyWith(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -242,6 +274,7 @@ class RestaurantCard extends StatelessWidget {
                           style: AppTextStyles.cardTitle.copyWith(fontSize: 17),
                         ),
                       ),
+                      if (restaurant.rating != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -261,7 +294,7 @@ class RestaurantCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 3),
                             Text(
-                              restaurant.rating.toStringAsFixed(1),
+                              restaurant.rating!.toStringAsFixed(1),
                               style: AppTextStyles.meta.copyWith(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -270,7 +303,7 @@ class RestaurantCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '(${formatReviews(restaurant.reviews)})',
+                              '(${formatReviews(restaurant.reviews ?? 0)})',
                               style: AppTextStyles.meta.copyWith(fontSize: 10),
                             ),
                           ],
@@ -278,43 +311,40 @@ class RestaurantCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    restaurant.tags.join(' • '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.meta.copyWith(fontSize: 11.5),
-                  ),
-                  const SizedBox(height: 10),
+                  // The shop's own words, when the shop sent any. An empty
+                  // list draws no line rather than an empty one.
+                  if (restaurant.tags.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      restaurant.tags.join(' • '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.meta.copyWith(fontSize: 11.5),
+                    ),
+                  ],
                   // The two facts share one line and one width. Fixed, they
                   // overflowed the card by up to 38 pixels when the delivery
-                  // fee and the distance were both long.
-                  Row(
-                    children: <Widget>[
-                      Flexible(
-                        child: _Info(
-                          icon: Icons.delivery_dining_rounded,
-                          text: restaurant.deliveryFee == 0
-                              ? 'Free delivery'
-                              : '${formatEgp(restaurant.deliveryFee)} delivery',
-                          accent: true,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        '·',
-                        style: AppTextStyles.meta.copyWith(fontSize: 11),
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: _Info(
-                          icon: Icons.place_outlined,
-                          text:
-                              '${restaurant.distanceKm.toStringAsFixed(1)} km away',
-                        ),
-                      ),
-                    ],
-                  ),
+                  // fee and the distance were both long. A fact the shop did
+                  // not send is left out with its separator, not shown as a
+                  // zero: "Free delivery" is a claim, and so is "0.0 km away".
+                  if (_facts.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: <Widget>[
+                        for (var i = 0; i < _facts.length; i++) ...<Widget>[
+                          if (i > 0) ...<Widget>[
+                            const SizedBox(width: 10),
+                            Text(
+                              '·',
+                              style: AppTextStyles.meta.copyWith(fontSize: 11),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                          Flexible(child: _facts[i]),
+                        ],
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
