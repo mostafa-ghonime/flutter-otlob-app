@@ -16,6 +16,7 @@ import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
+import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/empty_state.dart';
@@ -280,6 +281,15 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                 delay: AppMotion.staggerAt(i),
                 child: RestaurantCard(
                   restaurant: results[i],
+                  // The id is the shop's and the list is the device's: the
+                  // heart saves it, and the favourites screen looks it up at
+                  // the shop when it opens.
+                  isFavourite: ref
+                      .watch(favouritesProvider)
+                      .isFavouriteRestaurant(results[i].id),
+                  onFavourite: () => ref
+                      .read(favouritesProvider)
+                      .toggleRestaurant(results[i].id),
                   // The heart stays drawn, and stores nothing. These are the
                   // shop's brands, and the Favourites screen can only list ids
                   // it can resolve from the catalogue that ships in the app -

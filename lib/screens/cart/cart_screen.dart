@@ -152,14 +152,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       );
     }
 
-    // The store's minimum is a rule the page prints, so it is a rule the
-    // checkout keeps. It was a chip on the restaurant page and nothing else:
-    // a 60 EGP order went through from a kitchen whose minimum was 120.
-    final store = Catalog.restaurantNamed(cart.vendor);
-    final minimum = store?.minimumOrder ?? 0;
-    final shortfall = minimum - cart.subtotal;
-    final belowMinimum = shortfall > 0;
-
     return SafeArea(
       bottom: false,
       child: Column(
@@ -232,26 +224,15 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       ),
                     ),
                   ],
-                  if (belowMinimum) ...<Widget>[
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        '${store?.name ?? cart.vendor} has a minimum of '
-                        '${formatEgp(minimum)}. Add ${formatEgp(shortfall)} '
-                        'to reach it and place this order.',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.meta.copyWith(
-                          color: AppColors.body,
-                        ),
-                      ),
-                    ),
-                  ],
+                  // No minimum here. The shop sets none, and the number this
+                  // used to enforce came from the bundled catalogue - a rule
+                  // nobody asked for, in front of a button that only opens the
+                  // shop sign-in. What the shop does not ask for, the app does
+                  // not invent.
                   PrimaryButton(
                     label: 'Place order',
                     trailingLabel: formatEgp(cart.total),
-                    onPressed: belowMinimum
-                        ? null
-                        : () => _checkout(context, cart),
+                    onPressed: () => _checkout(context, cart),
                   ),
                 ],
               ),

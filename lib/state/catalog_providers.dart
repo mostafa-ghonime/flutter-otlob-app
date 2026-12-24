@@ -5,6 +5,8 @@ import 'package:otlob_app/data/api/catalog_api.dart';
 import 'package:otlob_app/data/api/catalog_mapping.dart';
 import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/models/restaurant.dart';
+import 'package:otlob_app/state/favourites_providers.dart';
 
 /// The catalogue client, one per app.
 final Provider<CatalogApi> catalogApiProvider = Provider<CatalogApi>(
@@ -164,6 +166,67 @@ final FutureProvider<Map<String, int>> categoryCountsProvider =
     counts['${category.id}'] = page.count;
   }
   return counts;
+});
+
+/// One question the filter screen can be opened on without carrying its own
+/// answer: a brand, a category, or neither.
+@immutable
+class ShopFilterQuery {
+  const ShopFilterQuery({this.brandId, this.categoryId});
+
+  final int? brandId;
+  final int? categoryId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShopFilterQuery &&
+      other.brandId == brandId &&
+      other.categoryId == categoryId;
+
+  @override
+  int get hashCode => Object.hash(brandId, categoryId);
+}
+
+/// The shop's answer to that question, every page of it.
+// ignore: specify_nonobvious_property_types
+final shopFilterProductsProvider =
+    FutureProvider.family<List<Product>, ShopFilterQuery>((ref, query) async {
+  final api = ref.watch(catalogApiProvider);
+  final found = await api.allProducts(
+    brandId: query.brandId,
+    categoryId: query.categoryId,
+  );
+  return CatalogMapping.products(found);
+});
+
+/// What a saved id is worth today.
+///
+/// The list of saved ids lives on the device; the name, the price and the
+/// photograph are the shop's. So each id is looked up when the screen opens: a
+/// dish the shop still sells comes back as the shop describes it now, and one
+/// it has stopped selling comes back as nothing and is not drawn.
+final favouritesContentProvider = FutureProvider<
+    ({List<Restaurant> restaurants, List<Product> products})>((ref) async {
+  final api = ref.watch(catalogApiProvider);
+  final saved = ref.watch(favouritesProvider);
+  final restaurants = <Restaurant>[];
+  if (saved.restaurants.isNotEmpty) {
+    final brands = await api.brands();
+    for (final id in saved.restaurants) {
+      final wanted = int.tryParse(id);
+      if (wanted == null) continue;
+      final found = brands.where((brand) => brand.id == wanted).firstOrNull;
+      if (found != null) restaurants.add(CatalogMapping.restaurantFromBrand(found));
+    }
+  }
+  final products = <Product>[];
+  for (final id in saved.products) {
+    final wanted = int.tryParse(id);
+    if (wanted == null) continue;
+    final found = await api.product(wanted);
+    if (found != null) products.add(CatalogMapping.product(found));
+  }
+  return (restaurants: restaurants, products: products);
 });
 
 /// A search of the catalogue, as the API answers it.

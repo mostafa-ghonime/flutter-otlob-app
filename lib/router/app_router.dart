@@ -13,6 +13,7 @@ import 'package:otlob_app/screens/brand/brand_menu_screen.dart';
 import 'package:otlob_app/screens/brand/brands_screen.dart';
 import 'package:otlob_app/screens/cart/order_confirmation_screen.dart';
 import 'package:otlob_app/screens/filter/filter_screen.dart';
+import 'package:otlob_app/screens/filter/shop_filter_screen.dart';
 import 'package:otlob_app/screens/gallery/component_gallery_screen.dart';
 import 'package:otlob_app/screens/notifications/notifications_screen.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
@@ -258,9 +259,17 @@ List<RouteBase> buildRoutes() {
       path: AppRoutes.filterBrand,
       builder: (context, state) {
         final args = state.extra as FilterArgs?;
-        return FilterScreen(
-          title: args?.title ?? 'Costa',
-          products: args?.products ?? Catalog.productsForBrand('Costa'),
+        if (args != null) {
+          return FilterScreen(title: args.title, products: args.products);
+        }
+        // A cold link carries the question, not an answer: the brand id and
+        // its name travel in the address, and the screen asks the shop. There
+        // is no bundled list behind this, so a reload can never show a menu
+        // from a catalogue the shop does not sell.
+        final id = int.tryParse(state.uri.queryParameters['brandId'] ?? '');
+        return ShopFilterScreen(
+          title: state.uri.queryParameters['title'] ?? 'This brand',
+          brandId: id,
         );
       },
     ),
@@ -268,9 +277,13 @@ List<RouteBase> buildRoutes() {
       path: AppRoutes.filterCategory,
       builder: (context, state) {
         final args = state.extra as FilterArgs?;
-        return FilterScreen(
-          title: args?.title ?? 'Latte',
-          products: args?.products ?? Catalog.productsForCategory('latte'),
+        if (args != null) {
+          return FilterScreen(title: args.title, products: args.products);
+        }
+        final id = int.tryParse(state.uri.queryParameters['categoryId'] ?? '');
+        return ShopFilterScreen(
+          title: state.uri.queryParameters['title'] ?? 'This category',
+          categoryId: id,
         );
       },
     ),

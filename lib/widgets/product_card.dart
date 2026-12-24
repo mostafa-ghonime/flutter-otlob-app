@@ -21,8 +21,16 @@ class ProductCard extends StatefulWidget {
     required this.product,
     required this.onTap,
     required this.onAdd,
+    this.onFavourite,
+    this.isFavourite = false,
     super.key,
   });
+
+  /// The heart, when the screen that draws this card has somewhere to keep a
+  /// save. Null draws no heart at all: a control that silently stores nothing
+  /// is worse than no control.
+  final VoidCallback? onFavourite;
+  final bool isFavourite;
 
   /// The height a card needs at the current text size.
   ///
@@ -237,6 +245,33 @@ class _ProductCardState extends State<ProductCard> {
                 ),
               ),
             ],
+            // The heart sits where the restaurant card's does, so a save feels
+            // the same wherever it is made.
+            if (widget.onFavourite != null)
+              Positioned(
+                top: 10,
+                right: 10,
+                child: PressScale(
+                  onTap: widget.onFavourite,
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.94),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      widget.isFavourite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 17,
+                      color: widget.isFavourite
+                          ? AppColors.primary
+                          : AppColors.ink,
+                    ),
+                  ),
+                ),
+              ),
             // The top rim catches the light: a hair of white inside the corner,
             // fading out by a third of the way down. It is what makes the card
             // read as an object with a thickness rather than a printed panel.

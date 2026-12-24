@@ -7,6 +7,7 @@ import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/screens/product/api_product_screen.dart';
 import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
+import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
@@ -259,6 +260,13 @@ class _Body extends ConsumerWidget {
                     index: index,
                     child: ProductCard(
                       product: product,
+                      // The id is the shop's; the list is the device's.
+                      isFavourite: ref
+                          .watch(favouritesProvider)
+                          .isFavouriteProduct('${source.id}'),
+                      onFavourite: () => ref
+                          .read(favouritesProvider)
+                          .toggleProduct('${source.id}'),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => ApiProductScreen(

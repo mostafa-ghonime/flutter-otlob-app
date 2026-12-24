@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
@@ -10,6 +9,7 @@ import 'package:otlob_app/models/restaurant.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -27,15 +27,18 @@ class FavouritesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favourites = ref.watch(favouritesProvider);
+    // The ids are the device's; the names, prices and photographs are the
+    // shop's, looked up when the screen opens. A saved dish the shop no longer
+    // sells comes back as nothing and is simply not drawn.
+    final content = ref.watch(favouritesContentProvider);
     final restaurants = <Restaurant>[
-      for (final id in favourites.restaurants.toList().reversed)
-        ?Catalog.maybeRestaurantById(id),
-    ];
+      for (final restaurant in content.asData?.value.restaurants ?? const <Restaurant>[])
+        restaurant,
+    ].reversed.toList(growable: false);
     final dishes = <Product>[
-      for (final id in favourites.products.toList().reversed)
-        ?Catalog.maybeProductById(id),
-    ];
+      for (final product in content.asData?.value.products ?? const <Product>[])
+        product,
+    ].reversed.toList(growable: false);
     final empty = restaurants.isEmpty && dishes.isEmpty;
 
     return Scaffold(
