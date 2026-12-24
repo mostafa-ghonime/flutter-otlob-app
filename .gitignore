@@ -51,3 +51,6 @@ package.json
 
 # Golden test output, written on a failure and never committed.
 test/golden/failures/
+
+# The Firebase CLI deploy cache, written by every deploy and never the app.
+.firebase/

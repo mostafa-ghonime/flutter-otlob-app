@@ -44,7 +44,7 @@ service cloud.firestore {
           && request.resource.data.total > 0
           && request.resource.data.itemCount is int
           && request.resource.data.itemCount > 0
-          && request.resource.data.status in ['processing', 'delivered', 'cancelled'];
+          && request.resource.data.status in ['placed', 'processing', 'delivered', 'cancelled'];
 
         // An order is history: the app never edits or deletes one. Status
         // changes come from the order pipeline, not from the phone.
@@ -66,7 +66,7 @@ service cloud.firestore {
           && request.resource.data.body is string
           && request.resource.data.body.size() <= 300
           && request.resource.data.orderNumber is string
-          && request.resource.data.status in ['processing', 'delivered', 'cancelled']
+          && request.resource.data.status in ['placed', 'processing', 'delivered', 'cancelled']
           && request.resource.data.read == false;
 
         // The app may mark a notification as read, and nothing else.

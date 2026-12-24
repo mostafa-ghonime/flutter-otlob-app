@@ -27,6 +27,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _password = TextEditingController();
 
+  /// Set when the server says the address already has an account. It is drawn
+  /// under the email field, where the person is looking, and it stays there
+  /// until they change the address. The transient toast this replaced said the
+  /// same sentence for four seconds at the bottom of the screen and then took
+  /// it away, which read as nothing happening at all.
+  String? _emailTaken;
+
   @override
   void dispose() {
     _name.dispose();
@@ -56,14 +63,18 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     }
     if (ok) {
       context.go(AppRoutes.home);
-    } else {
-      Haptics.failed();
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          OtlobSnack.message(auth.error ?? 'The account could not be created.'),
-        );
+      return;
     }
+    Haptics.failed();
+    final message = auth.error ?? 'The account could not be created.';
+    if (message.contains('already uses that email')) {
+      setState(() => _emailTaken = message);
+      _formKey.currentState?.validate();
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(OtlobSnack.message(message));
   }
 
   void _notice(String message) {
@@ -111,7 +122,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
+                  onChanged: (_) {
+                    if (_emailTaken != null) setState(() => _emailTaken = null);
+                  },
                   validator: (value) {
+                    if (_emailTaken != null) {
+                      return 'An account already uses that email address.';
+                    }
                     final text = value?.trim() ?? '';
                     if (!text.contains('@') || !text.contains('.')) {
                       return 'Enter a valid email address';
@@ -119,6 +136,18 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     return null;
                   },
                 ),
+                if (_emailTaken != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      children: <Widget>[
+                        TextButton(
+                          onPressed: () => context.go(AppRoutes.login),
+                          child: const Text('Log in instead'),
+                        ),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 18),
                 AppTextField(
                   label: 'Phone number',

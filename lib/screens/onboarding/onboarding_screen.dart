@@ -8,6 +8,7 @@ import 'package:otlob_app/design_system/brand/mg_mark.dart';
 import 'package:otlob_app/design_system/brand/stage_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/colors.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -407,7 +408,7 @@ class _ShelfTile extends StatelessWidget {
       // leaves, so the three slides land on one row.
       aspectRatio: 0.56,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(OtlobRadius.card),
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -513,7 +514,7 @@ class _OrderCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
             color: OtlobColors.surface,
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(OtlobRadius.card),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: OtlobColors.ink.withValues(alpha: 0.10),
@@ -534,7 +535,7 @@ class _OrderCard extends StatelessWidget {
               Row(
                 children: <Widget>[
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(OtlobRadius.chip),
                     child: const SizedBox(
                       width: 38,
                       height: 38,
@@ -569,7 +570,7 @@ class _OrderCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.primaryTint,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(OtlobRadius.card),
                     ),
                     child: Text(
                       'On its way',
@@ -588,7 +589,7 @@ class _OrderCard extends StatelessWidget {
                   child: Row(
                     children: <Widget>[
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(OtlobRadius.md),
                         child: SizedBox(
                           width: 46,
                           height: 46,
@@ -787,7 +788,7 @@ class _Rail extends StatelessWidget {
               margin: EdgeInsets.only(right: i == count - 1 ? 0 : 6),
               decoration: BoxDecoration(
                 color: i <= index ? AppColors.primary : AppColors.line,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(OtlobRadius.pill),
               ),
             ),
           ),

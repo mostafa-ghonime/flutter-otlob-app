@@ -47,7 +47,10 @@ class NearbyPlacesRepository {
   final NearbyPlacesApi _api;
   final Future<SharedPreferences> Function() _preferences;
 
-  static const String _key = 'nearby.places.v1';
+  /// v2: the list is now filtered to places that serve food, so a v1 cache
+  /// holds entries the app no longer shows and has to be ignored rather than
+  /// served for its twelve hours.
+  static const String _key = 'nearby.places.v2';
   static const Duration maxAge = Duration(hours: 12);
 
   Future<Result<NearbyPlacesSnapshot>> load({

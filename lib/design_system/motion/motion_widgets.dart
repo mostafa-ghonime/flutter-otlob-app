@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/tokens/colors.dart';
 
 import 'package:otlob_app/design_system/tokens/motion.dart';
 
@@ -156,7 +157,7 @@ class _BadgePopState extends State<BadgePop>
           fontFamily: 'Poppins',
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF0A192F),
+          color: OtlobColors.ink,
         ),
       ),
     );

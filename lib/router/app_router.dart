@@ -14,6 +14,7 @@ import 'package:otlob_app/screens/filter/filter_screen.dart';
 import 'package:otlob_app/screens/gallery/component_gallery_screen.dart';
 import 'package:otlob_app/screens/notifications/notifications_screen.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
+import 'package:otlob_app/screens/orders/order_by_number_screen.dart';
 import 'package:otlob_app/screens/orders/order_tracking_screen.dart';
 import 'package:otlob_app/screens/product/product_details_screen.dart';
 import 'package:otlob_app/screens/profile/addresses_screen.dart';
@@ -26,6 +27,8 @@ import 'package:otlob_app/screens/shell/shell_scaffold.dart';
 import 'package:otlob_app/screens/splash/splash_screen.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/auth_gateway.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/widgets/scene/error_scene.dart';
 
 /// What a typed or stale URL shows when it names something this build does not
 /// have. It replaces the old behaviour, where the route quietly drew a
@@ -37,25 +40,34 @@ class NotFoundScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Drawn in the app's own language, not as a sentence on a bare page: this
+    // is one of the app's error states, so it uses the same composition every
+    // other failed screen uses - the thing that is missing, still on the page,
+    // with the message on glass over it and one way forward.
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                'That $what is not on the menu.',
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.center,
+      backgroundColor: AppColors.surfaceAlt,
+      body: SafeArea(
+        // The scene fills the page it is given: it sizes itself from tight
+        // constraints, and inside a loose one it draws nothing at all.
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: ErrorScene(
+                subject: what == 'page' ? 'Page not found' : 'Not on the menu',
+                // A customer's sentence, not ours: the app has no parts to
+                // speak of, and nothing was "not part of" anything - the address
+                // simply did not lead anywhere.
+                title: what == 'page'
+                    ? 'We could not find that page'
+                    : 'That $what is not here',
+                message: what == 'page'
+                    ? 'Check the address, or head back and start again.'
+                    : 'That $what is not on the menu.',
+                actionLabel: 'Back to home',
+                onRetry: () => context.go(AppRoutes.home),
               ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => context.go(AppRoutes.home),
-                child: const Text('Back to home'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -169,10 +181,42 @@ List<RouteBase> buildRoutes() {
     GoRoute(
       path: AppRoutes.orders,
       builder: (context, state) => const ShellScaffold(initialIndex: 3),
+      routes: <RouteBase>[
+        // One order, inside the list it came from: the list stays behind it,
+        // so Back returns to My Orders and a reload lands on the order.
+        GoRoute(
+          path: ':number',
+          builder: (context, state) => OrderByNumberScreen(
+            number: state.pathParameters['number'] ?? '',
+          ),
+        ),
+      ],
     ),
     GoRoute(
       path: AppRoutes.profile,
       builder: (context, state) => const ShellScaffold(initialIndex: 4),
+      // The profile's own screens are children of it, not four more top-level
+      // paths that happen to start with "/profile". Declared top-level, going
+      // to one of them built a stack of one page: the address was right but
+      // Back went Home instead of back to the profile.
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'favourites',
+          builder: (context, state) => const FavouritesScreen(),
+        ),
+        GoRoute(
+          path: 'addresses',
+          builder: (context, state) => const AddressesScreen(),
+        ),
+        GoRoute(
+          path: 'settings',
+          builder: (context, state) => const SettingsScreen(),
+        ),
+        GoRoute(
+          path: 'support',
+          builder: (context, state) => const HelpSupportScreen(),
+        ),
+      ],
     ),
     GoRoute(
       path: AppRoutes.restaurants,
@@ -180,6 +224,21 @@ List<RouteBase> buildRoutes() {
       // is the kitchens that serve it rather than the whole city.
       builder: (context, state) =>
           RestaurantsScreen(cuisineId: state.extra as String?),
+      routes: <RouteBase>[
+        // The restaurant, inside the list it was found in: the same shape as
+        // the dish inside its restaurant, for the same reason.
+        GoRoute(
+          path: ':id',
+          builder: (context, state) {
+            final restaurant = Catalog.maybeRestaurantById(
+              state.pathParameters['id'] ?? '',
+            );
+            return restaurant == null
+                ? const NotFoundScreen(what: 'restaurant')
+                : RestaurantDetailsScreen(restaurant: restaurant);
+          },
+        ),
+      ],
     ),
     GoRoute(
       path: AppRoutes.filterBrand,
@@ -228,22 +287,23 @@ List<RouteBase> buildRoutes() {
             ? const NotFoundScreen(what: 'restaurant')
             : RestaurantDetailsScreen(restaurant: restaurant);
       },
-    ),
-    GoRoute(
-      path: AppRoutes.favourites,
-      builder: (context, state) => const FavouritesScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.addresses,
-      builder: (context, state) => const AddressesScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.settings,
-      builder: (context, state) => const SettingsScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.support,
-      builder: (context, state) => const HelpSupportScreen(),
+      routes: <RouteBase>[
+        // The dish, inside the restaurant that serves it. This is a child
+        // route rather than the top-level /product one so the address and the
+        // stack agree: the address says which restaurant and which dish, and
+        // the stack has the restaurant underneath for Back.
+        GoRoute(
+          path: 'dish/:dish',
+          builder: (context, state) {
+            final product = Catalog.maybeProductById(
+              state.pathParameters['dish'] ?? '',
+            );
+            return product == null
+                ? const NotFoundScreen(what: 'product')
+                : ProductDetailsScreen(product: product);
+          },
+        ),
+      ],
     ),
     GoRoute(
       path: AppRoutes.confirmation,
@@ -283,6 +343,11 @@ GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
     routes: buildRoutes(),
     redirect: sessionRedirect,
     refreshListenable: SessionRefresh(),
+    // A URL this build has no screen for. Without this, go_router draws its
+    // own error page, which prints the exception itself: "GoException: no
+    // routes for location: /favourites-typo" in the middle of a page a
+    // customer can open. What the person sees is a sentence and a way back.
+    errorBuilder: (context, state) => const NotFoundScreen(what: 'page'),
     // Every sheet and dialog is a popup route, so this is the one place that
     // knows how deep the modals are without any screen reporting it.
     observers: <NavigatorObserver>[OverlayDepthObserver()],

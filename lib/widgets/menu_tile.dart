@@ -78,7 +78,7 @@ class _MenuTileState extends State<MenuTile> {
                   // paper it sits on rather than a second tint competing with
                   // it. The line icons keep the tint rule.
                   color: widget.icon3d == null ? tint : AppColors.surface,
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(OtlobRadius.md),
                   border: widget.icon3d == null
                       ? null
                       : Border.all(color: AppColors.line),

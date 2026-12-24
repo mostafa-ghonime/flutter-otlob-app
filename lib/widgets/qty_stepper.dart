@@ -38,7 +38,7 @@ class QtyStepper extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: AppColors.surfaceSoft,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(OtlobRadius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

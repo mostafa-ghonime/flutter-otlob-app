@@ -11,6 +11,7 @@ class SearchField extends StatefulWidget {
     required this.hint,
     this.controller,
     this.onChanged,
+    this.onSubmitted,
     this.onFilter,
     this.showFilter = true,
     this.showMic = false,
@@ -23,6 +24,10 @@ class SearchField extends StatefulWidget {
   final String hint;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+
+  /// What the keyboard's search key does. The field used to take a query and
+  /// keep it: the keyboard collapsed and nothing else happened.
+  final ValueChanged<String>? onSubmitted;
   final VoidCallback? onFilter;
   final bool showFilter;
   final bool showMic;
@@ -97,6 +102,8 @@ class _SearchFieldState extends State<SearchField> {
                         FocusManager.instance.primaryFocus?.unfocus(),
                     controller: widget.controller,
                     onChanged: widget.onChanged,
+                    onSubmitted: widget.onSubmitted,
+                    textInputAction: TextInputAction.search,
                     style: AppTextStyles.body.copyWith(color: AppColors.ink),
                     decoration: InputDecoration(
                       // A hint that cannot fit is shortened to its first

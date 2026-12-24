@@ -43,7 +43,22 @@ class CategoryRail extends StatefulWidget {
   final String? selectedId;
 
   /// Space between two tiles.
-  static const double gap = 16;
+  ///
+  /// Twelve, so the row that cannot fit its fifth tile shows thirty points of
+  /// it at the screen's edge instead of fourteen: at that width the cut reads
+  /// as a tile continuing rather than a tile clipped.
+  static const double gap = 12;
+
+  /// The row's height at the current text scale. It grows with the label when
+  /// the reader asks for larger text rather than clipping it at the frame's
+  /// 100, and it is public because the page that lets the row bleed past its
+  /// margin has to give the box that does it a finite height.
+  static double heightFor(BuildContext context) =>
+      CategorySquareTile.minWidth +
+      9 +
+      18 +
+      (MediaQuery.textScalerOf(context).scale(11) - 11) * 2.4;
+
 
   /// The drift, in points per second. Chosen by eye against the real screen:
   /// at 14 the row takes about half a minute to cross a phone, which reads as
@@ -58,10 +73,6 @@ class CategoryRail extends StatefulWidget {
 class _CategoryRailState extends State<CategoryRail> {
   final ScrollController _scroll = ScrollController();
   final GlobalKey _firstCopy = GlobalKey();
-
-  /// One list's width, including the gap after it: the distance the row travels
-  /// before it can start again without a seam.
-  double _wrapAt = 0;
 
   bool _allowed = true;
 
@@ -92,8 +103,6 @@ class _CategoryRailState extends State<CategoryRail> {
       return;
     }
     final box = _firstCopy.currentContext?.findRenderObject();
-    final width = box is RenderBox && box.hasSize ? box.size.width : 0.0;
-    final wrapAt = width + CategoryRail.gap;
     if (box is RenderBox && box.hasSize) {
       final stops = <double>[];
       for (final key in _tileKeys) {
@@ -107,9 +116,6 @@ class _CategoryRailState extends State<CategoryRail> {
       if (stops.isNotEmpty) {
         _stops = stops;
       }
-    }
-    if (wrapAt != _wrapAt) {
-      setState(() => _wrapAt = wrapAt);
     }
   }
 
@@ -204,13 +210,7 @@ class _CategoryRailState extends State<CategoryRail> {
 
   @override
   Widget build(BuildContext context) {
-    // The rail grows with the label when the reader asks for larger text,
-    // rather than clipping it at the frame's 100.
-    final height =
-        CategorySquareTile.minWidth +
-        9 +
-        18 +
-        (MediaQuery.textScalerOf(context).scale(11) - 11) * 2.4;
+    final height = CategoryRail.heightFor(context);
     final tiles = widget.categories;
     return SizedBox(
       height: height,
@@ -279,20 +279,6 @@ class _CategoryRailState extends State<CategoryRail> {
                               category: tiles[i],
                               selected: tiles[i].id == widget.selectedId,
                               onTap: () => widget.onTap(tiles[i]),
-                            ),
-                            const SizedBox(width: CategoryRail.gap),
-                          ],
-                        ],
-                      ),
-                      // The second copy is what makes the wrap invisible.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          for (final category in tiles) ...<Widget>[
-                            CategorySquareTile(
-                              category: category,
-                              selected: category.id == widget.selectedId,
-                              onTap: () => widget.onTap(category),
                             ),
                             const SizedBox(width: CategoryRail.gap),
                           ],

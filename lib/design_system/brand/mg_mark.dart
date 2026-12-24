@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/tokens/colors.dart';
 
 /// The OTLOB monogram, drawn from its geometry rather than scaled from an
 /// image: one unit box, 1000 by 1000, origin top left, y down.
@@ -13,9 +14,9 @@ import 'package:material_ui/material_ui.dart';
 /// The mark's own colours, from the spec, kept apart from the UI tokens so a
 /// change to the interface can never repaint the logo.
 abstract final class MgColors {
-  static const Color ink = Color(0xFF16233A);
-  static const Color cream = Color(0xFFFBF7F1);
-  static const Color coral = Color(0xFFFF6E54);
+  static const Color ink = OtlobColors.markInk;
+  static const Color cream = OtlobColors.cream;
+  static const Color coral = OtlobColors.brand;
 }
 
 /// Which of the two grounds the mark is drawn on.

@@ -1,14 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/design_system/design_system.dart';
 
+import 'package:otlob_app/design_system/components/glass.dart';
+import 'package:otlob_app/design_system/components/start_new_cart_dialog.dart';
 import 'package:otlob_app/models/option_group.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
-import 'package:otlob_app/theme/app_colors.dart';
-import 'package:otlob_app/theme/app_text_styles.dart';
 
 /// Adding something to the cart, including the one case that needs a decision.
 ///
@@ -32,25 +31,12 @@ Future<bool> addProductToCart(
   final current = cart.vendor;
   final startNew = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: AppColors.surface,
-      shape: OtlobDialog.shape,
-      title: const Text('Start a new cart?', style: AppTextStyles.section),
-      content: Text(
-        'Your cart is from $current. Starting a new cart with '
-        '${product.brand} will clear it.',
-        style: AppTextStyles.bodyMuted,
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Keep my cart'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Start new cart'),
-        ),
-      ],
+    barrierColor: appBarrier,
+    builder: (context) => startNewCartDialog(
+      currentVendor: current ?? 'another restaurant',
+      newBrand: product.brand,
+      onStartNew: () => Navigator.of(context).pop(true),
+      onKeep: () => Navigator.of(context).pop(false),
     ),
   );
   if (startNew != true) {

@@ -204,7 +204,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             onShare: () => ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                OtlobSnack.message('Sharing is not part of this build.'),
+                OtlobSnack.message('Sharing is coming soon.'),
               ),
           ),
           // The sheet rides up over the foot of the photograph, so the page

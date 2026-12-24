@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/focus.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 
@@ -15,6 +16,7 @@ class AppTextField extends StatefulWidget {
     this.obscure = false,
     this.validator,
     this.textInputAction,
+    this.onChanged,
     super.key,
   });
 
@@ -25,6 +27,10 @@ class AppTextField extends StatefulWidget {
   final bool obscure;
   final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
+
+  /// Lets a screen clear an error that came back from the server the moment
+  /// the person edits the field it belongs to.
+  final ValueChanged<String>? onChanged;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -53,6 +59,7 @@ class _AppTextFieldState extends State<AppTextField> {
           obscureText: _hidden,
           validator: widget.validator,
           textInputAction: widget.textInputAction,
+          onChanged: widget.onChanged,
           style: AppTextStyles.body.copyWith(color: AppColors.ink),
           decoration: InputDecoration(
             hintText: widget.hint,
@@ -64,15 +71,15 @@ class _AppTextFieldState extends State<AppTextField> {
               vertical: 13,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(OtlobRadius.md),
               borderSide: const BorderSide(color: AppColors.line),
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(OtlobRadius.md),
               borderSide: const BorderSide(color: AppColors.line),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(OtlobRadius.md),
               borderSide: const BorderSide(
                 color: OtlobFocus.ring,
                 width: OtlobFocus.ringWidth,

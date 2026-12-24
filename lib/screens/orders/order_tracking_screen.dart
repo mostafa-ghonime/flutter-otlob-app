@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
@@ -7,6 +8,7 @@ import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/router_extensions.dart';
+import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
@@ -41,6 +43,7 @@ class OrderTrackingScreen extends StatelessWidget {
     return switch (order.status) {
       OrderStatus.delivered => 3,
       OrderStatus.processing => 1,
+      OrderStatus.placed => 0,
       OrderStatus.cancelled => 0,
     };
   }
@@ -50,6 +53,7 @@ class OrderTrackingScreen extends StatelessWidget {
   String get _headline {
     return switch (order.status) {
       OrderStatus.delivered => 'Delivered to your door',
+      OrderStatus.placed => 'Order placed',
       OrderStatus.processing => order.status.label,
       OrderStatus.cancelled => 'Cancelled',
     };
@@ -62,6 +66,9 @@ class OrderTrackingScreen extends StatelessWidget {
         '${arrival.minute.toString().padLeft(2, '0')}';
     return switch (order.status) {
       OrderStatus.delivered => 'Handed over at $time',
+      // A placed order has no arrival time yet: the kitchen has not accepted
+      // it, so an "arriving around" here would be a promise the app invented.
+      OrderStatus.placed => 'Waiting for the kitchen to accept it',
       OrderStatus.processing => 'Arriving around $time',
       OrderStatus.cancelled => 'Refunded to your original payment',
     };
@@ -139,10 +146,43 @@ class OrderTrackingScreen extends StatelessWidget {
               children: <Widget>[
                 _Row(label: 'Placed', value: _formatPlaced(order.placedAt)),
                 const SizedBox(height: 10),
-                _Row(label: 'Items', value: '${order.itemCount}'),
-                const SizedBox(height: 10),
-                _Row(label: 'Delivery', value: order.deliveryType),
-                const SizedBox(height: 10),
+                // The food, by name, and where it is going.
+                for (final item in order.items) ...<Widget>[
+                  _Row(
+                    label: item.quantity > 1
+                        ? '${item.name} \u00d7 ${item.quantity}'
+                        : item.name,
+                    value: formatEgp(item.price),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                if (order.items.isEmpty) ...<Widget>[
+                  _Row(label: 'Items', value: '${order.itemCount}'),
+                  const SizedBox(height: 10),
+                ],
+                if (order.address != null) ...<Widget>[
+                  _Row(label: 'Deliver to', value: order.address!.label),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      order.address!.line,
+                      style: AppTextStyles.meta,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                if (order.deliveryType.isNotEmpty) ...<Widget>[
+                  _Row(label: 'Delivery', value: order.deliveryType),
+                  const SizedBox(height: 10),
+                ],
+                if (order.deliveryFee > 0) ...<Widget>[
+                  _Row(
+                    label: 'Delivery fee',
+                    value: formatEgp(order.deliveryFee),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 _Row(label: 'Total', value: formatEgp(order.total)),
               ],
             ),
@@ -161,8 +201,21 @@ class OrderTrackingScreen extends StatelessWidget {
                 const Text('Need a hand?', style: AppTextStyles.cardTitle),
                 const SizedBox(height: 6),
                 Text(
-                  'Call the kitchen on 16 123 and quote order ${order.number}.',
+                  'Send us order ${order.number} from Help & Support and we '
+                  'will pick it up from there.',
                   style: AppTextStyles.body,
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => context.push(AppRoutes.support),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primaryStrong,
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: const Text('Help & Support'),
+                  ),
                 ),
               ],
             ),

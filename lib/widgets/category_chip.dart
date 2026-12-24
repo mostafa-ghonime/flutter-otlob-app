@@ -105,7 +105,7 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
                 width: width,
                 decoration: BoxDecoration(
                   color: filled ? AppColors.ink : AppColors.surface,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(OtlobRadius.card),
                   border: Border.all(
                     color: filled
                         ? Colors.white.withValues(alpha: 0.12)
@@ -180,7 +180,7 @@ class CategoryChip extends StatelessWidget {
           color: selected
               ? AppColors.primary
               : AppColors.tints[category.tint % AppColors.tints.length],
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(OtlobRadius.pill),
           border: Border.all(
             color: selected ? AppColors.primary : Colors.transparent,
           ),

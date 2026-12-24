@@ -17,6 +17,15 @@ abstract final class OtlobColors {
   /// coral is 2.76:1.
   static const Color brandStrong = Color(0xFFC93F22);
   static const Color brandPressed = Color(0xFFE85F46);
+
+  /// The deep red the frames give a percentage offer and the header's dot,
+  /// sampled #B52603. A deeper, browner red than [brandStrong]; it is the
+  /// offer's own colour, not the app's.
+  static const Color brandDeep = Color(0xFFB52603);
+
+  /// The monogram's and the branch mark's ink. The drawn marks are darker
+  /// than the app's [ink] on purpose: they are the mark's navy, not text.
+  static const Color markInk = Color(0xFF16233A);
   static const Color brandSoft = Color(0xFFFFF0F0);
   static const Color brandTint = Color(0xFFFFF5F3);
 

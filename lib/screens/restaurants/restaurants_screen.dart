@@ -8,6 +8,7 @@ import 'package:otlob_app/core/opening_hours.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/icons/otlob_icon.dart';
+import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/restaurant.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -60,6 +61,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
   int _filterIndex = 0;
   RestaurantSort _sort = RestaurantSort.recommended;
   String _query = '';
+  final TextEditingController _searchController = TextEditingController();
   // The catalog is local, so the list is ready the moment the screen opens.
   // The skeleton stays reachable through the forced state so the design's
   // loading row can still be reviewed, but a person who taps a cuisine does
@@ -69,6 +71,13 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
   /// Whether the list has had its entrance. The skeleton holds the page until
   /// it has, so no frame carries the count and the sort over an empty list.
   bool _entered = false;
+
+  @override
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -81,6 +90,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
     final forced = forcedState('restaurants');
     if (forced == 'noresults') {
       _query = 'saffron tonic';
+      _searchController.text = _query;
     }
     if (forced == 'error') {
       _state = _LoadState.failed;
@@ -243,6 +253,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
         SearchField(
           // The restaurants frame draws the field as a full pill with no
           // stroke. Row 140.
+          controller: _searchController,
           radius: 23.5,
           showBorder: false,
           hint: 'Search restaurants or dishes',
@@ -330,18 +341,46 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
         ),
         const SizedBox(height: 12),
         if (results.isEmpty)
-          EmptyState(
-            eyebrow: 'Nearby',
-            mark: NavMarkKind.search,
-            tint: AppColors.tintBlue,
-            title: 'No restaurants match',
-            message: 'Try another filter, or search for a different kitchen.',
-            actionLabel: 'Reset filters',
-            onAction: () => setState(() {
-              _filterIndex = 0;
-              _query = '';
-            }),
-          )
+          Builder(builder: (context) {
+            // The action has to undo whatever emptied the screen. It used to
+            // read "Reset filters" even when no filter was on and the search
+            // term was the whole cause, so pressing it changed nothing and the
+            // screen still said nothing matched.
+            final search = _query.trim();
+            final filtering = _filterIndex != 0;
+            final String label;
+            final String message;
+            if (search.isNotEmpty && !filtering) {
+              label = 'Clear search';
+              message =
+                  'Nothing matches "$search". Try a different dish or kitchen.';
+            } else if (search.isEmpty && filtering) {
+              label = 'Reset filters';
+              message =
+                  'No restaurants fit this filter right now. Try another one.';
+            } else if (search.isNotEmpty && filtering) {
+              label = 'Clear search and filters';
+              message = 'Nothing matches "$search" with this filter on.';
+            } else {
+              label = 'Refresh';
+              message = 'We could not find any restaurants near you right now.';
+            }
+            return EmptyState(
+              eyebrow: 'Nearby',
+              mark: NavMarkKind.search,
+              tint: AppColors.tintBlue,
+              title: 'No restaurants match',
+              message: message,
+              actionLabel: label,
+              onAction: () => setState(() {
+                if (search.isNotEmpty) {
+                  _query = '';
+                  _searchController.clear();
+                }
+                if (filtering) _filterIndex = 0;
+              }),
+            );
+          })
         else
           for (int i = 0; i < results.length; i++)
             Padding(
@@ -358,7 +397,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                       .read(favouritesProvider)
                       .toggleRestaurant(results[i].id),
                   onTap: () =>
-                      context.push(AppRoutes.restaurantPath(results[i].id)),
+                      context.go(AppRoutes.restaurantInListPath(results[i].id)),
                 ),
               ),
             ),
@@ -414,7 +453,7 @@ class _RoundHeaderButton extends StatelessWidget {
                     decoration: const BoxDecoration(
                       // The frame's dot is dark red, not the app's coral.
                       // Sampled #B52603 off the header crop. Row 175.
-                      color: Color(0xFFB52603),
+                      color: OtlobColors.brandDeep,
                       shape: BoxShape.circle,
                     ),
                   ),

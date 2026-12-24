@@ -124,29 +124,17 @@ class ProfileHeaderCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  // The route, under the name: the mark's coral line running
-                  // out of the card and ending on its dot.
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Container(
-                          height: 3,
-                          decoration: BoxDecoration(
-                            color: MgColors.coral,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Container(
-                        width: 9,
-                        height: 9,
-                        decoration: const BoxDecoration(
-                          color: MgColors.coral,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
+                  // The route, under the name: the mark's coral line, and
+                  // nothing on its end. It used to finish on a dot, and a bar
+                  // with a knob at one end reads as a slider - a control you
+                  // can drag. The card is identity, not a setting, so the line
+                  // runs out on its own.
+                  Container(
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: MgColors.coral,
+                      borderRadius: BorderRadius.circular(OtlobRadius.pill),
+                    ),
                   ),
                 ],
               ),

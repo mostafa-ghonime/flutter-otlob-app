@@ -92,13 +92,34 @@ class _OrderCardState extends State<OrderCard> {
               const SizedBox(height: 18),
               Row(
                 children: <Widget>[
-                  Text(
-                    '${order.vendor} \u00b7 ${order.itemCount} '
-                    '${order.itemCount == 1 ? 'item' : 'items'} \u00b7 '
-                    '${order.deliveryType}',
-                    style: AppTextStyles.meta.copyWith(fontSize: 12),
+                  // Two lines, not one: on one line the dish and the store
+                  // fought for the same room and at 320 the dish was cut
+                  // mid-name ("Spaghetti P..."). The dish gets the width and
+                  // the store sits under it.
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          order.dishesLine,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.meta.copyWith(
+                            fontSize: 12,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          order.vendor,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.meta.copyWith(fontSize: 11),
+                        ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   Text(
                     formatEgp(order.total),
                     style: AppTextStyles.price.copyWith(fontSize: 15),
@@ -176,6 +197,7 @@ class _OrderTrack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reached = switch (status) {
+      OrderStatus.placed => 0,
       OrderStatus.processing => 1,
       OrderStatus.delivered => 2,
       OrderStatus.cancelled => 0,

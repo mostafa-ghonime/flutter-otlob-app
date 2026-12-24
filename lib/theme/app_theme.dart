@@ -45,7 +45,7 @@ abstract final class AppTheme {
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surfaceAlt,
-        surfaceTintColor: Colors.transparent,
+        surfaceTintColor: Color(0x00000000),
         elevation: 0,
         centerTitle: true,
         titleTextStyle: AppTextStyles.section,
@@ -81,12 +81,12 @@ abstract final class AppTheme {
         ),
       ),
       checkboxTheme: CheckboxThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(OtlobRadius.control)),
         side: const BorderSide(color: AppColors.line, width: 1.4),
         fillColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
               ? AppColors.primary
-              : Colors.transparent;
+              : const Color(0x00000000);
         }),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -102,7 +102,7 @@ abstract final class AppTheme {
 
   static OutlineInputBorder _border(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(OtlobRadius.md),
       borderSide: BorderSide(color: color, width: width),
     );
   }

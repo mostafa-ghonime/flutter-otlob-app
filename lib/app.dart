@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +9,25 @@ import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:otlob_app/widgets/services_banner.dart';
 import 'package:otlob_app/widgets/web_phone_frame.dart';
+
+/// Every screen scrolls with the pointer the person is actually using.
+///
+/// Flutter's default drag devices leave the mouse out, so on the web build -
+/// the one people open on a laptop - no page could be dragged at all: Profile
+/// held its Log out button below the fold and the menu lists stopped at three
+/// cards. Touch already worked, so the phone was fine and the web was not.
+class OtlobScrollBehavior extends MaterialScrollBehavior {
+  const OtlobScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => <PointerDeviceKind>{
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+      };
+}
 
 /// The app: one theme, one router, and the banner that speaks when Firebase is
 /// not there.
@@ -38,6 +59,7 @@ class _OtlobAppState extends ConsumerState<OtlobApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),
+      scrollBehavior: const OtlobScrollBehavior(),
       // The frame is the outermost layer: on a laptop it owns the page and the
       // app inside it is a phone, so the banner and the router sit inside the
       // same 430 wide box the screens were drawn for.

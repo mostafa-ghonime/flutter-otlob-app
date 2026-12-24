@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/cart_line.dart';
+import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/motion/haptics.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/theme/app_colors.dart';
+import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/cart_empty_scene.dart';
@@ -21,22 +25,55 @@ import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/page_title.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 
-class CartScreen extends ConsumerWidget {
+class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
-  Future<void> _checkout(
-    BuildContext context,
-    WidgetRef ref,
-    CartModel cart,
-  ) async {
+  @override
+  ConsumerState<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends ConsumerState<CartScreen> {
+  /// Set when a signed-in order could not be written to the account. The
+  /// person stays on the cart, with the cart intact, and the message sits
+  /// above the button they just pressed.
+  String? _failure;
+
+  Future<void> _checkout(BuildContext context, CartModel cart) async {
     final messenger = ScaffoldMessenger.of(context);
+    final minimum = Catalog.restaurantNamed(cart.vendor)?.minimumOrder ?? 0;
+    if (cart.subtotal < minimum) {
+      return;
+    }
     final gateway = ref.watch(ordersProvider);
     final uid = ref.watch(authProvider)?.user?.uid;
-    final placed = cart.placeOrder();
+    // The order carries the address it is going to, taken at the moment it is
+    // placed: a receipt that does not say where the food goes is half a
+    // receipt. A device with no saved address still places the order, and the
+    // receipt simply has no address to print.
+    SavedAddress? address;
+    final profile = ref.read(profileProvider);
+    if (profile != null) {
+      try {
+        final addresses = await profile.loadAddresses(uid ?? 'local');
+        if (addresses.isNotEmpty) {
+          address = addresses.firstWhere(
+            (saved) => saved.isDefault,
+            orElse: () => addresses.first,
+          );
+        }
+      } on Object catch (_) {
+        address = null;
+      }
+    }
+    if (!context.mounted) {
+      return;
+    }
+    // The cart as it stands, so a refused write can put it back exactly.
+    final snapshot = List<CartLine>.of(cart.lines);
+    final placed = cart.placeOrder(address: address);
     if (placed == null) {
       return;
     }
-    Haptics.placed();
     // The shop issues the number, and it issues it as it writes the order, so
     // the number the receipt shows is the number on the account. With no
     // account or no connection the order stays on this device under a number
@@ -48,13 +85,21 @@ class CartScreen extends ConsumerWidget {
         final number = await gateway.place(uid, placed);
         order = cart.renumber(placed, number) ?? placed.withNumber(number);
       } on Object catch (_) {
-        messenger.showSnackBar(
-          OtlobSnack.message(
-            'Order kept on this device: it could not be saved to your account.',
-          ),
-        );
+        // The write was refused, so no order exists anywhere but in memory.
+        // The cart comes back, the confirmation screen is not shown at all,
+        // and the person is told the truth where they are standing.
+        cart.restoreAll(snapshot);
+        if (mounted) {
+          setState(() {
+            _failure =
+                'Your order could not be confirmed, so nothing was charged. '
+                'Your cart is still here - try again when you are ready.';
+          });
+        }
+        return;
       }
     }
+    Haptics.placed();
     messenger.hideCurrentSnackBar();
     if (!context.mounted) {
       return;
@@ -79,7 +124,7 @@ class CartScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
 
     if (cart.isEmpty) {
@@ -90,6 +135,14 @@ class CartScreen extends ConsumerWidget {
         ),
       );
     }
+
+    // The store's minimum is a rule the page prints, so it is a rule the
+    // checkout keeps. It was a chip on the restaurant page and nothing else:
+    // a 60 EGP order went through from a kitchen whose minimum was 120.
+    final store = Catalog.restaurantNamed(cart.vendor);
+    final minimum = store?.minimumOrder ?? 0;
+    final shortfall = minimum - cart.subtotal;
+    final belowMinimum = shortfall > 0;
 
     return SafeArea(
       bottom: false,
@@ -144,10 +197,47 @@ class CartScreen extends ConsumerWidget {
                 20,
                 12 + AppBottomNav.clearance,
               ),
-              child: PrimaryButton(
-                label: 'Place order',
-                trailingLabel: formatEgp(cart.total),
-                onPressed: () => _checkout(context, ref, cart),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  // Said where the button is, and said before the tap: a
+                  // button that answers a press with a toast at the bottom of
+                  // the screen is a button that looks broken.
+                  if (_failure != null) ...<Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _failure!,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.meta.copyWith(
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (belowMinimum) ...<Widget>[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        '${store?.name ?? cart.vendor} has a minimum of '
+                        '${formatEgp(minimum)}. Add ${formatEgp(shortfall)} '
+                        'to reach it and place this order.',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.meta.copyWith(
+                          color: AppColors.body,
+                        ),
+                      ),
+                    ),
+                  ],
+                  PrimaryButton(
+                    label: 'Place order',
+                    trailingLabel: formatEgp(cart.total),
+                    onPressed: belowMinimum
+                        ? null
+                        : () => _checkout(context, cart),
+                  ),
+                ],
               ),
             ),
           ),

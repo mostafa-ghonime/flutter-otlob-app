@@ -29,6 +29,7 @@ import 'package:otlob_app/state/home_suggestion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/brands_band.dart';
 import 'package:otlob_app/widgets/browse_all_button.dart';
 import 'package:otlob_app/widgets/card_entrance.dart';
@@ -279,7 +280,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _openProduct(Product product) {
-    unawaited(context.push(AppRoutes.productPath(product.id)));
+    context.go(AppRoutes.productPath(product.id));
   }
 
   /// Home's cards carry the category chip, the way the frame labels them.
@@ -297,21 +298,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// A cuisine chip opens the kitchens that serve it; a card in that list
   /// opens the restaurant itself.
   void _openCuisine(CategoryItem cuisine) {
-    unawaited(context.push(AppRoutes.restaurants, extra: cuisine.id));
+    context.go(AppRoutes.restaurants, extra: cuisine.id);
+  }
+
+  /// What the search key does: the same results screen the category chips
+  /// open, with the query as its title and every dish the catalogue has that
+  /// matches the words. A query that matches nothing opens the results screen
+  /// empty, where the empty state can say so and offer the way back.
+  void _search(String value) {
+    final query = value.trim().toLowerCase();
+    if (query.isEmpty) {
+      return;
+    }
+    final matches = Catalog.everyDish
+        .where(
+          (product) =>
+              product.name.toLowerCase().contains(query) ||
+              product.description.toLowerCase().contains(query) ||
+              product.brand.toLowerCase().contains(query),
+        )
+        .toList(growable: false);
+    context.go(
+      AppRoutes.filterCategory,
+      extra: FilterArgs(value.trim(), matches),
+    );
   }
 
   void _openFilter({CategoryItem? category, Brand? brand}) {
-    unawaited(
-      context.push(
-        AppRoutes.filterCategory,
-        extra: FilterArgs(
-          category?.name ?? brand?.name ?? 'All items',
-          category != null
-              ? Catalog.productsForCategory(category.id)
-              : brand != null
-              ? Catalog.productsForBrand(brand.name)
-              : Catalog.products,
-        ),
+    context.go(
+      AppRoutes.filterCategory,
+      extra: FilterArgs(
+        category?.name ?? brand?.name ?? 'All items',
+        category != null
+            ? Catalog.productsForCategory(category.id)
+            : brand != null
+            ? Catalog.productsForBrand(brand.name)
+            : Catalog.products,
       ),
     );
   }
@@ -401,7 +423,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onPull: (value) => _pull.value = value,
         child: ListView(
           controller: _scroll,
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
+          padding: const EdgeInsets.fromLTRB(
+            20,
+            12,
+            20,
+            26 + AppBottomNav.clearance,
+          ),
           children: <Widget>[
             _slot(
               0,
@@ -445,7 +472,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(width: 8),
                   _BellButton(
                     count: _unread ?? 0,
-                    onTap: () => context.push(AppRoutes.notifications),
+                    onTap: () => context.go(AppRoutes.notifications),
                   ),
                 ],
               ),
@@ -462,7 +489,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   suggestion: _opening!.suggestion,
                   now: ref.watch(clockProvider)(),
                   onOrder: () =>
-                      context.push(AppRoutes.product, extra: _opening!.product),
+                      context.go(AppRoutes.product, extra: _opening!.product),
                   onChange: _openFilterForOpening,
                 ),
               ),
@@ -478,6 +505,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 showBorder: false,
                 hint: 'Search burgers, pizza, sushi...',
                 onChanged: (value) => setState(() => _query = value),
+                // Enter searches. The field used to swallow the query: the
+                // keyboard closed and the page stayed exactly as it was, which
+                // reads as a broken search rather than a slow one.
+                onSubmitted: _search,
                 onFilter: _openFilter,
               ),
             ),
@@ -578,6 +609,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     parallax: _scroll.hasClients
                         ? (_scroll.offset / 420).clamp(0.0, 1.0)
                         : 0.0,
+                    // The card names brands and counters, so the tap goes
+                    // where they live: the restaurant list.
+                    onTap: () => context.go(AppRoutes.restaurants),
                   ),
                 ),
               ),
@@ -588,7 +622,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SectionHeader(
                   title: 'Categories',
                   actionLabel: 'See all',
-                  onAction: _openFilter,
+                  // The heading's own action shows every category, which is what
+                  // Explore's first section is. It used to open the all-items
+                  // product list, which is a different thing wearing the label.
+                  onAction: () => context.go(AppRoutes.explore),
                 ),
               ),
               const SizedBox(height: 28),
@@ -598,7 +635,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _slot(
                 5,
                 still: true,
-                CategoryRail(categories: Catalog.cuisines, onTap: _openCuisine),
+                // The row bleeds to the screen's right edge instead of stopping
+                // at the page margin: five tiles at their designed width do not
+                // fit, so the fifth has to be visibly cut by the edge of the
+                // phone - a tile continuing - rather than by a padding, where a
+                // ten-point sliver reads as a clipped tile. OverflowBox is the
+                // one widget that lets a child be wider than its parent without
+                // a layout error; the page's own clip stops it at the screen.
+                SizedBox(
+                  height: CategoryRail.heightFor(context),
+                  child: OverflowBox(
+                    alignment: Alignment.centerLeft,
+                    minWidth: 0,
+                    // The screen's width, not the page's content width: the row
+                    // starts at the page's left margin and is allowed to run to
+                    // the phone's edge, so the next tile is cut by the screen.
+                    maxWidth: MediaQuery.sizeOf(context).width,
+                    minHeight: 0,
+                    maxHeight: CategoryRail.heightFor(context),
+                    child: CategoryRail(
+                      categories: Catalog.cuisines,
+                      onTap: _openCuisine,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 32),
               _slot(6, const SectionHeader(title: 'Brands')),
@@ -664,7 +724,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         product: _hero,
                         parallax: progress,
                         onTap: () =>
-                            context.push(AppRoutes.product, extra: _hero),
+                            context.go(AppRoutes.product, extra: _hero),
                         onAdd: () => _addToCart(_hero),
                       );
                     },
@@ -711,7 +771,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _slot(
                 10,
                 _RestaurantsTeaser(
-                  onTap: () => context.push(AppRoutes.restaurants),
+                  onTap: () => context.go(AppRoutes.restaurants),
                 ),
               ),
             ],

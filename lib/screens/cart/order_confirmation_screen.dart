@@ -114,13 +114,59 @@ class _ReceiptCard extends StatelessWidget {
         children: <Widget>[
           _Line(label: 'Order', value: order.number),
           const SizedBox(height: 10),
-          _Line(label: 'Items', value: '${order.itemCount}'),
-          const SizedBox(height: 10),
-          _Line(label: 'Delivery', value: order.deliveryType),
-          const SizedBox(height: 12),
+          // What was ordered, by name, not a count of things: the receipt
+          // used to say "Items 1" and leave the person to remember what the
+          // one item was.
+          for (final item in order.items) ...<Widget>[
+            _Line(
+              label: item.quantity > 1
+                  ? '${item.name} \u00d7 ${item.quantity}'
+                  : item.name,
+              value: formatEgp(item.price),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (order.items.isEmpty) ...<Widget>[
+            _Line(label: 'Items', value: '${order.itemCount}'),
+            const SizedBox(height: 10),
+          ],
+          // No delivery speed is offered, so none is printed: this line used
+          // to read "Delivery Express" for a choice the customer never made.
+          if (order.deliveryType.isNotEmpty) ...<Widget>[
+            _Line(label: 'Delivery', value: order.deliveryType),
+            const SizedBox(height: 12),
+          ],
+          // Money the customer is charged gets a line of its own. Removing
+          // the invented "Express" speed took the fee off the receipt with
+          // it, and the lines above then did not add up to the total. A free
+          // delivery prints nothing rather than a row of zero.
+          if (order.deliveryFee > 0) ...<Widget>[
+            _Line(
+              label: 'Delivery fee',
+              value: formatEgp(order.deliveryFee),
+            ),
+            const SizedBox(height: 10),
+          ],
           const Divider(height: 1, color: AppColors.line),
           const SizedBox(height: 12),
           _Line(label: 'Total', value: formatEgp(order.total), strong: true),
+          if (order.address != null) ...<Widget>[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.line),
+            const SizedBox(height: 12),
+            _Line(
+              label: 'Deliver to',
+              value: order.address!.label,
+            ),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                order.address!.line,
+                style: AppTextStyles.bodyMuted,
+              ),
+            ),
+          ],
         ],
       ),
     );

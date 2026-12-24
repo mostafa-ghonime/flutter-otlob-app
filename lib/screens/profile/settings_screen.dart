@@ -60,7 +60,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ..showSnackBar(
         OtlobSnack.message(
           failed
-              ? 'Saved on this device. The account could not be reached.'
+              // The profile repository keeps a session cache, not storage:
+              // after a reload the change is gone. "Saved on this device" was
+              // the same promise the checkout made and could not keep.
+              ? 'Saved for this session only. The account could not be '
+                  'reached, so this will not survive a reload.'
               : 'Saved to your account.',
         ),
       );

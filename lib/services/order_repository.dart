@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 
 import 'package:otlob_app/core/order_number.dart';
 import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/services/order_gateway.dart';
 import 'package:otlob_app/services/order_placement.dart';
 
@@ -84,7 +85,13 @@ class OrderRepository implements OrderGateway {
         'itemCount': order.itemCount,
         'deliveryType': order.deliveryType,
         'total': order.total,
+        'vendor': order.vendor,
+        'deliveryFee': order.deliveryFee,
         'photos': order.photos,
+        'items': order.items
+            .map((item) => item.toMap())
+            .toList(growable: false),
+        if (order.address != null) 'address': order.address!.toMap(),
       };
 
   @override
@@ -104,15 +111,27 @@ class OrderRepository implements OrderGateway {
       placedAt: placed is Timestamp ? placed.toDate() : DateTime.now(),
       status: OrderStatus.values.firstWhere(
         (status) => status.name == data['status'],
-        orElse: () => OrderStatus.processing,
+        orElse: () => OrderStatus.placed,
       ),
       itemCount: (data['itemCount'] as num?)?.toInt() ?? 0,
-      deliveryType: (data['deliveryType'] as String?) ?? 'Express',
+      deliveryType: (data['deliveryType'] as String?) ?? '',
       vendor: (data['vendor'] as String?) ?? 'OTLOB',
       total: (data['total'] as num?) ?? 0,
+      deliveryFee: (data['deliveryFee'] as num?) ?? 0,
       photos:
           (data['photos'] as List<dynamic>?)?.cast<String>() ??
           const <String>[],
+      items:
+          (data['items'] as List<dynamic>?)
+              ?.whereType<Map<dynamic, dynamic>>()
+              .map((item) => OrderItem.fromMap(item.cast<String, dynamic>()))
+              .toList(growable: false) ??
+          const <OrderItem>[],
+      address: data['address'] is Map<dynamic, dynamic>
+          ? SavedAddress.fromMap(
+              (data['address']! as Map<dynamic, dynamic>).cast<String, dynamic>(),
+            )
+          : null,
     );
   }
 }

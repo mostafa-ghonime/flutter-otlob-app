@@ -223,7 +223,10 @@ abstract final class Catalog {
     Product(
       id: 'hot-caramel-macchiato',
       name: 'Hot Caramel Macchiato',
-      brand: 'On The Run',
+      // Costa, with the rest of the hot coffee line. It was branded "On The
+      // Run", which is not one of the app's brands and not one of its
+      // restaurants: a name a customer could read and never find again.
+      brand: 'Costa',
       category: 'macchiato',
       price: 120,
       description: 'Espresso marked with a dash of foamed milk.',
@@ -305,13 +308,33 @@ abstract final class Catalog {
     if (brand == null) {
       return standardDeliveryFee;
     }
+    final restaurant = restaurantNamed(brand);
+    return restaurant?.deliveryFee ?? standardDeliveryFee;
+  }
+
+  /// The restaurant a brand belongs to, matched on a key that punctuation and
+  /// case cannot break.
+  ///
+  /// The cart carries a brand, the fee belongs to a restaurant, and the two
+  /// were matched on the raw string: one apostrophe in a brand ("Luigis Oven"
+  /// against "Luigi's Oven") silently turned a free delivery into the standard
+  /// 25 EGP fee on the cart while the card still said Free. Comparing a folded
+  /// key means an edit to punctuation cannot move money.
+  static Restaurant? restaurantNamed(String? brand) {
+    if (brand == null) {
+      return null;
+    }
+    final key = _brandKey(brand);
     for (final restaurant in restaurants) {
-      if (restaurant.name == brand) {
-        return restaurant.deliveryFee;
+      if (_brandKey(restaurant.name) == key) {
+        return restaurant;
       }
     }
-    return standardDeliveryFee;
+    return null;
   }
+
+  static String _brandKey(String value) =>
+      value.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
 
   /// Every restaurant carries the photograph of its own kitchen. A card or a
   /// cover that falls back to the drawn placeholder is a restaurant whose
@@ -605,6 +628,25 @@ abstract final class Catalog {
         'green-roots': greenRootsMenu,
         'tbs-bakery': tbsMenu,
       };
+
+  /// Every dish the app can sell: the home catalogue plus each restaurant's
+  /// own menu, one entry per id.
+  ///
+  /// Search reads this. It read `products` alone, so "pizza" found nothing:
+  /// the pizzas live on Luigi's menu, not in the home catalogue, and the app
+  /// answered a search for its own food with "no products found".
+  static List<Product> get everyDish {
+    final byId = <String, Product>{};
+    for (final product in products) {
+      byId[product.id] = product;
+    }
+    for (final menu in restaurantMenus.values) {
+      for (final product in menu) {
+        byId.putIfAbsent(product.id, () => product);
+      }
+    }
+    return byId.values.toList(growable: false);
+  }
 
   /// The dishes [restaurantId] serves, in the order its page shows them.
   static List<Product> menuFor(String restaurantId) =>

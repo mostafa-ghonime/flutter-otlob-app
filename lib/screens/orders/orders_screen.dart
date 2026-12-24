@@ -8,6 +8,7 @@ import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/order_card.dart';
 import 'package:otlob_app/widgets/page_title.dart';
@@ -168,7 +169,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       // The same wait the other screens show: blocks where the cards will be,
       // so the page keeps its shape instead of collapsing to a spinner.
       body = ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+        padding: const EdgeInsets.fromLTRB(
+          20,
+          18,
+          20,
+          26 + AppBottomNav.clearance,
+        ),
         itemCount: 3,
         separatorBuilder: (context, index) => const SizedBox(height: 12),
         itemBuilder: (context, index) =>
@@ -182,15 +188,21 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       );
     } else {
       body = StaggeredListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
+        padding: const EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          26 + AppBottomNav.clearance,
+        ),
         children: <Widget>[
           for (final Order order in orders)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: OrderCard(
                 order: order,
-                onTap: () =>
-                    context.push(AppRoutes.orderTracking, extra: order),
+                // The order has an address of its own, so the address bar
+                // follows it and a reload lands on it.
+                onTap: () => context.go(AppRoutes.orderInListPath(order.number)),
               ),
             ),
           const SizedBox(height: 6),

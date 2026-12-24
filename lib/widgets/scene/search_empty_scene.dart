@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/brand/app_photo.dart';
 
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -216,7 +217,7 @@ class _SearchBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(OtlobRadius.xl),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: AppColors.ink.withValues(alpha: 0.16),

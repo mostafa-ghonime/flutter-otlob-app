@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/data/catalog.dart';
@@ -10,6 +8,7 @@ import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/browse_all_button.dart';
 import 'package:otlob_app/widgets/category_bento.dart';
 import 'package:otlob_app/widgets/category_tile.dart';
@@ -82,7 +81,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   void _openProduct(Product product) {
-    unawaited(context.push(AppRoutes.productPath(product.id)));
+    context.go(AppRoutes.productPath(product.id));
   }
 
   @override
@@ -90,17 +89,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
+        padding: const EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          26 + AppBottomNav.clearance,
+        ),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: <Widget>[
           // An editorial header: what this screen holds, in numbers, rather
           // than a line that only repeats the title.
           PageTitle(
             title: 'Explore',
+            // Categories and brands are what this screen lists, so those are
+            // the two numbers it can stand behind. It used to add a dish count
+            // taken from the whole catalogue, which included two dishes that
+            // live in cuisine categories this screen does not list - a total
+            // that did not add up against the grid under it.
             subtitle:
                 '${Catalog.categories.length} categories · '
-                '${Catalog.brands.length} brands · '
-                '${Catalog.products.length} dishes',
+                '${Catalog.brands.length} brands',
           ),
           const SizedBox(height: 18),
           OtlobField(
@@ -166,7 +174,7 @@ class _Browse extends StatelessWidget {
         // shape and lets size and colour carry the grouping.
         CategoryBento(
           categories: categories,
-          onTap: (category) => context.push(
+          onTap: (category) => context.go(
             AppRoutes.filterCategory,
             extra: FilterArgs(
               category.name,
@@ -181,7 +189,7 @@ class _Browse extends StatelessWidget {
         SectionHeader(
           title: 'Brands',
           eyebrow: true,
-          subtitle: '${brands.length} brands in this build',
+          subtitle: '${brands.length} brands',
         ),
         const SizedBox(height: 12),
         for (int i = 0; i < brands.length; i++)
@@ -192,7 +200,7 @@ class _Browse extends StatelessWidget {
               child: BrandListRow(
                 brand: brands[i],
                 productCount: Catalog.productsForBrand(brands[i].name).length,
-                onTap: () => context.push(
+                onTap: () => context.go(
                   AppRoutes.filterCategory,
                   extra: FilterArgs(
                     brands[i].name,
@@ -207,7 +215,7 @@ class _Browse extends StatelessWidget {
         const SizedBox(height: 16),
         // The same widget as home, so the same action never looks like two
         // different buttons on two screens a tap apart.
-        BrowseAllButton(onTap: () => context.push(AppRoutes.restaurants)),
+        BrowseAllButton(onTap: () => context.go(AppRoutes.restaurants)),
       ],
     );
   }

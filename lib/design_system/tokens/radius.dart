@@ -9,6 +9,10 @@ abstract final class OtlobRadius {
   static const double sheet = 28;
   static const double pill = 999;
 
+  /// A control's own corner - a checkbox, a radio - which is neither a card
+  /// nor a capsule. One definition so the theme and the screens cannot drift.
+  static const double control = 5;
+
   /// Kept for the screens written before the direction landed.
   static const double sm = 8;
   static const double md = 12;

@@ -5,6 +5,7 @@ import 'package:otlob_app/design_system/brand/stage_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/design_system/tokens/colors.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -272,7 +273,7 @@ class _BrandTile extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: <Color>[surface, deep],
             ),
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(OtlobRadius.card),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.55 + 0.35 * focus),
             ),
@@ -364,7 +365,7 @@ class _BrandTile extends StatelessWidget {
                               height: 7,
                               decoration: BoxDecoration(
                                 color: ink.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(OtlobRadius.pill),
                                 boxShadow: <BoxShadow>[
                                   BoxShadow(
                                     color: ink.withValues(alpha: 0.12),

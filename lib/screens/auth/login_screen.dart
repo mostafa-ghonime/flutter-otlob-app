@@ -126,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void _comingSoon(String label) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(OtlobSnack.message('$label is not part of this build.'));
+      ..showSnackBar(OtlobSnack.message('$label is coming soon.'));
   }
 
   @override
@@ -241,7 +241,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       height: 22,
                                       decoration: BoxDecoration(
                                         color: AppColors.surface,
-                                        borderRadius: BorderRadius.circular(5),
+                                        borderRadius: BorderRadius.circular(OtlobRadius.control),
                                         border: Border.all(
                                           color: _rememberMe
                                               ? AppColors.ink

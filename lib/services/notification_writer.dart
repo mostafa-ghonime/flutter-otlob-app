@@ -99,6 +99,10 @@ class NotificationWriter {
       );
     }
     return switch (order.status) {
+      OrderStatus.placed => (
+        'Order ${order.number} placed',
+        'The kitchen has your order and will confirm it shortly.',
+      ),
       OrderStatus.processing => (
         'Order ${order.number} is being prepared',
         'The kitchen has your order and has started on it.',

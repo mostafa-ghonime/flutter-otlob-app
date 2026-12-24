@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/tokens/colors.dart';
 
 /// A branch mark, drawn: one trunk and one branch, the way the git itself is
 /// drawn rather than any one host's logo.
@@ -21,7 +22,7 @@ class GitMark extends StatelessWidget {
       height: size,
       child: CustomPaint(
         painter: _GitMarkPainter(
-          color ?? IconTheme.of(context).color ?? const Color(0xFF16233A),
+          color ?? IconTheme.of(context).color ?? OtlobColors.markInk,
         ),
       ),
     );

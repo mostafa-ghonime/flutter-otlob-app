@@ -25,6 +25,8 @@ class ErrorScene extends StatefulWidget {
     required this.message,
     required this.onRetry,
     this.subject,
+    this.title = 'That did not load',
+    this.actionLabel = 'Try again',
     super.key,
   });
 
@@ -36,6 +38,14 @@ class ErrorScene extends StatefulWidget {
   /// says whose page it is instead of leaving an apology on an anonymous
   /// screen.
   final String? subject;
+
+  /// The headline. A page that does not exist is not a page that failed to
+  /// load, so the caller can say which it is.
+  final String title;
+
+  /// What the one button does. "Try again" is right for a fetch that failed
+  /// and wrong for an address that will never exist.
+  final String actionLabel;
 
   @override
   State<ErrorScene> createState() => _ErrorSceneState();
@@ -194,7 +204,7 @@ class _ErrorSceneState extends State<ErrorScene>
                                 ),
                                 const SizedBox(height: 14),
                                 Text(
-                                  'That did not load',
+                                  widget.title,
                                   style: AppTextStyles.cardTitle.copyWith(
                                     fontSize: 24,
                                     height: 1.15,
@@ -215,7 +225,7 @@ class _ErrorSceneState extends State<ErrorScene>
                                   progress: button,
                                   from: 20,
                                   child: PrimaryButton(
-                                    label: 'Try again',
+                                    label: widget.actionLabel,
                                     onPressed: widget.onRetry,
                                   ),
                                 ),

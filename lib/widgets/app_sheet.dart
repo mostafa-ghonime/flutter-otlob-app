@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:otlob_app/design_system/components/glass.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 
 /// Opens a bottom sheet at the app's own pace.
@@ -24,6 +25,7 @@ Future<T?> showAppSheet<T>({
       context: context,
       isScrollControlled: isScrollControlled,
       backgroundColor: Colors.transparent,
+      barrierColor: appBarrier,
       transitionAnimationController: controller,
       builder: builder,
     );

@@ -6,6 +6,7 @@ import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/models/option_group.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/models/product.dart';
+import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/motion/haptics.dart';
 
 /// What an add did, so a screen can tell the person rather than swallow it.
@@ -138,21 +139,36 @@ class CartModel extends ChangeNotifier {
   /// [number] is the number the account's next order should carry. Without it,
   /// the session counts from 10246, which is right offline and wrong the moment
   /// a second session places an order.
-  Order? placeOrder({String? number}) {
+  Order? placeOrder({String? number, SavedAddress? address}) {
     if (_lines.isEmpty) {
       return null;
     }
     final order = Order(
       number: number ?? OrderNumber.provisional(_placedOrders.length),
       placedAt: DateTime.now(),
-      status: OrderStatus.processing,
+      status: OrderStatus.placed,
       itemCount: itemCount,
-      deliveryType: 'Express',
+      // Nothing offered a delivery speed, so the order carries none: the
+      // receipt used to read "Delivery Express" for a choice nobody made.
+      deliveryType: '',
       total: total,
       photos: _lines
           .map((line) => line.product.imageAsset)
           .whereType<String>()
           .toList(growable: false),
+      // The receipt has to be able to say what was ordered and where it goes:
+      // a count of items and no address is not a receipt.
+      items: _lines
+          .map(
+            (line) => OrderItem(
+              name: line.product.name,
+              quantity: line.quantity,
+              price: line.lineTotal,
+            ),
+          )
+          .toList(growable: false),
+      address: address,
+      deliveryFee: deliveryTotal,
       vendor: vendor ?? 'OTLOB',
     );
     _placedOrders.insert(0, order);
@@ -176,6 +192,18 @@ class CartModel extends ChangeNotifier {
     _placedOrders[index] = updated;
     notifyListeners();
     return updated;
+  }
+
+  /// Puts a set of lines back as they were, in their order.
+  ///
+  /// Used when a checkout could not be confirmed: the order never happened, so
+  /// the cart has to come back exactly as the person left it, ready to try
+  /// again, rather than a receipt for food that was never ordered.
+  void restoreAll(List<CartLine> lines) {
+    _lines
+      ..clear()
+      ..addAll(lines);
+    notifyListeners();
   }
 
   void clear() {

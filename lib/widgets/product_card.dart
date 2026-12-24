@@ -136,7 +136,7 @@ class _ProductCardState extends State<ProductCard> {
             end: Alignment.bottomCenter,
             colors: <Color>[AppColors.surface, AppColors.surfaceAlt],
           ),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(OtlobRadius.xl),
           border: Border.all(color: AppColors.line.withValues(alpha: 0.85)),
           boxShadow: <BoxShadow>[
             BoxShadow(
@@ -296,7 +296,7 @@ class _ProductCardState extends State<ProductCard> {
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(OtlobRadius.xl),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: hasPhoto ? 0.10 : 0),
                     ),

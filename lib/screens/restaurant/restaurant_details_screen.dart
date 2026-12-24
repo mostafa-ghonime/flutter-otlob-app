@@ -9,6 +9,7 @@ import 'package:otlob_app/core/opening_hours.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/motion.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/models/restaurant.dart';
@@ -20,6 +21,8 @@ import 'package:otlob_app/screens/restaurant/widgets/menu_row.dart';
 import 'package:otlob_app/screens/restaurant/widgets/restaurant_cart_bar.dart';
 import 'package:otlob_app/screens/restaurant/widgets/restaurant_cover.dart';
 import 'package:otlob_app/screens/restaurant/widgets/restaurant_header.dart';
+import 'package:otlob_app/state/cart_actions.dart';
+import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -68,9 +71,6 @@ class _RestaurantDetailsScreenState
     'Chicken',
   ];
 
-  // The basket starts empty: arriving at a restaurant is not an order, and a
-  // seeded basket put two dishes in the cart that nobody chose.
-  final Map<String, int> _basket = <String, int>{};
   final ScrollController _scroll = ScrollController();
   bool _loading = true;
   bool _error = false;
@@ -125,7 +125,7 @@ class _RestaurantDetailsScreenState
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        OtlobSnack.message('Sharing is not part of this build.'),
+        OtlobSnack.message('Sharing is coming soon.'),
       );
   }
 
@@ -144,10 +144,6 @@ class _RestaurantDetailsScreenState
   /// cart, so the bar and the summary can never quote two numbers.
   num get _deliveryFee => Catalog.deliveryFeeFor(widget.restaurant.name);
 
-  String get _deliveryLabel => _deliveryFee == 0
-      ? 'Free delivery'
-      : 'Delivery ${formatEgp(_deliveryFee)}';
-
   /// What the selected tab shows: everything under Popular, one category
   /// under any other tab.
   List<Product> get _visibleMenu {
@@ -160,92 +156,75 @@ class _RestaurantDetailsScreenState
         .toList();
   }
 
-  num get _subtotal {
-    return _basket.entries.fold<num>(0, (sum, entry) {
-      final product = _menu.firstWhere((item) => item.id == entry.key);
-      return sum + product.price * entry.value;
-    });
+  /// How many of this dish are in the cart.
+  ///
+  /// The row's count is the cart's count. The page used to keep a basket of
+  /// its own, which let a row tick for a dish that was in no cart anywhere,
+  /// and let the bar quote a total nobody had ordered.
+  int _quantityOf(CartModel cart, Product product) {
+    return cart.lines
+        .where((line) => line.product.id == product.id)
+        .fold<int>(0, (sum, line) => sum + line.quantity);
   }
 
-  int get _itemCount =>
-      _basket.values.fold<int>(0, (sum, value) => sum + value);
-
-  /// Returns false on purpose: this page builds its own basket before anything
-  /// reaches the cart, so nothing should fly to the cart in the bar. The card
-  /// still answers the tap; it just has nowhere true to throw the dish yet.
+  /// Adding a dish goes through the one function that knows a cart belongs to
+  /// one store: it asks before another store's cart is cleared, and comes back
+  /// false when the person keeps what they had. Nothing on this page moves
+  /// until that answer is in, so a declined add leaves no tick, no toast and
+  /// no new number behind it.
   Future<bool> _add(Product product) async {
-    setState(() => _basket[product.id] = (_basket[product.id] ?? 0) + 1);
+    final added = await addProductToCart(context, ref, product);
+    if (!added || !mounted) {
+      return false;
+    }
     // The confirmation floats above the cart bar rather than over it, so the
-    // View Cart button under it stays reachable while the snack is up.
+    // View Cart button under it stays reachable while the snack is up. It is
+    // only ever drawn for a dish that is now in the cart.
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(OtlobSnack.message('${product.name} added to your order'));
+      ..showSnackBar(
+        OtlobSnack.message('${product.name} added to your cart.'),
+      );
     return false;
   }
 
   /// The row opens the dish's page, where its options live.
+  ///
+  /// On the dish's own path inside this restaurant, not the top-level one:
+  /// the address then carries both the restaurant and the dish, a reload
+  /// lands on the dish, and Back returns to this page.
   void _openDish(Product product) {
-    unawaited(context.push(AppRoutes.productPath(product.id)));
+    context.go(
+      AppRoutes.restaurantDishPath(widget.restaurant.id, product.id),
+    );
   }
 
-  Future<void> _viewCart() async {
-    // Everything in this basket is from this one restaurant, so the whole set
-    // goes in or none of it does: a half-committed basket would be a cart that
-    // no longer matches what the person picked.
-    final cart = ref.read(cartProvider);
-    final products = <(Product, int)>[
-      for (final entry in _basket.entries)
-        (_menu.firstWhere((item) => item.id == entry.key), entry.value),
-    ];
-    final blocked = products.any((entry) => !cart.holds(entry.$1));
-    if (blocked) {
-      final current = cart.vendor;
-      final startNew = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: AppColors.surface,
-          title: const Text('Start a new cart?', style: AppTextStyles.section),
-          content: Text(
-            'Your cart is from $current. Starting a new cart with this '
-            'restaurant will clear it.',
-            style: AppTextStyles.bodyMuted,
-          ),
-          actions: <Widget>[
-            FocusHalo(
-              radius: 10,
-              child: TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Keep my cart'),
-              ),
-            ),
-            FocusHalo(
-              radius: 10,
-              child: TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Start new cart'),
-              ),
-            ),
-          ],
-        ),
-      );
-      if (startNew != true || !mounted) {
-        return;
-      }
-      for (final (product, quantity) in products) {
-        cart.add(product, quantity: quantity, replaceVendor: true);
-      }
-    } else {
-      for (final (product, quantity) in products) {
-        cart.add(product, quantity: quantity);
-      }
-    }
-    setState(_basket.clear);
+  /// The cart is already written by the add, so this only opens it. There is
+  /// nothing left to commit, and no second version of the order that could
+  /// disagree with the cart screen.
+  void _viewCart() {
     unawaited(context.push(AppRoutes.cart));
   }
 
   @override
   Widget build(BuildContext context) {
     final restaurant = widget.restaurant;
+    // The bar is the cart, and only the cart: count, subtotal, fee and label
+    // are read off it. It used to add this page's tapped dishes to the cart's
+    // own lines, so it could show two items and 280 EGP while the cart held
+    // one item and 175 - a total for food nobody had ordered. When the cart
+    // belongs to another restaurant the bar says whose cart it is, because
+    // that is what the customer is looking at.
+    final cart = ref.watch(cartProvider);
+    final cartRestaurant = Catalog.restaurantNamed(cart.vendor);
+    final elsewhere =
+        cart.lines.isNotEmpty && cartRestaurant?.id != restaurant.id;
+    final barCount = cart.itemCount;
+    final barSubtotal = cart.subtotal;
+    final barFee = cart.deliveryTotal;
+    final barDeliveryLabel = barFee == 0
+        ? 'Free delivery'
+        : 'Delivery ${formatEgp(barFee)}';
 
     if (_loading || forcedState('restaurant') == 'loading') {
       // The way back is part of the shell, not part of the menu: a reader who
@@ -549,7 +528,7 @@ class _RestaurantDetailsScreenState
                                 color: selected
                                     ? AppColors.primary
                                     : AppColors.surface,
-                                borderRadius: BorderRadius.circular(30),
+                                borderRadius: BorderRadius.circular(OtlobRadius.pill),
                                 border: Border.all(
                                   color: selected
                                       ? AppColors.primary
@@ -608,7 +587,7 @@ class _RestaurantDetailsScreenState
                       delay: AppMotion.staggerAt(i),
                       child: MenuRow(
                         product: _visibleMenu[i],
-                        quantity: _basket[_visibleMenu[i].id] ?? 0,
+                        quantity: _quantityOf(cart, _visibleMenu[i]),
                         onAdd: () => _add(_visibleMenu[i]),
                         onOpen: () => _openDish(_visibleMenu[i]),
                       ),
@@ -626,7 +605,7 @@ class _RestaurantDetailsScreenState
           ),
         ],
       ),
-      bottomNavigationBar: _itemCount == 0
+      bottomNavigationBar: cart.isEmpty
           ? null
           : _CartBarArrival(
               // The bar comes up out of the side of the screen the add
@@ -639,7 +618,7 @@ class _RestaurantDetailsScreenState
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.ink,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(OtlobRadius.card),
                     boxShadow: <BoxShadow>[
                       BoxShadow(
                         color: AppColors.ink.withValues(alpha: 0.25),
@@ -663,7 +642,9 @@ class _RestaurantDetailsScreenState
                           child: Row(
                             children: <Widget>[
                               Text(
-                                'Your cart',
+                                elsewhere
+                                    ? '${cartRestaurant?.name ?? cart.vendor ?? 'Your'} cart'
+                                    : 'Your cart',
                                 maxLines: 1,
                                 style: AppTextStyles.cardTitle.copyWith(
                                   color: Colors.white,
@@ -672,7 +653,7 @@ class _RestaurantDetailsScreenState
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '$_itemCount ${_itemCount == 1 ? 'item' : 'items'}',
+                                '$barCount ${barCount == 1 ? 'item' : 'items'}',
                                 maxLines: 1,
                                 style: AppTextStyles.meta.copyWith(
                                   color: Colors.white.withValues(alpha: 0.7),
@@ -681,7 +662,7 @@ class _RestaurantDetailsScreenState
                               ),
                               const SizedBox(width: 16),
                               Text(
-                                formatEgp(_subtotal),
+                                formatEgp(barSubtotal),
                                 maxLines: 1,
                                 style: AppTextStyles.price.copyWith(
                                   color: Colors.white,
@@ -697,8 +678,8 @@ class _RestaurantDetailsScreenState
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              '$_deliveryLabel · Total '
-                              '${formatEgp(_subtotal + _deliveryFee)}',
+                              '$barDeliveryLabel · Total '
+                              '${formatEgp(barSubtotal + barFee)}',
                               style: AppTextStyles.meta.copyWith(
                                 color: Colors.white.withValues(alpha: 0.8),
                                 fontSize: 11.5,

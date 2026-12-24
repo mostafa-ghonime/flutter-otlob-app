@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/photo_hero.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -42,7 +43,7 @@ class MenuRow extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: <Color>[AppColors.surface, AppColors.surfaceAlt],
         ),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(OtlobRadius.xl),
         border: Border.all(color: AppColors.line.withValues(alpha: 0.85)),
         boxShadow: <BoxShadow>[
           BoxShadow(

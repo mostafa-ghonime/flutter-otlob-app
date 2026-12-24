@@ -17,6 +17,12 @@ class StatusChip extends StatelessWidget {
         AppColors.statusDelivered,
         AppColors.statusDeliveredSoft,
       ),
+      // A placed order is not yet in the kitchen, so it carries the neutral
+      // pair rather than the kitchen's.
+      OrderStatus.placed => (
+        AppColors.muted,
+        AppColors.surfaceSoft,
+      ),
       OrderStatus.processing => (
         AppColors.statusProcessing,
         AppColors.statusProcessingSoft,

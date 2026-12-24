@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/design_system/tokens/colors.dart';
 
 /// The colour a category's tile is washed in.
 ///
@@ -30,6 +31,6 @@ abstract final class CategoryTint {
   /// The tile's surface for a category: its own colour over the app's paper.
   static Color of(String categoryId) {
     final base = _colours[categoryId] ?? const Color(0xFFC9B7A2);
-    return Color.lerp(const Color(0xFFFBF7F2), base, 0.20)!;
+    return Color.lerp(OtlobColors.surfaceAlt, base, 0.20)!;
   }
 }

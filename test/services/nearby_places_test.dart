@@ -53,12 +53,70 @@ void main() {
       () {
         final places = NominatimNearbyPlacesApi.decodePlaces(<Object?>[
           <String, Object?>{'name': 'Nowhere', 'osm_id': 1},
-          <String, Object?>{'name': 'Somewhere', 'lat': '30.0', 'lon': '31.2'},
+          <String, Object?>{
+            'name': 'Somewhere',
+            'lat': '30.0',
+            'lon': '31.2',
+            'category': 'amenity',
+            'type': 'restaurant',
+          },
         ]);
 
         expect(places.map((p) => p.name), <String>['Somewhere']);
       },
     );
+
+    test('drops an unnamed venue instead of naming it after its street', () {
+      // OpenStreetMap holds restaurant nodes with no name; their display name
+      // begins with the street. Falling back to it put "Saraya Al Azbekiyya
+      // Street" in the list as somewhere to eat.
+      final places = NominatimNearbyPlacesApi.decodePlaces(<Object?>[
+        <String, Object?>{
+          'lat': '30.05',
+          'lon': '31.24',
+          'osm_id': 11,
+          'category': 'amenity',
+          'type': 'restaurant',
+          'display_name': 'Saraya Al Azbekiyya Street, Al Azbakeya, Cairo',
+        },
+        <String, Object?>{
+          'name': 'Koshary Goha',
+          'lat': '30.04',
+          'lon': '31.24',
+          'osm_id': 12,
+          'category': 'amenity',
+          'type': 'restaurant',
+        },
+      ]);
+
+      expect(places.map((p) => p.name), <String>['Koshary Goha']);
+    });
+
+    test('drops a street the free-text search answers with', () {
+      // A real Nominatim answer for "restaurant" inside the Cairo box included
+      // "Montazah Al Gezira Street": a highway whose name matched the query.
+      // A street in a list of places to eat is worse than a shorter list.
+      final places = NominatimNearbyPlacesApi.decodePlaces(<Object?>[
+        <String, Object?>{
+          'name': 'Montazah Al Gezira Street',
+          'lat': '30.06',
+          'lon': '31.22',
+          'osm_id': 9,
+          'category': 'highway',
+          'type': 'residential',
+        },
+        <String, Object?>{
+          'name': 'Citadel View Restaurant',
+          'lat': '30.03',
+          'lon': '31.26',
+          'osm_id': 10,
+          'category': 'amenity',
+          'type': 'restaurant',
+        },
+      ]);
+
+      expect(places.map((p) => p.name), <String>['Citadel View Restaurant']);
+    });
 
     test('keeps one row per door when the source maps a place twice', () {
       final places = NominatimNearbyPlacesApi.decodePlaces(<Object?>[
@@ -67,6 +125,8 @@ void main() {
           'lat': '30.0',
           'lon': '31.2',
           'osm_id': 1,
+          'category': 'amenity',
+          'type': 'restaurant',
           'address': <String, Object?>{'road': 'Nile Street'},
         },
         <String, Object?>{
@@ -74,6 +134,8 @@ void main() {
           'lat': '30.0',
           'lon': '31.2',
           'osm_id': 2,
+          'category': 'amenity',
+          'type': 'restaurant',
           'address': <String, Object?>{'road': 'Nile Street'},
         },
       ]);

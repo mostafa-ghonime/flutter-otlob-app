@@ -48,7 +48,7 @@ class RestaurantCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(16),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(OtlobRadius.md),
                 child: SizedBox(
                   height: _photoHeight,
                   width: double.infinity,
@@ -105,9 +105,9 @@ class RestaurantCard extends StatelessWidget {
                               // percentage offer sits on a deep red #B52603, the
                               // buy-one-get-one offer on the coral.
                               color: restaurant.promo!.contains('%')
-                                  ? const Color(0xFFB52603)
+                                  ? OtlobColors.brandDeep
                                   : AppColors.primary,
-                              borderRadius: BorderRadius.circular(9),
+                              borderRadius: BorderRadius.circular(OtlobRadius.sm),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

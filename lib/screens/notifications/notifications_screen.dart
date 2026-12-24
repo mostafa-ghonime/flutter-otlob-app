@@ -341,7 +341,7 @@ class _NotificationTile extends ConsumerWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: item.read ? AppColors.surfaceAlt : AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(OtlobRadius.chip),
                 ),
                 alignment: Alignment.center,
                 child: Icon3D(_iconFor(item.kind), size: 26),

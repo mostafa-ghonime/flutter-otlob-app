@@ -3,6 +3,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/components/glass.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/motion/overlay_depth.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -10,6 +12,7 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/cart_flight.dart';
 import 'package:otlob_app/widgets/nav_marks.dart';
 import 'package:otlob_app/widgets/press_scale.dart';
+
 
 /// The five destinations, on a capsule that floats over the page.
 ///
@@ -183,14 +186,16 @@ class _AppBottomNavState extends State<AppBottomNav>
                 // lift its colour so what shows through looks richer rather than
                 // washed out. The saturation pass is what separates a pane of
                 // glass from a frosted sticker.
+                //
+                // It is a saturation matrix, not a brightness one: every row
+                // sums to 1, so grey stays grey and nothing is pushed past
+                // white. The first version multiplied each channel by 1.5 and
+                // subtracted, which sent every light pixel - cream page, white
+                // card, a pale photograph - straight to 255. The capsule went
+                // opaque over exactly the content it was meant to show.
                 filter: ImageFilter.compose(
-                  outer: const ColorFilter.matrix(<double>[
-                    1.5, 0, 0, 0, -12, //
-                    0, 1.5, 0, 0, -10, //
-                    0, 0, 1.5, 0, -8, //
-                    0, 0, 0, 1, 0, //
-                  ]),
-                  inner: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                  outer: const ColorFilter.matrix(glassSaturationMatrix),
+                  inner: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 ),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -201,13 +206,13 @@ class _AppBottomNavState extends State<AppBottomNav>
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: <Color>[
-                        AppColors.surface.withValues(alpha: 0.34),
-                        AppColors.surface.withValues(alpha: 0.16),
+                        AppColors.surface.withValues(alpha: 0.50),
+                        AppColors.surface.withValues(alpha: 0.40),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(AppBottomNav.radius),
                     border: Border.all(
-                      color: AppColors.surface.withValues(alpha: 0.70),
+                      color: AppColors.surface.withValues(alpha: 0.65),
                     ),
                   ),
                   child: LayoutBuilder(
@@ -251,7 +256,7 @@ class _AppBottomNavState extends State<AppBottomNav>
                                 child: IgnorePointer(
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(2),
+                                      borderRadius: BorderRadius.circular(OtlobRadius.pill),
                                       gradient: LinearGradient(
                                         colors: <Color>[
                                           Colors.white.withValues(alpha: 0),
@@ -546,7 +551,7 @@ class _NavItemState extends State<_NavItem> with TickerProviderStateMixin {
                                   ),
                                   decoration: BoxDecoration(
                                     color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(OtlobRadius.sm),
                                     border: Border.all(
                                       color: AppColors.surface,
                                       width: 1.4,

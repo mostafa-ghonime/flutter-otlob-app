@@ -107,7 +107,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _comingSoon(String label) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(OtlobSnack.message('$label is not part of this build.'));
+      ..showSnackBar(OtlobSnack.message('$label is coming soon.'));
   }
 
   void _logOut() {
@@ -155,7 +155,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               title: 'Profile',
               style: AppTextStyles.display.copyWith(color: AppColors.inkSoft),
               trailing: PressScale(
-                onTap: () => context.push(AppRoutes.settings),
+                onTap: () => context.go(AppRoutes.settings),
                 child: Container(
                   width: 42,
                   height: 42,
@@ -211,7 +211,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     icon3d: 'heart',
                     tint: AppColors.tintRose,
                     accent: AppColors.primaryStrong,
-                    onTap: () => context.push(AppRoutes.favourites),
+                    onTap: () => context.go(AppRoutes.favourites),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -224,7 +224,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     icon3d: 'pin',
                     tint: AppColors.tintBlue,
                     accent: AppColors.ink,
-                    onTap: () => context.push(AppRoutes.addresses),
+                    onTap: () => context.go(AppRoutes.addresses),
                   ),
                 ),
               ],
@@ -255,7 +255,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon3d: 'pin',
               title: 'My Address',
               subtitle: 'Manage saved addresses',
-              onTap: () => context.push(AppRoutes.addresses),
+              onTap: () => context.go(AppRoutes.addresses),
             ),
           ),
           const SizedBox(height: 24),
@@ -271,7 +271,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon3d: 'gear',
               title: 'Settings',
               subtitle: 'App preferences',
-              onTap: () => context.push(AppRoutes.settings),
+              onTap: () => context.go(AppRoutes.settings),
             ),
           ),
           const SizedBox(height: 12),
@@ -282,7 +282,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon3d: 'help',
               title: 'Help & Support',
               subtitle: 'Get help or contact us',
-              onTap: () => context.push(AppRoutes.support),
+              onTap: () => context.go(AppRoutes.support),
             ),
           ),
           const SizedBox(height: 34),
@@ -362,7 +362,7 @@ class _StatTile extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: AppColors.surface.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(OtlobRadius.md),
                     ),
                     child: Icon(icon, size: 17, color: accent),
                   ) else Icon3D(icon3d!, size: 32),

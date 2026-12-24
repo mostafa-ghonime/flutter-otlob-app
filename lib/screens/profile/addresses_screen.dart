@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/components/glass.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/saved_address.dart';
@@ -198,7 +199,7 @@ class _AddressCard extends StatelessWidget {
                   color: address.isDefault
                       ? AppColors.primarySoft
                       : AppColors.surfaceSoft,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(OtlobRadius.pill),
                 ),
                 child: Text(
                   address.isDefault
@@ -302,12 +303,20 @@ class _AddressSheetState extends State<_AddressSheet> {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      child: GlassSurface(
+        radius: 24,
+        blur: 18,
+        child: Container(
+          decoration: const BoxDecoration(
+            // With glass on, the pane draws the fill: a second white layer
+            // here stacked on top of it and made the surface opaque - the
+            // sheet measured the same colour over every background behind it.
+            color: glassSurfaces ? Colors.transparent : AppColors.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(24),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
         child: Form(
           key: _form,
           child: Column(
@@ -353,6 +362,7 @@ class _AddressSheetState extends State<_AddressSheet> {
               const SizedBox(height: 20),
               PrimaryButton(label: 'Save address', onPressed: _submit),
             ],
+            ),
           ),
         ),
       ),

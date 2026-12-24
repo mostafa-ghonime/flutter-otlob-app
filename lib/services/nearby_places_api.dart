@@ -142,7 +142,46 @@ class NominatimNearbyPlacesApi implements NearbyPlacesApi {
     return places;
   }
 
+  /// The OpenStreetMap types that mean somewhere a person can eat.
+  ///
+  /// Nominatim answers a free-text search for "restaurant" with whatever it
+  /// thinks is near the words, and that includes streets whose name happens to
+  /// carry one of them: a real response put "Montazah Al Gezira Street" in a
+  /// list of places to eat. The entry's own type is the only thing that settles
+  /// it, so an entry that does not name a food place is dropped rather than
+  /// shown with a street as its name.
+  static const Set<String> _foodTypes = <String>{
+    'restaurant',
+    'fast_food',
+    'cafe',
+    'coffee_shop',
+    'bakery',
+    'bar',
+    'pub',
+    'food_court',
+    'ice_cream',
+    'canteen',
+  };
+
+  /// Whether the entry says it is somewhere that serves food.
+  static bool _servesFood(Object? category, Object? type) {
+    if (type is! String || !_foodTypes.contains(type)) {
+      return false;
+    }
+    // A missing category is accepted when the type is unambiguous, because the
+    // type is the part that names the place.
+    return category == null ||
+        category == 'amenity' ||
+        category == 'shop' ||
+        category == 'tourism';
+  }
+
   static NearbyPlace? _fromNominatim(Map<String, Object?> json) {
+    // jsonv2 calls it "category"; older shapes call it "class".
+    if (!_servesFood(json['category'] ?? json['class'], json['type'])) {
+      return null;
+    }
+
     // Nominatim sends coordinates as strings ("30.0459"), not numbers, so a
     // parser that insists on num silently returns an empty list.
     double? coordinate(Object? value) => switch (value) {
@@ -163,8 +202,12 @@ class NominatimNearbyPlacesApi implements NearbyPlacesApi {
     String? text(Object? value) =>
         value is String && value.trim().isNotEmpty ? value.trim() : null;
 
-    final name =
-        text(json['name']) ?? text(json['display_name'])?.split(',').first;
+    // Only a place that names itself. The fallback to the first part of
+    // display_name is what put a street in the list: OpenStreetMap holds nodes
+    // tagged as a restaurant with no name, whose display name starts with the
+    // street they sit on, so "شارع سرايا الازبكيه" arrived as a place to eat.
+    // A venue with no name is not one a customer can ask for.
+    final name = text(json['name']);
     if (name == null) return null;
 
     final id =

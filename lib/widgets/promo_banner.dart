@@ -22,7 +22,12 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 /// geometry language as the mark. It also gets its own column, because a
 /// picture behind a headline is a watermark however carefully it is drawn.
 class PromoBanner extends StatelessWidget {
-  const PromoBanner({this.compact = false, this.parallax = 0, super.key});
+  const PromoBanner({
+    this.compact = false,
+    this.parallax = 0,
+    this.onTap,
+    super.key,
+  });
 
   /// The slides a reader at [part] may be shown. Empty means the banner has
   /// nothing true to say for that part, and then it says nothing at all.
@@ -38,16 +43,25 @@ class PromoBanner extends StatelessWidget {
   /// travels against the scroll inside the card, the way the hero's does.
   final double parallax;
 
+  /// What the card opens. The banner used to answer a tap with nothing at
+  /// all: no navigation, no state change, the same frame before and after.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) =>
-      _PromoBannerBody(compact: compact, parallax: parallax);
+      _PromoBannerBody(compact: compact, parallax: parallax, onTap: onTap);
 }
 
 class _PromoBannerBody extends ConsumerWidget {
-  const _PromoBannerBody({this.compact = false, this.parallax = 0});
+  const _PromoBannerBody({
+    this.compact = false,
+    this.parallax = 0,
+    this.onTap,
+  });
 
   final bool compact;
   final double parallax;
+  final VoidCallback? onTap;
 
   /// One motif family, three subjects, and each one matches its own message:
   /// the bag for the order, the cup for the morning, the donut for the sweet.
@@ -125,6 +139,7 @@ class _PromoBannerBody extends ConsumerWidget {
     // first version turned in 420, which read as a snap rather than a turn.
     final duration = OtlobMotion.of(context, const Duration(milliseconds: 600));
     return GestureDetector(
+      onTap: onTap,
       onHorizontalDragStart: (_) => banner.hold(),
       onHorizontalDragEnd: (details) {
         final velocity = details.primaryVelocity ?? 0;
@@ -510,7 +525,7 @@ class _Dots extends StatelessWidget {
                 color: AppColors.onPrimary.withValues(
                   alpha: i == index ? 1 : 0.35,
                 ),
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(OtlobRadius.pill),
               ),
             ),
           ),

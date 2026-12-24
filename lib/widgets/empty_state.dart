@@ -189,7 +189,7 @@ class _Stage extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: tint ?? AppColors.surfaceSoft,
-        borderRadius: BorderRadius.circular(46),
+        borderRadius: BorderRadius.circular(OtlobRadius.sheet),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: AppColors.ink.withValues(alpha: 0.05),

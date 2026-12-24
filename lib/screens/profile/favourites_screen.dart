@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
+import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/models/restaurant.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -90,7 +91,7 @@ class FavouritesScreen extends ConsumerWidget {
                         child: _DishRow(
                           product: dishes[i],
                           onTap: () =>
-                              context.push(AppRoutes.productPath(dishes[i].id)),
+                              context.go(AppRoutes.productPath(dishes[i].id)),
                           onRemove: () => ref
                               .read(favouritesProvider)
                               .toggleProduct(dishes[i].id),
@@ -134,7 +135,7 @@ class _DishRow extends StatelessWidget {
               height: 56,
               decoration: BoxDecoration(
                 color: AppColors.surfaceSoft,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(OtlobRadius.chip),
               ),
               child: Icon(product.icon, size: 24, color: AppColors.inkSoft),
             ),

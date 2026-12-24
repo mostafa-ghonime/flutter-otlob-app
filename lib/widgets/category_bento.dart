@@ -110,7 +110,7 @@ class CategoryBento extends StatelessWidget {
                 )
               : null,
           color: photo == null ? null : AppColors.ink,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(OtlobRadius.card),
           border: Border.all(color: AppColors.surface.withValues(alpha: 0.75)),
           boxShadow: <BoxShadow>[
             BoxShadow(
