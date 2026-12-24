@@ -13,7 +13,6 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
-import 'package:otlob_app/widgets/catalog_photo.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/staggered_column.dart';
 
@@ -342,9 +341,9 @@ class _BrandRow extends ConsumerWidget {
     return <Widget>[
       for (var i = 0; i < 3; i++)
         _ShelfTile(
-          photo: i < items.length ? items[i].photo : null,
           name: i < items.length ? items[i].name : null,
           kind: kind,
+          index: i,
         ),
     ];
   }
@@ -378,19 +377,32 @@ class _BrandRow extends ConsumerWidget {
 /// the cards use, and a small word saying whether it is a shop or a category.
 class _ShelfTile extends StatelessWidget {
   const _ShelfTile({
-    required this.photo,
     required this.name,
     required this.kind,
+    this.index = 0,
   });
-
-  final String? photo;
 
   /// The shop's word for this tile, or null before the shop has answered.
   final String? name;
   final String kind;
 
+  /// Which column of the shelf this tile stands in, so the tint follows the
+  /// column and the two shelves share one rhythm.
+  final int index;
+
+  /// The tints, in the order the columns take them. Two shelves of three, so
+  /// the colours run peach, rose, blue and repeat: the eye reads a column of
+  /// one colour rather than six unrelated cards.
+  static const List<Color> _tints = <Color>[
+    OtlobColors.tintPeach,
+    OtlobColors.tintRose,
+    OtlobColors.tintBlue,
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final label = name;
+    final tint = _tints[index % _tints.length];
     return AspectRatio(
       // Tall cards: the two shelves fill the height the other slides give their
       // picture, and stop 55 points above the words, the same gap slide one
@@ -398,82 +410,84 @@ class _ShelfTile extends StatelessWidget {
       aspectRatio: 0.56,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(OtlobRadius.card),
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            // The shop's picture of this exact thing. Where the shop has
-            // none, the tile is the app's own surface and the name is the
-            // only thing on it - never a photograph of something else.
-            if (photo != null)
-              CatalogPhoto(url: photo)
-            else
-              const ColoredBox(color: AppColors.primaryTint),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  // The ramp reaches full strength by the height of the words
-                  // rather than at the last pixel: the small caps sit higher up
-                  // the tile than the name, and on a pale plate or a bright
-                  // crust a slow ramp left them under 3:1. Above the words the
-                  // photograph is untouched.
-                  colors: <Color>[
-                    OtlobColors.ink.withValues(alpha: 0),
-                    OtlobColors.ink.withValues(alpha: 0.8),
-                    OtlobColors.ink.withValues(alpha: 0.86),
-                  ],
-                  stops: const <double>[0.3, 0.8, 1],
-                ),
-              ),
-            ),
-            if (name != null)
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      kind.toUpperCase(),
-                      style: AppTextStyles.label.copyWith(
-                        color: OtlobColors.paper.withValues(alpha: 0.75),
-                        fontSize: 9,
-                        letterSpacing: 1,
-                        fontWeight: FontWeight.w700,
-                      ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: tint),
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              // The initial, set large and low in the tile: the index's own
+              // mark, so a tile with no photograph still has a subject.
+              if (label != null)
+                Positioned(
+                  right: -8,
+                  bottom: -18,
+                  child: Text(
+                    label.characters.first.toUpperCase(),
+                    style: AppTextStyles.display.copyWith(
+                      fontSize: 104,
+                      height: 1,
+                      color: OtlobColors.ink.withValues(alpha: 0.07),
                     ),
-                    const SizedBox(height: 2),
-                    // The name fits the tile: one line, shrunk to the width
-                    // it has rather than cut, so "Frappuccino" reads whole on
-                    // the narrowest phone the app supports.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.bottomLeft,
-                      child: Text(
-                        name!,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: AppTextStyles.cardTitle.copyWith(
-                          color: OtlobColors.paper,
-                          fontSize: 15,
-                          height: 1.1,
+                  ),
+                ),
+              // A hairline above the words, the width of the tile: the one
+              // structural rule the grid keeps.
+              if (label != null)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 58,
+                  child: Container(
+                    height: 1,
+                    color: OtlobColors.ink.withValues(alpha: 0.12),
+                  ),
+                ),
+              if (label != null)
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          kind.toUpperCase(),
+                          style: AppTextStyles.label.copyWith(
+                            color: AppColors.ink.withValues(alpha: 0.55),
+                            fontSize: 9,
+                            letterSpacing: 1,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 4),
+                        // The name fits the tile: one line, shrunk to the
+                        // width it has rather than cut.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.bottomLeft,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: AppTextStyles.cardTitle.copyWith(
+                              color: AppColors.ink,
+                              fontSize: 16,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
 /// The last slide: the order itself, not another dish. A receipt standing on
 /// the page with the food already on its way, because the slide is about what
 /// happens after the tap rather than about more food.
