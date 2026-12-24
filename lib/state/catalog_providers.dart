@@ -229,6 +229,44 @@ final favouritesContentProvider = FutureProvider<
   return (restaurants: restaurants, products: products);
 });
 
+/// The two shelves on the onboarding slide, each name with its own picture.
+///
+/// The picture has to belong to the thing it is under. A brand's own image if
+/// the shop sends one, otherwise the picture of the first dish that brand
+/// sells; a category's own image, otherwise a dish the shop actually has in
+/// that category. Where the shop has neither, the picture is null and the tile
+/// draws its name on the app's surface - never somebody else's photograph.
+final onboardingShelfProvider =
+    FutureProvider<({List<({String name, String? photo})> brands, List<({String name, String? photo})> categories})>(
+        (ref) async {
+  final api = ref.watch(catalogApiProvider);
+  final brands = <({String name, String? photo})>[];
+  for (final brand in (await api.brands()).take(3)) {
+    String? photo;
+    try {
+      final page = await api.products(brandId: brand.id, pageSize: 1);
+      photo = page.data.isEmpty ? null : page.data.first.pictureUrl;
+    } on CatalogApiException {
+      photo = null;
+    }
+    brands.add((name: brand.name, photo: photo));
+  }
+  final categories = <({String name, String? photo})>[];
+  for (final category in (await api.categories()).take(3)) {
+    String? photo = category.pictureUrl;
+    if (photo == null) {
+      try {
+        final page = await api.products(categoryId: category.id, pageSize: 1);
+        photo = page.data.isEmpty ? null : page.data.first.pictureUrl;
+      } on CatalogApiException {
+        photo = null;
+      }
+    }
+    categories.add((name: category.name, photo: photo));
+  }
+  return (brands: brands, categories: categories);
+});
+
 /// A search of the catalogue, as the API answers it.
 ///
 /// The words go to the shop's own `Search` parameter and the order to its

@@ -83,6 +83,16 @@ Widget wrapScreen(Widget screen, {CartModel? cart, DateTime? now}) {
       categoriesProvider.overrideWith((ref) async => fixtureCategories()),
       brandCountsProvider.overrideWith((ref) async => fixtureBrandCounts()),
       categoryCountsProvider.overrideWith((ref) async => fixtureCategoryCounts()),
+      onboardingShelfProvider.overrideWith((ref) async => (
+        brands: <({String name, String? photo})>[
+          for (final brand in fixtureBrands().take(3))
+            (name: brand.name, photo: null),
+        ],
+        categories: <({String name, String? photo})>[
+          for (final category in fixtureCategories().take(3))
+            (name: category.name, photo: null),
+        ],
+      )),
       if (now != null) clockProvider.overrideWithValue(() => now),
     ],
     // The categories rail drifts for as long as it is on screen, so a screen

@@ -20,6 +20,16 @@ void main() {
         catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
         brandsProvider.overrideWith((ref) async => fixtureBrands()),
         categoriesProvider.overrideWith((ref) async => fixtureCategories()),
+        onboardingShelfProvider.overrideWith((ref) async => (
+          brands: <({String name, String? photo})>[
+            for (final brand in fixtureBrands().take(3))
+              (name: brand.name, photo: null),
+          ],
+          categories: <({String name, String? photo})>[
+            for (final category in fixtureCategories().take(3))
+              (name: category.name, photo: null),
+          ],
+        )),
       ],
       child: MaterialApp.router(
       theme: AppTheme.light,

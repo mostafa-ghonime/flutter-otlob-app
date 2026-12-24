@@ -129,10 +129,7 @@ class _SplashScreenState extends State<SplashScreen>
   Future<void> _warmShopNames() async {
     final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await Future.wait(<Future<Object?>>[
-        container.read(brandsProvider.future),
-        container.read(categoriesProvider.future),
-      ]);
+      await container.read(onboardingShelfProvider.future);
     } on Object {
       // Nothing to say here: the slide simply has no names to draw.
     }
