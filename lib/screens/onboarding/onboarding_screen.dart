@@ -390,19 +390,15 @@ class _ShelfTile extends StatelessWidget {
   /// column and the two shelves share one rhythm.
   final int index;
 
-  /// The tints, in the order the columns take them. Two shelves of three, so
-  /// the colours run peach, rose, blue and repeat: the eye reads a column of
-  /// one colour rather than six unrelated cards.
-  static const List<Color> _tints = <Color>[
-    OtlobColors.tintPeach,
-    OtlobColors.tintRose,
-    OtlobColors.tintBlue,
-  ];
+  /// One column is the spine: the app's ink, filled, with the words in paper.
+  /// The other two are paper, with the name in ink and its initial in the
+  /// app's coral. Three colours in total, and the eye lands on the spine.
+  bool get _dark => index == 0;
 
   @override
   Widget build(BuildContext context) {
     final label = name;
-    final tint = _tints[index % _tints.length];
+    final dark = _dark;
     return AspectRatio(
       // Tall cards: the two shelves fill the height the other slides give their
       // picture, and stop 55 points above the words, the same gap slide one
@@ -411,77 +407,72 @@ class _ShelfTile extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(OtlobRadius.card),
         child: DecoratedBox(
-          decoration: BoxDecoration(color: tint),
-          child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              // The initial, set large and low in the tile: the index's own
-              // mark, so a tile with no photograph still has a subject.
-              if (label != null)
-                Positioned(
-                  right: -8,
-                  bottom: -18,
-                  child: Text(
+          decoration: BoxDecoration(
+            color: dark ? OtlobColors.ink : AppColors.surface,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // The initial, set at the head of the tile: the index's own
+                // mark, so a tile with no photograph still has a subject.
+                if (label != null)
+                  Text(
                     label.characters.first.toUpperCase(),
                     style: AppTextStyles.display.copyWith(
-                      fontSize: 104,
-                      height: 1,
-                      color: OtlobColors.ink.withValues(alpha: 0.07),
+                      fontSize: 84,
+                      height: 0.92,
+                      letterSpacing: -2,
+                      color: dark
+                          ? OtlobColors.paper.withValues(alpha: 0.20)
+                          : AppColors.primary,
                     ),
                   ),
-                ),
-              // A hairline above the words, the width of the tile: the one
-              // structural rule the grid keeps.
-              if (label != null)
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 58,
-                  child: Container(
+                const Spacer(),
+                // A hairline above the words, the width of the tile: the one
+                // structural rule the grid keeps.
+                if (label != null)
+                  Container(
                     height: 1,
-                    color: OtlobColors.ink.withValues(alpha: 0.12),
+                    color: dark
+                        ? OtlobColors.paper.withValues(alpha: 0.28)
+                        : OtlobColors.ink.withValues(alpha: 0.14),
                   ),
-                ),
-              if (label != null)
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          kind.toUpperCase(),
-                          style: AppTextStyles.label.copyWith(
-                            color: AppColors.ink.withValues(alpha: 0.55),
-                            fontSize: 9,
-                            letterSpacing: 1,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        // The name fits the tile: one line, shrunk to the
-                        // width it has rather than cut.
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.bottomLeft,
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: AppTextStyles.cardTitle.copyWith(
-                              color: AppColors.ink,
-                              fontSize: 16,
-                              height: 1.1,
-                            ),
-                          ),
-                        ),
-                      ],
+                if (label != null) const SizedBox(height: 8),
+                if (label != null)
+                  Text(
+                    kind.toUpperCase(),
+                    style: AppTextStyles.label.copyWith(
+                      color: dark
+                          ? OtlobColors.paper.withValues(alpha: 0.75)
+                          : OtlobColors.ink.withValues(alpha: 0.45),
+                      fontSize: 9,
+                      letterSpacing: 1,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-            ],
+                if (label != null) const SizedBox(height: 4),
+                if (label != null)
+                  // The name fits the tile: one line, shrunk to the width it
+                  // has rather than cut.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.bottomLeft,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppTextStyles.cardTitle.copyWith(
+                        color: dark ? OtlobColors.paper : AppColors.ink,
+                        fontSize: 17,
+                        height: 1.05,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
