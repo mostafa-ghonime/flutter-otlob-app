@@ -8,13 +8,16 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/data/api/catalog_api.dart';
+import 'package:otlob_app/data/api/store_api.dart';
 import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/models/account_models.dart';
 import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 
 /// Gives the test a tall phone sized surface so long pages build fully.
@@ -220,3 +223,127 @@ http.Response _json(Object body) => http.Response(
   200,
   headers: <String, String>{'content-type': 'application/json; charset=utf-8'},
 );
+
+/// A shop that answers from memory, for tests that need the store's side.
+///
+/// The same shapes the live host sends: a basket that answers with its lines,
+/// delivery methods, an order that carries the id the shop gave it, and the
+/// two refusals the app has to survive - a basket it will not change and an
+/// order it will not take. [refuseOrders] and [refuseBasket] make those
+/// happen; nothing here reaches the network.
+StoreApi fixtureStoreApi({
+  List<Map<String, Object?>>? basketLines,
+  List<Map<String, Object?>>? methods,
+  List<Map<String, Object?>>? orders,
+  bool refuseOrders = false,
+  bool refuseBasket = false,
+  int nextOrderId = 200,
+}) {
+  final lines = <Map<String, Object?>>[...?basketLines];
+  final methodList = methods ??
+      <Map<String, Object?>>[
+        <String, Object?>{'shortName': 'UPS1', 'description': 'Fastest delivery time', 'cost': 10.0, 'deliveryTime': '1-2 Days', 'id': 1},
+        <String, Object?>{'shortName': 'UPS2', 'description': 'The cheap one', 'cost': 5.0, 'deliveryTime': '3-5 Days', 'id': 2},
+      ];
+  final placed = <Map<String, Object?>>[...?orders];
+  return StoreApi(
+    client: MockClient((request) async {
+      final path = request.url.path;
+      final method = request.method;
+      if (path.endsWith('/api/Account/Login')) {
+        return _json(<String, Object?>{
+          'displayName': 'Test Account',
+          'email': 'qa@example.com',
+          'token': 'fixture-token',
+        });
+      }
+      if (path.endsWith('/api/Account')) {
+        return _json(<String, Object?>{'displayName': 'Test Account', 'email': 'qa@example.com', 'token': 'fixture-token'});
+      }
+      if (path.endsWith('/api/Account/Address')) {
+        return _json(<String, Object?>{
+          'firstName': 'Mostafa',
+          'lastName': 'Ghonime',
+          'street': '1 Test Street',
+          'city': 'Giza',
+          'country': 'Egypt',
+        });
+      }
+      if (path.endsWith('/api/Basket')) {
+        if (refuseBasket && method != 'GET') {
+          return http.Response('{"statusCode":400,"message":"Bad Request"}', 400);
+        }
+        if (method == 'POST') {
+          final body = jsonDecode(request.body) as Map<String, Object?>;
+          final id = body['productId']! as int;
+          final quantity = body['quantity']! as int;
+          lines.removeWhere((line) => line['id'] == id);
+          lines.add(<String, Object?>{
+            'id': id,
+            'productName': 'Dish $id',
+            'price': 15.0,
+            'category': 'Cake',
+            'brand': 'Starbucks',
+            'quantity': quantity,
+          });
+        } else if (method == 'DELETE') {
+          lines.clear();
+        }
+        if (lines.isEmpty && method == 'GET') {
+          return http.Response('{"statusCode":500,"message":"Internal Server Error"}', 500);
+        }
+        return _json(<String, Object?>{
+          'id': 'fixture-basket',
+          'items': lines,
+        });
+      }
+      if (path.endsWith('/api/Orders/DeliverMethods')) return _json(methodList);
+      if (path.endsWith('/api/Orders') && method == 'POST') {
+        if (refuseOrders) {
+          return http.Response('{"statusCode":400,"message":"Bad Request"}', 400);
+        }
+        final address = (jsonDecode(request.body) as Map<String, Object?>)['shippingAddress'];
+        final order = <String, Object?>{
+          'id': nextOrderId,
+          'buyerEmail': 'qa@example.com',
+          'status': 'Pending',
+          'total': 40.0,
+          'shippingAddress': address,
+          'items': <Map<String, Object?>>[
+            for (final line in lines)
+              <String, Object?>{
+                'productId': line['id'],
+                'productName': line['productName'],
+                'price': line['price'],
+                'quantity': line['quantity'],
+              },
+          ],
+        };
+        placed.add(order);
+        lines.clear();
+        return _json(order);
+      }
+      if (path.endsWith('/api/Orders')) return _json(placed);
+      final one = RegExp(r'/api/Orders/(\d+)$').firstMatch(path);
+      if (one != null) {
+        final id = int.parse(one.group(1)!);
+        final found = placed.where((o) => o['id'] == id).toList();
+        if (found.isEmpty) return http.Response('{"statusCode":404}', 404);
+        return _json(found.first);
+      }
+      return http.Response('{"statusCode":404}', 404);
+    }),
+  );
+}
+
+/// A shop session already signed in, for tests of the screens behind it.
+class StubShopSession extends ApiSession {
+  StubShopSession();
+
+  @override
+  AccountUser? build() => const AccountUser(
+    displayName: 'Mostafa Ghonime',
+    email: 'qa@example.com',
+    token: 'fixture-token',
+  );
+}
