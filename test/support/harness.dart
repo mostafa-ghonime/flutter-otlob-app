@@ -277,13 +277,20 @@ StoreApi fixtureStoreApi({
           final body = jsonDecode(request.body) as Map<String, Object?>;
           final id = body['productId']! as int;
           final quantity = body['quantity']! as int;
+          // The shop's basket charges the price the catalogue carries for that
+          // dish. A fixture with its own number would let the menu and the
+          // basket disagree in a test and agree in production.
+          final index = id - 1;
+          final product = index >= 0 && index < Catalog.products.length
+              ? Catalog.products[index]
+              : null;
           lines.removeWhere((line) => line['id'] == id);
           lines.add(<String, Object?>{
             'id': id,
-            'productName': 'Dish $id',
-            'price': 15.0,
-            'category': 'Cake',
-            'brand': 'Starbucks',
+            'productName': product?.name ?? 'Dish $id',
+            'price': product?.price ?? 0.0,
+            'category': product?.category ?? 'Cake',
+            'brand': product?.brand ?? 'Starbucks',
             'quantity': quantity,
           });
         } else if (method == 'DELETE') {

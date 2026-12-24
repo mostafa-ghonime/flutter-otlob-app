@@ -1,122 +1,67 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
-import 'package:otlob_app/models/app_user.dart';
-import 'package:otlob_app/router/app_router.dart';
-import 'package:otlob_app/screens/restaurant/restaurant_details_screen.dart';
-import 'package:otlob_app/services/app_services.dart';
-import 'package:otlob_app/services/notification_repository.dart';
-import 'package:otlob_app/state/auth_providers.dart';
-import 'package:otlob_app/state/cart_model.dart';
-import 'package:otlob_app/state/cart_providers.dart';
-import 'package:otlob_app/theme/app_theme.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/fake_auth.dart';
-import '../support/fake_notifications.dart';
-import '../support/fake_orders.dart';
+import 'package:otlob_app/screens/brand/brand_menu_screen.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
+import 'package:otlob_app/theme/app_theme.dart';
+import 'package:otlob_app/widgets/product_card.dart';
+
 import '../support/harness.dart';
 
-/// One cart, one total.
+/// The price the menu shows for a dish is the price the basket charges for it.
 ///
-/// The restaurant page's cart bar and the cart screen are two views of the same
-/// cart, and the bar used to charge the restaurant's fee while the cart charged
-/// a flat one: 560 on the bar and 570 in the cart, for the same food. This test
-/// adds a line, presses View Cart, and reads the same figure on both.
+/// Two screens, one number: the card draws what the shop's product carries, and
+/// the basket charges what the shop's basket line carries. When those two drift,
+/// a customer is quoted one price and charged another - the worst thing an
+/// ordering app can do quietly.
 void main() {
-  setUp(() {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    AppServices.auth = FakeAuth(user: const AppUser(uid: 'u1'));
-    AppServices.orders = FakeOrders();
-    AppServices.notifications = FakeNotifications(const <AppNotification>[]);
-    AppServices.ready.value = true;
-  });
-
-  tearDown(() {
-    AppServices.auth = null;
-    AppServices.orders = null;
-    AppServices.notifications = null;
-  });
-
-  testWidgets('the restaurant bar and the cart quote one cart one total', (
-    tester,
-  ) async {
+  testWidgets('the menu price and the basket price are the same number', (tester) async {
     useTallPhone(tester);
-    // Burger House charges 15 in the frame, on the bar and on the summary.
-    final restaurant = Catalog.restaurants.first;
-
+    final store = fixtureStoreApi();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          cartProvider.overrideWith((ref) => CartModel()),
-          authProvider.overrideWith((ref) => AppServices.auth),
+          catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
+          storeApiProvider.overrideWithValue(store),
+          apiSessionProvider.overrideWith(StubShopSession.new),
         ],
-        child: MaterialApp.router(
+        child: MaterialApp(
           theme: AppTheme.light,
-          debugShowCheckedModeBanner: false,
-          routerConfig: GoRouter(
-            initialLocation: '/screen',
-            routes: <RouteBase>[
-              GoRoute(
-                path: '/screen',
-                builder: (context, state) =>
-                    RestaurantDetailsScreen(restaurant: restaurant),
-              ),
-              ...buildRoutes(),
-            ],
-          ),
+          home: const BrandMenuScreen(brandId: 1, brandName: 'Starbucks'),
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    // The first row of the menu is the first product of this store.
-    await tester.tap(find.byIcon(Icons.add_rounded).first);
-    await tester.pump(const Duration(milliseconds: 300));
+    // What the card says the dish costs.
+    final card = find.byType(ProductCard).first;
+    expect(card, findsOneWidget);
+    final shown = tester
+        .widgetList<Text>(find.descendant(of: card, matching: find.byType(Text)))
+        .map((text) => text.data ?? '')
+        .where((text) => RegExp(r'^\d+(\.\d+)?$').hasMatch(text))
+        .map(double.parse)
+        .toList();
+    expect(shown, isNotEmpty, reason: 'the card quotes a price');
+
+    // Add it, the way a person does: the card's own control.
+    final add = find.descendant(of: card, matching: find.byIcon(Icons.add_rounded));
+    await tester.tap(add);
     await tester.pumpAndSettle();
 
-    String textStartingWith(String prefix) => tester
-        .widgetList<Text>(find.byType(Text))
-        .map((text) => text.data ?? '')
-        .firstWhere((data) => data.startsWith(prefix));
-
-    final barLine = textStartingWith('Delivery ');
-    final barTotal = barLine.split('Total ').last.trim();
+    // What the shop's basket now charges.
+    final basket = await ProviderScope.containerOf(
+      tester.element(find.byType(BrandMenuScreen)),
+    ).read(basketProvider.future);
+    expect(basket.lines, hasLength(1));
+    final line = basket.lines.single;
     expect(
-      barLine,
-      contains('Delivery ${restaurant.deliveryFee} EGP'),
-      reason: "the bar charges the store's own fee",
+      shown,
+      contains(line.price),
+      reason: 'the basket charges what the card quoted',
     );
-
-    // The person presses the same button they would press, and the cart opens.
-    await tester.tap(find.text('View Cart'));
-    // The cart screen animates its own arrival; two frames are enough to read
-    // the total, and waiting for stillness would wait on motion this test is
-    // not about.
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-
-    final cartTotal = tester
-        .widgetList<Text>(find.byType(Text))
-        .map((text) => text.data ?? '')
-        .firstWhere((data) => data == barTotal);
-
-    expect(
-      cartTotal,
-      barTotal,
-      reason: 'the bar said $barTotal and the cart says the same',
-    );
-
-    // The rows below the total arrive on their own delays. The assertion above
-    // is already made, but the frame loop is still holding those timers, and a
-    // test that ends with a timer pending fails on the timer rather than on
-    // what it checked. Two seconds of clock drains every delay on this screen;
-    // settling is not used because the cart also holds a blinking caret, which
-    // never settles.
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump();
+    expect(basket.subtotal, line.price * line.quantity);
   });
 }
