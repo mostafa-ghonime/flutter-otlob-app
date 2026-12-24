@@ -2,16 +2,13 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/brand/splash_ground.dart';
 import 'package:otlob_app/design_system/design_system.dart';
-import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/launch_memory.dart';
-import 'package:otlob_app/widgets/product_card.dart';
 
 /// The first screen: the monogram arriving, then the app opens.
 ///
@@ -251,17 +248,11 @@ class _SplashScreenState extends State<SplashScreen>
   /// so each photograph is warmed once, at the size its card will ask for.
   Future<void> _warm(bool home) async {
     final width = MediaQuery.sizeOf(context).width;
+    // Home's dishes are the shop's, and their pictures are URLs the app has
+    // not asked for yet, so there is nothing here to warm for it. What the
+    // splash itself draws is the only picture it can name in advance.
     final pictures = home
-        ? <ImageProvider<Object>>[
-            for (final (int index, Product product)
-                in Catalog.products.take(8).indexed)
-              if (product.imageAsset != null)
-                AppPhoto.providerFor(
-                  context,
-                  product.imageAsset!,
-                  index == 0 ? width - 40 : ProductCard.widthFor(context),
-                ),
-          ]
+        ? <ImageProvider<Object>>[]
         : <ImageProvider<Object>>[
             AppPhoto.providerFor(context, _firstSlide, width),
           ];

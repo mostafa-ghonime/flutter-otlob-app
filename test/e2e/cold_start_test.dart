@@ -1,16 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
 import 'package:otlob_app/screens/cart/cart_screen.dart';
-import 'package:otlob_app/screens/cart/order_confirmation_screen.dart';
 import 'package:otlob_app/screens/home/home_screen.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
 import 'package:otlob_app/screens/product/product_details_screen.dart';
 import 'package:otlob_app/screens/splash/splash_screen.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/product_card.dart';
@@ -44,7 +45,18 @@ void main() {
     useTallPhone(tester);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [authProvider.overrideWith((ref) => auth)],
+        overrides: [
+          authProvider.overrideWith((ref) => auth),
+          // The screens read the shop, so the walk is served the shop's
+          // shapes. Without this the home screen has no dishes to tap and the
+          // walk would be testing an error state.
+          catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
+      allProductsProvider.overrideWith((ref) async => Catalog.products),
+          brandsProvider.overrideWith((ref) async => fixtureBrands()),
+          categoriesProvider.overrideWith((ref) async => fixtureCategories()),
+          brandCountsProvider.overrideWith((ref) async => fixtureBrandCounts()),
+          categoryCountsProvider.overrideWith((ref) async => fixtureCategoryCounts()),
+        ],
         child: Builder(
           builder: (context) => MediaQuery(
             // The home screen carries the drifting category rail and the
@@ -114,7 +126,16 @@ void main() {
     await tester.tap(find.widgetWithText(PrimaryButton, 'Place order'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(OrderConfirmationScreen), findsOneWidget);
-    expect(orders.saved, hasLength(1));
+    // The order is the shop's now. A person who signed in with GitHub has no
+    // shop session yet, so the walk ends where the app actually ends it: one
+    // sentence at the order they are already placing, with the sign-in that
+    // carries the cart across. Nothing is written to the old store - the
+    // gateway the app used to save through is not called at all.
+    expect(find.text('Sign in to place your order'), findsOneWidget);
+    expect(
+      find.text('Your cart is ready. Sign in with your email to finish the order.'),
+      findsOneWidget,
+    );
+    expect(orders.saved, isEmpty);
   });
 }

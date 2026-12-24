@@ -10,6 +10,7 @@ import 'package:otlob_app/services/notification_repository.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -99,6 +100,16 @@ void controlSweepGroup(Map<String, Widget Function()> screens) {
         overrides: [
           cartProvider.overrideWith((ref) => cart ?? CartModel()),
           authProvider.overrideWith((ref) => AppServices.auth),
+          // The screens read the shop. The sweep presses controls, so it is
+          // served the shop's shapes: an unreachable host would put a Try
+          // again on the page and the sweep would be judging that instead of
+          // the screen.
+          catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
+      allProductsProvider.overrideWith((ref) async => Catalog.products),
+          brandsProvider.overrideWith((ref) async => fixtureBrands()),
+          categoriesProvider.overrideWith((ref) async => fixtureCategories()),
+          brandCountsProvider.overrideWith((ref) async => fixtureBrandCounts()),
+          categoryCountsProvider.overrideWith((ref) async => fixtureCategoryCounts()),
         ],
         child: Builder(
           builder: (context) => MediaQuery(

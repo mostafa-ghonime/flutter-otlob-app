@@ -1,10 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/core/clock.dart';
+import 'package:otlob_app/data/api/catalog_api.dart';
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/catalog_api_models.dart';
+import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
@@ -31,37 +37,49 @@ CartModel designCart() {
     ..add(Catalog.productById('iced-coffee'), quantity: 2);
 }
 
+/// The shop's answers, as data.
+///
+/// The screens read the shop, so a test hands them the same shapes the shop
+/// hands the app: a screen exercised on data, never on an error. These are
+/// values rather than overrides so a test that builds its own ProviderScope
+/// can use them without naming Riverpod's override type.
+List<ApiBrand> fixtureBrands() => <ApiBrand>[
+  for (final brand in Catalog.brands)
+    ApiBrand(
+      id: int.tryParse(brand.id) ?? Catalog.brands.indexOf(brand) + 1,
+      name: brand.name,
+    ),
+];
+
+List<ApiCategory> fixtureCategories() => <ApiCategory>[
+  for (final category in Catalog.categories)
+    ApiCategory(
+      id: int.tryParse(category.id) ?? Catalog.categories.indexOf(category) + 1,
+      name: category.name,
+    ),
+];
+
+Map<int, int> fixtureBrandCounts() => <int, int>{
+  for (var i = 0; i < Catalog.brands.length; i++)
+    i + 1: Catalog.productsForBrand(Catalog.brands[i].name).length,
+};
+
+Map<String, int> fixtureCategoryCounts() => <String, int>{
+  for (var i = 0; i < Catalog.categories.length; i++)
+    '${i + 1}': Catalog.productsForCategory(Catalog.categories[i].id).length,
+};
+
 /// Wraps a screen in the theme and the cart scope it expects.
 Widget wrapScreen(Widget screen, {CartModel? cart, DateTime? now}) {
   return ProviderScope(
     overrides: [
       cartProvider.overrideWith((ref) => cart ?? CartModel()),
-      // The bundled catalogue is a fixture now, not the app's source: the
-      // screens read the shop, and a test serves it the same shapes the shop
-      // serves so a screen is exercised on data rather than on an error.
+      catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
       allProductsProvider.overrideWith((ref) async => Catalog.products),
-      brandsProvider.overrideWith(
-        (ref) async => <ApiBrand>[
-          for (final brand in Catalog.brands)
-            ApiBrand(id: int.tryParse(brand.id) ?? Catalog.brands.indexOf(brand) + 1, name: brand.name),
-        ],
-      ),
-      categoriesProvider.overrideWith(
-        (ref) async => <ApiCategory>[
-          for (final category in Catalog.categories)
-            ApiCategory(
-              id: int.tryParse(category.id) ?? Catalog.categories.indexOf(category) + 1,
-              name: category.name,
-            ),
-        ],
-      ),
-      brandCountsProvider.overrideWith((ref) async => <int, int>{
-        for (var i = 0; i < Catalog.brands.length; i++) i + 1: Catalog.productsForBrand(Catalog.brands[i].name).length,
-      }),
-      categoryCountsProvider.overrideWith((ref) async => <String, int>{
-        for (var i = 0; i < Catalog.categories.length; i++)
-          '${i + 1}': Catalog.productsForCategory(Catalog.categories[i].id).length,
-      }),
+      brandsProvider.overrideWith((ref) async => fixtureBrands()),
+      categoriesProvider.overrideWith((ref) async => fixtureCategories()),
+      brandCountsProvider.overrideWith((ref) async => fixtureBrandCounts()),
+      categoryCountsProvider.overrideWith((ref) async => fixtureCategoryCounts()),
       if (now != null) clockProvider.overrideWithValue(() => now),
     ],
     // The categories rail drifts for as long as it is on screen, so a screen
@@ -112,3 +130,93 @@ Future<CartModel> pumpScreen(
   await tester.pumpAndSettle();
   return model;
 }
+
+/// A catalogue that answers from the bundled data instead of the network.
+///
+/// The screens read the shop, and a widget test has no network: an unhandled
+/// request comes back as a 400 and the screen shows its error state, which
+/// would make every test that presses a control a test of the error state.
+/// This answers the shop's own shapes - brands, categories, a paged product
+/// list with the search, the sort and the two filters, and one product by id -
+/// from the catalogue the repository already ships.
+CatalogApi fixtureCatalogApi() {
+  final products = <Map<String, Object?>>[
+    for (final (int index, Product product) in Catalog.products.indexed)
+      <String, Object?>{
+        'id': index + 1,
+        'name': product.name,
+        'description': product.description,
+        'price': product.price,
+        'brand': product.brand,
+        'category': product.category,
+        'pictureUrl': null,
+      },
+  ];
+  final brands = <Map<String, Object?>>[
+    for (final brand in fixtureBrands()) <String, Object?>{'id': brand.id, 'name': brand.name},
+  ];
+  final categories = <Map<String, Object?>>[
+    for (final category in fixtureCategories())
+      <String, Object?>{'id': category.id, 'name': category.name},
+  ];
+  return CatalogApi(
+    client: MockClient((request) async {
+      final uri = request.url;
+      if (uri.path.endsWith('/brands')) return _json(brands);
+      if (uri.path.endsWith('/categories')) return _json(categories);
+      final one = RegExp(r'/api/Products/(\d+)$').firstMatch(uri.path);
+      if (one != null) {
+        final id = int.parse(one.group(1)!);
+        final found = products.where((p) => p['id'] == id).toList();
+        if (found.isEmpty) {
+          return http.Response('{"statusCode":404}', 404);
+        }
+        return _json(found.first);
+      }
+      var page = products;
+      final search = uri.queryParameters['Search'];
+      if (search != null && search.trim().isNotEmpty) {
+        final needle = search.trim().toLowerCase();
+        page = page
+            .where((p) => '${p['name']}'.toLowerCase().contains(needle))
+            .toList(growable: false);
+      }
+      final brandId = int.tryParse(uri.queryParameters['brandId'] ?? '');
+      if (brandId != null) {
+        final name = fixtureBrands().firstWhere((b) => b.id == brandId).name;
+        page = page.where((p) => p['brand'] == name).toList(growable: false);
+      }
+      final categoryId = int.tryParse(uri.queryParameters['categoryId'] ?? '');
+      if (categoryId != null) {
+        final name = fixtureCategories().firstWhere((c) => c.id == categoryId).name;
+        page = page
+            .where((p) => '${p['category']}'.toLowerCase() == name.toLowerCase())
+            .toList(growable: false);
+      }
+      final sort = uri.queryParameters['sort'];
+      if (sort == 'PriceAsc') {
+        page = [...page]..sort((a, b) => (a['price']! as num).compareTo(b['price']! as num));
+      } else if (sort == 'PriceDesc') {
+        page = [...page]..sort((a, b) => (b['price']! as num).compareTo(a['price']! as num));
+      }
+      final size = int.tryParse(uri.queryParameters['PageSize'] ?? '') ?? 20;
+      final index = int.tryParse(uri.queryParameters['PageIndex'] ?? '') ?? 1;
+      final start = ((index - 1) * size).clamp(0, page.length);
+      final slice = start >= page.length
+          ? <Map<String, Object?>>[]
+          : page.sublist(start, (start + size).clamp(0, page.length));
+      return _json(<String, Object?>{
+        'page_Index': index,
+        'page_Size': size,
+        'count': page.length,
+        'data': slice,
+      });
+    }),
+  );
+}
+
+http.Response _json(Object body) => http.Response(
+  jsonEncode(body),
+  200,
+  headers: <String, String>{'content-type': 'application/json; charset=utf-8'},
+);
