@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 
 import '../support/harness.dart';
@@ -11,7 +13,15 @@ void main() {
   Widget app() {
     // The screens navigate through the router, so the test mounts one and
     // gives it stub destinations to land on.
-    return MaterialApp.router(
+    // The onboarding names the shop's brands and categories, so it is given
+    // the shop's answers the way every other screen is.
+    return ProviderScope(
+      overrides: [
+        catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
+        brandsProvider.overrideWith((ref) async => fixtureBrands()),
+        categoriesProvider.overrideWith((ref) async => fixtureCategories()),
+      ],
+      child: MaterialApp.router(
       theme: AppTheme.light,
       routerConfig: GoRouter(
         initialLocation: AppRoutes.onboarding,
@@ -32,6 +42,7 @@ void main() {
           ),
         ],
       ),
+    ),
     );
   }
 

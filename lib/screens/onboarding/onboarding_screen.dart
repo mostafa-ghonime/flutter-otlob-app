@@ -1,16 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/brand/mg_mark.dart';
-import 'package:otlob_app/design_system/brand/stage_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
@@ -307,33 +308,21 @@ class _PagePhoto extends StatelessWidget {
 /// The brands slide: three shopfronts standing in a row on the page, each a
 /// photograph of a place rather than a plate of food, because the slide is
 /// about where the food comes from.
-class _BrandRow extends StatelessWidget {
+class _BrandRow extends ConsumerWidget {
   const _BrandRow();
 
-  /// The catalogue's own brands, in the catalogue's own order, and the dish
-  /// photograph each of them actually sells. No stock interiors labelled with
-  /// names they do not belong to: every picture here is a dish from that shop.
-  static final List<({String name, String? photo})> _brands =
-      <({String name, String? photo})>[
-    for (final brand in Catalog.brands)
-      (name: brand.name, photo: StagePhoto.forBrand(brand.name)),
+  /// The pictures on the shelves. Food, not shopfronts: a photograph of a dish
+  /// is a photograph of a dish whoever sells it, so these stay when the names
+  /// beside them change to the shop's.
+  static const List<String> _brandPhotos = <String>[
+    'assets/imagery/products/treated/cappuccino.jpg',
+    'assets/imagery/products/treated/macchiato.jpg',
+    'assets/imagery/products/treated/chocolate-cake.jpg',
   ];
-
-  /// Three categories the app really has, each with a dish from it.
-  static const List<({String name, String photo})> _categories =
-      <({String name, String photo})>[
-    (
-      name: 'Pizza',
-      photo: 'assets/imagery/products/treated/margherita-pizza.jpg',
-    ),
-    (
-      name: 'Burgers',
-      photo: 'assets/imagery/products/treated/double-truffle-burger.jpg',
-    ),
-    (
-      name: 'Donuts',
-      photo: 'assets/imagery/products/treated/glazed-donuts.jpg',
-    ),
+  static const List<String> _categoryPhotos = <String>[
+    'assets/imagery/products/treated/margherita-pizza.jpg',
+    'assets/imagery/products/treated/double-truffle-burger.jpg',
+    'assets/imagery/products/treated/glazed-donuts.jpg',
   ];
 
   /// The same 24 point drop on the outer columns of both shelves: one
@@ -360,24 +349,39 @@ class _BrandRow extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    // Two shelves: the three brands the app has, then three categories, each
-    // tile carrying a real dish.
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The names are the shop's, and the shop is asked once at launch, so this
+    // slide usually has them by the time it is on screen. Until it does the
+    // tiles are drawn as pictures with no name: never a name the shop does not
+    // have, and never an empty row.
+    final brands = <String>[
+      for (final brand in ref.watch(brandsProvider).asData?.value ?? const <ApiBrand>[])
+        brand.name,
+    ].take(3).toList(growable: false);
+    final categories = <String>[
+      for (final category in ref.watch(categoriesProvider).asData?.value ?? const <ApiCategory>[])
+        category.name,
+    ].take(3).toList(growable: false);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _shelf(<Widget>[
-            for (final brand in _brands)
-              _ShelfTile(photo: brand.photo, name: brand.name, kind: 'Brand'),
+            for (var i = 0; i < _brandPhotos.length; i++)
+              _ShelfTile(
+                photo: _brandPhotos[i],
+                name: i < brands.length ? brands[i] : null,
+                kind: 'Brand',
+              ),
           ]),
           const SizedBox(height: 14),
           _shelf(<Widget>[
-            for (final category in _categories)
+            for (var i = 0; i < _categoryPhotos.length; i++)
               _ShelfTile(
-                photo: category.photo,
-                name: category.name,
+                photo: _categoryPhotos[i],
+                name: i < categories.length ? categories[i] : null,
                 kind: 'Category',
               ),
           ]),
@@ -397,7 +401,9 @@ class _ShelfTile extends StatelessWidget {
   });
 
   final String? photo;
-  final String name;
+
+  /// The shop's word for this tile, or null before the shop has answered.
+  final String? name;
   final String kind;
 
   @override
@@ -435,6 +441,7 @@ class _ShelfTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (name != null)
             Align(
               alignment: Alignment.bottomLeft,
               child: Padding(
@@ -454,7 +461,7 @@ class _ShelfTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      name,
+                      name!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.cardTitle.copyWith(

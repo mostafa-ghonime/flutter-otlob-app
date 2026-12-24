@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/design_system/brand/app_photo.dart';
@@ -9,6 +10,7 @@ import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/launch_memory.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 
 /// The first screen: the monogram arriving, then the app opens.
 ///
@@ -115,6 +117,25 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
     unawaited(_resolve());
+    // The shop's brands and categories are asked for once, here, while the
+    // splash is on screen: the onboarding slide that names them is two taps
+    // later, and it must never be the thing that waits.
+    unawaited(_warmShopNames());
+  }
+
+  /// Asks the shop for the two lists the onboarding names. A failure is not
+  /// handled here on purpose: the slide draws its pictures without names, and
+  /// the screens that need the lists ask again with their own sentences.
+  Future<void> _warmShopNames() async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    try {
+      await Future.wait(<Future<Object?>>[
+        container.read(brandsProvider.future),
+        container.read(categoriesProvider.future),
+      ]);
+    } on Object {
+      // Nothing to say here: the slide simply has no names to draw.
+    }
   }
 
   Future<void> _resolve() async {
