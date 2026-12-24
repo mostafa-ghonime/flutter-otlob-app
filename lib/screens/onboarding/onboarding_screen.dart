@@ -6,6 +6,7 @@ import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/brand/logo.dart';
 import 'package:otlob_app/design_system/brand/mg_mark.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
+import 'package:otlob_app/design_system/motion/shimmer_block.dart';
 import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -399,6 +400,38 @@ class _ShelfTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = name;
     final dark = _dark;
+    // Before the shop answers, the tile keeps its shape and shows where its
+    // words will land, on the app's own shimmer: a shelf filling, not a shelf
+    // that failed to draw. The failure case looks the same, so an offline
+    // launch reads as deliberate too.
+    if (label == null) {
+      return AspectRatio(
+        aspectRatio: 0.56,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(OtlobRadius.card),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: dark ? OtlobColors.ink : AppColors.surface,
+            ),
+            child: const Padding(
+              padding: EdgeInsets.fromLTRB(12, 14, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  ShimmerBlock(width: 52, height: 52, radius: 10),
+                  Spacer(),
+                  ShimmerBlock(height: 1, radius: 1),
+                  SizedBox(height: 10),
+                  ShimmerBlock(width: 34, height: 7, radius: 3),
+                  SizedBox(height: 8),
+                  ShimmerBlock(width: 72, height: 14, radius: 4),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return AspectRatio(
       // Tall cards: the two shelves fill the height the other slides give their
       // picture, and stop 55 points above the words, the same gap slide one
@@ -417,7 +450,6 @@ class _ShelfTile extends StatelessWidget {
               children: <Widget>[
                 // The initial, set at the head of the tile: the index's own
                 // mark, so a tile with no photograph still has a subject.
-                if (label != null)
                   Text(
                     label.characters.first.toUpperCase(),
                     style: AppTextStyles.display.copyWith(
@@ -432,15 +464,13 @@ class _ShelfTile extends StatelessWidget {
                 const Spacer(),
                 // A hairline above the words, the width of the tile: the one
                 // structural rule the grid keeps.
-                if (label != null)
                   Container(
                     height: 1,
                     color: dark
                         ? OtlobColors.paper.withValues(alpha: 0.28)
                         : OtlobColors.ink.withValues(alpha: 0.14),
                   ),
-                if (label != null) const SizedBox(height: 8),
-                if (label != null)
+                const SizedBox(height: 8),
                   Text(
                     kind.toUpperCase(),
                     style: AppTextStyles.label.copyWith(
@@ -452,8 +482,7 @@ class _ShelfTile extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                if (label != null) const SizedBox(height: 4),
-                if (label != null)
+                const SizedBox(height: 4),
                   // The name fits the tile: one line, shrunk to the width it
                   // has rather than cut.
                   FittedBox(
