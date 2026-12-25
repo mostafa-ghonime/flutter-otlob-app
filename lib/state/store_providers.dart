@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:otlob_app/services/shop_session_store.dart';
-
 import 'package:otlob_app/data/api/api_config.dart';
 import 'package:otlob_app/data/api/store_api.dart';
 import 'package:otlob_app/models/account_models.dart';
 import 'package:otlob_app/models/basket_models.dart';
 import 'package:otlob_app/models/order_models.dart';
+import 'package:otlob_app/services/shop_session_store.dart';
 
 /// The shop behind the catalogue: account, address, basket, orders.
 final Provider<StoreApi> storeApiProvider = Provider<StoreApi>((ref) {
@@ -86,6 +84,11 @@ class ApiSession extends Notifier<AccountUser?> {
   void adopt(AccountUser user) {
     ref.read(storeApiProvider).token = user.token;
     state = user;
+    // The checkout sheet signs in through ShopIdentity, which adopts the
+    // session rather than calling signIn here. Without this the token a person
+    // earned at the checkout was memory-only, and a reload lost their orders
+    // and their address. Both routes to a session write it now.
+    _remember(user);
     _refreshAll();
   }
 

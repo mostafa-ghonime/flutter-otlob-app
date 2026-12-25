@@ -186,11 +186,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       ? 'Order summary'
                       : 'From ${cart.vendor}',
                   subtotal: cart.subtotal,
-                  // The shop's delivery cost is chosen and charged at the
-                  // checkout, so the cart does not print a fee or a total built
-                  // on one: the 25 it used to show was the app's own number.
-                  deliveryFee: null,
-                  total: null,
                 ),
               ],
             ),

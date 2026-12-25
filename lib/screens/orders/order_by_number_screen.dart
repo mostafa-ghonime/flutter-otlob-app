@@ -3,16 +3,15 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/orders/order_tracking_screen.dart';
 import 'package:otlob_app/services/order_gateway.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/store_providers.dart';
-import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
 
 /// One order, found by the number in the address.
 ///

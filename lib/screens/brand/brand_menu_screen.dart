@@ -62,10 +62,12 @@ class _BrandMenuScreenState extends ConsumerState<BrandMenuScreen> {
         child: products.when(
           loading: () => _Shell(
             title: widget.brandName ?? 'Menu',
+            brandId: widget.brandId,
             child: const Center(child: CircularProgressIndicator()),
           ),
           error: (error, stack) => _Shell(
             title: widget.brandName ?? 'Menu',
+            brandId: widget.brandId,
             child: ErrorRetry(
               subject: 'This menu',
               message: errorSentence(error, subject: 'This menu'),
@@ -73,6 +75,7 @@ class _BrandMenuScreenState extends ConsumerState<BrandMenuScreen> {
             ),
           ),
           data: (apiProducts) => _Body(
+            brandId: widget.brandId,
             brandName: widget.brandName,
             apiProducts: apiProducts,
             categories: all.asData?.value ?? apiProducts,
@@ -88,16 +91,17 @@ class _BrandMenuScreenState extends ConsumerState<BrandMenuScreen> {
 }
 
 class _Shell extends StatelessWidget {
-  const _Shell({required this.title, required this.child});
+  const _Shell({required this.title, required this.child, this.brandId});
 
   final String title;
   final Widget child;
+  final int? brandId;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        _Header(title: title),
+        _Header(title: title, brandId: brandId),
         Expanded(child: child),
       ],
     );
@@ -105,9 +109,13 @@ class _Shell extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.title});
+  const _Header({required this.title, this.brandId});
 
   final String title;
+
+  /// The brand this page is about, when it is known: the heart saves the
+  /// shop's own id on the device, the same way the dish page does.
+  final int? brandId;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +137,32 @@ class _Header extends StatelessWidget {
               style: AppTextStyles.screenTitle.copyWith(fontSize: 22),
             ),
           ),
+          if (brandId != null) _BrandHeart(brandId: brandId!),
         ],
+      ),
+    );
+  }
+}
+
+/// The heart on a shop brand: the shop's own id, saved on the device.
+class _BrandHeart extends ConsumerWidget {
+  const _BrandHeart({required this.brandId});
+
+  final int brandId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saved = ref.watch(favouritesProvider).isFavouriteRestaurant('$brandId');
+    return Semantics(
+      button: true,
+      label: saved ? 'Remove this shop from saved' : 'Save this shop',
+      child: IconButton(
+        onPressed: () =>
+            ref.read(favouritesProvider.notifier).toggleRestaurant('$brandId'),
+        icon: Icon(
+          saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          color: saved ? AppColors.primary : AppColors.ink,
+        ),
       ),
     );
   }
@@ -137,6 +170,7 @@ class _Header extends StatelessWidget {
 
 class _Body extends ConsumerWidget {
   const _Body({
+    required this.brandId,
     required this.brandName,
     required this.apiProducts,
     required this.categories,
@@ -146,6 +180,7 @@ class _Body extends ConsumerWidget {
     required this.onCategory,
   });
 
+  final int brandId;
   final String? brandName;
   final List<ApiProduct> apiProducts;
   /// The whole brand, so the tabs know which categories exist even when the
@@ -163,6 +198,7 @@ class _Body extends ConsumerWidget {
     if (apiProducts.isEmpty) {
       return _Shell(
         title: title,
+        brandId: brandId,
         child: const EmptyState(
           eyebrow: 'Menu',
           title: 'Nothing on this menu yet',
@@ -191,7 +227,7 @@ class _Body extends ConsumerWidget {
 
     return Column(
       children: <Widget>[
-        _Header(title: title),
+        _Header(title: title, brandId: brandId),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 26 + AppBottomNav.clearance),

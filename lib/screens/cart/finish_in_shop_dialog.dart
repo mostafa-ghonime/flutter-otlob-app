@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/data/api/api_exception.dart';
 import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/state/shop_identity.dart';
+import 'package:otlob_app/state/shop_signup_details.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_text_field.dart';
@@ -34,6 +35,14 @@ class _FinishInShopDialog extends ConsumerStatefulWidget {
 class _FinishInShopDialogState extends ConsumerState<_FinishInShopDialog> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
+
+  /// Asked for only when the app does not already have it. The shop's account
+  /// needs a phone number, and a person who signed up in an earlier session or
+  /// with GitHub has never given one here: without this field the shop refuses
+  /// the registration and there is nothing on the sheet they could do about it.
+  final TextEditingController _phone = TextEditingController();
+  bool get _needsPhone =>
+      (ref.read(shopSignUpDetailsProvider)?.phone ?? '').trim().isEmpty;
   String? _failure;
   bool _busy = false;
 
@@ -41,6 +50,7 @@ class _FinishInShopDialogState extends ConsumerState<_FinishInShopDialog> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -53,6 +63,7 @@ class _FinishInShopDialogState extends ConsumerState<_FinishInShopDialog> {
       await ref.read(shopIdentityProvider).signIn(
         email: _email.text.trim(),
         password: _password.text,
+        phoneNumber: _needsPhone ? _phone.text.trim() : null,
       );
       if (mounted) Navigator.of(context).pop(true);
     } on ApiException catch (error) {
@@ -79,6 +90,15 @@ class _FinishInShopDialogState extends ConsumerState<_FinishInShopDialog> {
           AppTextField(controller: _email, label: 'Email', hint: 'you@example.com'),
           const SizedBox(height: 10),
           AppTextField(controller: _password, label: 'Password', hint: 'Your password', obscure: true),
+          if (_needsPhone) ...<Widget>[
+            const SizedBox(height: 10),
+            AppTextField(
+              controller: _phone,
+              label: 'Phone number',
+              hint: 'The shop needs one on the account',
+              keyboardType: TextInputType.phone,
+            ),
+          ],
           if (_failure != null) ...<Widget>[
             const SizedBox(height: 10),
             Text(_failure!, style: AppTextStyles.meta.copyWith(color: AppColors.danger)),

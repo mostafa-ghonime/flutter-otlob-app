@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:otlob_app/data/api/catalog_mapping.dart';
 import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/state/cart_actions.dart';
-import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
+import 'package:otlob_app/state/favourites_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';

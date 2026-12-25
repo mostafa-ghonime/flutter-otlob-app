@@ -11,6 +11,7 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/shop_identity.dart';
 import 'package:otlob_app/state/shop_notice.dart';
+import 'package:otlob_app/state/shop_signup_details.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_text_field.dart';
@@ -82,6 +83,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       context.go(AppRoutes.home);
       return;
     }
+    // The two fields the shop's account needs are remembered here, where the
+    // person typed them: the app's own user carries an email and nothing else,
+    // and the shop registration built from it went out with no phone.
+    ref.read(shopSignUpDetailsProvider.notifier).details = (
+      name: _name.text.trim(),
+      phone: _phone.text.trim(),
+    );
     final ok = await auth.signUpWithEmail(
       name: _name.text,
       email: _email.text,

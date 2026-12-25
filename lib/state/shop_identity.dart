@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:otlob_app/data/api/api_exception.dart';
 import 'package:otlob_app/models/account_models.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/shop_signup_details.dart';
 import 'package:otlob_app/state/store_providers.dart';
 
 /// Signing a person into the shop as well as into the app.
@@ -41,6 +42,12 @@ class ShopIdentity {
     String? displayName,
     String? phoneNumber,
   }) async {
+    // The name and the phone the person typed on the sign-up form, when this
+    // call is the checkout's sign-in rather than the form's own. The shop's
+    // account needs both, and the app's user carries neither.
+    final typed = _ref.read(shopSignUpDetailsProvider);
+    final name = (displayName ?? typed?.name ?? '').trim();
+    final phone = (phoneNumber ?? typed?.phone ?? '').trim();
     final api = _ref.read(storeApiProvider);
     try {
       final user = await api.login(email: email, password: password);
@@ -62,10 +69,24 @@ class ShopIdentity {
       // with no shop account at all and no register on the wire: the app
       // refused on the shop's behalf and then never asked. Whatever the shop
       // answers is what the form shows.
+      // Nothing empty goes to the shop: an empty field is a refusal the person
+      // cannot act on, so it is named here, at the form or at the sheet.
+      if (name.isEmpty) {
+        throw const ApiException(
+          'nameRequired',
+          'The shop needs a name on the account. Add one to finish setting it up.',
+        );
+      }
+      if (phone.isEmpty) {
+        throw const ApiException(
+          'phoneRequired',
+          'The shop needs a phone number on the account. Add one to finish setting it up.',
+        );
+      }
       final user = await api.register(
-        displayName: (displayName == null || displayName.trim().isEmpty) ? email : displayName.trim(),
+        displayName: name,
         email: email,
-        phoneNumber: phoneNumber?.trim() ?? '',
+        phoneNumber: phone,
         password: password,
       );
       _ref.read(apiSessionProvider.notifier).adopt(user);

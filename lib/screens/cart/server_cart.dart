@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:otlob_app/data/api/api_config.dart';
 import 'package:otlob_app/data/api/api_exception.dart';
 import 'package:otlob_app/data/api/catalog_mapping.dart';
 import 'package:otlob_app/data/api/error_copy.dart';
+import 'package:otlob_app/models/account_models.dart';
 import 'package:otlob_app/models/basket_models.dart';
 import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/models/order_models.dart';
 import 'package:otlob_app/routes.dart';
-import 'package:otlob_app/models/account_models.dart';
+import 'package:otlob_app/state/delivery_choice.dart';
 import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -39,7 +39,14 @@ class ServerCart extends ConsumerStatefulWidget {
 }
 
 class _ServerCartState extends ConsumerState<ServerCart> {
-  int? _methodId;
+  /// The delivery method the person chose, kept for the session.
+  ///
+  /// It was a field of the screen's state, so leaving the cart and coming back
+  /// forgot it and the checkout asked again. The shop's methods are the shop's,
+  /// and the choice between them belongs to the person for as long as the app
+  /// is open: it lives in the provider that outlives this screen.
+  int? get _methodId => ref.read(deliveryChoiceProvider);
+  set _methodId(int? id) => ref.read(deliveryChoiceProvider.notifier).chosen = id;
   bool _busy = false;
   String? _failure;
   PlacedOrder? _placed;
