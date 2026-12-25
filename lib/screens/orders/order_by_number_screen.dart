@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/models/order_models.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/orders/order_tracking_screen.dart';
 import 'package:otlob_app/services/order_gateway.dart';
@@ -12,6 +13,8 @@ import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/catalog_photo.dart';
+import 'package:otlob_app/widgets/primary_button.dart';
 
 /// One order, found by the number in the address.
 ///
@@ -121,35 +124,7 @@ class _OrderByNumberScreenState extends ConsumerState<OrderByNumberScreen> {
         );
       }
       if (placed != null) {
-        final items = placed.lines.fold<int>(0, (sum, line) => sum + line.quantity);
-        return Scaffold(
-          backgroundColor: AppColors.surfaceAlt,
-          appBar: AppBar(backgroundColor: AppColors.surfaceAlt, elevation: 0),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
-              children: <Widget>[
-                Text('Order #${placed.id}', style: AppTextStyles.cardTitle),
-                const SizedBox(height: 6),
-                Text(placed.status, style: AppTextStyles.meta),
-                const SizedBox(height: 6),
-                Text(
-                  '$items ${items == 1 ? 'item' : 'items'} · ${formatEgp(placed.total)}',
-                  style: AppTextStyles.body,
-                ),
-                const SizedBox(height: 18),
-                for (final line in placed.lines)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      '${line.quantity} x ${line.name}',
-                      style: AppTextStyles.body,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
+        return _ShopOrderDetail(order: placed);
       }
       // The shop answered, and the answer was that it does not have this one.
       return _NotOnThisAccount(number: widget.number);
@@ -225,6 +200,141 @@ class _NotOnThisAccount extends StatelessWidget {
                   ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// One order, drawn from the shop's own record.
+///
+/// Every row here is a field the shop sent: the date it was placed, its status,
+/// the lines with their pictures, the subtotal, the delivery method and what it
+/// cost, the total, and the address it is going to. A field the record does not
+/// carry is not drawn - nothing is worked out to fill a gap, because a subtotal
+/// the app calculated is not the shop's subtotal.
+class _ShopOrderDetail extends StatelessWidget {
+  const _ShopOrderDetail({required this.order});
+
+  final PlacedOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final address = order.address;
+    return Scaffold(
+      backgroundColor: AppColors.surfaceAlt,
+      appBar: AppBar(
+        backgroundColor: AppColors.surfaceAlt,
+        elevation: 0,
+        title: Text('Order #${order.id}', style: AppTextStyles.cardTitle),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
+          children: <Widget>[
+            if (order.status.isNotEmpty) _Fact(label: 'Status', value: order.status),
+            if (order.placedAt != null)
+              _Fact(label: 'Placed', value: _date(order.placedAt!)),
+            const SizedBox(height: 14),
+            for (final line in order.lines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: <Widget>[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox(
+                        width: 46,
+                        height: 46,
+                        child: CatalogPhoto(
+                          url: line.pictureUrl,
+                          width: 46,
+                          height: 46,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '${line.quantity} x ${line.name}',
+                        style: AppTextStyles.body,
+                      ),
+                    ),
+                    Text(formatEgp(line.price * line.quantity),
+                        style: AppTextStyles.meta),
+                  ],
+                ),
+              ),
+            const Divider(height: 26),
+            if (order.subTotal != null)
+              _Fact(label: 'Subtotal', value: formatEgp(order.subTotal!)),
+            if (order.deliveryMethod != null)
+              _Fact(label: 'Delivery', value: order.deliveryMethod!),
+            if (order.deliveryCost != null)
+              _Fact(label: 'Delivery cost', value: formatEgp(order.deliveryCost!)),
+            _Fact(label: 'Total', value: formatEgp(order.total), strong: true),
+            if (address != null && !address.isEmpty) ...<Widget>[
+              const Divider(height: 26),
+              _Fact(
+                label: 'Delivering to',
+                value: <String>[
+                  '${address.firstName} ${address.lastName}'.trim(),
+                  address.street,
+                  address.city,
+                  address.country,
+                ].where((part) => part.trim().isNotEmpty).join(', '),
+              ),
+            ],
+            const SizedBox(height: 18),
+            // The status the shop sends is one word and has no stages of its
+            // own, so this opens the order's own state rather than a timeline
+            // the shop never described.
+            PrimaryButton(
+              label: 'Track this order',
+              onPressed: () => context.push(
+                AppRoutes.orderTracking,
+                extra: order,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _date(DateTime at) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${at.day}/${at.month}/${at.year} ${two(at.hour)}:${two(at.minute)}';
+  }
+}
+
+/// One line of the order's own facts: a label and the shop's value.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value, this.strong = false});
+
+  final String label;
+  final String value;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 110,
+            child: Text(label, style: AppTextStyles.meta),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: strong
+                  ? AppTextStyles.cardTitle.copyWith(fontSize: 15)
+                  : AppTextStyles.body,
+            ),
+          ),
+        ],
       ),
     );
   }

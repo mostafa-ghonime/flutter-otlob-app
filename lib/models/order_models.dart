@@ -62,9 +62,9 @@ class OrderLine {
 
 /// An order the API has accepted.
 ///
-/// It carries a total but no subtotal or delivery line: the breakdown the app
-/// used to show is not something this endpoint says, so the screen shows the
-/// total and the items, and nothing it would have to compute and call a fact.
+/// It carries what the shop's own order record carries: the status, the date,
+/// the shipping address, the delivery method and its cost, the subtotal, the
+/// total and the lines with their pictures. Nothing here is computed.
 class PlacedOrder {
   const PlacedOrder({
     required this.id,
@@ -73,6 +73,9 @@ class PlacedOrder {
     required this.placedAt,
     required this.lines,
     required this.total,
+    this.subTotal,
+    this.deliveryMethod,
+    this.deliveryCost,
     this.address,
   });
 
@@ -82,6 +85,13 @@ class PlacedOrder {
   final DateTime? placedAt;
   final List<OrderLine> lines;
   final double total;
+
+  /// The shop's own breakdown. Null when the record does not carry it, and
+  /// then the screen does not draw the row: a subtotal the app worked out is
+  /// not the shop's subtotal.
+  final double? subTotal;
+  final String? deliveryMethod;
+  final double? deliveryCost;
   final PostalAddress? address;
 
   static PlacedOrder? fromJson(Object? json) {
@@ -104,6 +114,16 @@ class PlacedOrder {
       placedAt: json['orderDate'] is String ? DateTime.tryParse(json['orderDate']! as String) : null,
       lines: lines,
       total: total is num ? total.toDouble() : 0,
+      subTotal: json['subTotal'] is num
+          ? (json['subTotal']! as num).toDouble()
+          : null,
+      deliveryMethod: json['deliveryMethod'] is String &&
+              (json['deliveryMethod']! as String).trim().isNotEmpty
+          ? (json['deliveryMethod']! as String).trim()
+          : null,
+      deliveryCost: json['deliveryCost'] is num
+          ? (json['deliveryCost']! as num).toDouble()
+          : null,
       address: PostalAddress.fromJson(json['shippingAddress']),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/models/order_models.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/overlay_depth.dart';
 import 'package:otlob_app/routes.dart';
@@ -207,6 +208,9 @@ List<RouteBase> buildRoutes() {
           builder: (context, state) {
             if (state.extra is Order) {
               return OrderTrackingScreen(order: state.extra! as Order);
+            }
+            if (state.extra is PlacedOrder) {
+              return ShopOrderTrackingScreen(order: state.extra! as PlacedOrder);
             }
             final id = int.tryParse(state.uri.queryParameters['id'] ?? '');
             if (id != null) {

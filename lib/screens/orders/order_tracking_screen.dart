@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/order.dart';
+import 'package:otlob_app/models/order_models.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/routes.dart';
@@ -441,6 +442,60 @@ class _DrawnLineState extends State<_DrawnLine>
           animation: curved,
           builder: (context, child) =>
               Container(width: 2, height: 38 * curved.value, color: colour),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tracking for an order the shop holds.
+///
+/// The shop's record carries one status word and no stages, no timestamps per
+/// stage and no rider: the four-step timeline this app used to draw was the
+/// app's own invention, and it said more than the shop knows. So this screen
+/// draws the shop's word and the order's own facts, and nothing else. When the
+/// shop starts reporting progress, this is where it will appear.
+class ShopOrderTrackingScreen extends StatelessWidget {
+  const ShopOrderTrackingScreen({required this.order, super.key});
+
+  final PlacedOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surfaceAlt,
+      appBar: AppBar(
+        backgroundColor: AppColors.surfaceAlt,
+        elevation: 0,
+        title: Text('Order #${order.id}', style: AppTextStyles.cardTitle),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                order.status.isEmpty ? 'No status from the shop' : order.status,
+                style: AppTextStyles.screenTitle,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                order.status.isEmpty
+                    ? 'The shop did not send a status for this order.'
+                    : 'The shop reports this order as ${order.status.toLowerCase()}. '
+                          'It does not send the stages of an order, so none are '
+                          'drawn here.',
+                style: AppTextStyles.body,
+              ),
+              const SizedBox(height: 18),
+              Text(
+                '${order.lines.fold<int>(0, (sum, line) => sum + line.quantity)} '
+                '${order.lines.fold<int>(0, (sum, line) => sum + line.quantity) == 1 ? 'item' : 'items'} · ${formatEgp(order.total)}',
+                style: AppTextStyles.cardTitle.copyWith(fontSize: 15),
+              ),
+            ],
+          ),
         ),
       ),
     );
