@@ -44,14 +44,9 @@ This is the part a client usually cannot see, so it is worth writing down plainl
 
 **The shop is the source of the catalogue, the basket, the orders and the address.** Brands, categories, products, prices, photographs, search, filters, sorting, paging, the basket, the delivery methods, the order and the one address per account all come from it over HTTP. The address of the shop is one constant in `lib/data/api/api_config.dart`, and a build can point somewhere else with `--dart-define=CATALOG_API=...`, which is how the app was tested against the live host without editing a screen.
 
-**Firebase carries the sign-in, and it carries what the shop has no endpoint for.** That split is real and uneven:
+**Firebase carries the sign-in.** An email and password signs into the app, and a GitHub sign-in reaches the shop at checkout with one sentence rather than a wall.
 
-- An email and password signs into both. A GitHub sign-in reaches the shop at checkout with one sentence rather than a wall.
-- Notifications have no endpoint on the shop at all, so the bell is Firebase in every build, and that is not going to change until the shop grows one.
-- Addresses and orders show the shop's when there is a shop session, and the older Firebase list when there is not. The two lists are never stitched together, because a history made of two different sources is worse than one honest source.
-- Help and support reads the account name from the Firebase profile.
-
-So the sentence I would not write is "everything is the shop". The shop is the source of what it serves; Firebase still holds the account name, the bell, and the old lists a build without a shop session falls back to.
+That is the whole split: the shop is the source of what it serves, and the sign-in is Firebase's.
 
 ## How to run it
 
@@ -62,10 +57,11 @@ The repository is a complete Android project.
 - The shop is live, so the app shows the shop's menu on a phone with a connection. With no connection it says so in a sentence instead of opening on a menu that is no longer the shop's.
 - `flutter build web` builds, but read the demo section above before you expect that build to talk to the shop in a browser.
 - GitHub sign-in on Android needs the app's SHA-1 added in the Firebase console and on the GitHub OAuth app before that provider will answer. Email and password need nothing.
+- The goldens in `test/golden/` are recorded on Flutter 3.50.3. On another version of the SDK, expect golden diffs that are about the version rather than about the work.
 
 ## What it is built on
 
-Flutter 3.50.3 and Dart, with `go_router` for the routes, `riverpod` for the providers that hold the shop client and the account, `http` for the shop, plain Dart models for the data, and Firebase core, auth and Firestore for the sign-in and the lists the shop does not own. `flutter_animate`, `animations` and `shimmer` carry the motion, `flutter_svg` the vector marks, `shared_preferences` the few things worth remembering between launches. The analyzer runs `very_good_analysis` with `--fatal-infos`, and the suite plus the analyzer run in GitHub Actions on every push to main.
+Flutter 3.50.3 and Dart, with `go_router` for the routes, `riverpod` for the providers that hold the shop client and the account, `http` for the shop, plain Dart models for the data, and Firebase for the sign-in. `flutter_animate`, `animations` and `shimmer` carry the motion, `flutter_svg` the vector marks, `shared_preferences` the few things worth remembering between launches. The analyzer runs `very_good_analysis` with `--fatal-infos`, and the suite plus the analyzer run in GitHub Actions on every push to main.
 
 Two typefaces: Poppins for the app, and Noto Sans Arabic, because real place data arrives in Arabic and the Latin face has no Arabic letters. Both are under the SIL Open Font License, and the Noto Sans Arabic licence text sits beside its files.
 
@@ -79,7 +75,7 @@ lib/
   data/api/           the shop: catalog_api.dart, store_api.dart, the mapping, the error sentences
   data/catalog.dart   the catalogue the app used to ship: still in the tree, still read in a few places
   state/              the basket, the account providers, the few pieces of UI state
-  services/           Firebase behind small interfaces: auth, orders, notifications, profile
+  services/           Firebase behind small interfaces
   motion/             durations, curves and the reduced-motion gate
   design_system/      tokens, components and the mark
   screens/            one folder per area
@@ -90,7 +86,7 @@ tool/                 the measurement script, the imagery pass, the old catalogu
 docs/                 the parity log, the decisions, the deviations, every capture in this page
 ```
 
-The catalogue the app used to ship is still in the tree, and a few places still read it: the router when a link opens a restaurant, a dish inside one, a dish that still carries a bundled id, or the tracking screen with no order behind it; the cart's minimum order and delivery fee; the restaurant page's cart bar; the photographs behind the brand and category tiles; and the home row when the shop returns an empty menu. Everything that shows the shop reads the shop: the menu, the search, the filters, the dish pages, the shop's basket, the orders, the favourites list and the onboarding shelf, which names the shop's brands and categories and is asked for while the splash is on screen. What is left is a short list I am going through one at a time, and until each one is moved, this file is what it reads.
+The catalogue the app used to ship is still in the tree: the cart's delivery fee and the restaurant page's cart bar still read it, and the bundled product and restaurant screens are still in the code with nothing routing to them. Everything the app shows a person signed into the shop comes from the shop.
 
 **State flow.** The basket is a `ChangeNotifier` provided above the shell, and it is the only mutable state the screens own. Totals, the item count and the tab badge are derived getters on that one object, so the header, the badge and the order bar cannot show different numbers. The shop's answers arrive through its client and are held by providers; they never pass through the basket.
 
@@ -155,7 +151,7 @@ The clips are in [`docs/motion/`](docs/motion/), one per screen, recorded from t
 - **GitLab sign-in.** The frame draws the button. Firebase has no GitLab provider, and a control that cannot work is not drawn at all.
 - **Favourites on the shop.** The design draws a heart on the product and restaurant headers and nowhere else, so there is no list for a saved item to land in. The heart saves on the device, and the list resolves each saved id against the shop, so a dish the shop still sells comes back and one it has dropped does not. The shop keeps no favourites of its own.
 - **Card payment.** The app takes no payment: the order goes to the shop, and the card row in the design is a placeholder that stays one.
-- **Push notifications.** The sender is in the repository under `workers/`, configured and not deployed. Notifications in the app are Firebase and in-app only.
+- **Push notifications.** The sender is in the repository under `workers/`, configured and not deployed.
 - **A GitHub sign-in on Android without a fingerprint.** It needs the app's SHA-1 in the Firebase console and on the OAuth app first, as the run section says.
 
 ## What is live, and what is not
@@ -163,10 +159,8 @@ The clips are in [`docs/motion/`](docs/motion/), one per screen, recorded from t
 | Piece | State |
 | --- | --- |
 | The shop's API | Live, my own backend, a hosted ASP.NET API |
-| Catalogue, basket, orders, address | The shop's, for a shop session |
+| Catalogue, basket, orders, address | The shop's |
 | Sign-in | Firebase: email and password, and GitHub |
-| Notifications | Firebase only; the shop has no endpoint for them |
-| Addresses and orders without a shop session | The older Firebase lists, shown plainly as the fallback they are |
 | The demo | The build from before the shop was connected; see the top of this page |
 | Android | Configured and complete: package `com.mostafaghonime.otlob_app`, internet permission in the manifest, Firebase options in code. Run it from Android Studio |
 | Payment | None in the app: the order goes to the shop, and the card row in the design is a placeholder |
