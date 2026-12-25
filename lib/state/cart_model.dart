@@ -128,6 +128,18 @@ class CartModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Puts the cart back as the device left it.
+  ///
+  /// Only into an empty cart: a person who has already put something in during
+  /// this session is not overruled by a read that finished late.
+  void hydrate(List<CartLine> lines) {
+    if (_lines.isNotEmpty || lines.isEmpty) {
+      return;
+    }
+    _lines.addAll(lines);
+    notifyListeners();
+  }
+
   /// Puts a removed line back where it was, so undo returns the cart to the
   /// shape it had rather than to something like it.
   void restore(CartLine line, int index) {
