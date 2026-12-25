@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:otlob_app/data/api/api_exception.dart';
 import 'package:otlob_app/data/api/error_copy.dart';
+import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/shop_identity.dart';
 import 'package:otlob_app/state/shop_signup_details.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -60,11 +61,25 @@ class _FinishInShopDialogState extends ConsumerState<_FinishInShopDialog> {
       _failure = null;
     });
     try {
+      final phone = _needsPhone ? _phone.text.trim() : null;
       await ref.read(shopIdentityProvider).signIn(
         email: _email.text.trim(),
         password: _password.text,
-        phoneNumber: _needsPhone ? _phone.text.trim() : null,
+        // The name the app already knows. The shop's account needs one, and the
+        // sheet asks for an email and a password only: sending nothing here
+        // made the registration fail on a field the person was never shown.
+        displayName: ref.read(authProvider)?.user?.displayName,
+        phoneNumber: phone,
       );
+      // Remembered for the session, so the same person is not asked for the
+      // same phone twice in one run.
+      if (phone != null && phone.isNotEmpty) {
+        final known = ref.read(shopSignUpDetailsProvider);
+        ref.read(shopSignUpDetailsProvider.notifier).details = (
+          name: known?.name ?? ref.read(authProvider)?.user?.displayName ?? '',
+          phone: phone,
+        );
+      }
       if (mounted) Navigator.of(context).pop(true);
     } on ApiException catch (error) {
       if (mounted) setState(() => _failure = errorSentence(error, subject: 'your account at the shop'));

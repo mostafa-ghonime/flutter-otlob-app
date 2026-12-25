@@ -90,6 +90,27 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       name: _name.text.trim(),
       phone: _phone.text.trim(),
     );
+    // The shop's account is made first, from the four things this form
+    // collected. Made after the app's account it was the checkout sheet that
+    // ended up doing it, so a brand-new person shopped and was then asked for
+    // the same email and password again before they could order. Made here, a
+    // fresh account already has its shop account and the sheet never appears
+    // for it; the sheet stays for GitHub sign-ins and older accounts.
+    final joined = await _joinShop(
+      _name.text.trim(),
+      _email.text.trim(),
+      _password.text,
+      _phone.text.trim(),
+    );
+    if (!mounted) {
+      return;
+    }
+    if (!joined) {
+      // The shop refused the account, and its sentence is on screen. No app
+      // account is made for a person who cannot order.
+      Haptics.failed();
+      return;
+    }
     final ok = await auth.signUpWithEmail(
       name: _name.text,
       email: _email.text,
@@ -100,27 +121,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       return;
     }
     if (ok) {
-      // The shop keeps its own account behind the same pair of words: made
-      // here if the shop has never seen this email, signed into if it has.
-      // Awaited, because a person without a shop account cannot place an order
-      // and finding that out at the checkout is finding it out too late.
-      final joined = await _joinShop(
-        _name.text,
-        _email.text,
-        _password.text,
-        _phone.text,
-      );
-      if (!mounted) {
-        return;
-      }
-      if (!joined) {
-        _notice(
-          'Your app account is made. The shop account needs one more step: '
-          'sign in below and it will be finished.',
-        );
-        context.go(AppRoutes.login);
-        return;
-      }
       context.go(AppRoutes.home);
       return;
     }
