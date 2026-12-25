@@ -64,7 +64,11 @@ void main() {
     await tester.tap(find.widgetWithText(PrimaryButton, 'Place order'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Order $shopNumber'), findsOneWidget);
+    // The number the shop issued is the one on the receipt. The receipt draws
+    // its label and its value as two rows now, so the number is asserted on
+    // its own rather than inside one string.
+    expect(find.text('$shopNumber'), findsOneWidget);
+    expect(find.text('Order placed'), findsOneWidget);
   }
 
   testWidgets('two accounts placing their first order get two numbers', (tester) async {

@@ -7,6 +7,7 @@ import 'package:otlob_app/data/api/api_config.dart';
 import 'package:otlob_app/data/api/api_exception.dart';
 import 'package:otlob_app/data/api/catalog_mapping.dart';
 import 'package:otlob_app/data/api/error_copy.dart';
+import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/models/account_models.dart';
 import 'package:otlob_app/models/basket_models.dart';
 import 'package:otlob_app/models/cart_line.dart';
@@ -50,6 +51,11 @@ class _ServerCartState extends ConsumerState<ServerCart> {
   bool _busy = false;
   String? _failure;
   PlacedOrder? _placed;
+
+  /// The store the order came from, read off the basket before the shop empties
+  /// it: the confirmation names it, and after the clear there is nothing left to
+  /// read it from.
+  String? _store;
 
   /// True when the order went through but the shop would not empty the basket.
   bool _basketLeft = false;
@@ -188,6 +194,12 @@ class _ServerCartState extends ConsumerState<ServerCart> {
     });
     try {
       final api = ref.read(storeApiProvider);
+      final basket = ref.read(basketProvider).asData?.value;
+      final store = basket?.lines
+          .map((line) => line.brand)
+          .whereType<String>()
+          .where((brand) => brand.trim().isNotEmpty)
+          .firstOrNull;
       final order = await api.placeOrder(
         deliveryMethodId: method.id,
         address: address,
@@ -208,6 +220,7 @@ class _ServerCartState extends ConsumerState<ServerCart> {
       if (mounted) {
         setState(() {
           _placed = order;
+          _store = store;
           _basketLeft = basketLeft;
         });
       }
@@ -224,8 +237,10 @@ class _ServerCartState extends ConsumerState<ServerCart> {
     if (placed != null) {
       return _Placed(
         order: placed,
+        store: _store,
         basketLeft: _basketLeft,
         onDone: () => context.go(AppRoutes.orders),
+        onKeepShopping: () => context.go(AppRoutes.home),
       );
     }
 
@@ -380,49 +395,152 @@ class _ServerCartState extends ConsumerState<ServerCart> {
   }
 }
 
-/// What the shop answered, in its own words.
+/// What the shop answered, drawn as the app's confirmation.
+///
+/// This was a receipt on its own: an order number, a status, the lines, a total
+/// and one button, with a spacer holding the rest of the page empty. So a person
+/// who had just placed an order never saw the heading, the sentence that says
+/// which order and which store, or the way back to shopping - the screen he
+/// meets first after paying was the thinnest one in the app. It is the same
+/// confirmation the app already draws, with the shop's own numbers in it.
 class _Placed extends StatelessWidget {
   const _Placed({
     required this.order,
     required this.onDone,
+    required this.onKeepShopping,
+    this.store,
     this.basketLeft = false,
   });
 
   final PlacedOrder order;
   final VoidCallback onDone;
+  final VoidCallback onKeepShopping;
+
+  /// The store the order went to, when the basket still knew it.
+  final String? store;
 
   /// The order stands; the basket it came from is still holding its lines.
   final bool basketLeft;
 
   @override
   Widget build(BuildContext context) {
+    final named = store == null || store!.trim().isEmpty
+        ? 'Order ${order.id} is placed. You can follow it from your orders.'
+        : 'Order ${order.id} is with ${store!.trim()}. '
+              'You can follow it from your orders.';
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            PageTitle(title: 'Order ${order.id}', subtitle: order.status),
-            const SizedBox(height: 16),
-            for (final line in order.lines)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text('${line.quantity} × ${line.name} · ${formatEgp(line.price * line.quantity)}'),
-              ),
-            const SizedBox(height: 10),
-            Text('Total ${formatEgp(order.total)}', style: AppTextStyles.cardTitle),
-            if (basketLeft) ...<Widget>[
-              const SizedBox(height: 12),
-              Text(
-                'The shop would not empty your basket, so the same items are still in the cart.',
-                style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
-              ),
-            ],
-            const Spacer(),
-            PrimaryButton(label: 'See my orders', onPressed: onDone),
-          ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                const OtlobLogoArrival(size: LogoSize.hero, loop: false),
+                const SizedBox(height: 26),
+                const Text(
+                  'Order placed',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.screenTitle,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  named,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyMuted,
+                ),
+                const SizedBox(height: 24),
+                _ShopReceipt(order: order, basketLeft: basketLeft),
+                const SizedBox(height: 24),
+                PrimaryButton(label: 'See my orders', onPressed: onDone),
+                const SizedBox(height: 8),
+                PrimaryButton(
+                  label: 'Keep shopping',
+                  tone: ButtonTone.ghost,
+                  shadow: false,
+                  onPressed: onKeepShopping,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// The shop's own record of the order, in the card the app uses for receipts.
+class _ShopReceipt extends StatelessWidget {
+  const _ShopReceipt({required this.order, this.basketLeft = false});
+
+  final PlacedOrder order;
+  final bool basketLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(OtlobRadius.card),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        children: <Widget>[
+          _ShopLine(label: 'Order', value: '${order.id}'),
+          const SizedBox(height: 10),
+          if (order.status.isNotEmpty) ...<Widget>[
+            _ShopLine(label: 'Status', value: order.status),
+            const SizedBox(height: 10),
+          ],
+          for (final line in order.lines) ...<Widget>[
+            _ShopLine(
+              label: line.quantity > 1
+                  ? '${line.name} \u00d7 ${line.quantity}'
+                  : line.name,
+              value: formatEgp(line.price * line.quantity),
+            ),
+            const SizedBox(height: 10),
+          ],
+          const Divider(height: 18),
+          _ShopLine(label: 'Total', value: formatEgp(order.total), strong: true),
+          if (basketLeft) ...<Widget>[
+            const SizedBox(height: 12),
+            Text(
+              'The shop would not empty your basket, so the same items are still in the cart.',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.meta.copyWith(color: AppColors.mutedBlue),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One line of the receipt: the shop's label on the left, its value on the right.
+class _ShopLine extends StatelessWidget {
+  const _ShopLine({required this.label, required this.value, this.strong = false});
+
+  final String label;
+  final String value;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(child: Text(label, style: AppTextStyles.meta)),
+        const SizedBox(width: 12),
+        Text(
+          value,
+          style: strong
+              ? AppTextStyles.cardTitle
+              : AppTextStyles.body,
+        ),
+      ],
     );
   }
 }

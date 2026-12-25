@@ -319,12 +319,27 @@ StoreApi fixtureStoreApi({
         if (refuseOrders) {
           return http.Response('{"statusCode":400,"message":"Bad Request"}', 400);
         }
-        final address = (jsonDecode(request.body) as Map<String, Object?>)['shippingAddress'];
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        final address = body['shippingAddress'];
+        // The shop charges the lines plus the delivery method it was asked for.
+        // A fixture with a fixed total would let a receipt add up wrong in a
+        // test and right in production.
+        final subTotal = lines.fold<double>(
+          0,
+          (sum, line) => sum + (line['price']! as num) * (line['quantity']! as int),
+        );
+        final methodId = body['deliverMethodID'];
+        final cost = methodList
+            .where((m) => m['id'] == methodId)
+            .map((m) => (m['cost']! as num).toDouble())
+            .firstOrNull;
         final order = <String, Object?>{
           'id': nextOrderId,
           'buyerEmail': 'qa@example.com',
           'status': 'Pending',
-          'total': 40.0,
+          'subTotal': subTotal,
+          'deliveryCost': cost,
+          'total': subTotal + (cost ?? 0),
           'shippingAddress': address,
           'items': <Map<String, Object?>>[
             for (final line in lines)
