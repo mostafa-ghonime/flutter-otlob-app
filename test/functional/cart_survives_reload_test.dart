@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/product.dart';
-import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The cart belongs to the person until they empty it or place it.
 ///

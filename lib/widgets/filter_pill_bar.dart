@@ -15,6 +15,7 @@ class FilterPillBar extends StatelessWidget {
     required this.onSelected,
     this.scrollable = false,
     this.icons,
+    this.semanticLabels,
     super.key,
   });
 
@@ -27,6 +28,11 @@ class FilterPillBar extends StatelessWidget {
   /// character from the text face, which does not carry the sort arrows.
   final List<IconData?>? icons;
 
+  /// What a screen reader says for a pill whose face is an arrow. The two
+  /// price pills say "Price" and draw the direction as an icon, which a reader
+  /// that only reads the text would hear as the same word twice.
+  final List<String?>? semanticLabels;
+
   @override
   Widget build(BuildContext context) {
     final pills = <Widget>[
@@ -36,6 +42,9 @@ class FilterPillBar extends StatelessWidget {
           child: _Pill(
             label: options[i],
             icon: icons != null && i < icons!.length ? icons![i] : null,
+            semanticLabel: semanticLabels != null && i < semanticLabels!.length
+                ? semanticLabels![i]
+                : null,
             selected: i == selectedIndex,
             onTap: () => onSelected(i),
           ),
@@ -58,16 +67,18 @@ class _Pill extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.icon,
+    this.semanticLabel,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final IconData? icon;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    return FocusRing(
+    final pill = FocusRing(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
@@ -100,6 +111,15 @@ class _Pill extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (semanticLabel == null) {
+      return pill;
+    }
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticLabel,
+      child: pill,
     );
   }
 }

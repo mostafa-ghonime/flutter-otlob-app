@@ -78,10 +78,29 @@ class NotFoundScreen extends StatelessWidget {
 /// The arguments a filter screen needs, carried through the route instead of
 /// built into it, so the URL stays one path and the screen gets its own data.
 class FilterArgs {
-  const FilterArgs(this.title, this.products);
+  const FilterArgs(
+    this.title,
+    this.products, {
+    this.brandId,
+    this.categoryId,
+    this.initialQuery = '',
+  });
 
   final String title;
+
+  /// The answer the tap already had, so the screen opens on the shop's list
+  /// instead of on a spinner for an answer it is holding.
   final List<Product> products;
+
+  /// The shop's own ids for what is being looked at. The screen asks the shop
+  /// with them when the words in the field change: a search is the shop's
+  /// question to answer, not a filter of the page already in memory.
+  final int? brandId;
+  final int? categoryId;
+
+  /// The words the person already typed, so the field carries them and an
+  /// empty answer can name them.
+  final String initialQuery;
 }
 
 /// The routes a visitor without a session may reach.
@@ -280,7 +299,13 @@ List<RouteBase> buildRoutes() {
       builder: (context, state) {
         final args = state.extra as FilterArgs?;
         if (args != null) {
-          return FilterScreen(title: args.title, products: args.products);
+          return FilterScreen(
+            title: args.title,
+            products: args.products,
+            brandId: args.brandId,
+            categoryId: args.categoryId,
+            initialQuery: args.initialQuery,
+          );
         }
         // A cold link carries the question, not an answer: the brand id and
         // its name travel in the address, and the screen asks the shop. There
@@ -298,7 +323,13 @@ List<RouteBase> buildRoutes() {
       builder: (context, state) {
         final args = state.extra as FilterArgs?;
         if (args != null) {
-          return FilterScreen(title: args.title, products: args.products);
+          return FilterScreen(
+            title: args.title,
+            products: args.products,
+            brandId: args.brandId,
+            categoryId: args.categoryId,
+            initialQuery: args.initialQuery,
+          );
         }
         final id = int.tryParse(state.uri.queryParameters['categoryId'] ?? '');
         return ShopFilterScreen(

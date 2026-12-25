@@ -177,19 +177,23 @@ final FutureProvider<Map<String, int>> categoryCountsProvider =
 /// answer: a brand, a category, or neither.
 @immutable
 class ShopFilterQuery {
-  const ShopFilterQuery({this.brandId, this.categoryId});
+  const ShopFilterQuery({this.search, this.brandId, this.categoryId});
 
+  /// The words in the field, as the shop takes them. Null asks for everything
+  /// under the brand or category.
+  final String? search;
   final int? brandId;
   final int? categoryId;
 
   @override
   bool operator ==(Object other) =>
       other is ShopFilterQuery &&
+      other.search == search &&
       other.brandId == brandId &&
       other.categoryId == categoryId;
 
   @override
-  int get hashCode => Object.hash(brandId, categoryId);
+  int get hashCode => Object.hash(search, brandId, categoryId);
 }
 
 /// The shop's answer to that question, every page of it.
@@ -198,6 +202,7 @@ final shopFilterProductsProvider =
     FutureProvider.family<List<Product>, ShopFilterQuery>((ref, query) async {
   final api = ref.watch(catalogApiProvider);
   final found = await api.allProducts(
+    search: query.search,
     brandId: query.brandId,
     categoryId: query.categoryId,
   );

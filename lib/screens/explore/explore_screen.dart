@@ -100,7 +100,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     unawaited(
       context.push(
         AppRoutes.filterCategory,
-        extra: FilterArgs(category.name, CatalogMapping.products(found)),
+        extra: FilterArgs(
+          category.name,
+          CatalogMapping.products(found),
+          categoryId: id,
+        ),
       ),
     );
   }

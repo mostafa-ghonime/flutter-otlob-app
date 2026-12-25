@@ -338,7 +338,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!mounted) return;
       context.go(
         AppRoutes.filterCategory,
-        extra: FilterArgs(value.trim(), CatalogMapping.products(found)),
+        extra: FilterArgs(
+          value.trim(),
+          CatalogMapping.products(found),
+          initialQuery: value.trim(),
+        ),
       );
     }());
   }
@@ -354,7 +358,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!mounted) return;
       context.go(
         AppRoutes.filterCategory,
-        extra: FilterArgs(category?.name ?? brand?.name ?? 'All items', CatalogMapping.products(found)),
+        extra: FilterArgs(
+          category?.name ?? brand?.name ?? 'All items',
+          CatalogMapping.products(found),
+          categoryId: int.tryParse(category?.id ?? ''),
+          brandId: int.tryParse(brand?.id ?? ''),
+        ),
       );
     }());
   }

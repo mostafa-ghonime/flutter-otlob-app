@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/product.dart';
@@ -8,6 +11,7 @@ import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/router_extensions.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/cart_actions.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
@@ -24,10 +28,28 @@ import 'package:otlob_app/widgets/shimmer.dart';
 /// One screen behind both "filter by brand" and "filter by category". The
 /// design draws them twice; here they differ only by the list they receive.
 class FilterScreen extends ConsumerStatefulWidget {
-  const FilterScreen({required this.title, required this.products, super.key});
+  const FilterScreen({
+    required this.title,
+    required this.products,
+    this.brandId,
+    this.categoryId,
+    this.initialQuery = '',
+    super.key,
+  });
 
   final String title;
+
+  /// The shop's answer the tap already had. It is what the page opens on, and
+  /// it stays until the words in the field change.
   final List<Product> products;
+
+  /// The shop's ids for the brand or category this screen is over, so a search
+  /// inside it is the shop's question and not a filter of this page.
+  final int? brandId;
+  final int? categoryId;
+
+  /// The words the person typed before the screen opened.
+  final String initialQuery;
 
   @override
   ConsumerState<FilterScreen> createState() => _FilterScreenState();
@@ -51,7 +73,19 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
   ];
 
   int _sortIndex = 0;
-  String _query = '';
+
+  /// What is in the field right now.
+  late String _query = widget.initialQuery;
+
+  /// The words the shop was last asked for. Null means the page is still the
+  /// answer the tap brought: nothing has been typed since it opened.
+  String? _asked;
+
+  /// Typing is not a question until it stops for a moment: every letter would
+  /// otherwise be its own request to the shop.
+  Timer? _typing;
+
+  static const Duration _settle = Duration(milliseconds: 320);
 
   /// Whether the results have had their entrance. The skeleton holds the page
   /// until they have, so the shell is never painted over an empty body.
@@ -68,19 +102,61 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
     // A search with no match, for the state captures. Row 148.
     if (forcedState('filter') == 'noresults') {
       _query = 'saffron tonic';
+      _asked = 'saffron tonic';
     }
   }
 
-  List<Product> get _results {
-    final query = _query.trim().toLowerCase();
-    final filtered = widget.products
-        .where(
-          (product) =>
-              query.isEmpty ||
-              product.name.toLowerCase().contains(query) ||
-              product.brand.toLowerCase().contains(query),
-        )
-        .toList();
+  @override
+  void dispose() {
+    _typing?.cancel();
+    super.dispose();
+  }
+
+  /// A letter arrived: the field moves at once, the shop is asked once the
+  /// typing stops.
+  void _typed(String value) {
+    setState(() => _query = value);
+    _typing?.cancel();
+    _typing = Timer(_settle, () => _ask(value));
+  }
+
+  /// The keyboard's search key: the words are a question now, not later.
+  void _submitted(String value) {
+    _typing?.cancel();
+    _ask(value);
+  }
+
+  void _ask(String value) {
+    if (!mounted) {
+      return;
+    }
+    final words = value.trim();
+    setState(() => _asked = words);
+  }
+
+  /// The shop's answer for the words the field settled on.
+  ///
+  /// The request is keyed by its own words, so an answer that arrives late for
+  /// words the person has already changed is an answer to a different question
+  /// and never lands on this one.
+  ShopFilterQuery get _question => ShopFilterQuery(
+    search: (_asked ?? '').isEmpty ? null : _asked,
+    brandId: widget.brandId,
+    categoryId: widget.categoryId,
+  );
+
+  AsyncValue<List<Product>>? _answer() {
+    if (_asked == null) {
+      return null;
+    }
+    return ref.watch(shopFilterProductsProvider(_question));
+  }
+
+  /// The order the person asked for. Sorting is the one thing this screen
+  /// still does itself: the shop ignores the name sort, and a list of a few
+  /// dozen dishes does not need a round trip to be put in order.
+  List<Product> _sorted(List<Product> shown) {
+    final filtered = <Product>[...shown];
 
     switch (_sortIndex) {
       case 1:
@@ -108,7 +184,14 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final results = _results;
+    final answer = _answer();
+    final data = answer?.asData?.value;
+    // Nothing typed since the page opened: this is the answer the tap brought.
+    // Once the field has been used, only the shop's answer is drawn - a list
+    // from before the words is not a result of the words.
+    final results = _sorted(answer == null ? widget.products : (data ?? const <Product>[]));
+    final asking = answer != null && answer.isLoading && data == null;
+    final failure = answer?.error;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -177,12 +260,22 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
             showBorder: false,
             hint: 'Search products...',
             badgeCount: _sortIndex == 0 ? 0 : 1,
-            onChanged: (value) => setState(() => _query = value),
+            onChanged: _typed,
+            onSubmitted: _submitted,
           ),
           const SizedBox(height: 14),
           FilterPillBar(
             options: _sorts,
             icons: _sortIcons,
+            // The two price pills carry their direction as an arrow, so the
+            // reader is told which way the price goes instead of hearing
+            // "Price" twice.
+            semanticLabels: const <String?>[
+              null,
+              'Price, lowest first',
+              'Price, highest first',
+              null,
+            ],
             selectedIndex: _sortIndex,
             scrollable: true,
             onSelected: (index) => setState(() => _sortIndex = index),
@@ -190,24 +283,65 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
           const SizedBox(height: 16),
           // The count leads the grid and enters on its first step: it used to
           // paint alone over an empty page while the cards were still rising.
-          FadeSlideIn(
-            delay: AppMotion.staggerAt(0),
-            child: Text(
-              '${results.length} ${results.length == 1 ? 'item' : 'items'}',
-              style: AppTextStyles.meta.copyWith(color: AppColors.muted),
+          if (!asking && failure == null)
+            FadeSlideIn(
+              delay: AppMotion.staggerAt(0),
+              child: Text(
+                '${results.length} ${results.length == 1 ? 'item' : 'items'}',
+                style: AppTextStyles.meta.copyWith(color: AppColors.muted),
+              ),
             ),
-          ),
           const SizedBox(height: 12),
-          if (results.isEmpty)
+          if (failure != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 20, 10, 20),
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    errorSentence(failure, subject: 'the ${widget.title} menu'),
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.body,
+                  ),
+                  const SizedBox(height: 16),
+                  PrimaryButton(
+                    label: 'Try again',
+                    onPressed: () => ref.invalidate(
+                      shopFilterProductsProvider(_question),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (asking)
+            // A sentence, not a spinner: the page is already on screen and
+            // what is missing is one answer, so it says what it is waiting for.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 20, 10, 20),
+              child: Text(
+                _asked == null || _asked!.isEmpty
+                    ? 'Asking the shop for ${widget.title}…'
+                    : 'Asking the shop for "$_asked"…',
+                style: AppTextStyles.meta,
+              ),
+            )
+          else if (results.isEmpty)
             EmptyState(
               eyebrow: widget.title,
               mark: NavMarkKind.search,
               tint: AppColors.tintPeach,
               title: 'No products found',
-              message:
-                  'Nothing in ${widget.title} matches your search. Try a different word.',
+              message: _query.trim().isEmpty
+                  ? 'The shop has nothing under ${widget.title} right now.'
+                  : 'Nothing in ${widget.title} matches "${_query.trim()}". '
+                        'Try a different word.',
               actionLabel: 'Clear search',
-              onAction: () => setState(() => _query = ''),
+              onAction: () {
+                _typing?.cancel();
+                setState(() {
+                  _query = '';
+                  _asked = '';
+                });
+              },
             )
           else
             GridView.builder(
