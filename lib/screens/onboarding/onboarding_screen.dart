@@ -9,11 +9,14 @@ import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/motion/shimmer_block.dart';
 import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
+import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/utils/currency.dart';
+import 'package:otlob_app/widgets/catalog_photo.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/staggered_column.dart';
 
@@ -511,36 +514,23 @@ class _ShelfTile extends StatelessWidget {
 /// The last slide: the order itself, not another dish. A receipt standing on
 /// the page with the food already on its way, because the slide is about what
 /// happens after the tap rather than about more food.
-class _OrderCard extends StatelessWidget {
+class _OrderCard extends ConsumerWidget {
   const _OrderCard();
 
-  // One shop's own menu: all three are Starbucks dishes in the catalogue, so
-  // the receipt from Starbucks is an order it could actually take.
-  static const List<({String photo, String name, String price})> _items =
-      <({String photo, String name, String price})>[
-    (
-      photo: 'assets/imagery/products/treated/iced-coffee.jpg',
-      name: 'Iced Coffee',
-      price: 'EGP 240',
-    ),
-    (
-      photo: 'assets/imagery/products/treated/matcha-latte.jpg',
-      name: 'Matcha Latte',
-      price: 'EGP 130',
-    ),
-    (
-      photo: 'assets/imagery/products/treated/caramel-frappuccino.jpg',
-      name: 'Double Caramel Frappuccino',
-      price: 'EGP 200',
-    ),
-  ];
-
   @override
-  Widget build(BuildContext context) {
-    // Anchored where the photographs on the other two slides start, so the three
-    // slides open at the same height, and given the content a receipt actually
-    // has - the shop, the delivery, the arrival - so it is a tall object rather
-    // than a small one with a void under it.
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The card draws the shop and nothing else: its first brand and the dishes
+    // that brand actually sells, with the shop's own prices. There is no order
+    // here, so it carries no order number, no status, no payment line and no
+    // arrival time - those were a receipt for a journey nobody took.
+    final products = ref.watch(allProductsProvider).asData?.value ?? const <Product>[];
+    final brand = products.isEmpty ? '' : products.first.brand;
+    final rows = brand.isEmpty
+        ? const <Product>[]
+        : products.where((p) => p.brand == brand).take(3).toList(growable: false);
+    if (rows.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
       child: Align(
@@ -567,58 +557,18 @@ class _OrderCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(OtlobRadius.chip),
-                    child: const SizedBox(
-                      width: 38,
-                      height: 38,
-                      child: AppPhoto(
-                        asset:
-                            'assets/imagery/restaurants/treated/starbucks.jpg',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'Starbucks',
-                          style: AppTextStyles.cardTitle.copyWith(fontSize: 17),
-                        ),
-                        Text(
-                          'Order #2148',
-                          style: AppTextStyles.label.copyWith(
-                            color: OtlobColors.ink.withValues(alpha: 0.62),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryTint,
-                      borderRadius: BorderRadius.circular(OtlobRadius.card),
-                    ),
-                    child: Text(
-                      'On its way',
-                      style: AppTextStyles.label.copyWith(
-                        color: AppColors.primaryStrong,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
+              Text(
+                brand,
+                style: AppTextStyles.cardTitle.copyWith(fontSize: 17),
+              ),
+              Text(
+                '${rows.length} dishes on the shop today',
+                style: AppTextStyles.label.copyWith(
+                  color: OtlobColors.ink.withValues(alpha: 0.62),
+                ),
               ),
               const SizedBox(height: 10),
-              for (final item in _items)
+              for (final item in rows)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 9),
                   child: Row(
@@ -628,7 +578,11 @@ class _OrderCard extends StatelessWidget {
                         child: SizedBox(
                           width: 46,
                           height: 46,
-                          child: AppPhoto(asset: item.photo),
+                          child: CatalogPhoto(
+                            url: item.pictureUrl,
+                            width: 46,
+                            height: 46,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -640,12 +594,9 @@ class _OrderCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // The gap the row needs: without it a long dish name runs
-                      // straight into its price, because the name takes every
-                      // point the price does not.
                       const SizedBox(width: 14),
                       Text(
-                        item.price,
+                        formatEgp(item.price),
                         style: AppTextStyles.body.copyWith(
                           color: OtlobColors.ink.withValues(alpha: 0.7),
                           fontFeatures: const <FontFeature>[
@@ -656,102 +607,10 @@ class _OrderCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              const Divider(height: 14),
-              const _Line(label: 'Subtotal', value: 'EGP 570'),
-              const SizedBox(height: 8),
-              const _Line(label: 'Delivery', value: 'EGP 25'),
-              const SizedBox(height: 8),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Total',
-                      style: AppTextStyles.cardTitle.copyWith(fontSize: 16),
-                    ),
-                  ),
-                  Text(
-                    // 570 + 25, and the items above sum to 570: the illustration
-                    // has to add up or it is lying about a number.
-                    'EGP 595',
-                    style: AppTextStyles.cardTitle.copyWith(fontSize: 18),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              const _Line(label: 'Paid with', value: 'Card ending 4421'),
-              const SizedBox(height: 6),
-              const _Line(label: 'Note', value: 'Leave at the door'),
-              const Divider(height: 16),
-              Row(
-                children: <Widget>[
-                  const Icon(
-                    Icons.schedule_rounded,
-                    size: 18,
-                    color: AppColors.primaryStrong,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Arriving 12:40',
-                      style: AppTextStyles.body.copyWith(
-                        color: OtlobColors.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Icon(
-                    Icons.place_rounded,
-                    size: 18,
-                    color: OtlobColors.ink.withValues(alpha: 0.45),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '22 El Nil St, Zamalek, Cairo',
-                      style: AppTextStyles.body.copyWith(
-                        color: OtlobColors.ink.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-/// A receipt's quiet line: label on the left, figure on the right, both in the
-/// same secondary ink so only the total carries weight.
-class _Line extends StatelessWidget {
-  const _Line({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = AppTextStyles.body.copyWith(
-      color: OtlobColors.ink.withValues(alpha: 0.66),
-    );
-    return Row(
-      children: <Widget>[
-        Expanded(child: Text(label, style: style)),
-        Text(
-          value,
-          style: style.copyWith(
-            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
     );
   }
 }

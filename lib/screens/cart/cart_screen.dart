@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/models/saved_address.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -50,10 +49,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
-    final minimum = Catalog.restaurantNamed(cart.vendor)?.minimumOrder ?? 0;
-    if (cart.subtotal < minimum) {
-      return;
-    }
+    // No minimum is applied here. The shop does not send one, and the number
+    // this used to read was the app's own bundled figure: a rule nobody at the
+    // shop wrote, stopping a checkout the shop would have taken.
     final gateway = ref.watch(ordersProvider);
     final uid = ref.watch(authProvider)?.user?.uid;
     // The order carries the address it is going to, taken at the moment it is

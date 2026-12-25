@@ -241,7 +241,7 @@ class _FilterScreenState extends ConsumerState<FilterScreen> {
                   child: ProductCard(
                     product: product,
                     onTap: () =>
-                        context.go(AppRoutes.productPath(product.id)),
+                        context.push(AppRoutes.productPath(product.id)),
                     onAdd: () => _addToCart(product),
                   ),
                 );

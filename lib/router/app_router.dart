@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/motion/overlay_depth.dart';
@@ -20,12 +19,10 @@ import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
 import 'package:otlob_app/screens/orders/order_by_number_screen.dart';
 import 'package:otlob_app/screens/orders/order_tracking_screen.dart';
 import 'package:otlob_app/screens/product/api_product_screen.dart';
-import 'package:otlob_app/screens/product/product_details_screen.dart';
 import 'package:otlob_app/screens/profile/addresses_screen.dart';
 import 'package:otlob_app/screens/profile/favourites_screen.dart';
 import 'package:otlob_app/screens/profile/help_support_screen.dart';
 import 'package:otlob_app/screens/profile/settings_screen.dart';
-import 'package:otlob_app/screens/restaurant/restaurant_details_screen.dart';
 import 'package:otlob_app/screens/restaurants/restaurants_screen.dart';
 import 'package:otlob_app/screens/shell/shell_scaffold.dart';
 import 'package:otlob_app/screens/splash/splash_screen.dart';
@@ -244,14 +241,7 @@ List<RouteBase> buildRoutes() {
         // the dish inside its restaurant, for the same reason.
         GoRoute(
           path: ':id',
-          builder: (context, state) {
-            final restaurant = Catalog.maybeRestaurantById(
-              state.pathParameters['id'] ?? '',
-            );
-            return restaurant == null
-                ? const NotFoundScreen(what: 'restaurant')
-                : RestaurantDetailsScreen(restaurant: restaurant);
-          },
+          builder: (context, state) => const NotFoundScreen(what: 'restaurant'),
         ),
       ],
     ),
@@ -305,10 +295,10 @@ List<RouteBase> buildRoutes() {
         if (shopId != null) {
           return ApiProductScreen(productId: shopId);
         }
-        final product = Catalog.maybeProductById(id);
-        return product == null
-            ? const NotFoundScreen(what: 'product')
-            : ProductDetailsScreen(product: product);
+        // A dish is the shop's number. An address that is not a number is not
+        // a dish the shop has, and the app does not keep a second catalogue to
+        // draw one out of: the page says so.
+        return const NotFoundScreen(what: 'product');
       },
     ),
     // The catalogue's own surfaces: the brands it sells, one brand's menu, and
@@ -339,12 +329,7 @@ List<RouteBase> buildRoutes() {
     GoRoute(
       path: AppRoutes.restaurantPattern,
       builder: (context, state) {
-        final restaurant = Catalog.maybeRestaurantById(
-          state.pathParameters['id'] ?? '',
-        );
-        return restaurant == null
-            ? const NotFoundScreen(what: 'restaurant')
-            : RestaurantDetailsScreen(restaurant: restaurant);
+        return const NotFoundScreen(what: 'restaurant');
       },
       routes: <RouteBase>[
         // The dish, inside the restaurant that serves it. This is a child
@@ -353,14 +338,7 @@ List<RouteBase> buildRoutes() {
         // the stack has the restaurant underneath for Back.
         GoRoute(
           path: 'dish/:dish',
-          builder: (context, state) {
-            final product = Catalog.maybeProductById(
-              state.pathParameters['dish'] ?? '',
-            );
-            return product == null
-                ? const NotFoundScreen(what: 'product')
-                : ProductDetailsScreen(product: product);
-          },
+          builder: (context, state) => const NotFoundScreen(what: 'product'),
         ),
       ],
     ),
@@ -376,9 +354,11 @@ List<RouteBase> buildRoutes() {
     GoRoute(
       path: AppRoutes.orderTracking,
       // Tracking is a level deeper than the order it belongs to.
-      builder: (context, state) => OrderTrackingScreen(
-        order: (state.extra as Order?) ?? Catalog.orders.first,
-      ),
+      // Tracking follows an order the reader opened. With no order there is
+      // nothing to track, and a bundled one would be a journey nobody took.
+      builder: (context, state) => state.extra is Order
+          ? OrderTrackingScreen(order: state.extra! as Order)
+          : const NotFoundScreen(what: 'order'),
     ),
     // The component gallery is a page of specimens: its buttons are there to
     // be looked at and hovered, not to act. It is a development tool, so it is

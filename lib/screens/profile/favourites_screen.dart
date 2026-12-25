@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,9 +77,11 @@ class FavouritesScreen extends ConsumerWidget {
                           onFavourite: () => ref
                               .read(favouritesProvider)
                               .toggleRestaurant(restaurants[i].id),
-                          onTap: () => context.push(
-                            AppRoutes.restaurantPath(restaurants[i].id),
-                          ),
+                          // A saved brand opens the shop's own menu for it.
+                          onTap: () {
+                            final id = int.tryParse(restaurants[i].id);
+                            if (id != null) unawaited(context.push(AppRoutes.brandPath(id)));
+                          },
                         ),
                       ),
                     ),

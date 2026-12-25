@@ -77,7 +77,9 @@ class CatalogApi {
     int? categoryId,
   }) async {
     final query = <String, String>{
-      'PageIndex': '$pageIndex',
+      // The shop answers 500 for page 0 and for a negative index, so the app
+      // never sends one: a page is counted from one.
+      'PageIndex': '${pageIndex < 1 ? 1 : pageIndex}',
       'PageSize': '${pageSize.clamp(1, catalogMaxPageSize)}',
       if (search != null && search.trim().isNotEmpty) 'Search': search.trim(),
       if (sort != null && sort.isNotEmpty) 'sort': sort,

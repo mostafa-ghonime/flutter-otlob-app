@@ -80,7 +80,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _openProduct(Product product) {
-    context.go(AppRoutes.productPath(product.id));
+    unawaited(context.push(AppRoutes.productPath(product.id)));
   }
 
   /// A brand opens its own menu, which is already the API's.

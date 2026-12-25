@@ -55,6 +55,7 @@ abstract final class CatalogMapping {
     name: category.name,
     icon: iconFor(category.name),
     tint: tintFor(category.name),
+    pictureUrl: category.pictureUrl,
   );
 
   /// A brand as the tile the app draws for one: its name, its initials and a

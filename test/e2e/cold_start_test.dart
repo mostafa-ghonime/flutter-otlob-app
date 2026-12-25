@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
+import 'package:otlob_app/data/api/catalog_mapping.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
 import 'package:otlob_app/screens/cart/cart_screen.dart';
 import 'package:otlob_app/screens/home/home_screen.dart';
 import 'package:otlob_app/screens/onboarding/onboarding_screen.dart';
-import 'package:otlob_app/screens/product/product_details_screen.dart';
+import 'package:otlob_app/screens/product/api_product_screen.dart';
 import 'package:otlob_app/screens/splash/splash_screen.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/state/auth_providers.dart';
@@ -51,7 +51,15 @@ void main() {
           // shapes. Without this the home screen has no dishes to tap and the
           // walk would be testing an error state.
           catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
-      allProductsProvider.overrideWith((ref) async => Catalog.products),
+          // The dishes the walk taps are the shop's own shapes, numbered the
+          // way the shop numbers them. The bundled catalogue used to stand in
+          // here, which let this walk pass while the app drew dishes the shop
+          // does not serve.
+          allProductsProvider.overrideWith(
+            (ref) async => CatalogMapping.products(
+              await fixtureCatalogApi().allProducts(),
+            ),
+          ),
           brandsProvider.overrideWith((ref) async => fixtureBrands()),
           categoriesProvider.overrideWith((ref) async => fixtureCategories()),
           brandCountsProvider.overrideWith((ref) async => fixtureBrandCounts()),
@@ -111,11 +119,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(ProductCard).first);
     await tester.pumpAndSettle();
-    expect(find.byType(ProductDetailsScreen), findsOneWidget);
-    await tester.tap(find.text('Add to cart'));
+    expect(find.byType(ApiProductScreen), findsOneWidget);
+    // The shop's dish screen names the price on its own button, so the tap is
+    // by the widget rather than by a fixed string.
+    await tester.tap(find.textContaining('Add to cart').first);
     await tester.pumpAndSettle();
 
-    await tester.binding.handlePopRoute();
+    // Back through the screen's own control, the way a person leaves a dish.
+    await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cart').last);
     await tester.pumpAndSettle();

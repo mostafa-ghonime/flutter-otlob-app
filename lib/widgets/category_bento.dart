@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/design_system/brand/app_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/design_system.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
+import 'package:otlob_app/widgets/catalog_photo.dart';
 
 /// The categories as a bento rather than a table.
 ///
@@ -97,9 +97,9 @@ class CategoryBento extends StatelessWidget {
     // A mark is drawn for 24 to 50 points. The lead tile is 176 tall and its
     // mark was 118, which is a drawing blown up past what its linework can
     // carry: the lid stops meeting the body, the straw becomes a capsule. So
-    // the large stage carries the catalogue's own photograph where the
-    // catalogue has one, and the mark stays at mark size.
-    final photo = lead ? StagePhoto.forCategory(category.id) : null;
+    // the large stage carries the shop's own photograph of the category, and
+    // a category the shop sends no picture for keeps the drawn mark.
+    final photo = lead ? category.pictureUrl : null;
     return FocusRing(
       onTap: () => onTap(category),
       child: Container(
@@ -192,8 +192,8 @@ class CategoryBento extends StatelessWidget {
         // difference, and this is the largest picture on the screen.
         LayoutBuilder(
           builder: (context, constraints) =>
-              AppPhoto(
-            asset: photo,
+              CatalogPhoto(
+            url: photo,
           ),
         ),
         DecoratedBox(

@@ -143,12 +143,14 @@ final FutureProvider<List<Product>> allProductsProvider = FutureProvider<List<Pr
 /// The number beside a brand is a number a person reads, so it is the shop's
 /// count and not the length of a list the app happened to fetch.
 final FutureProvider<Map<int, int>> brandCountsProvider = FutureProvider<Map<int, int>>((ref) async {
-  final api = ref.watch(catalogApiProvider);
-  final brands = await api.brands();
+  // Counted from the list the screen already asked for, not by one request per
+  // brand: the count is printed on a card and decides nothing, and a brand's
+  // own page of products was a whole round trip for a number.
+  final brands = await ref.watch(brandsProvider.future);
+  final products = await ref.watch(allProductsProvider.future);
   final counts = <int, int>{};
   for (final brand in brands) {
-    final page = await api.products(brandId: brand.id, pageSize: 1);
-    counts[brand.id] = page.count;
+    counts[brand.id] = products.where((p) => p.brand == brand.name).length;
   }
   return counts;
 });
@@ -158,12 +160,15 @@ final FutureProvider<Map<int, int>> brandCountsProvider = FutureProvider<Map<int
 /// so it has to be the shop's own count or it is not printed at all.
 final FutureProvider<Map<String, int>> categoryCountsProvider =
     FutureProvider<Map<String, int>>((ref) async {
-  final api = ref.watch(catalogApiProvider);
-  final categories = await api.categories();
+  // The same rule as the brand counts: one list, counted here, rather than one
+  // request per category for a number printed on a tile.
+  final categories = await ref.watch(categoriesProvider.future);
+  final products = await ref.watch(allProductsProvider.future);
   final counts = <String, int>{};
   for (final category in categories) {
-    final page = await api.products(categoryId: category.id, pageSize: 1);
-    counts['${category.id}'] = page.count;
+    counts['${category.id}'] = products
+        .where((p) => p.category == category.name.toLowerCase())
+        .length;
   }
   return counts;
 });
@@ -240,32 +245,48 @@ final onboardingShelfProvider =
     FutureProvider<({List<({String name, String? photo})> brands, List<({String name, String? photo})> categories})>(
         (ref) async {
   final api = ref.watch(catalogApiProvider);
-  final brands = <({String name, String? photo})>[];
-  for (final brand in (await api.brands()).take(3)) {
-    String? photo;
-    try {
-      final page = await api.products(brandId: brand.id, pageSize: 1);
-      photo = page.data.isEmpty ? null : page.data.first.pictureUrl;
-    } on CatalogApiException {
-      photo = null;
-    }
-    brands.add((name: brand.name, photo: photo));
-  }
-  final categories = <({String name, String? photo})>[];
-  for (final category in (await api.categories()).take(3)) {
-    String? photo = category.pictureUrl;
-    if (photo == null) {
-      try {
-        final page = await api.products(categoryId: category.id, pageSize: 1);
-        photo = page.data.isEmpty ? null : page.data.first.pictureUrl;
-      } on CatalogApiException {
-        photo = null;
-      }
-    }
-    categories.add((name: category.name, photo: photo));
-  }
+  final brandList = (await api.brands()).take(3).toList(growable: false);
+  final categoryList = (await api.categories()).take(3).toList(growable: false);
+  // One request per name, all of them at once: asked one after another on a
+  // free host, five round trips were five waits before the first screen could
+  // show its names. Nothing is cached and nothing is invented - a picture that
+  // has not arrived is null, and the tile draws its name on the app's surface.
+  final photos = await Future.wait(<Future<String?>>[
+    for (final brand in brandList) _firstPicture(api, brandId: brand.id),
+    for (final category in categoryList)
+      if (category.pictureUrl != null)
+        Future<String?>.value(category.pictureUrl)
+      else
+        _firstPicture(api, categoryId: category.id),
+  ]);
+  final brands = <({String name, String? photo})>[
+    for (final (index, brand) in brandList.indexed)
+      (name: brand.name, photo: photos[index]),
+  ];
+  final categories = <({String name, String? photo})>[
+    for (final (index, category) in categoryList.indexed)
+      (name: category.name, photo: photos[brandList.length + index]),
+  ];
   return (brands: brands, categories: categories);
 });
+
+/// The first picture the shop has for a brand or a category, or null.
+Future<String?> _firstPicture(
+  CatalogApi api, {
+  int? brandId,
+  int? categoryId,
+}) async {
+  try {
+    final page = await api.products(
+      brandId: brandId,
+      categoryId: categoryId,
+      pageSize: 1,
+    );
+    return page.data.isEmpty ? null : page.data.first.pictureUrl;
+  } on CatalogApiException {
+    return null;
+  }
+}
 
 /// A search of the catalogue, as the API answers it.
 ///

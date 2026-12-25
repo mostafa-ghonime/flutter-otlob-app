@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:otlob_app/core/clock.dart';
 import 'package:otlob_app/core/day_part.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/models/order.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/state/auth_providers.dart';
@@ -26,7 +25,7 @@ List<Product> rankForDayPart(
   required DateTime now,
   List<Product> menu = const <Product>[],
 }) {
-  final products = menu.isEmpty ? Catalog.products : menu;
+  final products = menu;
   final part = dayPartFor(now);
 
   final counts = <String, int>{};

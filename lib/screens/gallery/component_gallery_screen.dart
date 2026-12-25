@@ -132,9 +132,11 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
           _section('Surfaces'),
           _label('A card at rest, and the ring the keyboard draws on it'),
           const SizedBox(height: OtlobSpace.xs),
+          // A specimen, named as one: the page draws no shop, because it has
+          // not asked the shop anything.
           const _SurfaceCard(
-            title: 'Burger House',
-            line: 'American · 4.8 · 25 min',
+            title: 'Specimen card',
+            line: "A card on the app's own surface, at rest",
           ),
           const SizedBox(height: OtlobSpace.sm),
           const _SurfaceCard(

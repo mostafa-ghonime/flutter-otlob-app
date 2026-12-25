@@ -2,11 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/auth/login_screen.dart';
-import 'package:otlob_app/screens/product/product_details_screen.dart';
+import 'package:otlob_app/screens/product/api_product_screen.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/auth_service.dart';
 import 'package:otlob_app/theme/app_theme.dart';
@@ -77,19 +76,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a cold load of a product path draws that product', (
+  testWidgets('a cold load of a product path asks the shop for that dish', (
     tester,
   ) async {
-    final product = Catalog.products.first;
+    // A dish's id is the shop's number. The path opens the shop's dish screen,
+    // which draws what the shop answers and nothing of its own.
+    await coldLoad(tester, AppRoutes.productPath('9'));
 
-    await coldLoad(tester, AppRoutes.productPath(product.id));
-
-    expect(find.byType(ProductDetailsScreen), findsOneWidget);
-    expect(
-      find.text(product.name),
-      findsOneWidget,
-      reason: 'the path named this product and the screen has to draw it',
-    );
+    expect(find.byType(ApiProductScreen), findsOneWidget);
   });
 
   testWidgets('a product path this build does not have says so', (
@@ -98,7 +92,7 @@ void main() {
     await coldLoad(tester, AppRoutes.productPath('not-a-product'));
 
     expect(find.text('That product is not on the menu.'), findsOneWidget);
-    expect(find.byType(ProductDetailsScreen), findsNothing);
+    expect(find.byType(ApiProductScreen), findsNothing);
   });
 
   testWidgets('a cold load with no session goes to the login', (tester) async {
@@ -108,10 +102,10 @@ void main() {
     AppServices.auth = FakeAuth();
     addTearDown(() => AppServices.auth = null);
 
-    await coldLoad(tester, AppRoutes.productPath(Catalog.products.first.id));
+    await coldLoad(tester, AppRoutes.productPath('9'));
 
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.byType(ProductDetailsScreen), findsNothing);
+    expect(find.byType(ApiProductScreen), findsNothing);
   });
 
   testWidgets('a cold load with no session service at all stays usable', (

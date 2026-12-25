@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/design_system/brand/app_photo.dart';
-import 'package:otlob_app/design_system/brand/stage_photo.dart';
 import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
-import 'package:otlob_app/design_system/tokens/colors.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/category_item.dart';
 import 'package:otlob_app/motion/app_motion.dart';
@@ -254,11 +251,9 @@ class _BrandTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = _brandInk[brand.id] ?? _brandInk['default']!;
-    // A mark is a mark at 40 to 50 points; at 81 the drawing shows its
-    // shortcuts and the bread reads as a covered dish. A tile this size
-    // carries the brand's own photograph, and a brand with no photographed
-    // dish keeps its mark.
-    final photo = StagePhoto.forBrand(brand.name);
+    // The shop sends a brand's name and no picture, so the tile draws its
+    // name on the app's own surface. A photograph of some other brand's dish
+    // would be worse than no photograph.
     final surface = Color.lerp(AppColors.surfaceAlt, ink, 0.12)!;
     final deep = Color.lerp(AppColors.surfaceAlt, ink, 0.24)!;
     final lift = 1 + 0.045 * focus;
@@ -291,102 +286,69 @@ class _BrandTile extends StatelessWidget {
           ),
           child: Stack(
             children: <Widget>[
-              if (photo != null) ...<Widget>[
-                Positioned.fill(
-                  child: AppPhoto(
-                    asset: photo,
-                    // The tile is 116 wide. Decoding the source at 1200 for
-                    // that is 5.76MB of bitmap where 0.5MB does the same job,
-                    // and a band of tiles is three of them at once.
+            // The tile is a stage: a soft pool of light where the object
+            // stands, brightest under the eye.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 84,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, 0.55),
+                    radius: 0.9,
+                    colors: <Color>[
+                      Colors.white.withValues(alpha: 0.30 + 0.30 * focus),
+                      Colors.white.withValues(alpha: 0),
+                    ],
                   ),
                 ),
-                // The ink floor: strong under the name, clear by the top so
-                // the photograph is still a photograph.
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        // The floor is the app's ink, not the brand's: a
-                        // brand ink can be light enough that white type on
-                        // it lands at 3.6 to 1 over a pale photograph.
-                        colors: <Color>[
-                          AppColors.ink.withValues(alpha: 0.94),
-                          AppColors.ink.withValues(alpha: 0.46),
-                          AppColors.ink.withValues(alpha: 0),
-                        ],
-                        stops: const <double>[0, 0.42, 0.80],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              if (photo == null) ...<Widget>[
-              // The tile is a stage: a soft pool of light where the object
-              // stands, brightest under the eye.
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 84,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, 0.55),
-                      radius: 0.9,
-                      colors: <Color>[
-                        Colors.white.withValues(alpha: 0.30 + 0.30 * focus),
-                        Colors.white.withValues(alpha: 0),
+              ),
+            ),
+            // The object, lagging behind the tile it sits on, with the
+            // shadow that seats it on the tile's floor. Without it the
+            // picture floats in the middle of a coloured panel.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 14,
+              child: Transform.translate(
+                offset: Offset(-parallax * 0.35, 0),
+                child: Center(
+                  child: SizedBox(
+                    // The mark takes 0.70 of the tile's width, the same
+                    // share the rail's tiles give theirs: the picture is the
+                    // tile's subject, not a badge in its corner.
+                    width: BrandsBand.tileWidth * kMarkShare,
+                    height: BrandsBand.tileWidth * kMarkShare + 4,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: <Widget>[
+                        Positioned(
+                          bottom: 2,
+                          child: Container(
+                            width: BrandsBand.tileWidth * 0.30,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: ink.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(OtlobRadius.pill),
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: ink.withValues(alpha: 0.12),
+                                  blurRadius: 8,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        _BrandObject(brand: brand, color: ink),
                       ],
                     ),
                   ),
                 ),
               ),
-              // The object, lagging behind the tile it sits on, with the
-              // shadow that seats it on the tile's floor. Without it the
-              // picture floats in the middle of a coloured panel.
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 14,
-                child: Transform.translate(
-                  offset: Offset(-parallax * 0.35, 0),
-                  child: Center(
-                    child: SizedBox(
-                      // The mark takes 0.70 of the tile's width, the same
-                      // share the rail's tiles give theirs: the picture is the
-                      // tile's subject, not a badge in its corner.
-                      width: BrandsBand.tileWidth * kMarkShare,
-                      height: BrandsBand.tileWidth * kMarkShare + 4,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: <Widget>[
-                          Positioned(
-                            bottom: 2,
-                            child: Container(
-                              width: BrandsBand.tileWidth * 0.30,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                color: ink.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(OtlobRadius.pill),
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: ink.withValues(alpha: 0.12),
-                                    blurRadius: 8,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          _BrandObject(brand: brand, color: ink),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              ],
+            ),
               // The name lives inside the tile, in the app's own type.
               Positioned(
                 left: 12,
@@ -403,7 +365,7 @@ class _BrandTile extends StatelessWidget {
                     fontSize: 13,
                     height: 1.1,
                     letterSpacing: -0.1,
-                    color: photo == null ? ink : OtlobColors.cream,
+                    color: ink,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

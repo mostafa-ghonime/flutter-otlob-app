@@ -297,8 +297,13 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                   // filled itself and bumped the Saved count while the list
                   // stayed empty, so the save it offered was one it could not
                   // keep.
-                  onTap: () =>
-                      context.go(AppRoutes.restaurantInListPath(results[i].id)),
+                  // A brand opens its own menu at the shop. There is no other
+                  // page for it: the app draws no restaurant the shop does not
+                  // have, and the shop's word for a brand is its menu.
+                  onTap: () {
+                    final id = int.tryParse(results[i].id);
+                    if (id != null) context.go(AppRoutes.brandPath(id));
+                  },
                 ),
               ),
             ),

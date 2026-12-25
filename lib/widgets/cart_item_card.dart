@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:otlob_app/data/catalog.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/theme/app_colors.dart';
@@ -67,9 +66,12 @@ class CartItemCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    Catalog.categoryName(line.product.category).isEmpty
+                    // The dish's own brand and category, as the shop names
+                    // them: nothing is looked up in a bundled list, so a
+                    // category the app has never seen still prints.
+                    line.product.category.isEmpty
                         ? line.product.brand
-                        : '${line.product.brand} · ${Catalog.categoryName(line.product.category)}',
+                        : '${line.product.brand} · ${_titleCase(line.product.category)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.meta.copyWith(fontSize: 11),
@@ -111,3 +113,9 @@ class CartItemCard extends StatelessWidget {
     );
   }
 }
+
+/// The shop sends a category's name, and the app's own model keeps it folded
+/// to lower case for matching. This is the one place it is drawn, so the first
+/// letter is restored rather than the name being replaced by a lookup.
+String _titleCase(String value) =>
+    value.isEmpty ? value : '${value[0].toUpperCase()}${value.substring(1)}';

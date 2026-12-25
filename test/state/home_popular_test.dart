@@ -34,28 +34,43 @@ void main() {
   ];
 
   test('the morning grid opens on what the mornings carry', () {
-    final ranked = rankForDayPart(history, now: morning);
+    final ranked = rankForDayPart(history, now: morning, menu: Catalog.products);
     expect(ranked.first.id, 'vanilla-latte');
   });
 
   test('the evening grid opens on what the evenings carry', () {
-    final ranked = rankForDayPart(history, now: evening);
+    final ranked = rankForDayPart(history, now: evening, menu: Catalog.products);
     expect(ranked.first.id, 'chocolate-chip-cookie'); // the cookie's id
   });
 
   test('the same history ranks two different grids at two hours', () {
-    final am = rankForDayPart(history, now: morning).map((p) => p.id).toList();
-    final pm = rankForDayPart(history, now: evening).map((p) => p.id).toList();
+    final am = rankForDayPart(history, now: morning, menu: Catalog.products)
+        .map((p) => p.id)
+        .toList();
+    final pm = rankForDayPart(history, now: evening, menu: Catalog.products)
+        .map((p) => p.id)
+        .toList();
     expect(am, isNot(equals(pm)));
   });
 
   test('with no history the menu keeps its own order', () {
-    final ranked = rankForDayPart(const <Order>[], now: morning);
+    final ranked = rankForDayPart(
+      const <Order>[],
+      now: morning,
+      menu: Catalog.products,
+    );
     final photographed = Catalog.products.where((p) => p.imageAsset != null);
     expect(
       ranked.take(photographed.length).map((p) => p.id),
       equals(photographed.map((p) => p.id)),
     );
+  });
+
+  test('with no menu there is nothing to rank, and the grid is empty', () {
+    // The grid used to fall back to the app's bundled catalogue here, which put
+    // dishes the shop does not serve under a heading about the shop's menu.
+    final ranked = rankForDayPart(const <Order>[], now: morning);
+    expect(ranked, isEmpty);
   });
 
   test('a dish with a photograph still comes before one without', () {

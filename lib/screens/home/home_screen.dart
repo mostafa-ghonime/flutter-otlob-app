@@ -297,7 +297,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _openProduct(Product product) {
-    context.go(AppRoutes.productPath(product.id));
+    // Pushed, not replaced: a dish opens out of the list it was found in, and
+    // the page it came from has to be behind it so there is a way back. A dish
+    // that replaced the stack left a person on it with no control to leave by.
+    unawaited(context.push(AppRoutes.productPath(product.id)));
   }
 
   /// Home's cards carry the category chip, the way the frame labels them.
