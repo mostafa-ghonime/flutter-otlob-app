@@ -35,6 +35,15 @@ class BrandsBand extends StatefulWidget {
   /// built on them.
   static const double tileWidth = 116;
   static const double tileHeight = 132;
+
+  /// The band's tile height at the current text scale.
+  ///
+  /// The name is set inside the tile, so a reader who asks for larger text gets
+  /// a taller tile rather than a name cut off by the tile's own bottom edge.
+  /// The categories rail grows the same way and for the same reason.
+  static double heightFor(BuildContext context) =>
+      tileHeight +
+      (MediaQuery.textScalerOf(context).scale(13) - 13) * 2.2;
   static const double gap = 12;
 
   @override
@@ -104,8 +113,9 @@ class _BrandsBandState extends State<BrandsBand>
     // happens off screen where it cannot be seen.
     final strip = <Brand>[...brands, ...brands, ...brands];
 
+    final tileH = BrandsBand.heightFor(context);
     return SizedBox(
-      height: BrandsBand.tileHeight + 4,
+      height: tileH + 4,
       child: MouseRegion(
         onEnter: (_) => _hold(),
         onExit: (_) => _release(),
@@ -138,6 +148,7 @@ class _BrandsBandState extends State<BrandsBand>
                                       right: BrandsBand.gap,
                                     ),
                                     child: _BrandTile(
+                                      height: tileH,
                                       brand: strip[i],
                                       onTap: () => widget.onTap(strip[i]),
                                       focus: _focusOf(i, travelled, screen),
@@ -171,7 +182,7 @@ class _BrandsBandState extends State<BrandsBand>
                               alignment: Alignment.centerLeft,
                               child: SizedBox(
                                 width: 120,
-                                height: BrandsBand.tileHeight,
+                                height: tileH,
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
@@ -232,10 +243,14 @@ const Map<String, Color> _brandInk = <String, Color>{
 class _BrandTile extends StatelessWidget {
   const _BrandTile({
     required this.brand,
+    required this.height,
     required this.onTap,
     this.focus = 0,
     this.parallax = 0,
   });
+
+  /// The tile's height at the reader's text scale.
+  final double height;
 
   final Brand brand;
   final VoidCallback onTap;
@@ -264,7 +279,7 @@ class _BrandTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           width: BrandsBand.tileWidth,
-          height: BrandsBand.tileHeight,
+          height: height,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             gradient: LinearGradient(

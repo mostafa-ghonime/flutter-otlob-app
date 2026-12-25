@@ -251,7 +251,7 @@ class CategoryBento extends StatelessWidget {
         children: <Widget>[
           Expanded(child: _words(category, count, lead: true)),
           const SizedBox(width: 12),
-          _object(size: 124, category: category.id),
+          _object(size: 124, category: category.glyph),
         ],
       );
     }
@@ -259,7 +259,7 @@ class CategoryBento extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        _object(size: height > 115 ? 54 : 46, category: category.id),
+        _object(size: height > 115 ? 54 : 46, category: category.glyph),
         _words(category, count, lead: false),
       ],
     );

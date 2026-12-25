@@ -191,7 +191,7 @@ class CategoryChip extends StatelessWidget {
             LiveIcon(
               pulse: false,
               builder: (color) =>
-                  CategoryGlyph(id: category.id, size: 16, color: color),
+                  CategoryGlyph(id: category.glyph, size: 16, color: color),
             ),
             const SizedBox(width: 6),
             Text(

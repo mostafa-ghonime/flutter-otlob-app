@@ -15,6 +15,12 @@ class CategoryItem {
   final IconData icon;
   final int tint;
 
+  /// The name the drawn mark is chosen by. The shop's id is a number and the
+  /// glyph set is keyed by what the category is called, so the mark follows the
+  /// name: a tile that switched on the id drew the house cup for every one of
+  /// the shop's eight categories.
+  String get glyph => name.toLowerCase();
+
   /// The category's own photograph, as the shop sends it. Null when the shop
   /// sends none, and then the large tile draws the name on the app's own
   /// surface rather than a photograph of some dish inside the category.

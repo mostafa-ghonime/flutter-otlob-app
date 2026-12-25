@@ -32,7 +32,7 @@ class CategoryTile extends StatelessWidget {
           children: <Widget>[
             LiveIcon(
               builder: (color) =>
-                  CategoryGlyph(id: category.id, size: 26, color: color),
+                  CategoryGlyph(id: category.glyph, size: 26, color: color),
             ),
             const SizedBox(width: 10),
             Expanded(
