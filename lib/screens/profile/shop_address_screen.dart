@@ -129,15 +129,15 @@ class _FormState extends ConsumerState<_Form> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 26),
         children: <Widget>[
-          AppTextField(controller: _first, label: 'First name', hint: 'Mostafa'),
+          AppTextField(controller: _first, label: 'First name', hint: 'Enter your first name'),
           const SizedBox(height: 12),
-          AppTextField(controller: _last, label: 'Last name', hint: 'Ghonime'),
+          AppTextField(controller: _last, label: 'Last name', hint: 'Enter your last name'),
           const SizedBox(height: 12),
           AppTextField(controller: _street, label: 'Street', hint: 'Street and building'),
           const SizedBox(height: 12),
-          AppTextField(controller: _city, label: 'City', hint: 'Giza'),
+          AppTextField(controller: _city, label: 'City', hint: 'Enter your city'),
           const SizedBox(height: 12),
-          AppTextField(controller: _country, label: 'Country', hint: 'Egypt'),
+          AppTextField(controller: _country, label: 'Country', hint: 'Enter your country'),
           const SizedBox(height: 20),
           const Text(
             'The shop keeps one address per account. Saving replaces it.',

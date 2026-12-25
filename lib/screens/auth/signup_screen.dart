@@ -53,7 +53,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   ///
   /// A shop problem is not a failed sign-up: the person is in the app either
   /// way, and the checkout is where the shop asks for what it still needs.
-  Future<void> _joinShop(String name, String email, String password, String phone) async {
+  /// Returns true when the shop account exists and is signed in. A shop that
+  /// already knows the email is not a failure: the pair is the same one, so it
+  /// signs in. Any other refusal is reported here, at the form the person is
+  /// filling in.
+  Future<bool> _joinShop(String name, String email, String password, String phone) async {
     try {
       await ref.read(shopIdentityProvider).signIn(
         email: email.trim(),
@@ -61,8 +65,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         displayName: name,
         phoneNumber: phone,
       );
+      return true;
     } on ApiException catch (error) {
-      ref.read(shopNoticeProvider.notifier).state = errorSentence(error, subject: 'creating your account');
+      ref.read(shopNoticeProvider.notifier).state =
+          errorSentence(error, subject: 'creating your account');
+      return false;
     }
   }
 
@@ -87,7 +94,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     if (ok) {
       // The shop keeps its own account behind the same pair of words: made
       // here if the shop has never seen this email, signed into if it has.
-      unawaited(_joinShop(_name.text, _email.text, _password.text, _phone.text));
+      // Awaited, because a person without a shop account cannot place an order
+      // and finding that out at the checkout is finding it out too late.
+      final joined = await _joinShop(
+        _name.text,
+        _email.text,
+        _password.text,
+        _phone.text,
+      );
+      if (!mounted) {
+        return;
+      }
+      if (!joined) {
+        _notice(
+          'Your app account is made. The shop account needs one more step: '
+          'sign in below and it will be finished.',
+        );
+        context.go(AppRoutes.login);
+        return;
+      }
       context.go(AppRoutes.home);
       return;
     }
@@ -192,9 +217,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,
-                  validator: (value) => (value ?? '').length < 6
-                      ? 'Password must be at least 6 characters'
-                      : null,
+                  // The shop's own rule, asked before a request is spent on a
+                  // refusal: the shop account is made with this same pair, so
+                  // a password the shop will not take is a sign-up that cannot
+                  // finish, and it has to say so here rather than at checkout.
+                  validator: (value) => ShopIdentity.meetsShopPasswordRule(
+                    value ?? '',
+                  )
+                      ? null
+                      : 'Use 6 to 10 characters with an upper case letter, a '
+                            'lower case letter, a number and a symbol',
                 ),
                 const SizedBox(height: 19),
                 // Nothing to remember and nothing to recover on a form that

@@ -61,10 +61,12 @@ class ApiSession extends Notifier<AccountUser?> {
     _refreshAll();
   }
 
+  /// Drops the shop's session. The providers that read it are invalidated by
+  /// the caller, not from here: invalidating them inside this notifier is a
+  /// circular dependency, because they depend on this session.
   void signOut() {
     ref.read(storeApiProvider).token = null;
     state = null;
-    _refreshAll();
   }
 
   void _refreshAll() {

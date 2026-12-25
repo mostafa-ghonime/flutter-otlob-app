@@ -131,7 +131,7 @@ class _CategorySquareTileState extends State<CategorySquareTile> {
                 child: LiveIcon(
                   pulse: false,
                   builder: (color) => CategoryGlyph(
-                    id: widget.category.id,
+                    id: widget.category.glyph,
                     size: width * kMarkShare,
                     color: filled ? OtlobColors.cream : color,
                   ),

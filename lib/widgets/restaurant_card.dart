@@ -57,7 +57,13 @@ class RestaurantCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FocusRing(
+    // A card that opens a restaurant is a button to a screen reader too: the
+    // ring was keyboard-only, so the whole list read as plain text and the
+    // heart inside it read as nothing at all.
+    return Semantics(
+      button: true,
+      label: 'Open ${restaurant.name}',
+      child: FocusRing(
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
@@ -159,7 +165,12 @@ class RestaurantCard extends StatelessWidget {
                       Positioned(
                         top: 12,
                         right: 12,
-                        child: FocusRing(
+                        child: Semantics(
+                          button: true,
+                          label: isFavourite
+                              ? 'Remove ${restaurant.name} from saved'
+                              : 'Save ${restaurant.name}',
+                          child: FocusRing(
                           onTap: onFavourite,
                           child: Container(
                             width: 36,
@@ -177,6 +188,7 @@ class RestaurantCard extends StatelessWidget {
                                   ? AppColors.primary
                                   : AppColors.ink,
                             ),
+                          ),
                           ),
                         ),
                       ),
@@ -350,6 +362,7 @@ class RestaurantCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

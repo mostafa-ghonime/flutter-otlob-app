@@ -194,6 +194,15 @@ List<RouteBase> buildRoutes() {
       path: AppRoutes.orders,
       builder: (context, state) => const ShellScaffold(initialIndex: 3),
       routes: <RouteBase>[
+        // The literal first: ':number' would match "track" as a number and
+        // swallow the tracking screen, which then said "Order #track is not on
+        // this account".
+        GoRoute(
+          path: 'track',
+          builder: (context, state) => state.extra is Order
+              ? OrderTrackingScreen(order: state.extra! as Order)
+              : const NotFoundScreen(what: 'order'),
+        ),
         // One order, inside the list it came from: the list stays behind it,
         // so Back returns to My Orders and a reload lands on the order.
         GoRoute(
@@ -241,7 +250,16 @@ List<RouteBase> buildRoutes() {
         // the dish inside its restaurant, for the same reason.
         GoRoute(
           path: ':id',
-          builder: (context, state) => const NotFoundScreen(what: 'restaurant'),
+          // A restaurant is a brand, and the shop's page for a brand is its
+          // menu. The route asks the shop for the id in the address instead of
+          // resolving it from the bundle and giving up, which is what made a
+          // cold link answer "not on the menu" without asking anything.
+          builder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '');
+            return id == null
+                ? const NotFoundScreen(what: 'restaurant')
+                : BrandMenuScreen(brandId: id);
+          },
         ),
       ],
     ),
@@ -329,7 +347,10 @@ List<RouteBase> buildRoutes() {
     GoRoute(
       path: AppRoutes.restaurantPattern,
       builder: (context, state) {
-        return const NotFoundScreen(what: 'restaurant');
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        return id == null
+            ? const NotFoundScreen(what: 'restaurant')
+            : BrandMenuScreen(brandId: id);
       },
       routes: <RouteBase>[
         // The dish, inside the restaurant that serves it. This is a child
@@ -338,7 +359,12 @@ List<RouteBase> buildRoutes() {
         // the stack has the restaurant underneath for Back.
         GoRoute(
           path: 'dish/:dish',
-          builder: (context, state) => const NotFoundScreen(what: 'product'),
+          builder: (context, state) {
+            final id = int.tryParse(state.pathParameters['dish'] ?? '');
+            return id == null
+                ? const NotFoundScreen(what: 'product')
+                : ApiProductScreen(productId: id);
+          },
         ),
       ],
     ),

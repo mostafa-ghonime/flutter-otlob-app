@@ -302,7 +302,7 @@ class _RestaurantsScreenState extends ConsumerState<RestaurantsScreen> {
                   // have, and the shop's word for a brand is its menu.
                   onTap: () {
                     final id = int.tryParse(results[i].id);
-                    if (id != null) context.go(AppRoutes.brandPath(id));
+                    if (id != null) context.go(AppRoutes.restaurantPath('$id'));
                   },
                 ),
               ),

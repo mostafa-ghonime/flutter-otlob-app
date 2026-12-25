@@ -9,6 +9,8 @@ import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/screens/orders/order_tracking_screen.dart';
 import 'package:otlob_app/services/order_gateway.dart';
 import 'package:otlob_app/state/auth_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
+import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 
@@ -98,6 +100,61 @@ class _OrderByNumberScreenState extends ConsumerState<OrderByNumberScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The shop is the order's home now. A number that the shop answers for is
+    // drawn from the shop's own record; the account's own store is only asked
+    // when the shop has no session to ask with, which is the one case where
+    // this screen has nothing better to go on.
+    final shopId = int.tryParse(widget.number.replaceAll('#', ''));
+    final hasShop = ref.watch(apiSessionProvider) != null;
+    if (hasShop && shopId != null) {
+      final answer = ref.watch(shopOrderProvider(shopId));
+      final placed = answer.asData?.value;
+      if (answer.isLoading) {
+        return const Scaffold(
+          backgroundColor: AppColors.surfaceAlt,
+          body: Center(
+            child: SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+          ),
+        );
+      }
+      if (placed != null) {
+        final items = placed.lines.fold<int>(0, (sum, line) => sum + line.quantity);
+        return Scaffold(
+          backgroundColor: AppColors.surfaceAlt,
+          appBar: AppBar(backgroundColor: AppColors.surfaceAlt, elevation: 0),
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
+              children: <Widget>[
+                Text('Order #${placed.id}', style: AppTextStyles.cardTitle),
+                const SizedBox(height: 6),
+                Text(placed.status, style: AppTextStyles.meta),
+                const SizedBox(height: 6),
+                Text(
+                  '$items ${items == 1 ? 'item' : 'items'} · ${formatEgp(placed.total)}',
+                  style: AppTextStyles.body,
+                ),
+                const SizedBox(height: 18),
+                for (final line in placed.lines)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      '${line.quantity} x ${line.name}',
+                      style: AppTextStyles.body,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      }
+      // The shop answered, and the answer was that it does not have this one.
+      return _NotOnThisAccount(number: widget.number);
+    }
     final repository = ref.watch(ordersProvider);
     final uid = ref.watch(authProvider)?.user?.uid;
     if (!_started && repository != null && uid != null) {
@@ -111,13 +168,27 @@ class _OrderByNumberScreenState extends ConsumerState<OrderByNumberScreen> {
     if (order != null) {
       return OrderTrackingScreen(order: order);
     }
+    return _NotOnThisAccount(number: widget.number, loading: _loading);
+  }
+}
+
+/// The one sentence this screen has for a number it cannot show, with the way
+/// back to the list. One widget, so the two paths cannot word it differently.
+class _NotOnThisAccount extends StatelessWidget {
+  const _NotOnThisAccount({required this.number, this.loading = false});
+
+  final String number;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
       body: SafeArea(
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: _loading
+            child: loading
                 ? const SizedBox(
                     width: 28,
                     height: 28,
@@ -127,7 +198,7 @@ class _OrderByNumberScreenState extends ConsumerState<OrderByNumberScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        'Order #${widget.number} is not on this account.',
+                        'Order #$number is not on this account.',
                         textAlign: TextAlign.center,
                         style: AppTextStyles.cardTitle,
                       ),

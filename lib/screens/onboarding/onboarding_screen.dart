@@ -562,7 +562,11 @@ class _OrderCard extends ConsumerWidget {
                 style: AppTextStyles.cardTitle.copyWith(fontSize: 17),
               ),
               Text(
-                '${rows.length} dishes on the shop today',
+                // The line says what the card shows, not what the shop holds:
+                // it used to read "3 dishes on the shop today" under a brand
+                // that sells seventeen, and a reader will count.
+                '${rows.length == 3 ? 'Three' : rows.length} of the dishes '
+                '$brand sells',
                 style: AppTextStyles.label.copyWith(
                   color: OtlobColors.ink.withValues(alpha: 0.62),
                 ),

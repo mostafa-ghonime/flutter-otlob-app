@@ -3,7 +3,6 @@ import 'package:otlob_app/design_system/components/focus_ring.dart';
 import 'package:otlob_app/design_system/glyphs/category_glyph.dart';
 import 'package:otlob_app/design_system/tokens/radius.dart';
 import 'package:otlob_app/models/category_item.dart';
-import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 
@@ -21,7 +20,6 @@ import 'package:otlob_app/theme/app_text_styles.dart';
 /// that moved out from under it.
 /// One turn of the band. Slow enough that a tile crosses the screen in about
 /// the time a person spends on the section, and fast enough to read as alive.
-const Duration kBrandsBandPeriod = Duration(seconds: 24);
 
 class BrandsBand extends StatefulWidget {
   const BrandsBand({required this.brands, required this.onTap, super.key});
@@ -50,52 +48,12 @@ class BrandsBand extends StatefulWidget {
   State<BrandsBand> createState() => _BrandsBandState();
 }
 
-class _BrandsBandState extends State<BrandsBand>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _drift = AnimationController(
-    vsync: this,
-    duration: kBrandsBandPeriod,
-  );
-
-  bool _held = false;
-
+class _BrandsBandState extends State<BrandsBand> {
   /// The band only runs when motion is allowed. Under reduced motion it is a
   /// row of tiles at rest, which is also what lets a test settle: a controller
   /// repeating in initState never stops ticking, so pumpAndSettle would wait
   /// for a frame that never comes.
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (AppMotion.reduced(context)) {
-      _drift.stop();
-    } else if (!_drift.isAnimating && !_held) {
-      _drift.repeat();
-    }
-  }
 
-  @override
-  void dispose() {
-    _drift.dispose();
-    super.dispose();
-  }
-
-  void _hold() {
-    if (_held) {
-      return;
-    }
-    _held = true;
-    _drift.stop();
-  }
-
-  void _release() {
-    if (!_held) {
-      return;
-    }
-    _held = false;
-    if (!AppMotion.reduced(context)) {
-      _drift.repeat();
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,110 +63,31 @@ class _BrandsBandState extends State<BrandsBand>
     if (brands.isEmpty) {
       return const SizedBox.shrink();
     }
-    const step = BrandsBand.tileWidth + BrandsBand.gap;
-    final span = step * brands.length;
-    final still = AppMotion.reduced(context);
 
-    // Three copies, so the strip is always wider than the screen and the wrap
-    // happens off screen where it cannot be seen.
-    final strip = <Brand>[...brands, ...brands, ...brands];
 
     final tileH = BrandsBand.heightFor(context);
+    // A band that drifts for ever never comes to rest, and a tile that is
+    // always sliding is a tile nobody can tap: on a client's phone the first
+    // thing they try is Starbucks, and Starbucks is off the edge half the time.
+    // It is a row a person scrolls now. The shop's first brand sits at the left
+    // edge when the screen opens, and it stays there.
     return SizedBox(
       height: tileH + 4,
-      child: MouseRegion(
-        onEnter: (_) => _hold(),
-        onExit: (_) => _release(),
-        child: Listener(
-          onPointerDown: (_) => _hold(),
-          onPointerUp: (_) => _release(),
-          onPointerCancel: (_) => _release(),
-          child: ClipRect(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final screen = box.maxWidth;
-                return Stack(
-                  children: <Widget>[
-                    AnimatedBuilder(
-                      animation: _drift,
-                      builder: (context, _) {
-                        final double travelled = still
-                            ? 0
-                            : (_drift.value * span) % span;
-                        return Transform.translate(
-                          offset: Offset(-travelled, 0),
-                          child: OverflowBox(
-                            alignment: Alignment.centerLeft,
-                            maxWidth: double.infinity,
-                            child: Row(
-                              children: <Widget>[
-                                for (int i = 0; i < strip.length; i++)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      right: BrandsBand.gap,
-                                    ),
-                                    child: _BrandTile(
-                                      height: tileH,
-                                      brand: strip[i],
-                                      onTap: () => widget.onTap(strip[i]),
-                                      focus: _focusOf(i, travelled, screen),
-                                      parallax: travelled,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    // The light that crosses the band: slow, wide, and gone
-                    // before it reaches the edge, so it reads as a reflection
-                    // travelling over glass rather than a stripe.
-                    if (!still)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: AnimatedBuilder(
-                            animation: _drift,
-                            builder: (context, child) {
-                              return FractionalTranslation(
-                                translation: Offset(
-                                  -1 + 2 * ((_drift.value * 1.6) % 1),
-                                  0,
-                                ),
-                                child: child,
-                              );
-                            },
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: SizedBox(
-                                width: 120,
-                                height: tileH,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: <Color>[
-                                        Colors.white.withValues(alpha: 0),
-                                        Colors.white.withValues(alpha: 0.22),
-                                        Colors.white.withValues(alpha: 0),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    // The band never has an end on screen, so both edges
-                    // dissolve into the page: a tile leaving the band is a wash
-                    // rather than a word cut in half at the glass.
-                    const _BandEdge(alignment: Alignment.centerLeft),
-                    const _BandEdge(alignment: Alignment.centerRight),
-                  ],
-                );
-              },
-            ),
-          ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          children: <Widget>[
+            for (int i = 0; i < brands.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(right: BrandsBand.gap),
+                child: _BrandTile(
+                  height: tileH,
+                  brand: brands[i],
+                  onTap: () => widget.onTap(brands[i]),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -216,14 +95,6 @@ class _BrandsBandState extends State<BrandsBand>
 
   /// How close a tile is to the middle of the band, from 0 at the edges to 1
   /// under the reader's eye. This is what gives the band a focus.
-  double _focusOf(int index, double travelled, double screen) {
-    final centre =
-        index * (BrandsBand.tileWidth + BrandsBand.gap) -
-        travelled +
-        BrandsBand.tileWidth / 2;
-    final distance = (centre - screen / 2).abs();
-    return (1 - distance / (screen * 0.62)).clamp(0.0, 1.0);
-  }
 }
 
 /// The brand's own colour, as the tile's material.
@@ -245,8 +116,6 @@ class _BrandTile extends StatelessWidget {
     required this.brand,
     required this.height,
     required this.onTap,
-    this.focus = 0,
-    this.parallax = 0,
   });
 
   /// The tile's height at the reader's text scale.
@@ -254,14 +123,6 @@ class _BrandTile extends StatelessWidget {
 
   final Brand brand;
   final VoidCallback onTap;
-
-  /// How close this tile is to the middle of the band, from 0 at the edge to 1
-  /// under the reader's eye. The band has a focus instead of being a conveyor
-  /// of equals.
-  final double focus;
-
-  /// How far the band has carried this tile, so the object can lag behind it.
-  final double parallax;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +132,7 @@ class _BrandTile extends StatelessWidget {
     // would be worse than no photograph.
     final surface = Color.lerp(AppColors.surfaceAlt, ink, 0.12)!;
     final deep = Color.lerp(AppColors.surfaceAlt, ink, 0.24)!;
-    final lift = 1 + 0.045 * focus;
+    const lift = 1.0;
 
     return Transform.scale(
       scale: lift,
@@ -289,12 +150,12 @@ class _BrandTile extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(OtlobRadius.card),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.55 + 0.35 * focus),
+              color: Colors.white.withValues(alpha: 0.55),
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.06 + 0.06 * focus),
-                blurRadius: 14 + 10 * focus,
+                color: AppColors.ink.withValues(alpha: 0.06),
+                blurRadius: 14,
                 offset: const Offset(0, 6),
               ),
             ],
@@ -314,7 +175,7 @@ class _BrandTile extends StatelessWidget {
                     center: const Alignment(0, 0.55),
                     radius: 0.9,
                     colors: <Color>[
-                      Colors.white.withValues(alpha: 0.30 + 0.30 * focus),
+                      Colors.white.withValues(alpha: 0.30),
                       Colors.white.withValues(alpha: 0),
                     ],
                   ),
@@ -329,7 +190,7 @@ class _BrandTile extends StatelessWidget {
               right: 0,
               top: 14,
               child: Transform.translate(
-                offset: Offset(-parallax * 0.35, 0),
+                offset: Offset.zero,
                 child: Center(
                   child: SizedBox(
                     // The mark takes 0.70 of the tile's width, the same
@@ -427,43 +288,14 @@ class _BrandObject extends StatelessWidget {
 
   /// The drawn mark a brand is shown by: the thing it sells, in the app's
   /// glyph hand. A bakery gets the cake, a coffee house the cup.
-  static String _glyphFor(Brand brand) => switch (brand.id) {
+  static String _glyphFor(Brand brand) => switch (brand.name.toLowerCase()) {
     'starbucks' => 'latte',
     'costa' => 'frappuccino',
     'cilantro' => 'cake',
-    _ => 'mocha',
+    'caribou' => 'mocha',
+    'krispy kreme' => 'donuts',
+    'on the run' => 'macchiato',
+    'tbs' => 'matcha',
+    _ => 'latte',
   };
-}
-
-/// One end of the band, fading into the page it sits on.
-class _BandEdge extends StatelessWidget {
-  const _BandEdge({required this.alignment});
-
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    final left = alignment == Alignment.centerLeft;
-    return Positioned(
-      top: 0,
-      bottom: 0,
-      left: left ? 0 : null,
-      right: left ? null : 0,
-      width: 52,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: left ? Alignment.centerLeft : Alignment.centerRight,
-              end: left ? Alignment.centerRight : Alignment.centerLeft,
-              colors: <Color>[
-                AppColors.surfaceAlt,
-                AppColors.surfaceAlt.withValues(alpha: 0),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

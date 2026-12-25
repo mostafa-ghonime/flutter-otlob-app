@@ -287,7 +287,16 @@ class _ShopOrders extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final order = list[index];
                     final items = order.lines.fold<int>(0, (sum, line) => sum + line.quantity);
-                    return Container(
+                    // The card opens the order. It was a plain container with
+                    // no gesture and no role, so the order list was a list of
+                    // pictures of orders: there was no way in.
+                    return Semantics(
+                      button: true,
+                      label: 'Order ${order.id}, ${order.status}',
+                      child: GestureDetector(
+                        onTap: () =>
+                            context.go(AppRoutes.orderInListPath('${order.id}')),
+                        child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
@@ -311,6 +320,8 @@ class _ShopOrders extends ConsumerWidget {
                             style: AppTextStyles.body,
                           ),
                         ],
+                      ),
+                        ),
                       ),
                     );
                   },

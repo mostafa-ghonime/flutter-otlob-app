@@ -6,16 +6,20 @@ import 'package:otlob_app/widgets/qty_stepper.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('draws the two lines from the design with the right totals', (
+  testWidgets('draws the two lines from the design with the right subtotal', (
     tester,
   ) async {
     await pumpScreen(tester, const CartScreen(), cart: designCart());
 
     expect(find.text('Your Cart'), findsOneWidget);
     expect(find.text('4 items · 905 EGP'), findsOneWidget);
+    // The subtotal is the lines' own sum. The delivery fee is the shop's to
+    // send and is chosen at the checkout, so the cart says so and prints no
+    // total: the 25 it used to draw was the app's own number, and no shop
+    // method costs 25.
     expect(find.text('880 EGP'), findsOneWidget);
-    expect(find.text('25 EGP'), findsOneWidget);
-    expect(find.text('905 EGP'), findsWidgets);
+    expect(find.text('At checkout'), findsOneWidget);
+    expect(find.text('25 EGP'), findsNothing);
   });
 
   testWidgets('an empty cart is the stage, not a paragraph', (tester) async {
