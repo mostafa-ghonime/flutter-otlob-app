@@ -92,7 +92,16 @@ void main() {
     expect(find.text('115'), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text('Caribou Mocha'), findsOneWidget);
-    expect(find.text('112 EGP'), findsOneWidget);
+    // The receipt adds up on screen the way the shop's record does: the lines,
+    // then the delivery the order carries with the method's words on it, then
+    // the total it charged.
+    expect(find.text('Subtotal'), findsOneWidget);
+    // The line and the subtotal are the same money, so it appears twice: that
+    // is the receipt adding up rather than a total appearing from nowhere.
+    expect(find.text('112 EGP'), findsNWidgets(2));
+    expect(find.text('Delivery'), findsOneWidget);
+    expect(find.text('Fastest delivery time · 1-2 Days'), findsOneWidget);
+    expect(find.text('10 EGP'), findsOneWidget);
     expect(find.text('122 EGP'), findsOneWidget);
     expect(find.widgetWithText(PrimaryButton, 'See my orders'), findsOneWidget);
     expect(find.widgetWithText(PrimaryButton, 'Keep shopping'), findsOneWidget);

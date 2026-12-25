@@ -57,6 +57,11 @@ class _ServerCartState extends ConsumerState<ServerCart> {
   /// read it from.
   String? _store;
 
+  /// The delivery method the person picked, in the shop's own words. The order
+  /// carries the method's cost but not its name, and a receipt whose total
+  /// includes a charge it never shows does not add up on screen.
+  String? _methodLabel;
+
   /// True when the order went through but the shop would not empty the basket.
   bool _basketLeft = false;
 
@@ -221,6 +226,9 @@ class _ServerCartState extends ConsumerState<ServerCart> {
         setState(() {
           _placed = order;
           _store = store;
+          _methodLabel = <String>[method.description, method.deliveryTime]
+              .where((part) => part.trim().isNotEmpty)
+              .join(' · ');
           _basketLeft = basketLeft;
         });
       }
@@ -238,6 +246,7 @@ class _ServerCartState extends ConsumerState<ServerCart> {
       return _Placed(
         order: placed,
         store: _store,
+        methodLabel: _methodLabel,
         basketLeft: _basketLeft,
         onDone: () => context.go(AppRoutes.orders),
         onKeepShopping: () => context.go(AppRoutes.home),
@@ -409,6 +418,7 @@ class _Placed extends StatelessWidget {
     required this.onDone,
     required this.onKeepShopping,
     this.store,
+    this.methodLabel,
     this.basketLeft = false,
   });
 
@@ -418,6 +428,9 @@ class _Placed extends StatelessWidget {
 
   /// The store the order went to, when the basket still knew it.
   final String? store;
+
+  /// The delivery method in the shop's words, when one was picked.
+  final String? methodLabel;
 
   /// The order stands; the basket it came from is still holding its lines.
   final bool basketLeft;
@@ -451,7 +464,11 @@ class _Placed extends StatelessWidget {
                   style: AppTextStyles.bodyMuted,
                 ),
                 const SizedBox(height: 24),
-                _ShopReceipt(order: order, basketLeft: basketLeft),
+                _ShopReceipt(
+                  order: order,
+                  methodLabel: methodLabel,
+                  basketLeft: basketLeft,
+                ),
                 const SizedBox(height: 24),
                 PrimaryButton(label: 'See my orders', onPressed: onDone),
                 const SizedBox(height: 8),
@@ -472,9 +489,14 @@ class _Placed extends StatelessWidget {
 
 /// The shop's own record of the order, in the card the app uses for receipts.
 class _ShopReceipt extends StatelessWidget {
-  const _ShopReceipt({required this.order, this.basketLeft = false});
+  const _ShopReceipt({
+    required this.order,
+    this.methodLabel,
+    this.basketLeft = false,
+  });
 
   final PlacedOrder order;
+  final String? methodLabel;
   final bool basketLeft;
 
   @override
@@ -501,6 +523,27 @@ class _ShopReceipt extends StatelessWidget {
                   : line.name,
               value: formatEgp(line.price * line.quantity),
             ),
+            const SizedBox(height: 10),
+          ],
+          // The shop's own arithmetic, shown: the lines, then what delivery
+          // cost, then the total it charged. The method's words ride on the
+          // delivery row, so the 10 EGP is a charge with a name on it.
+          if (order.subTotal != null) ...<Widget>[
+            _ShopLine(label: 'Subtotal', value: formatEgp(order.subTotal!)),
+            const SizedBox(height: 10),
+          ],
+          if (order.deliveryCost != null) ...<Widget>[
+            _ShopLine(label: 'Delivery', value: formatEgp(order.deliveryCost!)),
+            if (methodLabel != null && methodLabel!.trim().isNotEmpty) ...<Widget>[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  methodLabel!.trim(),
+                  style: AppTextStyles.meta,
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
           ],
           const Divider(height: 18),
