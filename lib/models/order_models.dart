@@ -111,7 +111,12 @@ class PlacedOrder {
       id: id.toInt(),
       buyerEmail: json['buyerEmail'] is String ? json['buyerEmail']! as String : '',
       status: json['status'] is String ? json['status']! as String : '',
-      placedAt: json['orderDate'] is String ? DateTime.tryParse(json['orderDate']! as String) : null,
+      // The shop sends an instant with an offset (…+00:00). It is converted to
+      // the device's own zone here, once, so every screen prints the time the
+      // person placed the order rather than the shop's clock.
+      placedAt: json['orderDate'] is String
+          ? DateTime.tryParse(json['orderDate']! as String)?.toLocal()
+          : null,
       lines: lines,
       total: total is num ? total.toDouble() : 0,
       subTotal: json['subTotal'] is num

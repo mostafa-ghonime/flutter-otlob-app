@@ -14,7 +14,6 @@ import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/catalog_photo.dart';
-import 'package:otlob_app/widgets/primary_button.dart';
 
 /// One order, found by the number in the address.
 ///
@@ -212,13 +211,30 @@ class _NotOnThisAccount extends StatelessWidget {
 /// cost, the total, and the address it is going to. A field the record does not
 /// carry is not drawn - nothing is worked out to fill a gap, because a subtotal
 /// the app calculated is not the shop's subtotal.
-class _ShopOrderDetail extends StatelessWidget {
+class _ShopOrderDetail extends ConsumerWidget {
   const _ShopOrderDetail({required this.order});
 
   final PlacedOrder order;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The order carries the method's short code ("UPS1"), which is the shop's
+    // own label for it and not something a person reads. The shop's methods
+    // endpoint carries the readable side, so the code is resolved against it
+    // and the code is only shown when that lookup gives nothing.
+    final methods = ref.watch(deliveryMethodsProvider).asData?.value ??
+        const <DeliveryMethod>[];
+    final method = order.deliveryMethod == null
+        ? null
+        : methods
+            .where((m) => m.shortName == order.deliveryMethod)
+            .firstOrNull;
+    final delivery = method == null
+        ? order.deliveryMethod
+        : <String>[
+            method.description,
+            method.deliveryTime,
+          ].where((part) => part.trim().isNotEmpty).join(' · ');
     final address = order.address;
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -267,8 +283,8 @@ class _ShopOrderDetail extends StatelessWidget {
             const Divider(height: 26),
             if (order.subTotal != null)
               _Fact(label: 'Subtotal', value: formatEgp(order.subTotal!)),
-            if (order.deliveryMethod != null)
-              _Fact(label: 'Delivery', value: order.deliveryMethod!),
+            if (delivery != null && delivery.trim().isNotEmpty)
+              _Fact(label: 'Delivery', value: delivery),
             if (order.deliveryCost != null)
               _Fact(label: 'Delivery cost', value: formatEgp(order.deliveryCost!)),
             _Fact(label: 'Total', value: formatEgp(order.total), strong: true),
@@ -284,17 +300,10 @@ class _ShopOrderDetail extends StatelessWidget {
                 ].where((part) => part.trim().isNotEmpty).join(', '),
               ),
             ],
-            const SizedBox(height: 18),
-            // The status the shop sends is one word and has no stages of its
-            // own, so this opens the order's own state rather than a timeline
-            // the shop never described.
-            PrimaryButton(
-              label: 'Track this order',
-              onPressed: () => context.push(
-                AppRoutes.orderTracking,
-                extra: order,
-              ),
-            ),
+            // No second screen. The shop sends one status word and no stages,
+            // so a tracking page would repeat the word above with less on it.
+            // This page is the order: it refreshes from the shop each time it
+            // is opened.
           ],
         ),
       ),
@@ -302,8 +311,11 @@ class _ShopOrderDetail extends StatelessWidget {
   }
 
   static String _date(DateTime at) {
+    // The shop stamps its order date in UTC; a person reads their own clock.
+    final local = at.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
-    return '${at.day}/${at.month}/${at.year} ${two(at.hour)}:${two(at.minute)}';
+    return '${local.day}/${local.month}/${local.year} '
+        '${two(local.hour)}:${two(local.minute)}';
   }
 }
 

@@ -25,6 +25,10 @@ String formatReviews(int count) {
 }
 
 String formatDate(DateTime date) {
+  // The reader's calendar, not the sender's: a date that arrived from the shop
+  // is stamped in UTC, and a timestamp near midnight would otherwise print the
+  // day before or after the one the person lived through.
+  final local = date.toLocal();
   const months = <String>[
     'Jan',
     'Feb',
@@ -39,7 +43,7 @@ String formatDate(DateTime date) {
     'Nov',
     'Dec',
   ];
-  return '${date.day} ${months[date.month - 1]} ${date.year}';
+  return '${local.day} ${months[local.month - 1]} ${local.year}';
 }
 
 /// What the header says to somebody opening the app at [time].
