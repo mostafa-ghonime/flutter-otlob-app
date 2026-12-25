@@ -41,6 +41,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   /// it away, which read as nothing happening at all.
   String? _emailTaken;
 
+  /// The shop's own sentence, when it refuses the account it is asked to make.
+  /// It was written into shopNoticeProvider and read by nothing, so the button
+  /// stopped and the person was told nothing at all. It is drawn here, under
+  /// the fields, in the same voice as a field's own error.
+  String? _shopRefusal;
+
   @override
   void dispose() {
     _name.dispose();
@@ -72,6 +78,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           errorSentence(error, subject: 'creating your account');
       return false;
     }
+  }
+
+  void _hearTheShop(String? sentence) {
+    if (!mounted || sentence == null || sentence == _shopRefusal) {
+      return;
+    }
+    setState(() => _shopRefusal = sentence);
   }
 
   Future<void> _submit() async {
@@ -144,6 +157,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<String?>(shopNoticeProvider, (_, sentence) {
+      _hearTheShop(sentence);
+    });
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -183,6 +199,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   textInputAction: TextInputAction.next,
                   onChanged: (_) {
                     if (_emailTaken != null) setState(() => _emailTaken = null);
+                    if (_shopRefusal != null) {
+                      setState(() => _shopRefusal = null);
+                    }
                   },
                   validator: (value) {
                     if (_emailTaken != null) {
@@ -225,17 +244,34 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   controller: _password,
                   obscure: true,
                   textInputAction: TextInputAction.done,
+                  onChanged: (_) {
+                    if (_shopRefusal != null) {
+                      setState(() => _shopRefusal = null);
+                    }
+                  },
                   // The shop's own rule, asked before a request is spent on a
                   // refusal: the shop account is made with this same pair, so
                   // a password the shop will not take is a sign-up that cannot
                   // finish, and it has to say so here rather than at checkout.
+                  // The sentence says whose rule it is, because a person who
+                  // reads it as the app's opinion has nothing to act on.
                   validator: (value) => ShopIdentity.meetsShopPasswordRule(
                     value ?? '',
                   )
                       ? null
-                      : 'Use 6 to 10 characters with an upper case letter, a '
-                            'lower case letter, a number and a symbol',
+                      : 'The shop asks for 6 to 10 characters, with a capital '
+                            'letter, a small letter, a number and a symbol',
                 ),
+                if (_shopRefusal != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _shopRefusal!,
+                      style: AppTextStyles.meta.copyWith(
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 19),
                 // Nothing to remember and nothing to recover on a form that
                 // creates the account. Row 146.

@@ -195,6 +195,56 @@ class StoreApi {
 
   // ------------------------------------------------------------------- wire
 
+  /// What a refusal body says, in the shop's own words.
+  ///
+  /// ASP.NET answers a refused registration with `message` or with an
+  /// `errors` map keyed by field; either is the shop explaining itself.
+  /// A body that only names the status says nothing a person can act on, and
+  /// the app has a better sentence for it than the protocol's own word.
+  static bool _saysSomething(String message) {
+    const generic = <String>{
+      'bad request',
+      'unauthorized',
+      'forbidden',
+      'not found',
+      'internal server error',
+      'error',
+    };
+    final said = message.trim();
+    return said.length > 3 && !generic.contains(said.toLowerCase());
+  }
+
+  static String? _saidIn(String text) {
+    if (!text.startsWith('{')) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map) {
+        return null;
+      }
+      final message = decoded['message'];
+      if (message is String && _saysSomething(message)) {
+        return message.trim();
+      }
+      final errors = decoded['errors'];
+      if (errors is Map) {
+        final lines = <String>[
+          for (final value in errors.values)
+            if (value is List)
+              for (final line in value)
+                if (line is String && line.trim().isNotEmpty) line.trim(),
+        ];
+        if (lines.isNotEmpty) {
+          return lines.join(' ');
+        }
+      }
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
   Future<Object?> _send(
     String method,
     String path, {
@@ -244,6 +294,14 @@ class StoreApi {
       throw const ApiException('notFound', 'The shop has nothing at that address.');
     }
     if (response.statusCode >= 400) {
+      // The shop's own sentence, when it sent one. A refusal that names its
+      // reason - a password rule, a phone it will not take - is the one thing
+      // the person can act on, and it used to be replaced by "the shop
+      // answered 400".
+      final said = _saidIn(text);
+      if (said != null) {
+        throw ApiException('refused', said);
+      }
       throw ApiException('status', 'The shop answered ${response.statusCode}.');
     }
     if (text.isEmpty) {

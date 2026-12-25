@@ -13,11 +13,17 @@ String errorSentence(Object error, {required String subject}) {
     CatalogApiException(:final code) => code,
     _ => '',
   };
+  final said = switch (error) {
+    ApiException(:final message) => message,
+    _ => '',
+  };
   return switch (code) {
     'timeout' => '$subject took too long to answer. Try again in a moment.',
     'offline' => 'You are offline, so $subject could not be reached.',
     'notFound' => '$subject is not there any more.',
     'unauthorized' => 'Sign in again to see $subject.',
+    // The shop explained itself: print its sentence, not ours about it.
+    'refused' => said,
     'status' => 'The shop refused the request for $subject. Try again in a moment.',
     'parse' || 'shape' => '$subject came back in a shape the app does not read.',
     _ => '$subject could not be loaded.',

@@ -37,6 +37,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _password = TextEditingController();
   bool _rememberMe = true;
 
+  /// The shop's own sentence when it refuses the pair. It was written into
+  /// shopNoticeProvider and read by nothing, so a shop refusal was silent.
+  String? _shopRefusal;
+
   @override
   void dispose() {
     _email.dispose();
@@ -159,6 +163,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<String?>(shopNoticeProvider, (_, sentence) {
+      if (sentence == null || !mounted || sentence == _shopRefusal) {
+        return;
+      }
+      setState(() => _shopRefusal = sentence);
+    });
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -325,6 +336,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ],
                           ),
+                          if (_shopRefusal != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                _shopRefusal!,
+                                style: AppTextStyles.meta.copyWith(
+                                  color: AppColors.danger,
+                                ),
+                              ),
+                            ),
                           const SizedBox(height: 29),
                           PrimaryButton(
                             label: 'Log in',
