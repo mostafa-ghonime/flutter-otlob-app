@@ -48,7 +48,12 @@ void main() {
         'id': 112,
         'buyerEmail': 'qa@example.com',
         'status': 'Pending',
-        'orderDate': '2026-12-24T12:40:36.5497247+00:00',
+        // A local stamp, not the wire's UTC one: a golden is pixels, and the
+        // pixels must be the same on a build machine in UTC and a phone in
+        // Cairo. The conversion from the shop's UTC is proved by
+        // test/functional/order_wire_time_test.dart, which asks the model for
+        // the reader's zone instead of trusting an image.
+        'orderDate': '2026-12-24T14:40:36.000',
         'deliveryMethod': 'UPS1',
         'deliveryCost': 10.0,
         'subTotal': 30.0,
