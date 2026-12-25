@@ -76,7 +76,11 @@ class OrderConfirmationScreen extends ConsumerWidget {
                   ],
                   const SizedBox(height: 24),
                   PrimaryButton(
-                    label: 'Track this order',
+                    // The label says what the button does. It opened the orders
+                    // list while it read "Track this order", and there is no
+                    // separate tracking screen to send it to: the order's own
+                    // page is the order, so the list is where this goes.
+                    label: 'See my orders',
                     onPressed: () => context.go(AppRoutes.orders),
                   ),
                   const SizedBox(height: 8),
