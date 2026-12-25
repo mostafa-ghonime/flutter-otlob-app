@@ -98,9 +98,9 @@ NEXT: render all 16 at 512 into assets/imagery/objects/, commit script + PNGs + 
 - Renderer limit, now established: opaque solids with one clean edge only. No
   transparency, no two materials inside one silhouette, nothing layered in
   liquid. Iced drinks/glasses are out of scope for tool/render_objects.py.
-- Proposal sent to main: six hero objects (burger, lidded cup, latte mug, pizza
+- Proposal: six hero objects (burger, lidded cup, latte mug, pizza
   slice, donut, cake slice) on the big bento tiles, every other category keeps
-  its drawn mark. Waiting on that decision before rendering.
+  its drawn mark. Decision pending before rendering.
 
 ### Objects: material pass done, verdict = still emoji (01:11)
 Renderer changes (all six, uniform): one key light upper-left held; per-object
@@ -108,14 +108,14 @@ roughness table ROUGH (spec exponent, strength); FILL bounce from lower right;
 second tight occlusion pass for crevices; stronger/tighter contact shadow;
 burger lettuce edge varies + patty lifted; pizza rebuilt as a whole disc; cake
 domed icing + drips + slice notch + smaller cherry.
-Verdict (mine and main's): still reads as a stock emoji set at 100px. Stop.
+Verdict: still reads as a stock emoji set at 100px. Stop.
 Recommendation to user: drawn marks carry the app. CategoryObject.assetFor
 already returns null -> drawn glyph, so dropping the object map is one line; the
 tint/stage/contact shadow from Explore v4 stay. Open design question: the drawn
 mark at tile size needs a heavier weight of the same hand, not the 24pt line
 scaled up.
 Tree: tool/render_objects.py + 6 PNGs at 512 uncommitted; icons3d/ stock set
-untouched. Nothing pushed. Awaiting main's decision: commit renderer as tooling
+untouched. Nothing pushed. Decision pending: commit renderer as tooling
 + delete objects, or delete both.
 
 ### Glyph collisions fixed (01:13) - probe kept as golden
@@ -131,7 +131,7 @@ lib/design_system/glyphs/category_glyph.dart:
 New: test/golden/glyph_tile_probe_test.dart + goldens/glyph-tile-probe.png - the
 marks at 64-in-100 and full-bleed 100 on the real tints. category_glyph_test
 passes (weight, coverage, grid bounds, dots in grid).
-Strip sent to main (glyph-tile-probe-v3). Awaiting the user's choice on
+Strip for review (glyph-tile-probe-v3). Awaiting the choice on
 objects-vs-marks; if marks win, next is the remaining screens and the objects +
 stock set get deleted in one commit.
 
@@ -169,7 +169,7 @@ FIXED: profile_screen.dart ListView bottom padding was 26, the floating capsule
 needs AppBottomNav.clearance (102), so Log out rested behind the bar. Now
 26 + AppBottomNav.clearance. Proof: /downloads/profile-clearance.mp4 (before in
 the sheet, after in the clip). goldens + widget green, 71 tests.
-Proposed order sent to main: three empty states first (one shared treatment),
+Proposed order: three empty states first (one shared treatment),
 then transitions/shared elements, then labels/cards second pass.
 
 ### Empty states rebuilt on the tile stage (01:35)
@@ -187,10 +187,10 @@ Tests moved truthfully: cart_screen_test holds mark+headline, order_history_test
 asserts the new orders headline. Goldens orders/notifications/shell re-recorded
 after inspecting the renders.
 Suite: goldens 22, widget 49, functional 57 - all green.
-Sheet: /downloads/empty-states-v2.jpg. Awaiting main's read on the treatment.
+Sheet: /downloads/empty-states-v2.jpg. Awaiting review of the treatment.
 
 ### Empty states v2 - alignment, action, copy, mark size (01:49)
-Main's four fixes done:
+Four fixes done:
 1. One baseline: EmptyState anchors from the top (_topGap = (available-470)/2,
    minus headerHeight/2). Orders draws its PageTitle in a Stack over the state;
    notifications passes headerHeight = kToolbarHeight + top padding. Do NOT use
@@ -201,7 +201,8 @@ Main's four fixes done:
    kitchen starts it, and when it reaches your door."
 4. Mark 118 on a 168 stage (half, like a category tile).
 Consequence: notifications headline wraps to 2 lines so its message+button sit
-one line lower; offered "Updates arrive here" if main wants exact button alignment.
+one line lower; offered "Updates arrive here" if exact button alignment is
+wanted.
 Goldens orders/notifications/shell re-recorded after inspecting renders.
 Suite: goldens 22, widget 49, functional 57 - green. Sheet empty-states-v5.jpg.
 Next on approval: carry the treatment into favourites, filter results,
@@ -211,13 +212,13 @@ restaurant search.
 Notifications headline is now "The kitchen will talk to you"; one sentence message.
 Measured in the 844-wide capture: all three primary buttons' top edge at row 510.
 Goldens 22 / widget 49 / functional 57 green (notifications golden re-recorded,
-inspected at full size). Sheet empty-states-v7.jpg sent to main at 01:57 as the
-one message that goes to the user. Nothing committed, nothing pushed - HEAD
+inspected at full size). Sheet empty-states-v7.jpg is the one message that goes
+to the user. Nothing committed, nothing pushed - HEAD
 9c6855e, origin/main 1d8dccb.
-STOPPED and waiting: user's marks-vs-objects answer via main, and main's next
+STOPPED and waiting: the marks-vs-objects answer, and the next
 block (favourites / filter results / restaurant search on the same treatment).
 Do not touch assets/imagery/icons3d/, category_object.dart, brands_band.dart,
-pubspec icons3d line or SOURCES.md icons3d section until main says which way.
+pubspec icons3d line or SOURCES.md icons3d section until that is decided.
 
 ### Empty states v8 - one measure for the text block (02:07)
 Main 01:57: subline runs edge to edge, constrain subline and headline to the
