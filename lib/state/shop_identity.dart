@@ -56,27 +56,16 @@ class ShopIdentity {
           'This email already has a shop account with a different password. Use that one for the shop, or reset it.',
         );
       }
-      // Measured on the live endpoint: an empty phoneNumber is refused with
-      // "The PhoneNumber field is required." before the account is made, so a
-      // sign-up that left the phone blank cannot become a shop account. Say
-      // that here rather than spending the request on a refusal.
-      final phone = phoneNumber?.trim() ?? '';
-      if (phone.isEmpty) {
-        throw const ApiException(
-          'phoneRequired',
-          'The shop needs a phone number on the account. Add one to finish setting it up.',
-        );
-      }
-      if (!meetsShopPasswordRule(password)) {
-        throw const ApiException(
-          'passwordRule',
-          'The shop needs a password of six to ten characters with an upper case letter, a lower case letter, a number and a symbol.',
-        );
-      }
+      // The account is made, and the shop decides whether the pair it is given
+      // is acceptable. This used to check the phone and the password rule here
+      // and throw before spending the request, which is how a sign-up ended up
+      // with no shop account at all and no register on the wire: the app
+      // refused on the shop's behalf and then never asked. Whatever the shop
+      // answers is what the form shows.
       final user = await api.register(
         displayName: (displayName == null || displayName.trim().isEmpty) ? email : displayName.trim(),
         email: email,
-        phoneNumber: phone,
+        phoneNumber: phoneNumber?.trim() ?? '',
         password: password,
       );
       _ref.read(apiSessionProvider.notifier).adopt(user);

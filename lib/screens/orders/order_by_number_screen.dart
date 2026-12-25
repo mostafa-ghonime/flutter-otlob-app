@@ -168,17 +168,30 @@ class _OrderByNumberScreenState extends ConsumerState<OrderByNumberScreen> {
     if (order != null) {
       return OrderTrackingScreen(order: order);
     }
-    return _NotOnThisAccount(number: widget.number, loading: _loading);
+    return _NotOnThisAccount(
+      number: widget.number,
+      loading: _loading,
+      signedIn: hasShop,
+    );
   }
 }
 
 /// The one sentence this screen has for a number it cannot show, with the way
 /// back to the list. One widget, so the two paths cannot word it differently.
 class _NotOnThisAccount extends StatelessWidget {
-  const _NotOnThisAccount({required this.number, this.loading = false});
+  const _NotOnThisAccount({
+    required this.number,
+    this.loading = false,
+    this.signedIn = true,
+  });
 
   final String number;
   final bool loading;
+
+  /// Whether the app has a shop session to ask with. Without one the sentence
+  /// is "sign in", not "this order is not yours": the second is a claim about
+  /// the order and the app has not asked anybody about it.
+  final bool signedIn;
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +211,9 @@ class _NotOnThisAccount extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        'Order #$number is not on this account.',
+                        signedIn
+                            ? 'Order #$number is not on this account.'
+                            : 'Sign in to see order #$number.',
                         textAlign: TextAlign.center,
                         style: AppTextStyles.cardTitle,
                       ),

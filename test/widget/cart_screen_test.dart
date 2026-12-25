@@ -12,7 +12,7 @@ void main() {
     await pumpScreen(tester, const CartScreen(), cart: designCart());
 
     expect(find.text('Your Cart'), findsOneWidget);
-    expect(find.text('4 items · 905 EGP'), findsOneWidget);
+    expect(find.text('4 items · 880 EGP'), findsOneWidget);
     // The subtotal is the lines' own sum. The delivery fee is the shop's to
     // send and is chosen at the checkout, so the cart says so and prints no
     // total: the 25 it used to draw was the app's own number, and no shop
@@ -47,7 +47,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(cart.itemCount, 5);
-    expect(find.text('5 items · 1105 EGP'), findsOneWidget);
+    expect(find.text('5 items · 1080 EGP'), findsOneWidget);
   });
 
   testWidgets("the cart draws the frame's 36 stepper circles", (tester) async {

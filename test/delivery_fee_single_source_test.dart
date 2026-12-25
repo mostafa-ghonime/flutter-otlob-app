@@ -28,17 +28,19 @@ void main() {
     }
   });
 
-  test('the cart charges the fee of the store its food comes from', () {
+  test('the cart charges no delivery fee until the shop sends one', () {
+    // The shop sends its own delivery methods and the person picks one at the
+    // checkout, so a cart has no delivery cost before that. It used to add the
+    // bundled restaurant's fee - 25, a number no shop method charges - and the
+    // cart header, the bar and the summary were all built on it.
     for (final restaurant in Catalog.restaurants) {
       final dish = Catalog.menuFor(restaurant.id).firstWhere(
         (product) => Catalog.restaurantNamed(product.brand)?.id == restaurant.id,
         orElse: () => throw StateError('no dish for ${restaurant.name}'),
       );
       final cart = CartModel()..add(dish);
-      final fee = restaurant.deliveryFee;
-      expect(fee, isNotNull, reason: '${restaurant.name} has no fee to charge');
-      expect(cart.deliveryTotal, fee, reason: restaurant.name);
-      expect(cart.total, cart.subtotal + fee!);
+      expect(cart.deliveryTotal, 0, reason: restaurant.name);
+      expect(cart.total, cart.subtotal, reason: restaurant.name);
     }
   });
 

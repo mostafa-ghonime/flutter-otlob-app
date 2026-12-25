@@ -11,6 +11,7 @@ import 'package:otlob_app/models/app_user.dart';
 import 'package:otlob_app/services/app_services.dart';
 import 'package:otlob_app/services/favourites_store.dart';
 import 'package:otlob_app/services/launch_memory.dart';
+import 'package:otlob_app/services/shop_session_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,9 @@ Future<void> main() async {
   // The splash's ground is decoded before the first frame, so the first frame
   // Flutter draws already has the room in it rather than a dark hold.
   await SplashGround.warm();
+  // The shop's session comes back before the first frame that could ask the
+  // shop anything, so a reload does not read as an account with nothing on it.
+  await ShopSessionStore.load();
   // Draw first, connect second. Waiting for Firebase before the first frame
   // meant a blank screen for as long as it took to answer, up to five seconds.
   // The app is built to run on the bundled catalog when the network is not

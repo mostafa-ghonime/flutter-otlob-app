@@ -20,8 +20,10 @@ void main() {
       expect(cart.lineCount, 2);
       expect(cart.itemCount, 4);
       expect(cart.subtotal, 880);
-      expect(cart.deliveryTotal, 25);
-      expect(cart.total, 905);
+      // No delivery fee is added before the shop sends one: the 25 was the
+      // app's own number and no shop method charges it.
+      expect(cart.deliveryTotal, 0);
+      expect(cart.total, 880);
       expect(cart.vendor, 'Starbucks');
     });
 
@@ -46,7 +48,7 @@ void main() {
       expect(replaced, AddOutcome.added);
       expect(cart.vendor, 'Costa');
       expect(cart.lineCount, 1);
-      expect(cart.deliveryTotal, 25);
+      expect(cart.deliveryTotal, 0);
     });
 
     test('an empty cart has no delivery fee', () {
@@ -102,7 +104,9 @@ void main() {
       final order = cart.placeOrder();
 
       expect(order, isNotNull);
-      expect(order!.total, 905);
+      // The order carries what the cart's lines come to; the delivery cost is
+      // the shop's and is added at the checkout.
+      expect(order!.total, 880);
       expect(order.itemCount, 4);
       expect(order.vendor, 'Starbucks');
       expect(cart.isEmpty, isTrue);

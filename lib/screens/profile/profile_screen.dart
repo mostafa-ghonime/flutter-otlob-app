@@ -120,32 +120,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _logOut() async {
-    // Both sessions go, and the app's goes before the screen changes: the old
-    // order cleared the cart, started the sign-out without waiting for it and
-    // then went to the login, which read the still-live session and sent the
-    // person back into the app. The shop's token is its own session and was
-    // never cleared at all, so the next person on the device inherited it.
+    // Both sessions go, and both go before the screen changes. The old order
+    // started the app's sign-out without waiting for it and cleared the shop's
+    // from a callback that ran after the screen had gone, so nothing was
+    // cleared and the next screen still read the account as signed in.
     final auth = ref.read(authProvider);
-    // The shop's sign-out invalidates the basket and the orders, and doing that
-    // while the frame is being built is a circular dependency: it runs after
-    // this frame instead.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      ref.read(apiSessionProvider.notifier).signOut();
-      ref.invalidate(basketProvider);
-      ref.invalidate(addressProvider);
-      ref.invalidate(shopOrdersProvider);
-    });
+    final shop = ref.read(apiSessionProvider.notifier);
     ref.read(cartProvider).clear();
     await auth?.signOut();
+    shop.signOut();
+    ref.invalidate(basketProvider);
+    ref.invalidate(addressProvider);
+    ref.invalidate(shopOrdersProvider);
     if (!mounted) {
       return;
     }
-    // The app navigates with the router, not with named routes on a
-    // Navigator: there is no onGenerateRoute in this app, so pushNamed threw
-    // and signing out went nowhere at all.
     context.go(AppRoutes.login);
   }
 

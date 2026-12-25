@@ -199,9 +199,21 @@ List<RouteBase> buildRoutes() {
         // this account".
         GoRoute(
           path: 'track',
-          builder: (context, state) => state.extra is Order
-              ? OrderTrackingScreen(order: state.extra! as Order)
-              : const NotFoundScreen(what: 'order'),
+          // Tracking is reached with an order in hand. Opened without one it
+          // is still a real destination: an id in the address opens that
+          // order, and no id at all opens the list they are tracked from. It
+          // said "not on the menu" before, which was a dead end wearing the
+          // wrong sentence.
+          builder: (context, state) {
+            if (state.extra is Order) {
+              return OrderTrackingScreen(order: state.extra! as Order);
+            }
+            final id = int.tryParse(state.uri.queryParameters['id'] ?? '');
+            if (id != null) {
+              return OrderByNumberScreen(number: '$id');
+            }
+            return const ShellScaffold(initialIndex: 3);
+          },
         ),
         // One order, inside the list it came from: the list stays behind it,
         // so Back returns to My Orders and a reload lands on the order.

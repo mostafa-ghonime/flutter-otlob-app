@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:otlob_app/services/shop_session_store.dart';
 
 import 'package:otlob_app/data/api/api_config.dart';
 import 'package:otlob_app/data/api/store_api.dart';
@@ -27,14 +31,38 @@ class ApiSession extends Notifier<AccountUser?> {
     if (captureToken.isNotEmpty) {
       return const AccountUser(displayName: 'Capture', email: 'capture', token: captureToken);
     }
+    // The shop's session comes back with the app: without this a reload lost
+    // the token and every screen behind it read as an account with nothing on
+    // it, which is the wrong answer rather than an empty one.
+    final saved = ShopSessionStore.cached;
+    if (saved != null) {
+      ref.read(storeApiProvider).token = saved.token;
+      return AccountUser(
+        displayName: saved.name,
+        email: saved.email,
+        token: saved.token,
+      );
+    }
     return null;
   }
 
   Future<AccountUser> signIn({required String email, required String password}) async {
     final user = await ref.read(storeApiProvider).login(email: email, password: password);
     state = user;
+    _remember(user);
     _refreshAll();
     return user;
+  }
+
+  /// Writes the shop's session to the device, so it outlives the tab.
+  void _remember(AccountUser user) {
+    unawaited(
+      ShopSessionStore.write(
+        token: user.token,
+        email: user.email,
+        name: user.displayName,
+      ),
+    );
   }
 
   Future<AccountUser> register({
@@ -67,6 +95,7 @@ class ApiSession extends Notifier<AccountUser?> {
   void signOut() {
     ref.read(storeApiProvider).token = null;
     state = null;
+    unawaited(ShopSessionStore.clear());
   }
 
   void _refreshAll() {

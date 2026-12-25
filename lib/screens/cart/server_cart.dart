@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import 'package:otlob_app/models/basket_models.dart';
 import 'package:otlob_app/models/cart_line.dart';
 import 'package:otlob_app/models/order_models.dart';
 import 'package:otlob_app/routes.dart';
+import 'package:otlob_app/models/account_models.dart';
 import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
@@ -43,6 +46,21 @@ class _ServerCartState extends ConsumerState<ServerCart> {
 
   /// True when the order went through but the shop would not empty the basket.
   bool _basketLeft = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The address is asked for as soon as this screen opens, so the first
+    // press of Place order finds the answer in hand. The request and the
+    // button were racing: the press reported "the shop needs a delivery
+    // address" on an account that has one, and the second press went through.
+    unawaited(
+      ref.read(addressProvider.future).then<void>(
+        (_) {},
+        onError: (Object _) {},
+      ),
+    );
+  }
 
   Future<void> _setQuantity(BasketLine line, int quantity) async {
     if (quantity < 1 || _busy) return;
@@ -148,7 +166,11 @@ class _ServerCartState extends ConsumerState<ServerCart> {
       setState(() => _failure = 'Choose how it should be delivered first.');
       return;
     }
-    final address = ref.read(addressProvider).asData?.value;
+    // Read from the cache, but the cache is warmed the moment this screen
+    // opens (see initState): the first press after the shop's sign-in used to
+    // find the address request still in flight and answer "the shop needs a
+    // delivery address" on an account that has one.
+    final PostalAddress? address = ref.read(addressProvider).asData?.value;
     if (address == null || address.isEmpty) {
       setState(() => _failure = 'The shop needs a delivery address before it can take the order.');
       return;

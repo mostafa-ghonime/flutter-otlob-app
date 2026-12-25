@@ -60,11 +60,18 @@ class CartModel extends ChangeNotifier {
 
   num get subtotal => _lines.fold<num>(0, (sum, line) => sum + line.lineTotal);
 
-  /// The fee of the store this cart belongs to, not a flat number: the
-  /// restaurant page and the cart screen quote one cart the same total.
-  num get deliveryTotal => isEmpty ? 0 : Catalog.deliveryFeeFor(vendor);
+  /// Nothing, until the shop says what delivery costs.
+  ///
+  /// The shop sends its own methods and the person picks one at the checkout,
+  /// so before that there is no delivery cost to add. This used to add the
+  /// bundled fee - 25, a number no shop method charges - and every total in
+  /// the app was built on it: the cart header, the bar, the summary. The fee
+  /// is the shop's, and it arrives with the checkout.
+  num get deliveryTotal => 0;
 
-  num get total => subtotal + deliveryTotal;
+  /// What the cart's own lines come to. Not a grand total: the delivery cost
+  /// is added at the checkout, by the shop.
+  num get total => subtotal;
 
   AddOutcome add(
     Product product, {
