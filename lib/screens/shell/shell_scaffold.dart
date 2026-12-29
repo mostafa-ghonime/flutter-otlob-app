@@ -17,7 +17,6 @@ import 'package:otlob_app/state/cart_providers.dart';
 import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
-import 'package:otlob_app/widgets/otlob_snack.dart';
 
 /// The signed in frame: five destinations with a persistent bottom bar.
 /// Detail pages are pushed on top of this shell.
@@ -216,22 +215,6 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold>
 
   @override
   Widget build(BuildContext context) {
-    // One notice, once, for a session the shop refused. Without it the cart
-    // simply emptied and the person was left signed in to a session that no
-    // longer bought anything.
-    ref.listen<bool>(shopSessionExpiredProvider, (previous, next) {
-      if (!next) {
-        return;
-      }
-      ref.read(shopSessionExpiredProvider.notifier).clear();
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        OtlobSnack.withAction(
-          text: 'Your session ended. Sign in again to keep ordering.',
-          actionLabel: 'Sign in',
-          onAction: () => context.go(AppRoutes.login),
-        ),
-      );
-    });
     // The badge counts what the shop holds when the shop holds the cart, and
     // what the local cart holds before that: one number for one person, never
     // two carts counted at once.

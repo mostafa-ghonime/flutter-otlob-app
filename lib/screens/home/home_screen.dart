@@ -28,6 +28,7 @@ import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/state/home_popular.dart';
 import 'package:otlob_app/state/home_suggestion.dart';
+import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
@@ -43,6 +44,7 @@ import 'package:otlob_app/widgets/product_card.dart';
 import 'package:otlob_app/widgets/promo_banner.dart';
 import 'package:otlob_app/widgets/search_field.dart';
 import 'package:otlob_app/widgets/section_header.dart';
+import 'package:otlob_app/widgets/shop_session_notice.dart';
 
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -515,6 +517,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
+            if (ref.watch(shopSessionLostProvider))
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: ShopSessionNotice(
+                  onSignIn: () => context.go(AppRoutes.login),
+                ),
+              ),
             // The opening: one dish with the reason it is being offered, read
             // from the account's own orders. No history means no card.
             if (_opening != null) ...<Widget>[

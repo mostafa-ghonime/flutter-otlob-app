@@ -13,6 +13,15 @@ import 'package:otlob_app/services/favourites_store.dart';
 import 'package:otlob_app/services/launch_memory.dart';
 import 'package:otlob_app/services/shop_session_store.dart';
 
+/// No automatic retries, anywhere.
+///
+/// Riverpod retries a failed provider on its own, with a growing delay. Against
+/// a host answering 500 that is a request every few seconds for as long as the
+/// screen is open, and the screen never settles: it is loading again between
+/// attempts, so the sentence and the Try again button never appear. A person
+/// gets one request, one answer, and a retry when they ask for one.
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   startCacheProbe();
@@ -39,7 +48,7 @@ Future<void> main() async {
       if (seed == 'signedout-returning') {
         await LaunchMemory.markOnboardingSeen();
       }
-      runApp(const ProviderScope(child: OtlobApp()));
+      runApp(const ProviderScope(retry: noAutomaticRetry, child: OtlobApp()));
       return;
     }
     // A recording build: a session held in memory, no Firebase, so the clips
@@ -76,8 +85,9 @@ Future<void> main() async {
     await _captureSession();
   }
   // Riverpod owns the state the screens read. The scope sits above the app so
-  // nothing below it has to know the container exists.
-  runApp(const ProviderScope(child: OtlobApp()));
+  // nothing below it has to know the container exists, and it carries the
+  // no-retry policy so no provider can quietly hammer a failing host.
+  runApp(const ProviderScope(retry: noAutomaticRetry, child: OtlobApp()));
   if (!kStateHarness && !kCaptureSession) {
     unawaited(_startServices());
   }

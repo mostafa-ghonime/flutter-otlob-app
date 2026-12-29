@@ -87,6 +87,8 @@ class ApiSession extends Notifier<AccountUser?> {
   void adopt(AccountUser user) {
     ref.read(storeApiProvider).token = user.token;
     state = user;
+    // A session exists again: whatever the shop refused before is history.
+    ref.read(shopSessionLostProvider.notifier).settle();
     // The checkout sheet signs in through ShopIdentity, which adopts the
     // session rather than calling signIn here. Without this the token a person
     // earned at the checkout was memory-only, and a reload lost their orders
@@ -101,6 +103,7 @@ class ApiSession extends Notifier<AccountUser?> {
   void signOut() {
     ref.read(storeApiProvider).token = null;
     state = null;
+    ref.read(shopSessionLostProvider.notifier).settle();
     unawaited(ShopSessionStore.clear());
   }
 
@@ -118,6 +121,10 @@ class ApiSession extends Notifier<AccountUser?> {
     }
     signOut();
     _refreshAll();
+    // The screen-level flag is shown once and cleared; this one lasts until
+    // somebody signs in again, because it is the only record that the shop
+    // session existed and was refused rather than never having existed.
+    ref.read(shopSessionLostProvider.notifier).mark();
     ref.read(shopSessionExpiredProvider.notifier).raise();
   }
 
@@ -151,6 +158,27 @@ class ShopSessionExpired extends Notifier<bool> {
 final NotifierProvider<ShopSessionExpired, bool> shopSessionExpiredProvider =
     NotifierProvider<ShopSessionExpired, bool>(ShopSessionExpired.new);
 
+/// Whether the shop has refused the token during this run and nobody has
+/// signed in since.
+///
+/// [shopSessionExpiredProvider] is raised once and cleared as soon as the
+/// notice has been shown, so a screen that rebuilds a moment later cannot tell
+/// a session that ended from a session that never began. That difference is
+/// what decides whether an order history is unknown or simply not there, so it
+/// is recorded here and lasts until the next sign-in.
+class ShopSessionLost extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void mark() => state = true;
+
+  /// A session exists again, or the person signed out on purpose.
+  void settle() => state = false;
+}
+
+final NotifierProvider<ShopSessionLost, bool> shopSessionLostProvider =
+    NotifierProvider<ShopSessionLost, bool>(ShopSessionLost.new);
+
 /// The one address the API keeps, or null when it has none yet.
 final FutureProvider<PostalAddress?> addressProvider = FutureProvider<PostalAddress?>((ref) async {
   if (ref.watch(apiSessionProvider) == null) return null;
@@ -171,10 +199,15 @@ final FutureProvider<List<DeliveryMethod>> deliveryMethodsProvider =
     });
 
 /// The orders this account has placed.
+///
+/// Asked once, never retried on a timer: a provider that retries by itself goes
+/// back to loading between attempts, so the screen never reaches its error
+/// state and a customer watches a spinner against a host that is already
+/// failing. The retry is the button on the screen.
 final FutureProvider<List<PlacedOrder>> shopOrdersProvider = FutureProvider<List<PlacedOrder>>((ref) async {
   if (ref.watch(apiSessionProvider) == null) return <PlacedOrder>[];
   return await ref.watch(storeApiProvider).orders();
-});
+}, retry: (retryCount, error) => null);
 
 /// One order by id.
 // ignore: specify_nonobvious_property_types

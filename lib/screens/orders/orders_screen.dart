@@ -20,6 +20,7 @@ import 'package:otlob_app/widgets/order_card.dart';
 import 'package:otlob_app/widgets/page_title.dart';
 import 'package:otlob_app/widgets/scene/orders_empty_scene.dart';
 import 'package:otlob_app/widgets/shimmer.dart';
+import 'package:otlob_app/widgets/shop_session_notice.dart';
 import 'package:otlob_app/widgets/staggered_list_view.dart';
 
 /// Order history: the account's real orders from Firestore, newest first,
@@ -140,6 +141,31 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       return const _ShopOrders();
     }
     final auth = ref.watch(authProvider);
+    // The app knows the person and the shop does not: the shop stopped taking
+    // the token, so the history is unknown rather than empty. Drawing the
+    // screen for a customer who never ordered would tell somebody with orders
+    // that his orders are gone, which is the same lie as a failed load reading
+    // as "no orders yet".
+    if (auth?.user != null && ref.watch(shopSessionLostProvider)) {
+      return SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 18),
+              child: PageTitle(title: 'My Orders'),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: ShopSessionNotice(
+                onSignIn: () => context.go(AppRoutes.login),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     // Firebase answers behind the first frame. When it does, the store and the
     // restored session arrive, and the list has to start following them
     // instead of staying on the nothing it drew before they existed.

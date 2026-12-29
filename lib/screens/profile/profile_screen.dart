@@ -20,6 +20,7 @@ import 'package:otlob_app/widgets/press_scale.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
 import 'package:otlob_app/widgets/profile_header_card.dart';
 import 'package:otlob_app/widgets/section_header.dart';
+import 'package:otlob_app/widgets/shop_session_notice.dart';
 
 /// The person's page: who they are, what they have saved, and the way out.
 ///
@@ -169,6 +170,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final auth = ref.watch(authProvider);
     final user = auth?.user;
     final shop = ref.watch(apiSessionProvider);
+    // The app knows the person and the shop does not: a session that ended, or
+    // a sign-in that never reached the shop. Either way the shop's numbers are
+    // not zero, they are unknown, and the screen says which.
+    final bool shopGone = shop == null && user != null;
     final favourites = ref.watch(favouritesProvider);
     final saved = favourites.restaurants.length + favourites.products.length;
     // The shop account is the one that owns the orders, the address and the
@@ -240,7 +245,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: _StatTile(
                     label: 'Orders',
                     value: _orders,
-                    unknown: _noOrders,
+                    unknown: _noOrders || shopGone,
                     icon: Icons.receipt_long_outlined,
                     icon3d: 'receipt',
                     tint: AppColors.tintPeach,
@@ -265,7 +270,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: _StatTile(
                     label: 'Addresses',
                     value: _addresses,
-                    unknown: _noAddresses,
+                    unknown: _noAddresses || shopGone,
                     icon: Icons.place_outlined,
                     icon3d: 'pin',
                     tint: AppColors.tintBlue,
@@ -277,6 +282,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 26),
+          if (shopGone) ...<Widget>[
+            _slot(
+              2,
+              ShopSessionNotice(
+                onSignIn: () => context.go(AppRoutes.login),
+              ),
+            ),
+            const SizedBox(height: 26),
+          ],
           _slot(
             3,
             const SectionHeader(title: 'Account', eyebrow: true),
@@ -415,7 +429,11 @@ class _StatTile extends StatelessWidget {
             const SizedBox(height: 10),
             SizedBox(
               height: 26,
-              child: value == null
+              // Unknown wins over the number. A count that arrived from a shop
+              // session that had already died is an empty list, not a measured
+              // zero: printing "0 Orders" under a notice that says the session
+              // ended tells a person his history is gone.
+              child: (value == null || unknown)
                   ? Align(
                       alignment: Alignment.centerLeft,
                       child: unknown

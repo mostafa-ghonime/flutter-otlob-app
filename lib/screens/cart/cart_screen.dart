@@ -26,6 +26,7 @@ import 'package:otlob_app/widgets/order_summary_card.dart';
 import 'package:otlob_app/widgets/otlob_snack.dart';
 import 'package:otlob_app/widgets/page_title.dart';
 import 'package:otlob_app/widgets/primary_button.dart';
+import 'package:otlob_app/widgets/shop_session_notice.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -142,10 +143,26 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final cart = ref.watch(cartProvider);
 
     if (cart.isEmpty) {
+      // A cart that emptied because the session ended is not the same as one
+      // nobody filled, so the notice sits above the empty scene.
+      final Widget scene = CartEmptyScene(
+        onBrowse: () => context.go(AppRoutes.explore),
+      );
+      if (!ref.watch(shopSessionLostProvider)) {
+        return SafeArea(bottom: false, child: scene);
+      }
       return SafeArea(
         bottom: false,
-        child: CartEmptyScene(
-          onBrowse: () => context.go(AppRoutes.explore),
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: ShopSessionNotice(
+                onSignIn: () => context.go(AppRoutes.login),
+              ),
+            ),
+            Expanded(child: scene),
+          ],
         ),
       );
     }
@@ -163,6 +180,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   subtitle:
                       '${cart.itemCount} ${cart.itemCount == 1 ? 'item' : 'items'} · ${formatEgp(cart.total)}',
                 ),
+                if (ref.watch(shopSessionLostProvider))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: ShopSessionNotice(
+                      onSignIn: () => context.go(AppRoutes.login),
+                    ),
+                  ),
                 const SizedBox(height: 18),
                 for (int i = 0; i < cart.lines.length; i++)
                   FadeSlideIn(

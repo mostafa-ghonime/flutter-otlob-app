@@ -13,6 +13,7 @@ import 'package:otlob_app/motion/app_motion.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/routes.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
+import 'package:otlob_app/state/store_providers.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
 import 'package:otlob_app/widgets/browse_all_button.dart';
@@ -23,6 +24,7 @@ import 'package:otlob_app/widgets/fade_slide_in.dart';
 import 'package:otlob_app/widgets/page_title.dart';
 import 'package:otlob_app/widgets/scene/search_empty_scene.dart';
 import 'package:otlob_app/widgets/section_header.dart';
+import 'package:otlob_app/widgets/shop_session_notice.dart';
 
 /// Explore: everything the catalog holds, and one field that searches it.
 ///
@@ -174,6 +176,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 ? 'Reading the catalogue…'
                 : '${categories.length} categories · ${brands.length} brands',
           ),
+          if (ref.watch(shopSessionLostProvider))
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: ShopSessionNotice(
+                onSignIn: () => context.go(AppRoutes.login),
+              ),
+            ),
           const SizedBox(height: 18),
           OtlobField(
             hint: 'Search dishes, brands, categories',
