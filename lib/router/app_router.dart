@@ -31,6 +31,20 @@ import 'package:otlob_app/services/auth_gateway.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/widgets/scene/error_scene.dart';
 
+/// A fresh key for the navigator a router builds its shell on.
+///
+/// The five destinations live in one shell, and a page opened from a tab - an
+/// order, a favourite, the settings - names this navigator as its parent so it
+/// opens above the shell rather than inside it. That keeps the address, the
+/// stack and the frame agreeing: the address names the tab, the page covers
+/// the bar, and Back returns to the tab it came from.
+///
+/// One key per router, never one key shared: two routers holding the same key
+/// hold the same Navigator, and a page pushed by the first survives into the
+/// second, which is a stack nobody built.
+GlobalKey<NavigatorState> newRootNavigatorKey() =>
+    GlobalKey<NavigatorState>(debugLabel: 'root');
+
 /// What a typed or stale URL shows when it names something this build does not
 /// have. It replaces the old behaviour, where the route quietly drew a
 /// stand-in product.
@@ -178,8 +192,19 @@ class SessionRefresh extends ChangeNotifier {
   }
 }
 
+/// What a tab route builds.
+///
+/// The shell paints the five tabs itself, so every one of them stays mounted
+/// while the address names which is open. The route carries the address and
+/// nothing else, which is the point: one shell, five places.
+Widget _tabPage(BuildContext context, GoRouterState state) =>
+    const SizedBox.shrink();
+
 /// The route table: one place, path to screen, every route the app has.
-List<RouteBase> buildRoutes() {
+///
+/// [rootKey] is the navigator the router puts the shell on; the pages that
+/// open above the shell hang from it.
+List<RouteBase> buildRoutes(GlobalKey<NavigatorState> rootKey) {
   return <RouteBase>[
     GoRoute(
       path: AppRoutes.splash,
@@ -197,76 +222,91 @@ List<RouteBase> buildRoutes() {
       path: AppRoutes.signup,
       builder: (context, state) => const SignUpScreen(),
     ),
-    GoRoute(
-      path: AppRoutes.home,
-      builder: (context, state) => const ShellScaffold(initialIndex: 0),
-    ),
-    GoRoute(
-      path: AppRoutes.explore,
-      builder: (context, state) => const ShellScaffold(initialIndex: 1),
-    ),
-    GoRoute(
-      path: AppRoutes.cart,
-      builder: (context, state) => const ShellScaffold(initialIndex: 2),
-    ),
-    GoRoute(
-      path: AppRoutes.orders,
-      builder: (context, state) => const ShellScaffold(initialIndex: 3),
+    // The five destinations are one shell with five addresses, not five copies
+    // of the shell.
+    //
+    // Built as five top-level routes, a tab was state inside the shell rather
+    // than a place: the address never moved, a reload of a tab came back to
+    // Home, and asking the router to move the address while the bar was laying
+    // out tore a RenderFlex out from under its own layout pass. Here the
+    // address is the tab. The shell reads which one is open from the location,
+    // a tap asks the router for that address, and the shell itself is never
+    // replaced, so nothing is disposed mid-layout.
+    ShellRoute(
+      builder: (context, state, child) => const ShellScaffold(),
       routes: <RouteBase>[
-        // The literal first: ':number' would match "track" as a number and
-        // swallow the tracking screen, which then said "Order #track is not on
-        // this account".
+        GoRoute(path: AppRoutes.home, builder: _tabPage),
+        GoRoute(path: AppRoutes.explore, builder: _tabPage),
+        GoRoute(path: AppRoutes.cart, builder: _tabPage),
         GoRoute(
-          path: 'track',
-          // Tracking is reached with an order in hand. Opened without one it
-          // is still a real destination: an id in the address opens that
-          // order, and no id at all opens the list they are tracked from. It
-          // said "not on the menu" before, which was a dead end wearing the
-          // wrong sentence.
-          builder: (context, state) {
-            if (state.extra is Order) {
-              return OrderTrackingScreen(order: state.extra! as Order);
-            }
-            final id = int.tryParse(state.uri.queryParameters['id'] ?? '');
-            if (id != null) {
-              return OrderByNumberScreen(number: '$id');
-            }
-            return const ShellScaffold(initialIndex: 3);
-          },
-        ),
-        // One order, inside the list it came from: the list stays behind it,
-        // so Back returns to My Orders and a reload lands on the order.
-        GoRoute(
-          path: ':number',
-          builder: (context, state) => OrderByNumberScreen(
-            number: state.pathParameters['number'] ?? '',
-          ),
-        ),
-      ],
-    ),
-    GoRoute(
-      path: AppRoutes.profile,
-      builder: (context, state) => const ShellScaffold(initialIndex: 4),
-      // The profile's own screens are children of it, not four more top-level
-      // paths that happen to start with "/profile". Declared top-level, going
-      // to one of them built a stack of one page: the address was right but
-      // Back went Home instead of back to the profile.
-      routes: <RouteBase>[
-        GoRoute(
-          path: 'favourites',
-          builder: (context, state) => const FavouritesScreen(),
+          path: AppRoutes.orders,
+          builder: _tabPage,
+          routes: <RouteBase>[
+            // The literal first: ':number' would match "track" as a number and
+            // swallow the tracking screen, which then said "Order #track is not
+            // on this account".
+            GoRoute(
+              path: 'track',
+              parentNavigatorKey: rootKey,
+              // Tracking is reached with an order in hand. Opened without one
+              // it is still a real destination: an id in the address opens that
+              // order, and no id at all opens the list they are tracked from.
+              // It used to build a second shell of its own here, a frame inside
+              // the frame.
+              redirect: (context, state) {
+                if (state.extra is Order) {
+                  return null;
+                }
+                final id = int.tryParse(state.uri.queryParameters['id'] ?? '');
+                return id == null
+                    ? AppRoutes.orders
+                    : AppRoutes.orderInListPath('$id');
+              },
+              builder: (context, state) =>
+                  OrderTrackingScreen(order: state.extra! as Order),
+            ),
+            // One order, inside the list it came from: the list stays behind
+            // it, so Back returns to My Orders and a reload lands on the order.
+            GoRoute(
+              path: ':number',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => OrderByNumberScreen(
+                number: state.pathParameters['number'] ?? '',
+              ),
+            ),
+          ],
         ),
         GoRoute(
-          path: 'addresses',
-          builder: (context, state) => const AddressesScreen(),
-        ),
-        GoRoute(
-          path: 'settings',
-          builder: (context, state) => const SettingsScreen(),
-        ),
-        GoRoute(
-          path: 'support',
-          builder: (context, state) => const HelpSupportScreen(),
+          path: AppRoutes.profile,
+          builder: _tabPage,
+          // The profile's own screens are children of it, not four more
+          // top-level paths that happen to start with "/profile". Declared
+          // top-level, going to one of them built a stack of one page: the
+          // address was right but Back went Home instead of back to the
+          // profile. They open above the shell, on the root navigator, so the
+          // bar stays beneath them.
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'favourites',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => const FavouritesScreen(),
+            ),
+            GoRoute(
+              path: 'addresses',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => const AddressesScreen(),
+            ),
+            GoRoute(
+              path: 'settings',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => const SettingsScreen(),
+            ),
+            GoRoute(
+              path: 'support',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => const HelpSupportScreen(),
+            ),
+          ],
         ),
       ],
     ),
@@ -332,9 +372,16 @@ List<RouteBase> buildRoutes() {
           );
         }
         final id = int.tryParse(state.uri.queryParameters['categoryId'] ?? '');
+        // A search carries its words in the address: a reload of a search
+        // address asks the shop the same question instead of landing on an
+        // unnamed category with an empty field.
+        final String search = state.uri.queryParameters['q'] ?? '';
         return ShopFilterScreen(
-          title: state.uri.queryParameters['title'] ?? 'This category',
+          title: search.isNotEmpty
+              ? search
+              : state.uri.queryParameters['title'] ?? 'This category',
           categoryId: id,
+          search: search.isEmpty ? null : search,
         );
       },
     ),
@@ -446,9 +493,20 @@ List<RouteBase> buildRoutes() {
 }
 
 GoRouter createRouter({String initialLocation = AppRoutes.splash}) {
+  return appRouter(initialLocation: initialLocation);
+}
+
+/// A router over the app's own table, with any routes a harness needs in front
+/// of it. Each call builds its own root navigator key.
+GoRouter appRouter({
+  required String initialLocation,
+  List<RouteBase> extraRoutes = const <RouteBase>[],
+}) {
+  final GlobalKey<NavigatorState> rootKey = newRootNavigatorKey();
   return GoRouter(
+    navigatorKey: rootKey,
     initialLocation: initialLocation,
-    routes: buildRoutes(),
+    routes: <RouteBase>[...extraRoutes, ...buildRoutes(rootKey)],
     redirect: sessionRedirect,
     refreshListenable: SessionRefresh(),
     // A URL this build has no screen for. Without this, go_router draws its

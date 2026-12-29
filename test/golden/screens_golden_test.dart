@@ -251,6 +251,6 @@ void main() {
   });
 
   testWidgets('shell', (tester) async {
-    await record(tester, const ShellScaffold(initialIndex: 0), 'shell');
+    await record(tester, const ShellScaffold(), 'shell');
   });
 }

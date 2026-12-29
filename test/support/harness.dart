@@ -110,9 +110,9 @@ Widget wrapScreen(Widget screen, {CartModel? cart, DateTime? now}) {
       // The screens navigate through the router now, so a pumped screen needs
       // one above it. The real table is mounted too, so a tap that leaves the
       // screen lands on the screen it would land on in the app.
-      routerConfig: GoRouter(
+      routerConfig: appRouter(
         initialLocation: '/screen',
-        routes: <RouteBase>[
+        extraRoutes: <RouteBase>[
           GoRoute(
             path: '/screen',
             // Tab bodies live inside the shell's Scaffold in the app; the tests
@@ -120,7 +120,6 @@ Widget wrapScreen(Widget screen, {CartModel? cart, DateTime? now}) {
             builder: (context, state) =>
                 Scaffold(backgroundColor: Colors.transparent, body: screen),
           ),
-          ...buildRoutes(),
         ],
       ),
         ),

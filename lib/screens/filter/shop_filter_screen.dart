@@ -20,6 +20,7 @@ class ShopFilterScreen extends ConsumerWidget {
     required this.title,
     this.brandId,
     this.categoryId,
+    this.search,
     super.key,
   });
 
@@ -27,9 +28,18 @@ class ShopFilterScreen extends ConsumerWidget {
   final int? brandId;
   final int? categoryId;
 
+  /// The words the address carried, so a cold load of a search address asks
+  /// the shop the same question the person typed rather than showing them a
+  /// screen with no words in it.
+  final String? search;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final query = ShopFilterQuery(brandId: brandId, categoryId: categoryId);
+    final query = ShopFilterQuery(
+      search: search,
+      brandId: brandId,
+      categoryId: categoryId,
+    );
     final products = ref.watch(shopFilterProductsProvider(query));
     return products.when(
       loading: () => Scaffold(
@@ -67,7 +77,11 @@ class ShopFilterScreen extends ConsumerWidget {
           ),
         ),
       ),
-      data: (products) => FilterScreen(title: title, products: products),
+      data: (products) => FilterScreen(
+        title: title,
+        products: products,
+        initialQuery: search ?? '',
+      ),
     );
   }
 }

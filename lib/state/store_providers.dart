@@ -12,6 +12,9 @@ import 'package:otlob_app/services/shop_session_store.dart';
 final Provider<StoreApi> storeApiProvider = Provider<StoreApi>((ref) {
   final api = StoreApi();
   if (captureToken.isNotEmpty) api.token = captureToken;
+  // One gate for the shop's session: whichever screen made the call, a refused
+  // token arrives here and nowhere else.
+  api.onSessionLost = () => ref.read(apiSessionProvider.notifier).expire();
   return api;
 });
 
@@ -101,6 +104,23 @@ class ApiSession extends Notifier<AccountUser?> {
     unawaited(ShopSessionStore.clear());
   }
 
+  /// The shop no longer knows this session.
+  ///
+  /// This is the one place that hears it. Every call the app makes goes through
+  /// [StoreApi], and that client reports a refused token here, so a 404 on the
+  /// orders, the basket and the address all arrive as one event rather than as
+  /// four screens each deciding what to do. It is idempotent: two calls that
+  /// fail in the same moment still end with one cleared session and one notice,
+  /// because the second call finds nothing left to clear.
+  void expire() {
+    if (state == null) {
+      return;
+    }
+    signOut();
+    _refreshAll();
+    ref.read(shopSessionExpiredProvider.notifier).raise();
+  }
+
   void _refreshAll() {
     ref.invalidate(addressProvider);
     ref.invalidate(basketProvider);
@@ -110,6 +130,26 @@ class ApiSession extends Notifier<AccountUser?> {
 
 final NotifierProvider<ApiSession, AccountUser?> apiSessionProvider =
     NotifierProvider<ApiSession, AccountUser?>(ApiSession.new);
+
+/// Set when the shop refused the session the app was carrying, and cleared by
+/// the one screen that tells the person about it. It is the difference between
+/// a cart that quietly emptied and a cart that emptied because the session
+/// ended, which is something a person can act on.
+class ShopSessionExpired extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// The shop refused the session: raise the flag once. Raising it again while
+  /// it is already up changes nothing, so two calls failing together still ask
+  /// the person one question.
+  void raise() => state = true;
+
+  /// The notice has been shown.
+  void clear() => state = false;
+}
+
+final NotifierProvider<ShopSessionExpired, bool> shopSessionExpiredProvider =
+    NotifierProvider<ShopSessionExpired, bool>(ShopSessionExpired.new);
 
 /// The one address the API keeps, or null when it has none yet.
 final FutureProvider<PostalAddress?> addressProvider = FutureProvider<PostalAddress?>((ref) async {

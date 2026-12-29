@@ -24,6 +24,14 @@ class StoreApi {
   final String _baseUrl;
   final Duration timeout;
 
+  /// Called when the shop refuses the token this client is carrying.
+  ///
+  /// The client is the one place every call passes through, so it is the one
+  /// place that can notice a session the shop no longer knows - whichever
+  /// screen asked. Set by whoever owns the session; null in tests that do not
+  /// care.
+  void Function()? onSessionLost;
+
   /// The token the API issued. Null until somebody signs in through the API.
   String? token;
 
@@ -288,6 +296,9 @@ class StoreApi {
       }
     }
     if (response.statusCode == 401 || response.statusCode == 403 || bodyStatus == 401 || bodyStatus == 403) {
+      if (authorized) {
+        onSessionLost?.call();
+      }
       throw const ApiException('unauthorized', 'Sign in again to continue.');
     }
     if (response.statusCode == 404) {

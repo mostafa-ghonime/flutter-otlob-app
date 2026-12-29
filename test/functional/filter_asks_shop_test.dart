@@ -96,9 +96,9 @@ void main() {
             child: MaterialApp.router(
               theme: AppTheme.light,
               debugShowCheckedModeBanner: false,
-              routerConfig: GoRouter(
+              routerConfig: appRouter(
                 initialLocation: '/screen',
-                routes: <RouteBase>[
+                extraRoutes: <RouteBase>[
                   GoRoute(
                     path: '/screen',
                     builder: (context, state) => FilterScreen(
@@ -107,7 +107,6 @@ void main() {
                       categoryId: 3,
                     ),
                   ),
-                  ...buildRoutes(),
                 ],
               ),
             ),

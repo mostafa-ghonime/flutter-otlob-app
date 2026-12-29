@@ -336,12 +336,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     unawaited(() async {
       final found = await api.allProducts(search: value.trim());
       if (!mounted) return;
+      final String words = value.trim();
       context.go(
-        AppRoutes.filterCategory,
+        // The words travel in the address, so the search is a place: a reload
+        // or a copied link asks the shop the same question instead of opening
+        // a results screen with nothing in it.
+        '${AppRoutes.filterCategory}?q=${Uri.encodeQueryComponent(words)}',
         extra: FilterArgs(
-          value.trim(),
+          words,
           CatalogMapping.products(found),
-          initialQuery: value.trim(),
+          initialQuery: words,
         ),
       );
     }());
@@ -650,6 +654,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 30),
+              // The shop is the only source on this screen, so when it cannot
+              // be reached the page says so once, in a sentence, with the way
+              // back. Without this the sections simply drew nothing and the
+              // grid claimed nothing matched a search nobody had typed.
+              if (catalogueFailed) ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _ShopUnreachable(
+                    onRetry: () {
+                      ref.invalidate(allProductsProvider);
+                      ref.invalidate(brandsProvider);
+                      ref.invalidate(categoriesProvider);
+                    },
+                  ),
+                ),
+              ],
+              // Nothing that would draw an empty heading under the sentence:
+              // the three sections below are the shop's, and when the shop
+              // cannot be reached they do not render at all. A heading with a
+              // void under it is a screen that did not finish drawing.
+              if (!catalogueFailed) ...<Widget>[
               _slot(
                 4,
                 still: true,
@@ -697,39 +722,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 32),
-              // The shop is the only source on this screen, so when it cannot
-              // be reached the page says so once, in a sentence, with the way
-              // back. Without this the sections simply drew nothing and the
-              // grid claimed nothing matched a search nobody had typed.
-              if (catalogueFailed) ...<Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.cloud_off_rounded,
-                        size: 18,
-                        color: AppColors.muted,
-                      ),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'The shop could not be reached. Check your connection.',
-                          style: AppTextStyles.meta,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          ref.invalidate(allProductsProvider);
-                          ref.invalidate(brandsProvider);
-                          ref.invalidate(categoriesProvider);
-                        },
-                        child: const Text('Try again'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               _slot(6, const SectionHeader(title: 'Brands')),
               const SizedBox(height: 30),
               _slot(
@@ -846,6 +838,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   },
                 ),
               ],
+              ],
               const SizedBox(height: 18),
               _slot(
                 10,
@@ -857,6 +850,56 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The shop could not be reached: one sentence and the way back.
+///
+/// At a large text size the button moves under the sentence instead of beside
+/// it. Beside it, the sentence and "Try again" came to fifteen points more than
+/// a 320 point phone leaves at 2x text, which clips the end of the sentence and
+/// marks the row as overflowing - the same reason the section headers stack at
+/// that size.
+class _ShopUnreachable extends StatelessWidget {
+  const _ShopUnreachable({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool stacked = MediaQuery.textScalerOf(context).scale(14) > 20;
+    const Widget mark = Icon(
+      Icons.cloud_off_rounded,
+      size: 18,
+      color: AppColors.muted,
+    );
+    const Widget sentence = Expanded(
+      child: Text(
+        'The shop could not be reached. Check your connection.',
+        style: AppTextStyles.meta,
+      ),
+    );
+    final Widget action = TextButton(
+      onPressed: onRetry,
+      child: const Text('Try again'),
+    );
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[mark, SizedBox(width: 8), sentence],
+          ),
+          Align(alignment: Alignment.centerLeft, child: action),
+        ],
+      );
+    }
+    // One row, never a row inside a row: an Expanded inside a nested Row has no
+    // width to expand into and asserts.
+    return Row(
+      children: <Widget>[mark, const SizedBox(width: 8), sentence, action],
     );
   }
 }

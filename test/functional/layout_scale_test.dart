@@ -25,8 +25,11 @@ import 'package:otlob_app/services/notification_repository.dart';
 import 'package:otlob_app/state/auth_providers.dart';
 import 'package:otlob_app/state/cart_model.dart';
 import 'package:otlob_app/state/cart_providers.dart';
+import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/harness.dart';
 
 import '../support/fake_auth.dart';
 import '../support/fake_notifications.dart';
@@ -97,6 +100,12 @@ void main() {
                 (ref) => CartModel()..add(Catalog.products.first, quantity: 2),
               ),
               authProvider.overrideWith((ref) => AppServices.auth),
+              // The shop is stubbed, so every screen lays out the same state on
+              // every run. Left to the real host, the home screen drew its
+              // skeleton or its error state depending on how fast the network
+              // call failed, and this test passed or failed for reasons that
+              // had nothing to do with layout.
+              catalogApiProvider.overrideWithValue(fixtureCatalogApi()),
             ],
             child: MediaQuery(
               data: MediaQueryData(
@@ -110,16 +119,15 @@ void main() {
               child: MaterialApp.router(
                 theme: AppTheme.light,
                 debugShowCheckedModeBanner: false,
-                routerConfig: GoRouter(
+                routerConfig: appRouter(
                   initialLocation: '/screen',
-                  routes: <RouteBase>[
+                  extraRoutes: <RouteBase>[
                     GoRoute(
                       path: '/screen',
                       builder: (context, state) => entry.value() is Scaffold
                           ? entry.value()
                           : Scaffold(body: entry.value()),
                     ),
-                    ...buildRoutes(),
                   ],
                 ),
               ),
@@ -142,4 +150,60 @@ void main() {
       });
     }
   }
+
+  // The state the stubbed shop never reaches: the shop itself failing. It is
+  // the state that overflowed at 320 points with 2x text, so it gets its own
+  // deterministic case rather than turning up by luck when the network is
+  // slow.
+  testWidgets('home with the shop unreachable at 320 points and 2.0x text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 760) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          cartProvider.overrideWith((ref) => CartModel()),
+          authProvider.overrideWith((ref) => AppServices.auth),
+          allProductsProvider.overrideWith((ref) async => throw StateError('offline')),
+          brandsProvider.overrideWith((ref) async => throw StateError('offline')),
+          categoriesProvider.overrideWith((ref) async => throw StateError('offline')),
+        ],
+        child: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 760),
+            textScaler: TextScaler.linear(2),
+            disableAnimations: true,
+          ),
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            debugShowCheckedModeBanner: false,
+            routerConfig: appRouter(
+              initialLocation: '/screen',
+              extraRoutes: <RouteBase>[
+                GoRoute(
+                  path: '/screen',
+                  builder: (context, state) => const Scaffold(body: HomeScreen()),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'the unreachable-shop state has to lay out cleanly at 2x text',
+    );
+    expect(find.text('Try again'), findsOneWidget);
+  });
 }

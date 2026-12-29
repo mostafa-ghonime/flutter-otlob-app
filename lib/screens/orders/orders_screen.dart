@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:otlob_app/data/api/api_exception.dart';
 import 'package:otlob_app/data/api/error_copy.dart';
 import 'package:otlob_app/dev/state_harness.dart';
 import 'package:otlob_app/models/order.dart';
@@ -14,7 +15,6 @@ import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/app_bottom_nav.dart';
-import 'package:otlob_app/widgets/empty_state.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
 import 'package:otlob_app/widgets/order_card.dart';
 import 'package:otlob_app/widgets/page_title.dart';
@@ -267,17 +267,31 @@ class _ShopOrders extends ConsumerWidget {
           Expanded(
             child: orders.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => ErrorRetry(
-                subject: 'Your orders',
-                message: errorSentence(error, subject: 'your orders'),
-                onRetry: () => ref.invalidate(shopOrdersProvider),
-              ),
+              error: (error, _) {
+                // Two failures, two sentences. A 404 on this call means the
+                // shop does not know the session any more - an expired or
+                // missing token - and the way out is to sign in again, not to
+                // try the same call harder. Everything else is a failure of
+                // the request itself.
+                final bool sessionLost = switch (error) {
+                  ApiException(:final code) =>
+                    code == 'notFound' || code == 'unauthorized',
+                  _ => false,
+                };
+                return ErrorRetry(
+                  subject: 'Your orders',
+                  message: sessionLost
+                      ? 'Sign in again to see your orders.'
+                      : errorSentence(error, subject: 'your orders'),
+                  onRetry: () => ref.invalidate(shopOrdersProvider),
+                );
+              },
               data: (list) {
                 if (list.isEmpty) {
-                  return const EmptyState(
-                    eyebrow: 'Orders',
-                    title: 'No orders yet',
-                    message: 'Orders you place in the shop appear here.',
+                  // The screen the design drew for a customer with no orders,
+                  // not a stand-in with a different sentence.
+                  return OrdersEmptyScene(
+                    onBrowse: () => context.go(AppRoutes.explore),
                   );
                 }
                 return ListView.separated(
