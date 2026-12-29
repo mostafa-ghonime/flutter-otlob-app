@@ -18,7 +18,6 @@ import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/models/product.dart';
 import 'package:otlob_app/router/app_router.dart';
 import 'package:otlob_app/routes.dart';
-import 'package:otlob_app/screens/filter/filter_screen.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 
@@ -119,7 +118,7 @@ void main() {
     );
     expect(find.text('latte'), findsWidgets);
     expect(
-      asked.any((String q) => q.contains('Search=latte')),
+      asked.any((q) => q.contains('Search=latte')),
       isTrue,
       reason: 'the shop was asked: $asked',
     );

@@ -29,11 +29,10 @@ import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/harness.dart';
-
 import '../support/fake_auth.dart';
 import '../support/fake_notifications.dart';
 import '../support/fake_orders.dart';
+import '../support/harness.dart';
 
 /// Every screen at the narrowest width the app supports and at twice the text
 /// size, which is where a row that fits at 390 and normal type stops fitting.
