@@ -6,11 +6,13 @@ import 'package:otlob_app/models/catalog_api_models.dart';
 import 'package:otlob_app/state/cart_actions.dart';
 import 'package:otlob_app/state/catalog_providers.dart';
 import 'package:otlob_app/state/favourites_providers.dart';
+import 'package:otlob_app/state/ratings_providers.dart';
 import 'package:otlob_app/theme/app_colors.dart';
 import 'package:otlob_app/theme/app_text_styles.dart';
 import 'package:otlob_app/utils/currency.dart';
 import 'package:otlob_app/widgets/catalog_photo.dart';
 import 'package:otlob_app/widgets/error_retry.dart';
+import 'package:otlob_app/widgets/product_rating.dart';
 
 /// One dish, as the catalogue describes it.
 ///
@@ -97,6 +99,13 @@ class ApiProductScreen extends ConsumerWidget {
                         formatEgp(product.price),
                         style: AppTextStyles.price,
                       ),
+                      // The person's own stars. Nothing is drawn when nobody
+                      // is signed in, and nothing here is the shop's: the shop
+                      // serves no rating and the app invents none.
+                      if (ref.watch(ratingsOwnerProvider) != null) ...<Widget>[
+                        const SizedBox(height: 14),
+                        ProductRating(productId: productId),
+                      ],
                       const SizedBox(height: 18),
                       if (product.description.isNotEmpty) ...<Widget>[
                         Text(
